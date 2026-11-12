@@ -66,6 +66,13 @@ def verifica_starea(st: dict, ctrl, t: int) -> None:
             assert e["aplicat_la"] == CEAS0 + e["aplicat_t"], (t, e)
             if e["aplicat_t"] == t:              # în starea aplicării, semaforul e chiar pe verdele promis, abia sosit
                 assert pe(ctrl, e["verde"], 0), (t, e, ctrl.current, ctrl.stage, ctrl.green_time)
+        if e["stare"] in (C.PRIMITA, C.APLICATA):
+            # ce număr spune pagina (T5): fără altă apăsare pe etapă, `mutat_s` e chiar depărtarea de plan, cea pe care o va
+            # spune ecoul aplicat în `fata_de_plan_s`; după o înlocuire, depărtarea de plan e `promis_t − plan_t`
+            if e["inlocuieste"] is None:
+                assert e["promis_t"] - e["plan_t"] == e["mutat_s"], (t, e)
+            if e["tip"] == "amana":              # o amânare mută verdele mai târziu, cu cel mult un pas (cu mai puțin, pe o etapă deja lungă)
+                assert 0 < e["mutat_s"] <= U.PAS_AMANARE_S and e["promis_t"] - e["plan_t"] <= e["amanat_s"], (t, e)
     e = st["respinsa"]
     if e is not None:
         assert tuple(e) == C.CHEI_ECOU and e["stare"] == C.RESPINSA and e["cod"] != "ok", (t, e)
@@ -345,6 +352,32 @@ class TestT05DouaAmanari(unittest.TestCase):
         self.assertEqual(stari_cu(r, "interventie", stare="aplicata"), sir(168, 197))
         self.assertEqual(campuri(ecou(r, 168), "aplicat_t", "fata_de_plan_s", "plan_t"), (168, 30, 138))
         self.assertEqual(r.verzi, [(77, 1), (168, 0), (245, 1)])      # verdele Daciei a ținut 78 s (48 + 30), sub plafonul de 90 s
+
+    def test_t05_ce_numar_spune_pagina_la_a_doua_amanare(self):
+        """La a doua amânare pe aceeași etapă (`inlocuieste` e pus), `mutat_s` e doar pasul ultimei apăsări: pagina spune
+        „Amânat cu încă 15 s”. Depărtarea de plan e `promis_t − plan_t` (30 s), adică exact ce va spune ecoul aplicat
+        („cu 30 s mai târziu decât în plan”)."""
+        r = bucla(300, {90: interv("amana", 90), 95: interv("amana", 95)})
+        prima, a_doua, aplicata = ecou(r, 91), ecou(r, 96), ecou(r, 168)
+        self.assertEqual(campuri(prima, "mutat_s", "promis_t", "plan_t", "inlocuieste"), (15, 153, 138, None))
+        self.assertEqual(campuri(a_doua, "mutat_s", "promis_t", "plan_t", "inlocuieste"), (15, 168, 138, prima["timestamp"]))
+        self.assertEqual(a_doua["promis_t"] - a_doua["plan_t"], prima["mutat_s"] + a_doua["mutat_s"])
+        self.assertEqual(campuri(aplicata, "stare", "fata_de_plan_s"), ("aplicata", a_doua["promis_t"] - a_doua["plan_t"]))
+        self.assertEqual(aplicata["fata_de_plan_s"], 30)
+        # la o singură amânare, `mutat_s` e chiar depărtarea de plan (T3: 15, aplicată cu 15 s mai târziu decât în plan)
+        r = bucla(140, {20: interv("amana", 20)})
+        self.assertEqual((ecou(r, 21)["mutat_s"], ecou(r, 92)["fata_de_plan_s"]), (15, 15))
+
+    def test_t05_pe_o_etapa_deja_lunga_amanarea_muta_mai_putin(self):
+        """`amanat_s` nu e numărul de spus. Comanda manuală ține faza 0 până la secunda 69; la 70 revine „Planul observat” și,
+        în aceeași secundă, vine amânarea: în plan e de 15 s, dar verdele Daciei se mută doar cu 11 s (din starea 81 în 92).
+        `mutat_s` și, la aplicare, `fata_de_plan_s` spun 11."""
+        mod = mod_pe_secunde((70, MANUAL), PLAN)
+        r = bucla(140, {70: interv("amana", 70)}, mod=mod, faza=0)
+        self.assertEqual(campuri(ecou(r, 71), "stare", "promis_t", "plan_t", "mutat_s", "amanat_s", "inlocuieste"),
+                         ("primita", 92, 81, 11, 15, None))
+        self.assertEqual(campuri(ecou(r, 92), "stare", "aplicat_t", "fata_de_plan_s"), ("aplicata", 92, 11))
+        self.assertEqual((r.verzi[0], bucla(140, mod=mod, faza=0).verzi[0]), ((92, 1), (81, 1)))
 
 
 class TestT06AmanareApoiSchimbare(unittest.TestCase):
@@ -898,6 +931,57 @@ class TestT15OperatorulLaIntamplare(unittest.TestCase):
 
     # (intervenții scrise, schimbări de mod, aplicate: „amana” și „schimba”, depășite, respinse cu alt_mod)
     NUMARATOARE = (2374, 159, (78, 398), 32, 1021)
+
+
+class TestT28PlasaSecundeiRatate(unittest.TestCase):
+    """T28: plasa `secunda_ratata` (§ 4.7). Pe datele buclei nu se ajunge la ea (T15 cere zero cazuri), deci aici ecoul
+    intervenției primite e mutat de mână, după judecare: secunda ori faza promisă nu mai sunt cele adevărate, iar canalul
+    trebuie să spună „depășită”, nu „aplicată”. Semaforul nu află nimic: verdele Daciei vine tot în starea 92."""
+
+    def cu_ecoul_mutat(self, secunde: int = 140, a_doua: dict | None = None, **mutat):
+        canal, iv = C.Canal(CEAS0 - 5), interv("amana", 20)
+
+        def citeste(t: int):
+            if t == 21:                          # intervenția a fost judecată la decizia secundei 20: verdele fazei 1, promis în starea 92
+                e = canal._interventie
+                assert (e["stare"], e["promis_t"], e["verde"]) == ("primita", 92, 1), e
+                e.update(mutat)
+            if a_doua is not None and t >= 160:
+                return a_doua
+            return iv if t >= 20 else None
+
+        # fără `verifica_starea`: ea cere tocmai ca ecoul primit să spună secunda și faza din anunț
+        return bucla(secunde, citeste=citeste, canal=canal, verifica=False)
+
+    def depasita(self, r, de_la: int, promis_t: int, verde: int) -> None:
+        self.assertEqual(stari_cu(r, "interventie", stare="primita"), sir(21, de_la - 1))
+        self.assertEqual(stari_cu(r, "interventie", stare="depasita", cod="secunda_ratata"), sir(de_la, de_la + C.ECOU_DEPASIT_S - 1))
+        self.assertEqual(stari_cu(r, "interventie", stare="aplicata"), [])
+        self.assertIsNone(r.stari[de_la + C.ECOU_DEPASIT_S]["interventie"])
+        self.assertEqual(campuri(ecou(r, de_la), "tip", "promis_t", "verde", "plan_t", "aplicat_t", "aplicat_la", "fata_de_plan_s", "mod_nou"),
+                         ("amana", promis_t, verde, 77, None, None, None, None))
+        self.assertEqual(stari_cu(r, "respinsa"), [])
+        self.assertEqual(r.verzi[0], (92, 1))                            # pe semafor, verdele a venit când l-a adus planul amânat
+
+    def test_t28_verdele_vine_inaintea_secundei_promise(self):
+        self.depasita(self.cu_ecoul_mutat(promis_t=97), 92, 97, 1)       # depășită în starea verdelui, nu „aplicată” cu 5 s mai devreme
+
+    def test_t28_verdele_nu_vine_la_secunda_promisa(self):
+        self.depasita(self.cu_ecoul_mutat(promis_t=87), 87, 87, 1)       # depășită chiar în starea promisă: verdele nu e acolo
+
+    def test_t28_la_secunda_promisa_vine_alt_verde(self):
+        self.depasita(self.cu_ecoul_mutat(verde=0), 92, 92, 0)
+
+    def test_t28_plasa_nu_atinge_semaforul_iar_canalul_primeste_mai_departe(self):
+        a_doua = interv("amana", 160)                               # pe verdele fazei 0, venit în starea 153
+        r = self.cu_ecoul_mutat(290, a_doua, promis_t=97)
+        fara_mutare = bucla(290, {20: interv("amana", 20), 160: a_doua})
+        self.assertEqual((r.urme, r.intoarse, r.verzi), (fara_mutare.urme, fara_mutare.intoarse, fara_mutare.verzi))
+        self.assertEqual(campuri(ecou(r, 161), "timestamp", "stare", "cod", "citit_t"), (a_doua["timestamp"], "primita", "ok", 160))
+        self.assertEqual(r.stari[161], fara_mutare.stari[161])           # după plasă, starea e din nou cea a unei rulări curate
+        self.assertEqual(stari_cu(r, "interventie", timestamp=a_doua["timestamp"], stare="aplicata"),
+                         stari_cu(fara_mutare, "interventie", timestamp=a_doua["timestamp"], stare="aplicata"))
+        self.assertEqual(len(stari_cu(r, "interventie", timestamp=a_doua["timestamp"], stare="aplicata")), C.ECOU_APLICAT_S)
 
 
 if __name__ == "__main__":

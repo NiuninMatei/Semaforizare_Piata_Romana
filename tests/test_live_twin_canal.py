@@ -2,22 +2,28 @@
 rândurile buclei. Fără SUMO: bucla adevărată o ține `TestBucla` (tests/test_live_twin_pasi.py), aici se rejoacă rândurile
 ei pe controlerul real, cu fișiere adevărate într-un dosar temporar (hamul din tests/test_canal.py).
 
-Numele testelor poartă numerele din specificația feliei (T16–T20).
+Numele testelor poartă numerele din specificația feliei (T16–T20) și al reparației de după verificare (T29).
 
 Rulare, din rădăcina depozitului:  set PYTHONPATH=src && python -m unittest tests.test_live_twin_canal
 """
 import inspect
 import json
+import random
+import re
 import shutil
 import tempfile
+import textwrap
 import unittest
+from collections import Counter
 from pathlib import Path
+from types import SimpleNamespace
 
 from romana.bridge import live_twin as L
 from romana.control import canal as C
 from romana.control import urmeaza as U
-from tests.test_canal import CEAS0, NEVALIDE, bucla, campuri, ecou, ecouri, interv, sir, stari_cu, urma_planului
-from tests.test_urmeaza import PLAN_OBSERVAT
+from tests.test_canal import (CEAS0, FIX, MANUAL, NEVALIDE, PLAN, bucla, campuri, ecou, ecouri, interv, sir, stari_cu,
+                              urma_planului)
+from tests.test_urmeaza import PLAN_CYCLE, PLAN_OBSERVAT, PLAN_REFERINTA, semafor_corectat, urma
 
 BUN = {"tip": "amana", "timestamp": 1794480000.1234567}
 
@@ -245,6 +251,157 @@ class TestT20Repornirea(CuDosar):
         r = bucla(60, citeste=citeste, canal=C.Canal(veche["timestamp"] + 0.1))
         self.assertEqual(stari_cu(r, "interventie", timestamp=noua["timestamp"], stare="primita"), sir(31, 60))
         self.assertEqual(stari_cu(r, "interventie", timestamp=veche["timestamp"]), [])
+
+
+# ---------------------------------------------------------------- T29: rândurile adevărate ale buclei, rulate cu `exec`
+# perechea (mod, mod_program) a hamului pentru fiecare comandă din dispecerat, cu varianta de program „plan_observat”;
+# „max_pressure” lipsește: în buclă cere faza cu presiunea cea mai mare (trafic care aici nu există), iar hamul nu cere nimic
+MODUL_COMENZII = {"program": PLAN, "manual": MANUAL, "fix": FIX, "ai": ("ai", None)}
+
+
+def randurile_buclei() -> dict:
+    """Rândurile buclei geamănului, scoase din textul lui `live_twin.main`: citirea comenzii, facerea canalului, blocul
+    deciziei (de la modul secundei până la pasul simulării) și expresia cheii `urmeaza` a stării."""
+    linii = inspect.getsource(L.main).splitlines()
+
+    def unul(inceput: str) -> int:
+        gasite = [k for k, rand in enumerate(linii) if rand.strip().startswith(inceput)]
+        assert len(gasite) == 1, (inceput, gasite)
+        return gasite[0]
+
+    i, j = unul('mode = cmd.get("mod", "ai")'), unul("# o secundă de simulare în SUBPASI")
+    return {"comanda": linii[unul("cmd = citeste_comanda(")].strip(),
+            "canal": linii[unul("canal = Canal(")].strip(),
+            "decizie": textwrap.dedent("\n".join(linii[i:j])),
+            "stare": re.search(r'"urmeaza": (.+?),\s+#', linii[unul('"urmeaza": ')]).group(1)}
+
+
+def _scrie_json(cale: Path, continut: dict) -> None:
+    cale.write_bytes(json.dumps(continut).encode("utf-8"))
+
+
+def bucla_adevarata(secunde: int, dosar: Path, comenzi: dict, interventii: dict) -> SimpleNamespace:
+    """O rulare cu rândurile adevărate ale buclei, în spațiul de nume al modulului live_twin: comanda se citește din
+    `command.json`, iar intervenția, din `interventie.json`, scrise în `dosar` la secundele date. Din buclă lipsesc doar pasul
+    simulării (SUMO) și restul stării. Ceasul e cel fals al hamului: decizia secundei t și starea cu `timp_sim` t au `CEAS0 + t`."""
+    cod = {k: compile(v, f"<live_twin.main: {k}>", "eval" if k == "stare" else "exec") for k, v in randurile_buclei().items()}
+    ceas = SimpleNamespace(acum=CEAS0 - 5)
+    ceas.time = lambda: ceas.acum
+    ctrl = semafor_corectat()
+    del ctrl.t.trafficlight.trimise[:]
+    ns = dict(vars(L))
+    ns.update(LIVE=dosar, time=ceas, traci=None, ctrl=ctrl, cmd=None, debit=3000.0, rl=None, rl_pranz=None, rl_lejer=None,
+              rl_e13=None, rl_e15=None, plan_cycle=list(PLAN_CYCLE), plan_green=dict(zip(PLAN_CYCLE, PLAN_REFERINTA)), t=0)
+    exec(cod["canal"], ns)                       # canal = Canal(time.time()), la ceasul CEAS0 − 5, ca în ham
+    r = SimpleNamespace(ctrl=ctrl, canal=ns["canal"], stari={}, urme=[], intoarse=[])
+    for t in range(secunde):
+        if t in comenzi:
+            _scrie_json(dosar / "command.json", comenzi[t])
+        if t in interventii:
+            _scrie_json(dosar / "interventie.json", interventii[t])
+        ceas.acum = CEAS0 + t
+        exec(cod["comanda"], ns)
+        exec(cod["decizie"], ns)
+        r.intoarse.append((ns["amanat_s"], ns["devreme"]))
+        ctrl.tick()
+        ns["t"] += 1
+        ceas.acum = CEAS0 + t + 1
+        r.stari[t + 1] = eval(cod["stare"], ns)
+        r.urme.append(urma(ctrl))
+    return r
+
+
+def bucla_hamului(secunde: int, dosar: Path, comenzi: dict, interventii: dict) -> SimpleNamespace:
+    """Același scenariu, prin hamul `bucla` din tests/test_canal.py (rândurile retastate)."""
+    cmd = {"mod": "program"}
+
+    def mod(t: int):                             # hamul întreabă întâi modul secundei, apoi citește intervenția
+        nonlocal cmd
+        cmd = comenzi.get(t, cmd)
+        return MODUL_COMENZII[cmd["mod"]]
+
+    def citeste(t: int):
+        if t in interventii:
+            _scrie_json(dosar / "interventie.json", interventii[t])
+        return L.citeste_interventie(dosar / "interventie.json")
+
+    return bucla(secunde, mod=mod, faza=lambda t: cmd["faza"], citeste=citeste)
+
+
+class TestT29RandurileAdevarate(CuDosar):
+    """T29: hamul testelor feliei retastează rândurile buclei, iar T17 doar le caută ca text. Aici aceleași scenarii trec
+    și prin rândurile adevărate, scoase din `live_twin.main` și rulate cu `exec`: stările scrise, urma semaforului și ce
+    primește planul trebuie să fie aceleași, secundă cu secundă. O deosebire între ham și buclă ar pica aici."""
+
+    def compara(self, secunde: int, comenzi: dict, interventii: dict) -> SimpleNamespace:
+        (self.d / "adevarata").mkdir()
+        (self.d / "ham").mkdir()
+        a = bucla_adevarata(secunde, self.d / "adevarata", comenzi, interventii)
+        h = bucla_hamului(secunde, self.d / "ham", comenzi, interventii)
+        for t in range(secunde):
+            if (a.stari[t + 1], a.urme[t], a.intoarse[t]) != (h.stari[t + 1], h.urme[t], h.intoarse[t]):
+                self.fail(f"bucla adevărată și hamul se despart la secunda {t}:\n{a.stari[t + 1]}\n{h.stari[t + 1]}\n"
+                          f"{a.intoarse[t]} {h.intoarse[t]}\n{a.urme[t]}\n{h.urme[t]}")
+        return a
+
+    @staticmethod
+    def capete(r) -> Counter:
+        """Câte ecouri diferite a scris rularea, pe (stare, cod)."""
+        vazute = {(e["timestamp"], e["stare"], e["cod"]) for st in r.stari.values() for e in (st["interventie"], st["respinsa"]) if e}
+        return Counter((stare, cod) for _, stare, cod in vazute)
+
+    def test_t29_randurile_scoase_sunt_cele_ale_buclei(self):
+        randuri = randurile_buclei()
+        self.assertEqual(randuri["comanda"], 'cmd = citeste_comanda(LIVE / "command.json", cmd)')
+        self.assertTrue(randuri["canal"].startswith("canal = Canal(time.time())"))
+        self.assertIn(textwrap.dedent(TestT17Legaturile.BLOC).strip("\n"), randuri["decizie"])
+        self.assertTrue(randuri["decizie"].startswith('mode = cmd.get("mod", "ai")\n'))
+        for bucata in ("efectiv = sub or mode", "durate_plan = None", 'elif efectiv == "manual":', "ctrl.request("):
+            self.assertIn(bucata, randuri["decizie"])
+        self.assertEqual(randuri["stare"], "canal.stare(stare_urmeaza(ctrl, durate_plan, plan_cycle, *canal.interventii()), ctrl, t, time.time())")
+        self.assertEqual(L.VARIANTA_PROGRAM, "plan_observat")          # cu ea, comanda „program” dă perechea PLAN a hamului
+
+    def test_t29_scenariu_cu_comenzi_si_interventii(self):
+        comenzi = {130: {"mod": "manual", "faza": 1}, 150: {"mod": "program"}, 260: {"mod": "fix"}, 300: {"mod": "program"},
+                   420: {"mod": "ai"}, 440: {"mod": "program"}}
+        interventii = {20: interv("amana", 20), 101: interv("schimba", 101), 125: interv("amana", 125), 140: interv("amana", 140),
+                       160: interv("schimba", 160), 262: interv("amana", 262), 310: interv("amana", 310), 421: interv("schimba", 421),
+                       450: interv("amana", 450)}
+        r = self.compara(520, comenzi, interventii)
+        # scenariul nu e unul gol: prima intervenție e cea din T3, iar pe drum sunt aplicate, respinse și una depășită de comandă
+        self.assertEqual(campuri(ecou(r, 21), "stare", "citit_t", "verde", "promis_t", "plan_t", "mutat_s"), ("primita", 20, 1, 92, 77, 15))
+        self.assertEqual(campuri(ecou(r, 92), "stare", "aplicat_t", "aplicat_la", "fata_de_plan_s"), ("aplicata", 92, CEAS0 + 92, 15))
+        self.assertEqual(campuri(ecou(r, 131), "timestamp", "stare", "cod", "mod_nou"),
+                         (interventii[125]["timestamp"], "depasita", "mod_schimbat", "manual"))
+        for t in (140, 262, 421):                                       # sub comanda manuală, planul de referință și agent: alt_mod
+            self.assertEqual(campuri(ecou(r, t + 1, "respinsa"), "timestamp", "cod"), (interventii[t]["timestamp"], "alt_mod"))
+        # modul nou se vede în starea de după decizia care l-a citit din command.json
+        self.assertEqual([r.stari[t]["primeste"] for t in (130, 131, 150, 151, 260, 261, 300, 301, 420, 421, 440, 441)],
+                         [True, False, False, True, True, False, False, True, True, False, False, True])
+        self.assertEqual(dict(self.capete(r)), self.CAPETE)
+
+    # găsit pe controlerul real, la fel în bucla adevărată și în ham: câte ecouri diferite, pe (stare, cod)
+    CAPETE = {("primita", "ok"): 5, ("aplicata", "ok"): 4, ("depasita", "mod_schimbat"): 1, ("respinsa", "alt_mod"): 3,
+              ("respinsa", "schimbare_pornita"): 1}
+
+    def test_t29_operator_la_intamplare_cu_comenzi(self):
+        total = Counter()
+        for samanta in (81, 82):
+            rnd, comenzi, interventii = random.Random(samanta), {}, {}
+            for t in range(4000):
+                x = rnd.random()
+                if x < 0.04:
+                    interventii[t] = interv("amana" if x < 0.02 else "schimba", t)
+                if rnd.random() < 0.004:
+                    mod = rnd.choice(("program", "program", "program", "manual", "fix", "ai"))
+                    comenzi[t] = {"mod": "manual", "faza": rnd.randrange(5)} if mod == "manual" else {"mod": mod}
+            total += self.capete(self.compara(4000, comenzi, interventii))
+            shutil.rmtree(self.d / "adevarata")
+            shutil.rmtree(self.d / "ham")
+        self.assertGreaterEqual(total[("aplicata", "ok")], 30, total)
+        self.assertGreaterEqual(total[("respinsa", "alt_mod")], 30, total)
+        self.assertGreaterEqual(total[("depasita", "mod_schimbat")], 2, total)
+        self.assertEqual(total[("depasita", "secunda_ratata")] + total[("respinsa", "eroare")], 0, total)
 
 
 if __name__ == "__main__":
