@@ -784,7 +784,7 @@ class TestCuratenie(unittest.TestCase):
     """Anunțul doar citește: nu trimite nimic la SUMO, nu schimbă controlerul și nu aruncă."""
 
     def test_controlerul_adevarat_ramane_neatins(self):
-        verificate, coduri = 0, Counter()
+        verificate, pietoni_adevarati, coduri = 0, 0, Counter()
         for fabrica, samanta in ((semafor_corectat, 51), (semafor_vechi, 52)):
             for c in [copie(fabrica()), *stari_la_intamplare(fabrica, 60, samanta)]:
                 traci = c.t
@@ -808,11 +808,18 @@ class TestCuratenie(unittest.TestCase):
                             self.assertGreater(a["daca_amana_s"], a["pana_la_verde_s"])
                         if a["schimbare"] == "ok":
                             self.assertLess(a["daca_schimba_s"], a["pana_la_verde_s"])
-                        if devreme and pasi.pe_verde(c) and not getattr(c, "scurta", False) and c.current in PLAN_CYCLE:
+                        # faza de pietoni adevărată sub un plan cu etapă scurtă nu e o etapă a planului (H3)
+                        in_afara = (hasattr(c, "stare_scurta") and durate[2] < c.min_green and c.current == PLAN_CYCLE[2]
+                                    and pasi.pe_verde(c) and not c.scurta)
+                        if in_afara:
+                            self.assertEqual((a["amanare"], a["schimbare"]), ("in_afara_planului", "in_afara_planului"))
+                            pietoni_adevarati += 1
+                        elif devreme and pasi.pe_verde(c) and not getattr(c, "scurta", False) and c.current in PLAN_CYCLE:
                             self.assertEqual((a["amanare"], a["schimbare"]), ("schimbare_ceruta", "schimbare_ceruta"))
                         coduri.update((("tine", a["amanare"]), ("schimba", a["schimbare"])))
                         verificate += 1
         self.assertEqual(verificate, 2 * 61 * 2 * 4)
+        self.assertEqual(pietoni_adevarati, 40)                      # starea H3 apare între cele 976 de anunțuri
         self.assertLessEqual({"ok", "schimbare_pornita", "in_afara_planului", "schimbare_ceruta", "verde_maxim", "oricum", "fara_efect"},
                              {cod for _, cod in coduri})
         self.assertGreater(coduri[("tine", "fara_efect")], 0)        # și amânarea fără efect apare între stările la întâmplare
@@ -968,18 +975,33 @@ class TestInAfaraPlanului(unittest.TestCase):
         self.assertEqual(drum[0][3], 10 + 6 + 3 + 2)                         # verdele minim, degajarea, galbenul, roșul
         for a, curat, f, ramas in drum:
             self.assertEqual((a["verde_urmator"], a["pana_la_verde_s"]), (0, ramas))
-        # după litera regulilor, faza 2 e a planului, deci „Ține verdele” se primește, iar ce promite e adevărat și aici;
-        # „Schimbă acum” n-ar avea efect (verdele minim de 10 s ține oricum etapa), deci e respins
+            if curat and f == 2:                                             # cât ține faza de pietoni adevărată, nimic nu se primește
+                self.assertEqual((a["amanare"], a["schimbare"], a["daca_amana_s"], a["daca_schimba_s"]), ("in_afara_planului",) * 2 + (None, None))
+        # hotărârea de după prima felie (H3): sub un plan cu etapă scurtă, faza de pietoni adevărată nu e o etapă a planului
+        # (a treia lui etapă e golirea centrului), deci aici nu se primește nicio intervenție, ca pe fazele 3 și 4
         a = U.anunt_plan(c, PLAN_OBSERVAT, PLAN_CYCLE)
-        self.assertEqual((a["amanare"], a["schimbare"]), ("ok", "fara_efect"))
+        self.assertEqual((a["amanare"], a["schimbare"]), ("in_afara_planului", "in_afara_planului"))
+        self.assertEqual((a["pana_la_verde_s"], a["daca_amana_s"], a["daca_schimba_s"]), (21, None, None))
         k, iv = copie(c), U.Interventii()
-        self.assertEqual((iv.schimba(k, PLAN_OBSERVAT, PLAN_CYCLE), iv.devreme), ("fara_efect", False))
-        self.assertEqual(iv.tine(k, PLAN_OBSERVAT, PLAN_CYCLE), "ok")
-        self.assertEqual(pana_la(k, PLAN_OBSERVAT, lambda x: pe(x, 0), iv), a["daca_amana_s"])
+        self.assertEqual((iv.tine(k, PLAN_OBSERVAT, PLAN_CYCLE), iv.schimba(k, PLAN_OBSERVAT, PLAN_CYCLE)), ("in_afara_planului",) * 2)
+        self.assertEqual((iv.amanat_s, iv.devreme), (0, False))
+        self.assertEqual(pana_la(k, PLAN_OBSERVAT, lambda x: pe(x, 0), iv), 21)
+        # de ce e o hotărâre, nu „fără efect”: cu amânarea pusă cu de-a sila, verdele fazei 0 ar veni în 23 s, nu în 21
+        # (după litera regulilor vechi, „Ține verdele” se primea aici); „Schimbă acum” pus cu de-a sila n-ar muta nimic
         fortat = U.Interventii()
-        fortat.devreme = True                                                # „Schimbă acum” pus cu de-a sila: aceeași secundă ca după plan
+        fortat.amanat_s = U.PAS_AMANARE_S
+        self.assertEqual(pana_la(copie(c), PLAN_OBSERVAT, lambda x: pe(x, 0), fortat), 23)
+        fortat = U.Interventii()
+        fortat.devreme = True
         self.assertEqual(pana_la(copie(c), PLAN_OBSERVAT, lambda x: pe(x, 0), fortat), a["pana_la_verde_s"])
-        self.assertEqual((a["pana_la_verde_s"], a["daca_amana_s"], a["daca_schimba_s"]), (21, 23, None))
+        # aceeași stare sub planul de referință: acolo faza 2 chiar e etapa planului, deci regulile rămân cele de dinainte
+        a = U.anunt_plan(c, PLAN_REFERINTA, PLAN_CYCLE)
+        self.assertEqual((a["amanare"], a["schimbare"], a["pana_la_verde_s"], a["daca_amana_s"], a["daca_schimba_s"]), ("ok", "fara_efect", 21, 32, None))
+        # iar controlerul vechi nu are etapă scurtă: pe faza 2, sub 72/48/3, tot ca înainte
+        v = semafor_vechi()
+        ruleaza(v, 0, 2, lambda k: ajuns(k, 2))
+        a = U.anunt_plan(v, PLAN_OBSERVAT, PLAN_CYCLE)
+        self.assertEqual((a["amanare"], a["schimbare"], a["pana_la_verde_s"], a["daca_amana_s"], a["daca_schimba_s"]), ("ok", "fara_efect", 15, 23, None))
 
     def test_o_schimbare_deja_pornita_spre_o_faza_din_afara_planului(self):
         # schimbarea pornită nu se mai oprește: verdele următor e al țintei ei, apoi planul se întoarce la faza 0

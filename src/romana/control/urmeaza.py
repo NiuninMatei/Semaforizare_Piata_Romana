@@ -19,6 +19,10 @@ planului, controlerul nu aplică verdele maxim (îl aplică doar când i se cere
 O intervenție e primită (`ok`) doar când are un efect care se poate spune: după ea, verdele anunțat vine mai târziu
 („Ține verdele”), respectiv mai devreme („Schimbă acum”), la o secundă numărată pe copia mută. Altfel e respinsă, cu
 `fara_efect` ori cu `prea_departe`.
+
+Intervențiile se primesc doar pe etapele planului. Fazele 3 și 4 nu sunt ale lui; nici faza de pietoni adevărată, când
+planul are etapă scurtă (a treia durată e sub verdele minim, ca la 72/48/3): acolo a treia etapă a planului e golirea
+centrului, iar faza de pietoni poate fi doar rămasă dintr-o comandă manuală. În toate acestea, codul e `in_afara_planului`.
 """
 from __future__ import annotations
 
@@ -34,7 +38,7 @@ LIMITA_REDARE_S = 400    # cât se rejoacă planul pe copia mută, cel mult; fă
 OK = "ok"
 SCHIMBARE_PORNITA = "schimbare_pornita"      # semaforul nu mai e pe verde curat: degajarea, galbenul ori roșul au pornit
 ETAPA_SCURTA = "etapa_scurta"                # golirea centrului ține 3 s și nu se mută
-IN_AFARA_PLANULUI = "in_afara_planului"      # faza de acum nu e a planului (rămasă dintr-o comandă manuală)
+IN_AFARA_PLANULUI = "in_afara_planului"      # faza de acum nu e o etapă a planului (rămasă dintr-o comandă manuală): fazele 3 și 4; faza de pietoni adevărată sub un plan cu etapă scurtă
 VERDE_MAXIM = "verde_maxim"                  # doar la amânare: etapa ar trece de verdele maxim al controlerului
 ORICUM = "oricum"                            # doar la „Schimbă acum”: planul pornește oricum schimbarea în câteva secunde
 SCHIMBARE_CERUTA = "schimbare_ceruta"        # „Schimbă acum” e deja primit și așteaptă verdele minim: până pornește schimbarea, nimic altceva
@@ -117,13 +121,18 @@ def _porneste_singur(ctrl, durate, plan_cycle, amanat_s) -> bool:
     return False
 
 
-def _in_plan(ctrl, plan_cycle) -> str:
-    """Partea comună a celor două verificări: `OK` doar pe verdele curat al unei etape din plan care nu e etapa scurtă."""
+def _in_plan(ctrl, plan_cycle, durate=None) -> str:
+    """Partea comună a celor două verificări: `OK` doar pe verdele curat al unei etape din plan care nu e etapa scurtă.
+
+    Cu `durate` date: sub un plan cu etapă scurtă (aceeași condiție ca `scurta` din `pas_plan`), a treia fază a ciclului, pe
+    verde curat, e faza de pietoni adevărată, rămasă dintr-o comandă manuală. Planul nu trece prin ea, deci nu e o etapă a lui."""
     if not pe_verde(ctrl):
         return SCHIMBARE_PORNITA
     if getattr(ctrl, "scurta", False):
         return ETAPA_SCURTA
     if ctrl.current not in plan_cycle:
+        return IN_AFARA_PLANULUI
+    if durate is not None and hasattr(ctrl, "stare_scurta") and durate[2] < ctrl.min_green and ctrl.current == plan_cycle[2]:
         return IN_AFARA_PLANULUI
     return OK
 
@@ -153,7 +162,7 @@ _DE_REDAT = object()     # „redarea de bază n-a fost făcută încă”: None
 
 def _amanare(ctrl, durate, plan_cycle, amanat_s, devreme, baza=_DE_REDAT) -> tuple:
     """„Ține verdele încă 15 s”, judecat acum: (codul, secundele până la verde după amânare ori None când nu e `OK`)."""
-    cod = _in_plan(ctrl, plan_cycle)
+    cod = _in_plan(ctrl, plan_cycle, durate)
     if cod != OK:
         return cod, None
     if devreme:
@@ -173,7 +182,7 @@ def _amanare(ctrl, durate, plan_cycle, amanat_s, devreme, baza=_DE_REDAT) -> tup
 
 def _schimbare(ctrl, durate, plan_cycle, amanat_s, devreme, baza=_DE_REDAT) -> tuple:
     """„Schimbă acum”, judecat acum: (codul, secundele până la verde după intervenție ori None când nu e `OK`)."""
-    cod = _in_plan(ctrl, plan_cycle)
+    cod = _in_plan(ctrl, plan_cycle, durate)
     if cod != OK:
         return cod, None
     if devreme:
@@ -193,6 +202,7 @@ def _schimbare(ctrl, durate, plan_cycle, amanat_s, devreme, baza=_DE_REDAT) -> t
 def poate_amana(ctrl, durate, plan_cycle, amanat_s=0, devreme=False) -> str:
     """„Ține verdele încă 15 s” se poate aplica acum? Întoarce `OK` ori codul motivului, în ordinea: `schimbare_pornita`,
     `etapa_scurta`, `in_afara_planului`, `schimbare_ceruta`, `verde_maxim`, `prea_departe`, `fara_efect`.
+    `in_afara_planului` e și faza de pietoni adevărată sub un plan cu etapă scurtă (`_in_plan`).
 
     Plafonul: durata din plan a etapei, cu amânările de până acum și cu cea cerută, nu trece de `ctrl.max_green`; la fel,
     verdele de acum al etapei, cu cea cerută (o etapă poate fi deja mai lungă decât planul, dacă până acum a condus alt mod)."""
@@ -201,7 +211,8 @@ def poate_amana(ctrl, durate, plan_cycle, amanat_s=0, devreme=False) -> str:
 
 def poate_schimba(ctrl, durate, plan_cycle, amanat_s=0, devreme=False) -> str:
     """„Schimbă acum” se poate aplica acum? Întoarce `OK` ori codul motivului, în ordinea: `schimbare_pornita`,
-    `etapa_scurta`, `in_afara_planului`, `schimbare_ceruta`, `oricum`, `prea_departe`, `fara_efect`."""
+    `etapa_scurta`, `in_afara_planului`, `schimbare_ceruta`, `oricum`, `prea_departe`, `fara_efect`.
+    `in_afara_planului` e și faza de pietoni adevărată sub un plan cu etapă scurtă (`_in_plan`)."""
     return _schimbare(ctrl, durate, plan_cycle, amanat_s, devreme)[0]
 
 
