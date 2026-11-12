@@ -98,12 +98,12 @@ def _intreg(x) -> bool:
     return type(x) is int and x >= 0
 
 
-def _date_bune(durate, plan_cycle, amanat_s, devreme) -> bool:
-    """Datele pe care se poate face un anunț: trei durate și trei faze, numere întregi care nu sunt negative, și o stare a
-    intervențiilor pe care `Interventii` o poate avea (amânări în pași de `PAS_AMANARE_S`, niciuna cât e pus `devreme`)."""
+def _date_bune(ctrl, durate, plan_cycle, amanat_s, devreme) -> bool:
+    """Datele pe care se poate face un anunț: trei durate și trei faze diferite ale controlerului, numere întregi care nu
+    sunt negative, amânări în pași de `PAS_AMANARE_S` și o valoare de adevăr pentru `devreme`."""
     return (isinstance(durate, (tuple, list)) and isinstance(plan_cycle, (tuple, list)) and len(durate) == len(plan_cycle) == 3
-            and all(_intreg(x) for x in (*durate, *plan_cycle))
-            and _intreg(amanat_s) and amanat_s % PAS_AMANARE_S == 0 and type(devreme) is bool and not (devreme and amanat_s))
+            and all(_intreg(x) for x in (*durate, *plan_cycle)) and len(set(plan_cycle)) == 3 and max(plan_cycle) < ctrl.n
+            and _intreg(amanat_s) and amanat_s % PAS_AMANARE_S == 0 and type(devreme) is bool)
 
 
 def _porneste_singur(ctrl, durate, plan_cycle, amanat_s) -> bool:
@@ -217,10 +217,10 @@ def anunt_plan(ctrl, durate, plan_cycle, amanat_s=0, devreme=False) -> dict | No
     `pana_la_verde_s`.
 
     Nu aruncă. Întoarce None când verdele nu apare în `LIMITA_REDARE_S` secunde și pentru date care nu sunt bune: `durate`
-    și `plan_cycle` sunt câte trei numere întregi care nu sunt negative, `amanat_s` e un multiplu întreg de
-    `PAS_AMANARE_S`, tot nenegativ, `devreme` e o valoare de adevăr, iar cu `devreme` pus nu e nicio amânare."""
+    și `plan_cycle` sunt câte trei numere întregi care nu sunt negative (fazele, diferite între ele și ale controlerului),
+    `amanat_s` e un multiplu întreg de `PAS_AMANARE_S`, tot nenegativ, iar `devreme` e o valoare de adevăr."""
     try:
-        if not _date_bune(durate, plan_cycle, amanat_s, devreme):
+        if not _date_bune(ctrl, durate, plan_cycle, amanat_s, devreme):
             return None
         baza = _reda(ctrl, durate, plan_cycle, amanat_s, devreme)
         if baza is None:

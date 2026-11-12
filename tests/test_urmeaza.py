@@ -888,13 +888,26 @@ class TestCuratenie(unittest.TestCase):
                 self.assertIsNone(U.anunt_plan(c, PLAN_OBSERVAT, PLAN_CYCLE, amanat_s), (fabrica.__name__, amanat_s))
             for devreme in (1, 0, "da", None):
                 self.assertIsNone(U.anunt_plan(c, PLAN_OBSERVAT, PLAN_CYCLE, 0, devreme), (fabrica.__name__, devreme))
-            self.assertIsNone(U.anunt_plan(c, PLAN_OBSERVAT, PLAN_CYCLE, 15, True))                 # o stare pe care `Interventii` n-o poate avea
-            for plan_cycle in ([0, 1], [0, 1, 2, 3], [], None, "012", [0, 1, "2"], [0, 1, -2], [0, 1, 2.0]):
+            for plan_cycle in ([0, 1], [0, 1, 2, 3], [], None, "012", [0, 1, "2"], [0, 1, -2], [0, 1, 2.0], [0, 1, 1], [0, 1, c.n], [5, 6, 7]):
                 self.assertIsNone(U.anunt_plan(c, PLAN_OBSERVAT, plan_cycle), (fabrica.__name__, plan_cycle))
+            # (15, cu „Schimbă acum” pus) e o stare la care `Interventii` nu ajunge, dar redarea ei e cea a lui `pas_plan`: amânarea nu mai contează
+            a, b = U.anunt_plan(c, PLAN_OBSERVAT, PLAN_CYCLE, 15, True), U.anunt_plan(c, PLAN_OBSERVAT, PLAN_CYCLE, 0, True)
+            self.assertEqual(a, {**b, "amanat_s": 15})
+            self.assertEqual((a["devreme"], a["amanare"], a["schimbare"]), (True, "schimbare_ceruta", "schimbare_ceruta"))
             for amanat_s in (0, 15, 30, 45):                                                        # amânările bune sunt scrise întocmai
                 a = U.anunt_plan(c, PLAN_OBSERVAT, PLAN_CYCLE, amanat_s)
                 self.assertEqual((a["amanat_s"], type(a["amanat_s"]), a["pana_la_verde_s"]), (amanat_s, int, 77 + amanat_s))
             self.assertEqual((c.switches, c.green_time, c.stage, c.t.trafficlight.trimise), (0, 0, "green", trimise))   # controlerul, neatins
+
+    def test_fazele_care_nu_sunt_ale_controlerului_nu_dau_anunt_nici_in_plina_schimbare(self):
+        # cu o schimbare deja pornită, redarea ar găsi verdele țintei înainte să ceară vreo fază a planului: fazele se judecă la intrare
+        c = semafor_corectat()
+        fara_agent(c)
+        pana_la(c, PLAN_OBSERVAT, lambda k: not pasi.pe_verde(k))
+        self.assertEqual(U.anunt_plan(c, PLAN_OBSERVAT, PLAN_CYCLE)["verde_urmator"], 1)
+        for plan_cycle in ([5, 6, 7], [0, 1, c.n], [0, 0, 1]):
+            self.assertIsNone(U.anunt_plan(c, PLAN_OBSERVAT, plan_cycle), plan_cycle)
+        self.assertEqual(c.n, 5)
 
     def test_starea_ramasa_din_modul_agentului(self):
         """`via_scurta`, rămas pus de agentul pe două etape, nu ajunge în redare: sub un plan fix, live_twin îl scoate înaintea deciziei,
