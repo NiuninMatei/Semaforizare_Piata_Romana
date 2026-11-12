@@ -5,20 +5,32 @@ Adevărul e controlerul: fiecare valoare afirmată aici e citită din urma lui (
 
 Rulare, din rădăcina depozitului:  set PYTHONPATH=src && python -m unittest tests.test_urmeaza
 """
+import bisect
 import copy
+import functools
+import json
 import random
 import unittest
+from collections import Counter
 
 from romana.bridge import live_twin as L
 from romana.common import load_json
+from romana.control import pasi
 from romana.control import urmeaza as U
 from romana.control.controllers import fixed_phase_indices
 from romana.control.faze import SemaforCuPietoni, info_v2
 from romana.control.signals import SignalController
-from tests.test_pasi import plimbare
+from tests.test_pasi import ajuns, plimbare, ruleaza
 
 PLAN_CYCLE = [0, 1, 2]              # ca `fixed_phase_indices()`: N–S, E–V, a treia etapă
 PLAN_REFERINTA = (36, 28, 12)       # duratele planului de referință din config/network.json (`durata_fixa`)
+PLAN_OBSERVAT = L.PLAN_OBSERVAT     # 72/48/3
+# Găsit în urma controlerului real (TestDurate): pe geamănul corectat, planul de referință 36/28/12 dă 41 s de verde pe axa
+# Magheru–Catargiu (planul cere schimbarea la 30 s, controlerul o primește la 35 s, după verdele pietonilor, apoi vin 6 s de
+# degajare), 28 s pe Dacia și 16 s pe etapa pietonilor (10 s de verde minim și 6 s de degajare), cu ciclul de 100 s.
+REFERINTA_PE_GEAMANUL_CORECTAT = {"verde_s": (41, 28, 16), "ciclu_s": 100}
+CHEI_ANUNT = {"verde_urmator", "pana_la_pornire_s", "pana_la_verde_s", "amanat_s", "devreme", "amanare", "schimbare",
+              "daca_amana_s", "daca_schimba_s"}
 
 
 class SemaforMartor:
@@ -159,6 +171,610 @@ class TestMartor(unittest.TestCase):
 
     def test_semaforul_vechi(self):
         self.verifica(semafor_vechi, 22, ("verde_0", "verde_1", "verde_2", "verde_3", "verde_4", "yellow", "red"))
+
+
+# ---------------------------------------------------------------- ajutoare pentru restul testelor
+def eticheta(c):
+    """Etapa de acum: faza ori „scurta”."""
+    return "scurta" if getattr(c, "scurta", False) else c.current
+
+
+def pe(c, faza: int, verde_s: int | None = None) -> bool:
+    """Verde curat pe faza `faza` (nu etapa scurtă), eventual cu exact `verde_s` secunde de verde."""
+    return pasi.pe_verde(c) and c.current == faza and not getattr(c, "scurta", False) and verde_s in (None, c.green_time)
+
+
+def secunda(ctrl, durate, iv=None) -> None:
+    """O secundă sub plan, ca în live_twin: decizia, ștergerea intervențiilor odată pornită schimbarea, pasul de 1 s."""
+    if iv is None:
+        U.pas_plan(ctrl, durate, PLAN_CYCLE)
+    else:
+        U.pas_plan(ctrl, durate, PLAN_CYCLE, iv.amanat_s, iv.devreme)
+        iv.dupa_decizie(ctrl)
+    ctrl.tick()
+
+
+def pana_la(ctrl, durate, conditie, iv=None, limita: int = 1000) -> int:
+    """Conduce planul până când `conditie(ctrl)` e adevărată; întoarce secundele trecute."""
+    for s in range(limita):
+        if conditie(ctrl):
+            return s
+        secunda(ctrl, durate, iv)
+    raise AssertionError("starea cerută n-a apărut")
+
+
+def verzi(ctrl, durate, secunde: int, iv=None) -> list:
+    """Etapele încheiate în `secunde`: (faza ori „scurta”, secundele de verde ale vehiculelor, până la galben)."""
+    out = []
+    for _ in range(secunde):
+        inainte = ctrl.stage
+        if iv is None:
+            U.pas_plan(ctrl, durate, PLAN_CYCLE)
+        else:
+            U.pas_plan(ctrl, durate, PLAN_CYCLE, iv.amanat_s, iv.devreme)
+            iv.dupa_decizie(ctrl)
+        if inainte == "green" and ctrl.stage == "yellow":
+            out.append((eticheta(ctrl), ctrl.green_time))
+        inainte = ctrl.stage
+        ctrl.tick()
+        if inainte == "green" and ctrl.stage == "yellow":
+            out.append((eticheta(ctrl), ctrl.green_time))
+    return out
+
+
+def ciclu(fabrica, durate, secunde: int = 1500) -> int:
+    """Secundele dintre două sosiri ale verdelui pe faza 0, aceleași la fiecare tur."""
+    c, sosiri = fabrica(), []
+    fara_agent(c)
+    for t in range(secunde):
+        secunda(c, durate)
+        if pe(c, 0, 0):
+            sosiri.append(t + 1)
+    tururi = {b - a for a, b in zip(sosiri, sosiri[1:])}
+    assert len(tururi) == 1 and len(sosiri) > 3, (durate, sosiri)
+    return tururi.pop()
+
+
+@functools.lru_cache(maxsize=None)
+def mers(fabrica, durate: tuple, secunde: int, samanta: int, p: float = 0.012) -> dict:
+    """Planul `durate` pe controlerul adevărat, cu apăsări la întâmplare pe „Ține verdele” și pe „Schimbă acum”.
+
+    Pentru fiecare secundă t (starea de după pasul t, cea pe care ar scrie-o geamănul): anunțul și dacă semaforul e pe
+    verde curat. Omul apasă între starea scrisă și decizia următoare. `sosiri` sunt secundele la care a venit un verde nou
+    care nu e etapa scurtă, cu faza lui; `aplicate`, intervențiile primite (secunda și felul)."""
+    rnd = random.Random(samanta)
+    ctrl, iv = fabrica(), U.Interventii()
+    fara_agent(ctrl)
+    del ctrl.t.trafficlight.trimise[:]
+    anunturi, curat, sosiri, faze, aplicate, coduri = [], [], [], [], [], []
+    for t in range(secunde):
+        a = U.anunt_plan(ctrl, durate, PLAN_CYCLE, iv.amanat_s, iv.devreme)
+        anunturi.append(a)
+        curat.append(pasi.pe_verde(ctrl))
+        x = rnd.random()
+        if x < p:
+            fel = "tine" if x < p / 2 else "schimba"
+            cod = iv.tine(ctrl, durate, PLAN_CYCLE) if fel == "tine" else iv.schimba(ctrl, durate, PLAN_CYCLE)
+            coduri.append((t, fel, cod))
+            if cod == U.OK:
+                aplicate.append((t, fel))
+        comutari = ctrl.switches
+        U.pas_plan(ctrl, durate, PLAN_CYCLE, iv.amanat_s, iv.devreme)
+        iv.dupa_decizie(ctrl)
+        ctrl.tick()
+        if ctrl.switches > comutari and not getattr(ctrl, "scurta", False):
+            sosiri.append(t + 1)
+            faze.append(ctrl.current)
+    return {"anunturi": anunturi, "curat": curat, "sosiri": sosiri, "faze": faze, "aplicate": aplicate, "coduri": coduri}
+
+
+class TestDurate(unittest.TestCase):
+    """Duratele planurilor, citite din urma controlerului (verdele vehiculelor, până la galben, și ciclul)."""
+
+    def tur(self, fabrica, durate) -> list:
+        c = fabrica()
+        fara_agent(c)
+        v = verzi(c, durate, 1500)
+        self.assertEqual(v[:3], v[3:6])                    # fiecare tur e la fel
+        self.assertEqual(v[:3], v[6:9])
+        return v[:3]
+
+    def test_planul_observat(self):
+        self.assertEqual(self.tur(semafor_corectat, PLAN_OBSERVAT), [(0, 72), (1, 48), ("scurta", 3)])
+        self.assertEqual(ciclu(semafor_corectat, PLAN_OBSERVAT), 138)          # 72 + 48 + 3 și trei tranziții de 5 s
+
+    def test_candidatii_60_40_si_45_30(self):
+        self.assertEqual(self.tur(semafor_corectat, L.PLAN_60_40), [(0, 60), (1, 40), ("scurta", 3)])
+        self.assertEqual(ciclu(semafor_corectat, L.PLAN_60_40), 118)
+        self.assertEqual(self.tur(semafor_corectat, L.PLAN_45_30), [(0, 45), (1, 30), ("scurta", 3)])
+        self.assertEqual(ciclu(semafor_corectat, L.PLAN_45_30), 93)
+
+    def test_planul_de_referinta_pe_geamanul_corectat(self):
+        gasit = self.tur(semafor_corectat, PLAN_REFERINTA)
+        self.assertEqual(gasit, [(0, 41), (1, 28), (2, 16)])                   # nu 36, 28 și 12: verdele minim și degajarea lungesc două etape
+        self.assertEqual(tuple(v for _, v in gasit), REFERINTA_PE_GEAMANUL_CORECTAT["verde_s"])
+        self.assertEqual(ciclu(semafor_corectat, PLAN_REFERINTA), REFERINTA_PE_GEAMANUL_CORECTAT["ciclu_s"])
+        self.assertEqual(REFERINTA_PE_GEAMANUL_CORECTAT, {"verde_s": (41, 28, 16), "ciclu_s": 100})
+
+    def test_pe_controlerul_vechi(self):
+        # fără programul pietonilor, planul de referință are chiar duratele din configurație, cu ciclul de 91 s
+        self.assertEqual(self.tur(semafor_vechi, PLAN_REFERINTA), [(0, 36), (1, 28), (2, 12)])
+        self.assertEqual(ciclu(semafor_vechi, PLAN_REFERINTA), 91)
+        # iar a treia etapă a planului observat ține cât verdele minim, fiindcă acolo nu există etapa scurtă
+        self.assertEqual(self.tur(semafor_vechi, PLAN_OBSERVAT), [(0, 72), (1, 48), (2, 10)])
+        self.assertEqual(ciclu(semafor_vechi, PLAN_OBSERVAT), 145)
+
+
+class TestSecundaAnuntata(unittest.TestCase):
+    """Secunda anunțată e secunda reală: anunțul fiecărei secunde, față de ce a făcut apoi controlerul adevărat."""
+
+    def verifica(self, fabrica, durate, secunde: int, samanta: int, minim: int) -> None:
+        m = mers(fabrica, durate, secunde, samanta)
+        sosiri, faze, curat = m["sosiri"], m["faze"], m["curat"]
+        cand = [t for t, _ in m["aplicate"]]
+        # prima secundă de după t la care semaforul nu mai e pe verde curat
+        urmatoarea_pornire, u = [None] * secunde, None
+        for t in range(secunde - 1, -1, -1):
+            urmatoarea_pornire[t] = u
+            if not curat[t]:
+                u = t
+        verificate, gresite, faze_anuntate = 0, [], set()
+        for t, a in enumerate(m["anunturi"]):
+            self.assertIsNotNone(a, t)
+            j = bisect.bisect_right(sosiri, t)
+            if j == len(sosiri):
+                continue                                              # verdele vine după sfârșitul plimbării
+            i = bisect.bisect_left(cand, t)
+            if i < len(cand) and cand[i] < t + a["pana_la_verde_s"]:
+                continue                                              # o intervenție a venit înaintea verdelui anunțat
+            verificate += 1
+            faze_anuntate.add(a["verde_urmator"])
+            real = (faze[j], sosiri[j] - t, (urmatoarea_pornire[t] - t) if curat[t] else 0)
+            if (a["verde_urmator"], a["pana_la_verde_s"], a["pana_la_pornire_s"]) != real:
+                gresite.append((t, a, real))
+        self.assertEqual(gresite[:5], [])                             # diferența admisă: 0
+        self.assertGreaterEqual(verificate, minim)
+        self.assertEqual(faze_anuntate, {0, 1} if durate[2] < 10 and fabrica is semafor_corectat else {0, 1, 2})
+        self.assertGreater(len(m["aplicate"]), 20)                    # cu intervenții de ambele feluri pe drum
+        self.assertEqual({f for _, f in m["aplicate"]}, {"tine", "schimba"})
+
+    def test_planul_observat(self):
+        self.verifica(semafor_corectat, PLAN_OBSERVAT, 9000, 31, 4000)
+
+    def test_planul_60_40(self):
+        self.verifica(semafor_corectat, L.PLAN_60_40, 9000, 32, 4000)
+
+    def test_planul_45_30(self):
+        self.verifica(semafor_corectat, L.PLAN_45_30, 9000, 33, 4000)
+
+    def test_planul_de_referinta(self):
+        self.verifica(semafor_corectat, PLAN_REFERINTA, 5000, 34, 2000)
+
+    def test_controlerul_vechi(self):
+        self.verifica(semafor_vechi, PLAN_OBSERVAT, 5000, 35, 2000)
+
+    def test_ce_promite_o_interventie_se_intampla(self):
+        """`daca_amana_s` și `daca_schimba_s` din anunțul secundei în care omul apasă sunt secundele adevărate până la verde."""
+        for fabrica, durate, secunde, samanta in ((semafor_corectat, PLAN_OBSERVAT, 9000, 31), (semafor_corectat, L.PLAN_60_40, 9000, 32),
+                                                  (semafor_corectat, L.PLAN_45_30, 9000, 33), (semafor_corectat, PLAN_REFERINTA, 5000, 34),
+                                                  (semafor_vechi, PLAN_OBSERVAT, 5000, 35)):
+            m = mers(fabrica, durate, secunde, samanta)
+            sosiri, cand = m["sosiri"], [t for t, _ in m["aplicate"]]
+            verificate = Counter()
+            for n, (t, fel) in enumerate(m["aplicate"]):
+                promis = m["anunturi"][t]["daca_amana_s" if fel == "tine" else "daca_schimba_s"]
+                self.assertIsNotNone(promis, (t, fel))
+                j = bisect.bisect_right(sosiri, t)
+                if j == len(sosiri) or (n + 1 < len(cand) and cand[n + 1] < t + promis):
+                    continue
+                self.assertEqual(sosiri[j] - t, promis, (durate, t, fel, m["anunturi"][t]))
+                verificate[fel] += 1
+            self.assertGreater(verificate["tine"], 5, durate)
+            self.assertGreater(verificate["schimba"], 5, durate)
+            # codul primit la apăsare e cel din anunțul aceleiași secunde
+            for t, fel, cod in m["coduri"]:
+                self.assertEqual(cod, m["anunturi"][t]["amanare" if fel == "tine" else "schimbare"], (t, fel))
+
+    def test_numaratoarea(self):
+        """Între două intervenții, `pana_la_verde_s` scade cu exact 1 pe secundă, iar `verde_urmator` rămâne până vine verdele."""
+        for fabrica, durate, secunde, samanta in ((semafor_corectat, PLAN_OBSERVAT, 9000, 31), (semafor_corectat, PLAN_REFERINTA, 5000, 34),
+                                                  (semafor_vechi, PLAN_OBSERVAT, 5000, 35)):
+            m = mers(fabrica, durate, secunde, samanta)
+            an, sosiri, cand = m["anunturi"], set(m["sosiri"]), {t for t, _ in m["aplicate"]}
+            verificate = 0
+            for t in range(secunde - 1):
+                if t in cand:
+                    continue                                          # intervenția din secunda t mută anunțul următor
+                verificate += 1
+                if t + 1 in sosiri:
+                    self.assertEqual(an[t]["pana_la_verde_s"], 1, t)  # verdele anunțat a venit: anunțul următor e despre alt verde
+                else:
+                    self.assertEqual((an[t + 1]["pana_la_verde_s"], an[t + 1]["verde_urmator"]),
+                                     (an[t]["pana_la_verde_s"] - 1, an[t]["verde_urmator"]), t)
+            self.assertGreater(verificate, secunde - 200)
+
+
+class TestInterventii(unittest.TestCase):
+    """Cele două intervenții pe planul observat, 72/48/3, pe semaforul corectat."""
+
+    D = PLAN_OBSERVAT
+
+    def la(self, faza: int, verde_s: int):
+        """Semaforul adevărat, sub plan, pe verdele curat al fazei `faza`, cu `verde_s` secunde de verde."""
+        c = semafor_corectat()
+        fara_agent(c)
+        pana_la(c, self.D, lambda k: pe(k, faza, verde_s))
+        return c, U.Interventii()
+
+    def anunt(self, c, iv=None) -> dict:
+        iv = iv or U.Interventii()
+        a = U.anunt_plan(c, self.D, PLAN_CYCLE, iv.amanat_s, iv.devreme)
+        self.assertIsNotNone(a)
+        return a
+
+    def test_schimba_acum_dupa_verdele_minim(self):
+        for verde_s in (35, 40, 60):                                 # 35 s e verdele minim pe axa Magheru–Catargiu
+            c, iv = self.la(0, verde_s)
+            a = self.anunt(c)
+            self.assertEqual((a["verde_urmator"], a["schimbare"], a["daca_schimba_s"]), (1, "ok", 11))     # 6 s de degajare, 3 de galben, 2 de roșu
+            self.assertEqual(a["pana_la_verde_s"], 66 - verde_s + 11)                                      # după plan
+            self.assertEqual(iv.schimba(c, self.D, PLAN_CYCLE), "ok")
+            self.assertEqual(self.anunt(c, iv)["pana_la_verde_s"], 11)
+            self.assertEqual(pana_la(c, self.D, lambda k: pe(k, 1), iv), 11)                               # verdele Daciei, numărat pe controler
+        for verde_s in (10, 20, 36):                                 # 10 s e verdele minim pe Dacia
+            c, iv = self.la(1, verde_s)
+            a = self.anunt(c)
+            self.assertEqual((a["verde_urmator"], a["schimbare"], a["daca_schimba_s"]), (0, "ok", 19))     # 11 s, etapa scurtă de 3 s, 3 + 2 s
+            self.assertEqual(iv.schimba(c, self.D, PLAN_CYCLE), "ok")
+            prin_scurta, s = False, 0
+            while not pe(c, 0):
+                secunda(c, self.D, iv)
+                prin_scurta |= c.scurta
+                s += 1
+            self.assertEqual((s, prin_scurta), (19, True))
+
+    def test_schimba_acum_apasat_devreme_porneste_la_verdele_minim(self):
+        for faza, verde_s, minim in ((0, 0, 35), (0, 5, 35), (0, 29, 35), (1, 0, 10), (1, 2, 10)):
+            c, iv = self.la(faza, verde_s)
+            self.assertEqual(pasi.verde_min_s(c, faza), minim)
+            a = self.anunt(c)
+            self.assertEqual(iv.schimba(c, self.D, PLAN_CYCLE), "ok")
+            self.assertTrue(iv.devreme)
+            pasi_pana_la_verde = 0
+            while pasi.pe_verde(c):
+                vazut = c.green_time                                  # verdele pe care îl vede decizia
+                U.pas_plan(c, self.D, PLAN_CYCLE, iv.amanat_s, iv.devreme)
+                iv.dupa_decizie(c)
+                if pasi.pe_verde(c):
+                    c.tick()
+                    pasi_pana_la_verde += 1
+            self.assertEqual(vazut, minim)                           # schimbarea a pornit exact la verdele minim
+            self.assertFalse(iv.devreme)                             # și intervenția s-a șters
+            urm = 1 if faza == 0 else 0
+            pasi_pana_la_verde += pana_la(c, self.D, lambda k: pe(k, urm), iv)
+            self.assertEqual(pasi_pana_la_verde, a["daca_schimba_s"])
+            self.assertEqual(a["daca_schimba_s"], minim - verde_s + (11 if faza == 0 else 19))
+
+    def test_tine_verdele_muta_anuntul_cu_15_s(self):
+        for faza, verde_s, plan_s in ((0, 0, 72), (0, 20, 72), (0, 65, 72), (1, 5, 48), (1, 41, 48)):
+            c, iv = self.la(faza, verde_s)
+            a0 = self.anunt(c)
+            self.assertEqual((a0["amanare"], a0["daca_amana_s"]), ("ok", a0["pana_la_verde_s"] + 15))
+            self.assertEqual(iv.tine(c, self.D, PLAN_CYCLE), "ok")
+            self.assertEqual((iv.amanat_s, iv.devreme), (15, False))
+            a1 = self.anunt(c, iv)
+            self.assertEqual((a1["pana_la_verde_s"], a1["verde_urmator"], a1["amanat_s"]), (a0["pana_la_verde_s"] + 15, a0["verde_urmator"], 15))
+            self.assertEqual(a1["pana_la_pornire_s"], a0["pana_la_pornire_s"] + 15)
+            c2 = copie(c)                                             # același semafor, fără intervenție
+            fara_interventie = pana_la(c2, self.D, lambda k: pe(k, a0["verde_urmator"]))
+            v = verzi(copie(c), self.D, 150, copy.copy(iv))
+            cu_interventie = pana_la(c, self.D, lambda k: pe(k, a0["verde_urmator"]), iv)
+            self.assertEqual((fara_interventie, cu_interventie), (a0["pana_la_verde_s"], a0["pana_la_verde_s"] + 15))   # verdele adevărat vine cu 15 s mai târziu
+            self.assertEqual(v[0], (faza, plan_s + 15))               # 87 s de verde pe faza 0, 63 s pe faza 1
+
+    def test_plafonul_o_amanare_pe_faza_0_si_doua_pe_faza_1(self):
+        c, iv = self.la(0, 10)
+        self.assertEqual([iv.tine(c, self.D, PLAN_CYCLE) for _ in range(3)], ["ok", "verde_maxim", "verde_maxim"])
+        self.assertEqual(iv.amanat_s, 15)
+        a = self.anunt(c, iv)
+        self.assertEqual((a["amanare"], a["daca_amana_s"]), ("verde_maxim", None))
+        self.assertEqual(verzi(c, self.D, 300, iv)[:4], [(0, 87), (1, 48), ("scurta", 3), (0, 72)])        # 87 ≤ 90; apoi iar duratele planului
+        c, iv = self.la(1, 10)
+        self.assertEqual([iv.tine(c, self.D, PLAN_CYCLE) for _ in range(4)], ["ok", "ok", "verde_maxim", "verde_maxim"])
+        self.assertEqual(iv.amanat_s, 30)
+        self.assertEqual(self.anunt(c, iv)["amanare"], "verde_maxim")
+        self.assertEqual(verzi(c, self.D, 300, iv)[:4], [(1, 78), ("scurta", 3), (0, 72), (1, 48)])        # 78 ≤ 90
+        self.assertEqual(c.max_green, 90)
+
+    def test_respinse_dupa_ce_schimbarea_a_pornit_si_in_etapa_scurta(self):
+        c, iv = self.la(0, 60)
+        vazute = Counter()
+        for _ in range(140):                                         # un tur întreg
+            secunda(c, self.D)
+            a = self.anunt(c)
+            if pasi.pe_verde(c) and not c.scurta:
+                self.assertNotIn(a["amanare"], ("schimbare_pornita", "etapa_scurta"))
+                continue
+            asteptat = "etapa_scurta" if pasi.pe_verde(c) else "schimbare_pornita"
+            vazute[(asteptat, pasi.pas(c))] += 1
+            self.assertEqual((a["amanare"], a["schimbare"], a["daca_amana_s"], a["daca_schimba_s"]), (asteptat, asteptat, None, None))
+            self.assertEqual((iv.tine(c, self.D, PLAN_CYCLE), iv.schimba(c, self.D, PLAN_CYCLE)), (asteptat, asteptat))
+            self.assertEqual((iv.amanat_s, iv.devreme), (0, False))   # o intervenție respinsă nu lasă nimic în urmă
+            if asteptat == "schimbare_pornita":
+                self.assertEqual(a["pana_la_pornire_s"], 0)
+        # stările scrise într-un tur de 138 s: două degajări (câte 5 stări din cele 6 s, prima secundă trece până la scriere), galbenul
+        # (3 + 3 stări după degajare și 2 după etapa scurtă, unde pornește chiar la decizie), roșul (3 × 2) și etapa scurtă (verde 0–3)
+        self.assertEqual(vazute, {("schimbare_pornita", "degajare"): 10, ("schimbare_pornita", "galben"): 8, ("schimbare_pornita", "rosu"): 6,
+                                  ("etapa_scurta", "verde"): 4})
+
+    def test_schimba_acum_e_respinsa_cand_planul_porneste_oricum(self):
+        for faza, prag in ((0, 66), (1, 42)):                         # planul cere schimbarea la 72 − 6 și la 48 − 6 secunde de verde
+            for verde_s in range(prag - 9, prag + 1):
+                c, iv = self.la(faza, verde_s)
+                a = self.anunt(c)
+                self.assertEqual(a["pana_la_pornire_s"], prag - verde_s + 1)
+                oricum = a["pana_la_pornire_s"] <= U.PRAG_ORICUM_S
+                self.assertEqual(oricum, verde_s >= prag - 4)
+                self.assertEqual((a["schimbare"], a["daca_schimba_s"] is None), ("oricum" if oricum else "ok", oricum))
+                self.assertEqual(iv.schimba(c, self.D, PLAN_CYCLE), a["schimbare"])
+                self.assertEqual(iv.devreme, not oricum)
+                self.assertEqual(a["amanare"], "ok")                  # „Ține verdele” rămâne până în ultima secundă
+        self.assertEqual(U.PRAG_ORICUM_S, 5)
+
+    def test_dupa_schimbare_etapa_urmatoare_are_durata_planului(self):
+        c, iv = self.la(0, 40)
+        self.assertEqual(iv.schimba(c, self.D, PLAN_CYCLE), "ok")
+        self.assertEqual(verzi(c, self.D, 300, iv)[:4], [(0, 46), (1, 48), ("scurta", 3), (0, 72)])        # 40 s + 6 s de degajare
+        self.assertEqual((iv.amanat_s, iv.devreme), (0, False))
+        c, iv = self.la(1, 20)
+        self.assertEqual(iv.schimba(c, self.D, PLAN_CYCLE), "ok")
+        self.assertEqual(verzi(c, self.D, 300, iv)[:4], [(1, 26), ("scurta", 3), (0, 72), (1, 48)])
+        self.assertEqual((iv.amanat_s, iv.devreme), (0, False))
+
+    def test_ultima_interventie_tine_locul_celei_de_dinainte(self):
+        c, iv = self.la(0, 10)
+        self.assertEqual(iv.schimba(c, self.D, PLAN_CYCLE), "ok")
+        self.assertEqual(self.anunt(c, iv)["pana_la_verde_s"], 35 - 10 + 11)
+        self.assertEqual(iv.tine(c, self.D, PLAN_CYCLE), "ok")       # „Ține verdele” după „Schimbă acum”: planul, cu 15 s în plus
+        self.assertEqual((iv.amanat_s, iv.devreme), (15, False))
+        a = self.anunt(c, iv)
+        self.assertEqual(a["pana_la_verde_s"], 81 - 10 + 11)
+        self.assertEqual(a["daca_schimba_s"], 35 - 10 + 11)
+        self.assertEqual(iv.schimba(c, self.D, PLAN_CYCLE), "ok")    # și invers: amânarea cade
+        self.assertEqual((iv.amanat_s, iv.devreme), (0, True))
+        self.assertEqual(verzi(c, self.D, 100, iv)[0], (0, 41))      # 35 s de verde minim și 6 s de degajare
+
+
+class TestOperator(unittest.TestCase):
+    """Un operator care apasă la întâmplare pe „Ține verdele” și pe „Schimbă acum” nu poate scoate semaforul din regulile lui."""
+
+    D = PLAN_OBSERVAT
+    ORDINE = {0: 1, 1: "scurta", "scurta": 0}             # ordinea etapelor planului
+    DEGAJARE_S, GALBEN_S, ROSU_S = 6, 3, 2
+
+    def plimba(self, samanta: int, secunde: int = 20000, p: float = 0.04) -> dict:
+        rnd = random.Random(samanta)
+        c, iv = semafor_corectat(), U.Interventii()
+        fara_agent(c)
+        sem = c.t.trafficlight
+        del sem.trimise[:]
+        vehicule = min(c.treceri)                          # legăturile de vehicule stau înaintea trecerilor
+        incalcari, etape, apasari = [], [], Counter()
+        r = {"afisata": c.afisata, "etapa": eticheta(c), "sosit": 0, "inchis": None, "pornit": None, "galben": None, "rosu": None}
+
+        def vede(ceas: int, inainte: str) -> None:
+            """Ce a trimis controlerul în ultima decizie ori în ultimul pas, judecat doar din stările trimise și din etapa lui."""
+            trimise = list(sem.trimise)
+            del sem.trimise[:]
+            if len(trimise) > 1 or (not trimise and c.stage != inainte):
+                incalcari.append((ceas, "stări trimise", len(trimise), inainte, c.stage))
+            for stare in trimise:
+                inchide = any(r["afisata"][i] in "Gg" and stare[i] not in "Gg" for i in c.treceri)
+                if (inainte, c.stage) == ("green", "green"):           # se deschide fereastra pietonilor ori începe degajarea lor
+                    if stare[:vehicule] != r["afisata"][:vehicule]:
+                        incalcari.append((ceas, "vehiculele s-au schimbat fără galben"))
+                    if inchide:
+                        if r["inchis"] is not None:
+                            incalcari.append((ceas, "a doua închidere în același verde"))
+                        r["inchis"] = ceas
+                        r["pornit"] = ceas
+                elif (inainte, c.stage) == ("green", "yellow"):
+                    if inchide:
+                        incalcari.append((ceas, "trecere verde închisă odată cu galbenul, fără degajare"))
+                    if r["inchis"] is not None and ceas - r["inchis"] != self.DEGAJARE_S:
+                        incalcari.append((ceas, "degajare", ceas - r["inchis"]))
+                    if r["pornit"] is None:
+                        r["pornit"] = ceas
+                    r["galben"] = ceas
+                    faza, scurta = c.current, c.scurta                 # etapa care se încheie
+                    etape.append((r["etapa"], ceas - r["sosit"], r["pornit"] - r["sosit"]))
+                    if r["pornit"] - r["sosit"] < pasi.verde_min_s(c, faza, scurta):
+                        incalcari.append((ceas, "sub verdele minim", r["etapa"], r["pornit"] - r["sosit"]))
+                    if ceas - r["sosit"] > c.max_green:
+                        incalcari.append((ceas, "peste verdele maxim", r["etapa"], ceas - r["sosit"]))
+                elif (inainte, c.stage) == ("yellow", "red"):
+                    if inchide or ceas - r["galben"] != self.GALBEN_S:
+                        incalcari.append((ceas, "galben", ceas - r["galben"], inchide))
+                    r["rosu"] = ceas
+                elif (inainte, c.stage) == ("red", "green"):
+                    if inchide or ceas - r["rosu"] != self.ROSU_S:
+                        incalcari.append((ceas, "roșu", ceas - r["rosu"], inchide))
+                    if eticheta(c) != self.ORDINE[r["etapa"]]:
+                        incalcari.append((ceas, "ordinea etapelor", r["etapa"], eticheta(c)))
+                    r.update(etapa=eticheta(c), sosit=ceas, inchis=None, pornit=None)
+                else:
+                    incalcari.append((ceas, "trecere neașteptată", inainte, c.stage))
+                r["afisata"] = stare
+
+        for t in range(secunde):
+            x = rnd.random()
+            if x < p:
+                fel = "tine" if x < p / 2 else "schimba"
+                apasari[(fel, iv.tine(c, self.D, PLAN_CYCLE) if fel == "tine" else iv.schimba(c, self.D, PLAN_CYCLE))] += 1
+            inainte = c.stage
+            U.pas_plan(c, self.D, PLAN_CYCLE, iv.amanat_s, iv.devreme)
+            iv.dupa_decizie(c)
+            vede(t, inainte)
+            inainte = c.stage
+            c.tick()
+            vede(t + 1, inainte)
+        return {"incalcari": incalcari, "etape": etape, "apasari": apasari}
+
+    def test_zero_incalcari_pe_cinci_seminte(self):
+        coduri, verzi_pe_etapa = Counter(), {0: set(), 1: set(), "scurta": set()}
+        for samanta in (41, 42, 43, 44, 45):
+            r = self.plimba(samanta)
+            self.assertEqual(r["incalcari"][:5], [], samanta)
+            self.assertGreater(len(r["etape"]), 400)
+            self.assertGreater(r["apasari"][("tine", "ok")], 50, samanta)
+            self.assertGreater(r["apasari"][("schimba", "ok")], 50, samanta)
+            coduri.update(r["apasari"])
+            for etapa, verde, _ in r["etape"]:
+                verzi_pe_etapa[etapa].add(verde)
+        # toate felurile de răspuns au apărut
+        self.assertEqual(set(coduri), {("tine", "ok"), ("tine", "verde_maxim"), ("tine", "schimbare_pornita"), ("tine", "etapa_scurta"),
+                                       ("schimba", "ok"), ("schimba", "oricum"), ("schimba", "schimbare_pornita"), ("schimba", "etapa_scurta")})
+        # marginile găsite: cel mai scurt verde e verdele minim cu degajarea (35 + 6 și 10 + 6), cel mai lung, planul cu amânările primite
+        self.assertEqual((min(verzi_pe_etapa[0]), max(verzi_pe_etapa[0])), (41, 87))
+        self.assertEqual((min(verzi_pe_etapa[1]), max(verzi_pe_etapa[1])), (16, 78))
+        self.assertEqual(verzi_pe_etapa["scurta"], {3})
+
+    def test_martorul_prinde_o_incalcare(self):
+        """Proba probei: dacă plafonul ar lipsi, verdele ar trece de 90 s, iar numărătoarea de mai sus l-ar vedea."""
+        original = U.poate_amana
+        U.poate_amana = lambda ctrl, durate, plan_cycle, amanat_s=0: U._in_plan(ctrl, plan_cycle)
+        self.addCleanup(setattr, U, "poate_amana", original)
+        r = self.plimba(41, secunde=6000)
+        self.assertTrue(any(i[1] == "peste verdele maxim" for i in r["incalcari"]))
+
+
+class TestCuratenie(unittest.TestCase):
+    """Anunțul doar citește: nu trimite nimic la SUMO, nu schimbă controlerul și nu aruncă."""
+
+    def test_controlerul_adevarat_ramane_neatins(self):
+        verificate = 0
+        for fabrica, samanta in ((semafor_corectat, 51), (semafor_vechi, 52)):
+            for c in [copie(fabrica()), *stari_la_intamplare(fabrica, 60, samanta)]:
+                traci = c.t
+                for durate in (PLAN_OBSERVAT, PLAN_REFERINTA):
+                    for amanat_s, devreme in ((0, False), (15, False), (30, False), (0, True)):
+                        inainte = copy.deepcopy({k: v for k, v in vars(c).items() if k != "t"})
+                        a = U.anunt_plan(c, durate, PLAN_CYCLE, amanat_s, devreme)
+                        self.assertEqual({k: v for k, v in vars(c).items() if k != "t"}, inainte)
+                        self.assertIs(c.t, traci)
+                        self.assertEqual(traci.trafficlight.trimise, [])
+                        self.assertIsNotNone(a, (fel(c), durate, amanat_s, devreme))
+                        self.assertEqual(set(a), CHEI_ANUNT)
+                        self.assertEqual(json.loads(json.dumps(a)), a)
+                        self.assertEqual((a["amanat_s"], a["devreme"]), (amanat_s, devreme))
+                        for cheie in ("verde_urmator", "pana_la_pornire_s", "pana_la_verde_s"):
+                            self.assertIs(type(a[cheie]), int)
+                        verificate += 1
+        self.assertEqual(verificate, 2 * 61 * 2 * 4)
+
+    def test_copia_muta_nu_ajunge_la_traci(self):
+        c = semafor_corectat()
+        del c.t.trafficlight.trimise[:]
+        m = U.copie_muta(c)
+        self.assertIsNot(m.t, c.t)
+        for _ in range(300):
+            U.pas_plan(m, PLAN_OBSERVAT, PLAN_CYCLE)
+            m.tick()
+        self.assertGreater(m.switches, 3)
+        self.assertEqual((c.switches, c.green_time, c.t.trafficlight.trimise), (0, 0, []))
+
+    def test_date_gresite_si_verde_care_nu_vine_dau_none(self):
+        c = semafor_corectat()
+        for durate in ((72, 48), (), None, "abc", ("x", 48, 3), 72):
+            self.assertIsNone(U.anunt_plan(c, durate, PLAN_CYCLE), durate)
+        # o durată greșită la altă etapă nu contează cât redarea nu ajunge la ea: verdele următor vine din etapa de acum
+        self.assertEqual(U.anunt_plan(c, (72, "x", 3), PLAN_CYCLE)["pana_la_verde_s"], 77)
+        self.assertIsNone(U.anunt_plan(object(), PLAN_OBSERVAT, PLAN_CYCLE))             # fără câmpurile controlerului
+        self.assertIsNone(U.anunt_plan(None, PLAN_OBSERVAT, PLAN_CYCLE))
+        self.assertIsNone(U.anunt_plan(c, PLAN_OBSERVAT, None))
+        self.assertIsNone(U.anunt_plan(c, PLAN_OBSERVAT, PLAN_CYCLE, amanat_s="mult"))
+        c.current = 3                                                                    # în afara planului, cu un plan fără faze
+        self.assertIsNone(U.anunt_plan(c, PLAN_OBSERVAT, []))
+        c = semafor_corectat()
+        self.assertIsNone(U.anunt_plan(c, (10 ** 6, 48, 3), PLAN_CYCLE))                 # verdele nu apare în 400 s
+        self.assertIsNone(U.anunt_plan(c, (U.LIMITA_REDARE_S, 48, 3), PLAN_CYCLE))
+        self.assertIsNotNone(U.anunt_plan(c, (U.LIMITA_REDARE_S - 5, 48, 3), PLAN_CYCLE))   # iar la margine, vine în secunda 400
+        self.assertEqual(U.LIMITA_REDARE_S, 400)
+
+        class Stricat(SemaforCuPietoni):
+            def request(self, *a, **k):
+                raise RuntimeError("stricat")
+
+        s = semafor_corectat()
+        s.__class__ = Stricat
+        self.assertIsNone(U.anunt_plan(s, PLAN_OBSERVAT, PLAN_CYCLE))                    # nici o excepție a controlerului nu iese din anunț
+
+    def test_amanarea_care_trece_de_limita_redarii(self):
+        # anunțul de bază există, dar după amânare verdele ar veni peste limita redării: nu se promite nimic
+        c = semafor_vechi()
+        c.max_green = 10 ** 4
+        a = U.anunt_plan(c, (U.LIMITA_REDARE_S - 10, 48, 12), PLAN_CYCLE)
+        self.assertEqual((a["pana_la_verde_s"], a["amanare"], a["daca_amana_s"]), (U.LIMITA_REDARE_S - 5, "ok", None))
+
+
+class TestInAfaraPlanului(unittest.TestCase):
+    """Din fazele care nu sunt ale planului, rămase dintr-o comandă manuală, planul se întoarce la faza 0, iar anunțul o spune."""
+
+    def drumul(self, c, durate) -> list:
+        """Anunțul fiecărei secunde, până la verdele fazei 0, și secundele adevărate rămase până la el."""
+        anunturi = []
+        while not pe(c, 0):
+            anunturi.append((U.anunt_plan(c, durate, PLAN_CYCLE), pasi.pe_verde(c), c.current))
+            secunda(c, durate)
+            self.assertLess(len(anunturi), 200)
+        return [(a, curat, faza, len(anunturi) - i) for i, (a, curat, faza) in enumerate(anunturi)]
+
+    def test_fazele_3_si_4(self):
+        for fabrica in (semafor_corectat, semafor_vechi):
+            for faza in (3, 4):
+                for durate in (PLAN_OBSERVAT, PLAN_REFERINTA):
+                    c = fabrica()
+                    ruleaza(c, 0, faza, lambda k: ajuns(k, faza))            # comanda manuală, ca în tests/test_pasi.py
+                    fara_agent(c)
+                    drum = self.drumul(c, durate)
+                    self.assertEqual(drum[0][3], pasi.verde_min_s(c, faza) + pasi.tranzitie_s(c, faza, False, 0))
+                    for a, curat, f, ramas in drum:
+                        self.assertEqual((a["verde_urmator"], a["pana_la_verde_s"]), (0, ramas))
+                        cod = "in_afara_planului" if curat else "schimbare_pornita"
+                        self.assertEqual((a["amanare"], a["schimbare"], a["daca_amana_s"], a["daca_schimba_s"]), (cod, cod, None, None))
+                    iv = U.Interventii()
+                    c = fabrica()
+                    ruleaza(c, 0, faza, lambda k: ajuns(k, faza))
+                    self.assertEqual((iv.tine(c, durate, PLAN_CYCLE), iv.schimba(c, durate, PLAN_CYCLE)), ("in_afara_planului",) * 2)
+                    self.assertEqual((iv.amanat_s, iv.devreme), (0, False))
+
+    def test_faza_de_pietoni_care_nu_e_etapa_scurta(self):
+        # planul observat are a treia etapă scurtă; aici semaforul e pe faza de pietoni adevărată, cerută de om
+        c = semafor_corectat()
+        ruleaza(c, 0, 2, lambda k: ajuns(k, 2))
+        fara_agent(c)
+        self.assertFalse(c.scurta)
+        drum = self.drumul(copie(c), PLAN_OBSERVAT)
+        self.assertEqual(drum[0][3], 10 + 6 + 3 + 2)                         # verdele minim, degajarea, galbenul, roșul
+        for a, curat, f, ramas in drum:
+            self.assertEqual((a["verde_urmator"], a["pana_la_verde_s"]), (0, ramas))
+        # după litera regulilor, faza 2 e a planului, deci intervențiile se primesc; ce promit e adevărat și aici
+        a = U.anunt_plan(c, PLAN_OBSERVAT, PLAN_CYCLE)
+        self.assertEqual((a["amanare"], a["schimbare"]), ("ok", "ok"))
+        for cheie, apasa in (("daca_amana_s", "tine"), ("daca_schimba_s", "schimba")):
+            k, iv = copie(c), U.Interventii()
+            self.assertEqual(getattr(iv, apasa)(k, PLAN_OBSERVAT, PLAN_CYCLE), "ok")
+            self.assertEqual(pana_la(k, PLAN_OBSERVAT, lambda x: pe(x, 0), iv), a[cheie])
+        self.assertEqual((a["pana_la_verde_s"], a["daca_amana_s"], a["daca_schimba_s"]), (21, 23, 21))
+
+    def test_o_schimbare_deja_pornita_spre_o_faza_din_afara_planului(self):
+        # schimbarea pornită nu se mai oprește: verdele următor e al țintei ei, apoi planul se întoarce la faza 0
+        c = semafor_corectat()
+        ruleaza(c, 0, 3, lambda k: not pasi.pe_verde(k) and k.target == 3)
+        fara_agent(c)
+        a = U.anunt_plan(c, PLAN_OBSERVAT, PLAN_CYCLE)
+        self.assertEqual((a["verde_urmator"], a["pana_la_pornire_s"], a["pana_la_verde_s"]), (3, 0, pasi.pana_la_tinta_s(c)))
+        self.assertEqual(pana_la(c, PLAN_OBSERVAT, lambda k: pe(k, 3)), a["pana_la_verde_s"])
 
 
 if __name__ == "__main__":
