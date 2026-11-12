@@ -552,8 +552,9 @@ class TestOperator(unittest.TestCase):
     ORDINE = {0: 1, 1: "scurta", "scurta": 0}             # ordinea etapelor planului
     DEGAJARE_S, GALBEN_S, ROSU_S = 6, 3, 2
 
-    def plimba(self, samanta: int, secunde: int = 20000, p: float = 0.04) -> dict:
+    def plimba(self, samanta: int, secunde: int = 20000, p: float = 0.04, durate: tuple | None = None, ordine: dict | None = None) -> dict:
         rnd = random.Random(samanta)
+        durate, ordine = durate or self.D, ordine or self.ORDINE
         c, iv = semafor_corectat(), U.Interventii()
         fara_agent(c)
         sem = c.t.trafficlight
@@ -599,7 +600,7 @@ class TestOperator(unittest.TestCase):
                 elif (inainte, c.stage) == ("red", "green"):
                     if inchide or ceas - r["rosu"] != self.ROSU_S:
                         incalcari.append((ceas, "roșu", ceas - r["rosu"], inchide))
-                    if eticheta(c) != self.ORDINE[r["etapa"]]:
+                    if eticheta(c) != ordine[r["etapa"]]:
                         incalcari.append((ceas, "ordinea etapelor", r["etapa"], eticheta(c)))
                     r.update(etapa=eticheta(c), sosit=ceas, inchis=None, pornit=None)
                 else:
@@ -610,9 +611,9 @@ class TestOperator(unittest.TestCase):
             x = rnd.random()
             if x < p:
                 fel = "tine" if x < p / 2 else "schimba"
-                apasari[(fel, iv.tine(c, self.D, PLAN_CYCLE) if fel == "tine" else iv.schimba(c, self.D, PLAN_CYCLE))] += 1
+                apasari[(fel, iv.tine(c, durate, PLAN_CYCLE) if fel == "tine" else iv.schimba(c, durate, PLAN_CYCLE))] += 1
             inainte = c.stage
-            U.pas_plan(c, self.D, PLAN_CYCLE, iv.amanat_s, iv.devreme)
+            U.pas_plan(c, durate, PLAN_CYCLE, iv.amanat_s, iv.devreme)
             iv.dupa_decizie(c)
             vede(t, inainte)
             inainte = c.stage
@@ -638,6 +639,22 @@ class TestOperator(unittest.TestCase):
         self.assertEqual((min(verzi_pe_etapa[0]), max(verzi_pe_etapa[0])), (41, 87))
         self.assertEqual((min(verzi_pe_etapa[1]), max(verzi_pe_etapa[1])), (16, 78))
         self.assertEqual(verzi_pe_etapa["scurta"], {3})
+
+    def test_zero_incalcari_si_pe_celelalte_planuri(self):
+        """Candidații 60/40/3 și 45/30/3 și planul de referință (a treia etapă e faza pietonilor): aceleași reguli, zero încălcări."""
+        pietoni = {0: 1, 1: 2, 2: 0}
+        for durate, ordine, margini in ((L.PLAN_60_40, None, {0: (41, 90), 1: (16, 85), "scurta": (3, 3)}),
+                                        (L.PLAN_45_30, None, {0: (41, 90), 1: (16, 90), "scurta": (3, 3)}),
+                                        (PLAN_REFERINTA, pietoni, {0: (41, 81), 1: (10, 88), 2: (16, 62)})):
+            r = self.plimba(46, durate=durate, ordine=ordine)
+            self.assertEqual(r["incalcari"][:5], [], durate)
+            self.assertGreater(r["apasari"][("tine", "ok")], 50, durate)
+            self.assertGreater(r["apasari"][("schimba", "ok")], 50, durate)
+            gasit = {}
+            for etapa, verde, _ in r["etape"]:
+                gasit.setdefault(etapa, set()).add(verde)
+            # marginile găsite în această plimbare; niciun verde peste cele 90 s ale controlerului
+            self.assertEqual({e: (min(v), max(v)) for e, v in gasit.items()}, margini, durate)
 
     def test_martorul_prinde_o_incalcare(self):
         """Proba probei: dacă plafonul ar lipsi, verdele ar trece de 90 s, iar numărătoarea de mai sus l-ar vedea."""
