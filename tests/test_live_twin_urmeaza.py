@@ -116,8 +116,9 @@ class TestStareaUrmeaza(unittest.TestCase):
         # bucla adevărată cere SUMO (TestBucla, în tests/test_live_twin_pasi.py); aici, doar că legăturile sunt cele așteptate
         self.assertIs(L.pas_plan, U.pas_plan)
         sursa = inspect.getsource(L.main)
-        self.assertIn("pas_plan(ctrl, durate_plan, plan_cycle)", sursa)
-        self.assertIn('"urmeaza": stare_urmeaza(ctrl, durate_plan, plan_cycle)', sursa)
+        # din felia a doua, planul primește și intervențiile „Ce urmează”, iar cheia poartă și ecoul lor (canal.py)
+        self.assertIn("pas_plan(ctrl, durate_plan, plan_cycle, amanat_s, devreme)", sursa)
+        self.assertIn('"urmeaza": canal.stare(stare_urmeaza(ctrl, durate_plan, plan_cycle, *canal.interventii()), ctrl, t, time.time())', sursa)
         self.assertEqual(sursa.count("durate_plan = None"), 1)
         self.assertEqual(pasi.CADENTA_S, L.CADENTA_S)
 
