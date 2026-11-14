@@ -54,6 +54,7 @@ class TestBuclaCuInterventii(unittest.TestCase):
         lacat = open(cls.d / "geaman.lock", "a+b")       # lacătul adevărat e în outputs/live; aici, unul în dosarul temporar
         cls.addClassCleanup(lacat.close)
         cls.stari, cls.urmeaza, cls.scrise = [], {}, []  # o înregistrare pe secundă; cheia `urmeaza` pe secundă; ce s-a scris
+        cls.in_fisier = {}                                # timp_sim -> cheia `urmeaza` citită din sim_state.json (scris la secunda dinainte)
         cls.ctrl = None
         cls.pre_ts = time.time()                          # fișierul rămas dinaintea pornirii: nu se aplică
         (cls.d / "interventie.json").write_text(json.dumps({"tip": "amana", "timestamp": cls.pre_ts}), encoding="utf-8")
@@ -62,7 +63,9 @@ class TestBuclaCuInterventii(unittest.TestCase):
         cls.ev = {}                                        # scenariu -> secunda (timp_sim) după care s-a scris
 
         def scrie_iv(tip, eticheta, t):
-            ts = time.time()
+            # canalul ignoră un timestamp egal cu cel de dinainte, iar ceasul Windows are pași de ≈15,6 ms: două apăsări la secunde
+            # simulate vecine ar putea primi același timestamp, deci fiecare e cu cel puțin 1 ms după cea dinainte
+            ts = max(time.time(), cls.scrise[-1]["ts"] + 0.001) if cls.scrise else time.time()
             (cls.d / "interventie.json").write_text(json.dumps({"tip": tip, "timestamp": ts}), encoding="utf-8")
             cls.scrise.append({"eticheta": eticheta, "tip": tip, "ts": ts, "t": t})
 
@@ -75,6 +78,9 @@ class TestBuclaCuInterventii(unittest.TestCase):
 
             st = originala(ctrl, t, cmd)
             cls.ctrl = ctrl
+            with contextlib.suppress(FileNotFoundError):     # starea scrisă de buclă la secunda dinainte (la t = 1 nu e încă)
+                scrisa = json.loads((cls.d / "sim_state.json").read_text(encoding="utf-8"))
+                cls.in_fisier[scrisa["timp_sim"]] = scrisa["urmeaza"]
             if ctrl.switches > st_plan["sw"]:
                 st_plan["sw"] = ctrl.switches
                 if ctrl.current == 0 and not ctrl.scurta:
@@ -160,6 +166,22 @@ class TestBuclaCuInterventii(unittest.TestCase):
         for e in ("taiat", "b", "c", "d", "d_galben", "e", "e_manual", "e_program"):
             self.assertIn(e, self.ev)
         self.assertEqual((self.final["timp_sim"], self.final["mod"], self.final["mod_program"]), (DURATA_S, "program", "plan_observat"))
+
+    def test_cheia_urmeaza_ajunge_intreaga_in_sim_state(self):
+        """Ce întoarce canalul e chiar ce scrie bucla în sim_state.json, secundă de secundă, cu ecourile cu tot."""
+        self.assertEqual(set(self.in_fisier), set(range(1, DURATA_S)))
+        diferite = [t for t in range(1, DURATA_S) if self.in_fisier[t] != self.urmeaza[t]]
+        self.assertEqual(diferite, [])
+        self.assertEqual(self.final["urmeaza"], self.urmeaza[DURATA_S])
+        cu_ecou = [t for t, u in self.in_fisier.items() if u["interventie"]]
+        cu_respinsa = [t for t, u in self.in_fisier.items() if u["respinsa"]]
+        self.assertGreater(len(cu_ecou), C.ECOU_APLICAT_S)                  # ecourile primite și aplicate se văd și în fișier
+        self.assertGreaterEqual(len(cu_respinsa), C.ECOU_RESPINS_S)
+        self.assertTrue(any(self.in_fisier[t]["interventie"]["stare"] == C.APLICATA for t in cu_ecou))
+
+    def test_timestampurile_scrise_cresc_strict(self):
+        ts = [s["ts"] for s in self.scrise]
+        self.assertTrue(all(b > a for a, b in zip(ts, ts[1:])))
 
     def test_a_secunda_anuntata_a_verdelui_urmator_e_cea_reala(self):
         primite = sorted(e["citit_t"] for u in self.urmeaza.values() for e in [u["interventie"]] if e and e["cod"] == U.OK)
