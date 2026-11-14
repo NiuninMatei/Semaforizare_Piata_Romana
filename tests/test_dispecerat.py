@@ -2159,7 +2159,7 @@ class TestComandaPeLaptop(unittest.TestCase):
 
 # ---------------------------------------------------------------- „Ce urmează” (borna M4): anunțul și cele două intervenții, în banda de sus
 # Uneltele scenariilor: serverul intervențiilor (un înveliș peste `fetch` pentru /api/interventie, cu modurile ok, 503x1, 503, 400, 413, retea, mut,
-# fara_ts, lent; o citire ratată a stării; o comandă nereușită), stările (URM, URM_NU, ECOU, ca în contractul canalului), cutiile urmărite și clicul
+# fara_ts, lent, null200, null409; o citire ratată a stării; o comandă nereușită), stările (URM, URM_NU, ECOU, ca în contractul canalului), cutiile urmărite și clicul
 # „la punct”: mousedown, mouseup și click pe ce găsește `document.elementFromPoint` sub cursor (funcția ține seama de pointer-events), nu `.click()`.
 # %VAR%: "cu" (starea are cheia `urmeaza`, cu anunț) ori "fara" (starea nu are cheia: pagina de până acum).
 CU_COMUN = r"""
@@ -2183,6 +2183,7 @@ window.fetch=async(url,opt)=>{ const u=String(url);
     if(mod=="400") return {ok:false,status:400,json:async()=>({eroare:"intervenție necunoscută"})};
     if(mod=="413") return {ok:false,status:413,json:async()=>({eroare:"cerere prea mare"})};
     if(mod=="retea") throw new TypeError("Failed to fetch");
+    if(mod=="null200"||mod=="null409") return {ok:mod=="null200",status:mod=="null200"?200:409,json:async()=>null};   // corpul e JSON-ul `null` (un proxy, un defect)
     if(mod=="mut") return new Promise((_,rej)=>opt.signal.addEventListener("abort",()=>rej(Object.assign(new Error("oprit"),{name:"AbortError"}))));
     window.__ultimTs=Math.max(Date.now()/1000,window.__ultimTs+0.001); const t=window.__ultimTs; __intv[__intv.length-1].timestamp=t;
     if(mod=="lent") await new Promise(q=>setTimeout(q,600));
@@ -2340,6 +2341,28 @@ rez.r503x1=await proba("503x1"); rez.r503=await proba("503"); rez.r400=await pro
   tasta("4"); await asteapta(300); window.__cmdRau="refuz"; $("da").click(); await asteapta(80); window.__cmdRau=null; o.refuz=scurt(); await asteapta(1100); o.refuz_1s=scurt();
   tasta("4"); await asteapta(300); $("da").click(); await asteapta(80); o.in_curs={vizibil:viz(),rezultat:txt()};
   for(let i=0;i<11;i++) await pune_(tic(),URM(1,54-i),1000); o.necitita=scurt(); await pune_(tic(),URM(1,40)); o.necitita_stare=scurt(); await asteapta(1100); o.necitita_1s=scurt(); rez.s1=o }
+// --- după verificare. R1: corpul răspunsului e JSON-ul `null`: la 200, urmărirea „oarbă”, ca la un răspuns fără timestamp; la 409, refuzul, cu codul
+const laFix=async()=>{ __st(__CAM,SIMP(Object.assign(tic(),{mod:"fix",mod_program:null}),URM_NU)); await actualizeaza(); await asteapta(40) };
+const inapoi=async()=>{ modAnterior=null; $("revino").hidden=true; await pune_(tic(),URM(1,40)); modAnterior=null; $("revino").hidden=true; cuRenunta(); rezultat("") };
+for(const cod of ["200","409"]){ modAnterior=null; $("revino").hidden=true; await curat(); const n=__intv.length; await apasa(A,"null"+cod); window.__iv="ok";
+  const o={dupa_clic:txt(),cls:cls(),pe_drum:!!cu.trimis};
+  if(cod=="200") await pune_(tic(),cuEc(URM(1,54),"interventie",ECOU({timestamp:__ultimTs+5}))); o.ecou=txt(); await asteapta(1100); o.dupa_1s=dis(); o.trimise=__intv.length-n; rez["nul"+cod]=o }
+// --- R2: un sfârșit ținut deoparte cât e deschisă confirmarea, apoi pagina închide singură confirmarea (alt mod a preluat): rămâne mesajul comenzii
+{ await curat(); await apasa(A); const t=ts(), o={}; tasta("4"); await asteapta(100); o.deschisa=cuConf();
+  const u=URM(1,39); u.respinsa=ECOU({timestamp:t,stare:"respinsa",cod:"schimbare_pornita"}); await pune_(tic(),u,1000); o.tinut=!!cu.tinut;
+  await laFix(); o.la_inchidere={rezultat:txt(),cls:cls(),deschisa:cuConf()}; await laFix(); o.starea_urmatoare=txt(); await laFix(); o.a_doua=txt(); rez.r2=o; await inapoi() }
+// --- R3: răspunsul 200 vine după ce modul s-a schimbat din altă parte (cererea lentă, 600 ms): nu mai scrie nimic
+{ await curat(); const n=__intv.length, o={}; await apasa(A,"lent"); window.__iv="ok"; o.dupa_clic=txt(); await laFix(); o.dupa_schimbare=txt();
+  await asteapta(800); o.dupa_raspuns=txt(); await asteapta(1000); await laFix(); o.la_1s=txt(); o.trimise=__intv.length-n; rez.r3=o; await inapoi() }
+// --- R4 (M1): paza redă butoanele ascunse de un mesaj lung, prin rezultat(): armate pe loc, o secundă, apoi active, o singură dată
+{ modAnterior="manual"; await curat(URM(0,61)); const n=__intv.length, o={revino:!$("revino").hidden};
+  rezultat("Calculatorul dispeceratului a refuzat comanda „Presiune maximă”: mod necunoscut. Conduce în continuare „Planul observat”. Alegeți altă comandă sau, dacă se repetă, anunțați autorul proiectului.","rau");
+  await asteapta(5); o.ascunse={fara:banda.classList.contains("cu-fara-butoane"),butoane:[arata(A),arata(S)]};
+  const sir=[], ob=new MutationObserver(()=>{ const v=A.getAttribute("aria-disabled"); if(sir[sir.length-1]!==v) sir.push(v) }); ob.observe(A,{attributes:true,attributeFilter:["aria-disabled"]});
+  rezultat("Ați renunțat. Nu s-a schimbat nimic."); o.revenit={fara:banda.classList.contains("cu-fara-butoane"),butoane:[arata(A),arata(S)],dis:dis()};
+  const [x,y]=mijloc(A); o.tinta=clicLa(x,y); await asteapta(5); o.trimise_0=__intv.length-n;
+  await asteapta(700); o.la_700=dis(); clicLa(x,y); await asteapta(5); o.trimise_700=__intv.length-n;
+  await asteapta(450); o.la_1150=dis(); o.schimbari=sir.slice(); ob.disconnect(); clicLa(x,y); await asteapta(60); o.trimise_1150=__intv.length-n; rez.r4=o; await inapoi() }
 // --- „Da” pe o confirmare, cu intervenția pe drum: mesajele sunt doar ale comenzii; răspunsul întârziat al intervenției nu scrie nimic
 { await curat(URM(1,60)); const n=__intv.length, p=__posts.length; await apasa(A,"lent"); window.__iv="ok"; const o={trimisa:txt()}; tasta("5"); await asteapta(100); $("da").click(); await asteapta(50); const tc=__ultimTs; o.dupa_da=txt();
   await asteapta(700); o.dupa_raspuns=txt(); o.pe_drum=!!(cu.trimis||cu.urm);
@@ -2380,7 +2403,9 @@ if(VAR=="cu"){
 document.activeElement.blur(); window.scrollTo(0,0); await asteapta(20);
 rez.program=stare();
 tasta("5"); await asteapta(1100); rez.preluare=stare();
-$("nu").click(); await asteapta(50); rez.renuntat=stare(); tasta("5"); await asteapta(1100); rez.preluare_iar=stare();
+// între „Renunț” și a doua confirmare, două cadre randate, ca la orice gest al unui om: fără ele (50 ms de timp virtual, fără niciun cadru), Chrome
+// nu alege încă ancora derulării, deci nu poate ține pagina pe loc când banda se strânge (la 1366 × 641 și 1280 × 720, ≈1 rulare din 8: +21 px)
+$("nu").click(); await asteapta(50); rez.renuntat=stare(); await new Promise(q=>requestAnimationFrame(()=>requestAnimationFrame(q))); tasta("5"); await asteapta(1100); rez.preluare_iar=stare();
 let n=__posts.length; $("da").click(); rez.dupa_da_imediat=stare(); await asteapta(50); const ts0=__ultimTs; rez.dupa_da=Object.assign(stare(),{trimise:__posts.slice(n)});
 __st(__CAM,SIMM({timp_sim:505,verde_s:14,comanda_citita_ts:ts0}),{comanda:{mod:"manual",faza:0,timestamp:ts0,_varsta_s:1}}); await actualizeaza(); await asteapta(1100); rez.manual=stare();
 n=__posts.length; fz(1).click(); await asteapta(50); const ts1=__ultimTs;
@@ -2407,7 +2432,7 @@ if(VAR=="cu"){
   rez.texte={nota:CU_T.nota,grup:CU_T.notaGrup,rand:CU_T.notaRand};
   // paza: fiecare mesaj al intervențiilor și al comenzii de la M3, în #rezultat, fără și cu „Reveniți la …”
   const E=o=>ECOU(Object.assign({stare:"respinsa"},o)), L=[];
-  for(const t of ["amana","schimba"]){ L.push(["cu_se_trimite_"+t,CU_T.seTrimite(t)],["cu_primita_server_"+t,CU_T.primitaServer(t)],["cu_nescris_"+t,CU_T.nescris(t)],["cu_fara_ecou_"+t,CU_T.faraEcou(t)],["cu_inlocuita_"+t,CU_T.inlocuita(t)],["cu_nu_stim_"+t,CU_T.nuStim(t)],
+  for(const t of ["amana","schimba"]){ L.push(["cu_se_trimite_"+t,CU_T.seTrimite(t)],["cu_primita_server_"+t,CU_T.primitaServer(t)],["cu_nescris_"+t,CU_T.nescris(t)],["cu_fara_ecou_"+t,CU_T.faraEcou(t)],["cu_fara_ecou_orb_"+t,CU_T.faraEcouOrb(t)],["cu_inlocuita_"+t,CU_T.inlocuita(t)],["cu_nu_stim_"+t,CU_T.nuStim(t)],
       ["cu_nu_primeste_"+t,CU_T.nuPrimeste(t)],["cu_refuzata_"+t,CU_T.refuzata(t,"intervenție necunoscută")],["cu_fara_raspuns_"+t,CU_T.faraRaspuns(t)]);
     L.push(["cu_primita_"+t,CU_T.ecou(ECOU({tip:t,mutat_s:t=="amana"?15:-119}))]); if(t=="amana") L.push(["cu_primita_din_nou",CU_T.ecou(ECOU({tip:t,mutat_s:15,inlocuieste:0.5}))]);
     for(const [id,f] of [["tarziu",115],["devreme",-119],["zero",0]]) L.push([`cu_aplicata_${id}_${t}`,CU_T.ecou(ECOU({tip:t,stare:"aplicata",aplicat_la:new Date(2026,10,15,20,1,45).getTime()/1000,fata_de_plan_s:f}))]);
@@ -2620,6 +2645,7 @@ CU_PRIMITA = "Cerere primită: „Amână”. Așteptăm simularea…"
 CU_SE_APLICA = f"Se aplică „Amână”: verdele următor vine cu 15{NB}s mai târziu."
 CU_DIN_NOU = f"Se aplică din nou „Amână”: verdele următor vine cu încă 15{NB}s mai târziu."
 CU_N_A_CITIT = f"Simularea n-a citit „Amână” în 12{NB}s. Încercați din nou."
+CU_N_A_CITIT_ORB = "Simularea n-a citit „Amână”. Încercați din nou."     # după cererea fără răspuns: cele 12 s nu curg de la clic, deci fără cifră
 CU_NU_STIM_INCA = "Nu știm încă dacă „Amână” a ajuns; urmărim ce face simularea."
 CU_RENUNTAT = "Ați renunțat. Nu s-a schimbat nimic."
 CU_ETICHETA = "Cine conduce acum, ce urmează și ultima comandă"
@@ -2748,7 +2774,7 @@ class TestCeUrmeaza(unittest.TestCase):
         self.assertEqual((m["imediat"], m["la_3_9"]), ("Se trimite: „Amână”…", "Se trimite: „Amână”…"))
         self.assertEqual((m["la_4_2"], m["dis_4_2"]), (CU_NU_STIM_INCA, ["true", "true"]))
         self.assertEqual((m["la_15"], m["dis_15"]), (CU_NU_STIM_INCA, ["true", "true"]))
-        self.assertEqual((m["la_16_5"], m["cls_16_5"]), (CU_N_A_CITIT, "rau"))
+        self.assertEqual((m["la_16_5"], m["cls_16_5"]), (CU_N_A_CITIT_ORB, "rau"))     # M4: fără „în 12 s”, care s-ar socoti de la clic
         self.assertEqual((m["dupa"], m["trimise"]), (["false", "false"], 1))
         self.assertEqual(self.r["mut_orb"], {"la_4_2": CU_NU_STIM_INCA, "ecou": CU_SE_APLICA})
         self.assertEqual(self.r["fara_ts"], {"dupa_200": CU_PRIMITA, "ecou": CU_SE_APLICA})     # răspunsul 200 fără timestamp
@@ -2771,6 +2797,45 @@ class TestCeUrmeaza(unittest.TestCase):
             with self.subTest(raspuns=nume):
                 r = self.r[nume]
                 self.assertEqual((r["trimise"], r["rezultat"], r["cls"]), (1, text, "rau"))
+    def test_r1_raspunsul_null(self):
+        """(R1, după verificare) Corpul răspunsului e JSON-ul `null`: la 200, urmărirea „oarbă”, recunoscută la ecou; la 409, refuzul, cu
+        codul; în ambele cazuri butoanele revin, iar pagina nu rămâne pe „Se trimite …”."""
+        a = self.r["nul200"]
+        self.assertEqual((a["dupa_clic"], a["cls"], a["pe_drum"]), (CU_PRIMITA, "", True))
+        self.assertEqual((a["ecou"], a["dupa_1s"], a["trimise"]), (CU_SE_APLICA, ["false", "false"], 1))
+        b = self.r["nul409"]
+        self.assertEqual((b["dupa_clic"], b["cls"], b["pe_drum"]), ("„Amână” a fost refuzată: răspuns 409. Anunțați autorul proiectului.", "rau", False))
+        self.assertEqual((b["dupa_1s"], b["trimise"]), (["false", "false"], 1))
+
+    def test_r2_mesajul_comenzii_ramane_la_inchiderea_de_catre_pagina(self):
+        """(R2, după verificare) Un sfârșit de intervenție ținut deoparte cât e deschisă confirmarea nu înlocuiește mesajul comenzii când
+        pagina închide singură confirmarea (alt mod a preluat), nici la starea următoare."""
+        r = self.r["r2"]
+        mesaj = "Între timp a preluat „Plan de referință”. Comanda nu s-a trimis; alegeți din nou, dacă mai e nevoie."
+        self.assertTrue(r["deschisa"])
+        self.assertTrue(r["tinut"])
+        self.assertEqual(r["la_inchidere"], {"rezultat": mesaj, "cls": "rau", "deschisa": False})
+        self.assertEqual((r["starea_urmatoare"], r["a_doua"]), (mesaj, mesaj))
+
+    def test_r3_raspunsul_venit_dupa_renuntare_nu_scrie(self):
+        """(R3, după verificare) Răspunsul 200 sosit după ce modul s-a schimbat din altă parte nu mai scrie „Cerere primită …” peste
+        „nu s-a mai aplicat”."""
+        r = self.r["r3"]
+        mesaj = "„Amână” nu s-a mai aplicat: între timp a preluat „Plan de referință”."
+        self.assertEqual(r["dupa_clic"], "Se trimite: „Amână”…")
+        self.assertEqual((r["dupa_schimbare"], r["dupa_raspuns"], r["la_1s"], r["trimise"]), (mesaj, mesaj, mesaj, 1))
+
+    def test_r4_butoanele_redate_de_paza_se_armeaza_pe_loc(self):
+        """(R4 și M1, după verificare) Când paza redă butoanele ascunse de un mesaj lung (prin rezultat(), în afara desenării), ele sunt
+        armate pe loc: `aria-disabled` e „true” o secundă, apoi „false”, o singură dată; clicul contează abia de atunci. La 1536 × 730,
+        mesajul refuzului unei comenzi M3, cu „Reveniți la …” în bandă, ascunde butoanele (M2)."""
+        r = self.r["r4"]
+        self.assertTrue(r["revino"])
+        self.assertEqual(r["ascunse"], {"fara": True, "butoane": [False, False]})
+        self.assertEqual(r["revenit"], {"fara": False, "butoane": [True, True], "dis": ["true", "true"]})
+        self.assertEqual(r["tinta"], "cu-amana")
+        self.assertEqual((r["trimise_0"], r["la_700"], r["trimise_700"]), (0, ["true", "true"], 0))
+        self.assertEqual((r["la_1150"], r["schimbari"], r["trimise_1150"]), (["false", "false"], ["true", "false"], 1))
 
     def test_s3_modul_se_schimba_cu_interventia_pe_drum(self):
         """(5) Alt mod preia cu intervenția pe drum: mesajul adevărat, la prima stare, o singură dată; la întoarcere, fără „n-a citit”."""
@@ -3075,7 +3140,7 @@ class TestCeUrmeazaAsezare(unittest.TestCase):
             for varianta in ("fara_revino", "cu_revino"):
                 m = self.r[(w, h, "cu")]["mesaje"][varianta]
                 self.assertEqual(m["revino"], "Reveniți la „Comandă manuală”" if varianta == "cu_revino" else None)
-                self.assertEqual(len(m["lista"]), 75)
+                self.assertEqual(len(m["lista"]), 77)
                 ascunse = []
                 for x in m["lista"]:
                     with self.subTest(ecran=(w, h), varianta=varianta, mesaj=x["id"]):

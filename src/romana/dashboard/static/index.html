@@ -354,7 +354,8 @@ const CU_T={
   // același cod la amândouă: o singură notă, în locul ambelor butoane
   notaGrup:{schimbare_pornita:"Schimbarea a pornit: butoanele revin după ea.",etapa_scurta:"Etapă scurtă: butoanele revin după ea.",
     in_afara_planului:"Faza de acum nu e din plan: butoanele revin după ea.",schimbare_ceruta:"„Schimbă acum” e cerut: pornește după verdele minim."},
-  // butoanele ascunse de un mesaj lung din dreapta (doar la ferestre înguste, după o comandă nereușită)
+  // butoanele ascunse de un mesaj lung din dreapta: după o comandă nereușită, mai des la 1366 și 1280; și la 1536 × 730, la refuzul calculatorului
+  // dispeceratului, cu „Reveniți la …” în bandă
   notaRand:"fără butoane", notaRandTitlu:"Butoanele „Amână” și „Schimbă acum” stau ascunse cât mesajul din dreapta are nevoie de loc; revin la mesajul următor.",
   // drumul unei intervenții, pe treptele unei comenzi: se trimite, cerere primită, se aplică, aplicat
   seTrimite:t=>`Se trimite: „${CU_T.act[t]}”…`,
@@ -363,6 +364,7 @@ const CU_T={
   refuzata:(t,de)=>`„${CU_T.act[t]}” a fost refuzată: ${de}. Anunțați autorul proiectului.`,
   faraRaspuns:t=>`Nu știm încă dacă „${CU_T.act[t]}” a ajuns; urmărim ce face simularea.`,
   faraEcou:t=>`Simularea n-a citit „${CU_T.act[t]}” în ${CU_FARA_ECOU_MS/1000}\u00a0s. Încercați din nou.`,
+  faraEcouOrb:t=>`Simularea n-a citit „${CU_T.act[t]}”. Încercați din nou.`,   // după cererea fără răspuns: cele 12 s nu curg de la clic
   inlocuita:t=>`„${CU_T.act[t]}” a fost înlocuită de alta mai nouă, dată din altă parte.`,
   nuStim:t=>`Nu știm dacă „${CU_T.act[t]}” s-a aplicat: simularea nu trimite date.`,
   nuPrimeste:t=>`Nu știm dacă „${CU_T.act[t]}” s-a aplicat: simularea nu primește acum intervenții.`,
@@ -581,7 +583,7 @@ function cuEcou(u,s){
   if(t&&(t.ts!==undefined||t.oarba)){ const e=cuAlMeu(u,t);
     if(e){ cu.trimis=null; cu.urm={ts:e.timestamp,tip:t.tip,cheie:"",ceas:t.ceas} }
     else if(t.ts!==undefined&&u.interventie&&u.interventie.inlocuieste===t.ts){ cu.trimis=null; cuSpune(CU_T.inlocuita(t.tip),"",false) }
-    else if(cu.pauza===null&&performance.now()-t.la>CU_FARA_ECOU_MS){ cu.trimis=null; cuSpune(CU_T.faraEcou(t.tip),"rau",true) } }
+    else if(cu.pauza===null&&performance.now()-t.la>CU_FARA_ECOU_MS){ cu.trimis=null; cuSpune(t.faraRaspuns?CU_T.faraEcouOrb(t.tip):CU_T.faraEcou(t.tip),"rau",true) } }
   const m=cu.urm; if(!m) return;
   const e=cuAlMeu(u,m);
   if(!e){ cu.urm=null; if(!cu.trimis&&u.interventie&&u.interventie.inlocuieste===m.ts) cuSpune(CU_T.inlocuita(m.tip),"",false); return }   // ecoul a ieșit din stare; „din altă parte” doar dacă n-a înlocuit-o chiar pagina
@@ -600,21 +602,27 @@ async function cuTrimite(t,incercare){
   const ctl=new AbortController(), ceas=setTimeout(()=>ctl.abort(),TIMP_MAXIM_CERERE_MS); let r=null, j={}, eroare=null;
   try{ r=await fetch("/api/interventie",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({tip:t.tip}),signal:ctl.signal}); try{ j=await r.json() }catch(e){} }
   catch(e){ eroare=e } finally{ clearTimeout(ceas) }
+  if(!j||typeof j!="object") j={};   // corpul `null` ori un număr: ca un răspuns fără câmpuri
   if(cu.trimis!==t) return;   // între timp s-a renunțat la ea (o comandă confirmată cu „Da”, alt mod)
   if(r&&r.ok){ if(typeof j.timestamp=="number") t.ts=j.timestamp; else t.oarba=true; t.la=performance.now(); t.ceas=Date.now(); return cuSpune(CU_T.primitaServer(t.tip),"",false) }
   if(r&&r.status==503&&incercare==1){ await new Promise(q=>setTimeout(q,CU_REINCERCARE_MS)); return cu.trimis===t?cuTrimite(t,2):undefined }   // nu s-a scris nimic: o singură reîncercare
-  if(eroare&&eroare.name=="AbortError"){ t.oarba=true; t.la=performance.now(); t.ceas=Date.now(); return cuSpune(CU_T.faraRaspuns(t.tip),"",false) }   // poate a ajuns: butoanele rămân inactive, urmărim ecoul
+  if(eroare&&eroare.name=="AbortError"){ t.oarba=t.faraRaspuns=true; t.la=performance.now(); t.ceas=Date.now(); return cuSpune(CU_T.faraRaspuns(t.tip),"",false) }   // poate a ajuns: butoanele rămân inactive, urmărim ecoul
   cu.trimis=null; cuSpune(r&&r.status!=503?CU_T.refuzata(t.tip,j.eroare||CU_T.raspuns(r.status)):CU_T.nescris(t.tip),"rau",true); cuDeseneaza(cu.s,true);
 }
 // Paza: de la 1 280 px în sus, „Ce urmează” nu face banda mai înaltă decât ar fi fără el, iar la orice lățime nu iese din ea lateral. Când un mesaj lung din
 // dreapta are nevoie de loc: întâi se ascund butoanele (rămâne o notă pe rândul anunțului), apoi nota, apoi tot grupul. Se socotește la fiecare text și la fiecare desenare.
+// butoanele redate de pază în afara desenării (prin rezultat()): inactive chiar acum, active după CU_ARMARE_MS, prin desenarea de atunci
+function cuRearmeaza(){ const acum=performance.now(); let reia=0;
+  for(const k of ["amana","schimba"]){ const x=$("cu-"+k), liber=!x.hidden&&!cu.trimis; cu.liber[k]=liber; if(!liber) continue;
+    cu.aparut[k]=acum; x.setAttribute("aria-disabled","true"); reia=CU_ARMARE_MS }
+  clearTimeout(cu.ceas); if(reia) cu.ceas=setTimeout(()=>cuDeseneaza(cu.s,true),reia+20) }
 function cuPaza(){
   const b=$("banda"), r=$("rezultat"), nr=$("cu-nota-rand"); if(!b.classList.contains("cu-vizibil")||cuConf()) return;
   const avea=!b.classList.contains("cu-fara-butoane"); b.classList.remove("cu-fara-butoane"); nr.hidden=true;
   const strict=matchMedia("(min-width:1280px)").matches, h=()=>b.getBoundingClientRect().height;
   const prea=()=>{ if(b.scrollWidth>b.clientWidth+1) return true; if(!strict||r.getBoundingClientRect().height<=parseFloat(getComputedStyle(r).minHeight)+0.5) return false;
     const h1=h(); b.classList.remove("cu-vizibil"); const h0=h(); b.classList.add("cu-vizibil"); return h1>h0+0.5 };
-  if(!prea()){ if(!avea) cu.liber.amana=cu.liber.schimba=false; cu.h=h(); return }   // butoanele revin: se armează din nou, la desenarea următoare
+  if(!prea()){ if(!avea) cuRearmeaza(); cu.h=h(); return }   // butoanele revin: armate pe loc, active după CU_ARMARE_MS
   const a=document.activeElement, inGrup=a&&a.closest&&a.closest("#cu-butoane");
   b.classList.add("cu-fara-butoane"); cu.liber.amana=cu.liber.schimba=false; nr.hidden=false; scrie(nr,CU_T.notaRand); nr.title=CU_T.notaRandTitlu;
   if(prea()){ nr.hidden=true; if(prea()){ b.classList.remove("cu-fara-butoane","cu-vizibil"); cu.h=0; return cuStinge() } }
@@ -911,7 +919,8 @@ $("cu-amana").addEventListener("click",()=>cuApasa("amana")); $("cu-schimba").ad
 // apăsa „Da”); tastatura merge, iar cu banda neschimbată nu se pune nimic.
 // Când se închide fără „Da” (Renunț, Esc, închisă de pagină), grupul reapare prin regula CSS, iar butoanele se armează din nou.
 new MutationObserver(()=>{ const c=cuConf(), b=$("banda"); if(c==cu.conf) return; cu.conf=c;
-  if(!c){ cu.liber.amana=cu.liber.schimba=false; return cuDeseneaza(cu.s,true) }
+  if(!c){ if($("rezultat").className=="rau") cu.tinut=null;   // închisă de pagină, cu mesajul ei: acela rămâne (Renunț și Esc scriu fără clasă)
+    cu.liber.amana=cu.liber.schimba=false; return cuDeseneaza(cu.s,true) }
   if(b.classList.contains("cu-vizibil")&&cu.h&&b.getBoundingClientRect().height<cu.h-0.5){ const L=[...document.querySelectorAll(".moduri"),$("revino"),$("confirm")];
     for(const e of L) e.style.pointerEvents="none"; clearTimeout(cu.pazaCeas); cu.pazaCeas=setTimeout(()=>{ for(const e of L) e.style.pointerEvents="" },CU_PAZA_MS) }
 }).observe($("confirm"),{attributes:true,attributeFilter:["class"]});
