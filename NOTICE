@@ -42,7 +42,7 @@ d) Numărătorile și traiectoriile proprii: data/counts/**, data/counts_cor/**,
 e) Documentația, rezultatele și textele: docs/** (documentația, PDF-ul, rezultatele, jurnalele de
    antrenare, figurile proprii; fără traiectoriile de la litera d și fără pagina sondării, docs/sondare/** și
    docs/.nojekyll, care e cod, sub AGPL-3.0-or-later, cu fonturile .woff2 sub SIL OFL 1.1), README.md, NOTICE,
-   legacy/google_ai_draft/README.md, .claude/CLAUDE.md, .claude/stare_arhiva.md
+   legacy/google_ai_draft/README.md, .claude/CLAUDE.md
    Licență: Creative Commons Attribution 4.0 International (CC-BY-4.0) – LICENSES/CC-BY-4.0.txt,
    https://creativecommons.org/licenses/by/4.0/legalcode; plus notificarea OpenStreetMap (§ 2).
 
@@ -97,7 +97,7 @@ Fără garanție: vezi AGPL-3.0 §15–16, ODbL 1.0 §7–8 și CC BY 4.0 §5.
   este o parte nesubstanțială, deci nu intră sub share-alike, dar se atribuie: © OpenStreetMap
   contributors.
 - Versiunile din istoricul git ale fișierelor osm_bbox.osm.xml.gz, osm.net.xml.gz și osm.poly.xml.gz
-  (rădăcina depozitului, commiturile 7bf0f4b–cdf1444, 18–20.10.2026) sunt date OSM sau derivate din
+  (rădăcina depozitului, commiturile 7bf0f4b–2de3b4f, 18–20.10.2026) sunt date OSM sau derivate din
   OSM: ODbL 1.0, © OpenStreetMap contributors.
 
 
@@ -118,7 +118,7 @@ Fără garanție: vezi AGPL-3.0 §15–16, ODbL 1.0 §7–8 și CC BY 4.0 §5.
   AGPL-3.0 License by default”). Exportul OpenVINO generat local (models/viziune/) este o lucrare
   derivată AGPL-3.0 și nu este publicat.
 - yolov8n.pt (ponderi Ultralytics YOLOv8n) apare în ISTORICUL git (adăugat în commitul 993d733 din
-  19.10.2026, scos în cdf1444). Este redistribuit sub GNU AGPL-3.0 (textul este în LICENSE), cu
+  19.10.2026, scos în 2de3b4f). Este redistribuit sub GNU AGPL-3.0 (textul este în LICENSE), cu
   atribuirea Ultralytics de mai sus. Sursa: https://github.com/ultralytics/ultralytics.
 - ByteTrack: implementarea folosită este cea din Ultralytics (ultralytics/trackers/byte_tracker.py,
   bytetrack.yaml), sub AGPL-3.0. Algoritmul aparține lui Y. Zhang et al., „ByteTrack: Multi-Object
