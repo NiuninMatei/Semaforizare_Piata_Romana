@@ -127,7 +127,7 @@ class TestT23DrumulComenzii(CuServer):
         self.cere("schimba")
         self.assertEqual(self.in_dosar(), ["interventie.json", "interventii.jsonl"])       # nici command.json, nici comenzi.jsonl
         st = self.c.get("/api/state").get_json()
-        self.assertEqual(set(st), {"camera", "simulare", "comanda", "comenzi", "ora_server"})
+        self.assertEqual(set(st), {"camera", "simulare", "comanda", "comenzi", "set_date", "ora_server"})
         self.assertEqual((st["comanda"], st["comenzi"]), (None, []))
 
     def test_t23_comanda_nu_atinge_interventia(self):
@@ -141,7 +141,7 @@ class TestT23DrumulComenzii(CuServer):
         self.assertEqual(len((self.d / "comenzi.jsonl").read_text(encoding="utf-8").splitlines()), 1)
         self.assertEqual(self.in_dosar(), ["comenzi.jsonl", "command.json", "interventie.json", "interventii.jsonl"])
         st = self.c.get("/api/state").get_json()
-        self.assertEqual(set(st), {"camera", "simulare", "comanda", "comenzi", "ora_server"})
+        self.assertEqual(set(st), {"camera", "simulare", "comanda", "comenzi", "set_date", "ora_server"})
         self.assertEqual(st["comanda"]["mod"], "manual")
         self.assertEqual((S.MODES, S.FAZE_MANUALE), ({"ai", "fix", "max_pressure", "manual", "program"}, 5))
 
@@ -156,7 +156,7 @@ class TestT23DrumulComenzii(CuServer):
         sursa = inspect.getsource(S)
         importuri = [rand for rand in sursa.splitlines() if rand.lstrip().startswith(("import ", "from "))]
         self.assertFalse([rand for rand in importuri if "romana.control" in rand or "romana.bridge" in rand])     # ar trage după ele faze.py și signals.py
-        self.assertEqual([rand for rand in importuri if "romana" in rand], ["from romana.common import OUTPUT_DIR", "from romana.dashboard import senzor"])
+        self.assertEqual([rand for rand in importuri if "romana" in rand], ["from romana.common import CONFIG_DIR, OUTPUT_DIR", "from romana.dashboard import senzor"])
         self.assertEqual(sursa.count('@app.post("/api/command")'), 1)
         self.assertEqual(sursa.count('@app.post("/api/interventie")'), 1)
 

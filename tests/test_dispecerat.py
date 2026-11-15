@@ -376,12 +376,13 @@ const asteapta=ms=>new Promise(r=>setTimeout(r,ms)), r=el=>el.getBoundingClientR
 const inEcran=el=>{ const b=r(el); return b.height>0&&b.top>=0&&b.bottom<=innerHeight }, nou=f=>{ const s=JSON.parse(JSON.stringify(__SIM)); f(s); return s };
 await actualizeaza(); await asteapta(50);
 rez.inainte={ecran:[innerWidth,innerHeight],pozitie:getComputedStyle(banda).position,inaltime:banda.offsetHeight,cine:getComputedStyle($("cine-acum")).display};
+const banda0=r(banda).top+scrollY, loc=()=>Math.max(0,banda0-scrollY);   // locul benzii pe ecran: lipită sus doar dacă pagina a derulat peste ea (din treapta 1, pagina e scurtă)
 bt("fix").scrollIntoView({block:"center"}); await asteapta(20); const y0=scrollY;
 bt("fix").focus(); bt("fix").click(); await asteapta(20); await $("da").onclick(); await asteapta(20);
-rez.trimisa={y0,rezultat:text("rezultat"),in_ecran:inEcran($("rezultat")),buton_in_ecran:inEcran(bt("fix")),pozitie:getComputedStyle(banda).position,banda_sus:r(banda).top};
+rez.trimisa={y0,rezultat:text("rezultat"),in_ecran:inEcran($("rezultat")),buton_in_ecran:inEcran(bt("fix")),pozitie:getComputedStyle(banda).position,banda_sus:r(banda).top,banda_loc:loc()};
 __st(__CAM,nou(s=>{s.mod="fix";s.mod_program=null})); await actualizeaza(); await asteapta(30);
 rez.aplicata={rezultat:text("rezultat"),in_ecran:inEcran($("rezultat")),revino:$("revino").hidden?null:text("revino"),revino_in_ecran:inEcran($("revino")),
-  banda_sus:r(banda).top,buton_in_ecran:inEcran(bt("fix")),buton_sub_banda:r(bt("fix")).top>=r(banda).bottom};
+  banda_sus:r(banda).top,banda_loc:loc(),buton_in_ecran:inEcran(bt("fix")),buton_sub_banda:r(bt("fix")).top>=r(banda).bottom};
 rez.ajutor=[...$("ajutor").querySelectorAll("li")].map(li=>li.textContent).find(t=>t.includes("banda de sus"))||null;
 }catch(e){ rez.__eroare=String(e&&e.stack||e) }   // o eroare ajunge în rezultat, cu locul ei, iar ruleaza_pagina o arată
 const pre=document.createElement("pre"); pre.id="rez"; pre.textContent=JSON.stringify(rez); document.body.appendChild(pre);
@@ -1157,13 +1158,13 @@ class TestIngust(unittest.TestCase):
         self.assertTrue(t["in_ecran"])
         self.assertTrue(t["buton_in_ecran"])                          # pagina nu sare sus ca să arate rezultatul
         self.assertEqual(t["pozitie"], "sticky")
-        self.assertEqual(t["banda_sus"], 0)
+        self.assertAlmostEqual(t["banda_sus"], t["banda_loc"], delta=0.5)   # lipită sus ori încă la locul ei, pe pagina scurtă: oricum pe ecran
         a = self.r["aplicata"]
         self.assertIn("Aplicat", a["rezultat"])
         self.assertTrue(a["in_ecran"])
         self.assertEqual(a["revino"], "Reveniți la „Planul observat”")
         self.assertTrue(a["revino_in_ecran"])
-        self.assertEqual(a["banda_sus"], 0)
+        self.assertAlmostEqual(a["banda_sus"], a["banda_loc"], delta=0.5)
         self.assertTrue(a["buton_in_ecran"])
         self.assertTrue(a["buton_sub_banda"])                         # banda, crescută, nu acoperă butonul
 
