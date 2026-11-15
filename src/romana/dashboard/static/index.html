@@ -12,11 +12,10 @@
   --r-mare:10px; --r-mic:4px;
 }
 *{box-sizing:border-box}
-html{scroll-padding-top:calc(var(--banda-h,64px) + 8px)}   /* un element primit în focus nu ajunge sub banda lipită sus */
 body{margin:0;background:var(--beton);color:var(--cerneala);font:15px/1.45 Barlow,system-ui,sans-serif}
 header{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;padding:10px 22px;background:var(--cerneala);color:var(--hartie)}
 header h1{margin:0;font:700 26px/1 "Barlow Semi Condensed",sans-serif;letter-spacing:.2px}
-.ceas{margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.antet-dreapta{margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header button{padding:4px 12px;background:transparent;color:var(--hartie);border-color:#aeb8c1}
 header button:focus-visible{outline-color:#ffd166}
 .nota-sim{margin:0;padding:6px 22px;background:#dfe8f1;color:#17324d;font-size:14px}
@@ -27,14 +26,14 @@ header button:focus-visible{outline-color:#ffd166}
 #ajutor{padding:12px 22px;background:var(--hartie);border-bottom:1px solid var(--linie)}
 #ajutor h2{margin-bottom:4px}
 #ajutor ul{margin:4px 0;padding-left:20px}
-main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;padding:14px 22px;max-width:1700px;margin:auto}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;padding:14px 22px;max-width:1700px;margin:auto;align-items:start}
 section{background:var(--hartie);border:1px solid var(--linie);border-radius:var(--r-mare);padding:14px 16px;min-width:0}
 h2{margin:0 0 8px;font:600 19px "Barlow Semi Condensed",sans-serif}
 h3{margin:12px 0 6px;font:600 15px "Barlow Semi Condensed",sans-serif;color:var(--gri)}
 .vechi,.nesigur{border:2px dashed var(--gri);padding:13px 15px}
 .vechi>h2::after,.vechi>h3::after,.nesigur>h2::after{content:"date vechi";display:inline-block;margin-left:8px;padding:0 6px;border:1px solid var(--galben);border-radius:var(--r-mic);background:#fff4d6;color:var(--cerneala);font:600 13px/18px Barlow;white-space:nowrap}
 .nesigur>h2::after{content:"valori nesigure"}
-.vechi .faza{font-size:18px;color:var(--gri)}
+body:has(.schema.vechi) #faza{font-size:18px;color:var(--gri)}
 .ascuns{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* „Detalii”: cifrele, graficul, traficul măsurat și ultimele comenzi, închise la pornire; un clic pe titlu le deschide, același clic le închide */
 #detalii>summary{cursor:pointer;font:600 16px "Barlow Semi Condensed",sans-serif;padding:7px 12px;border:1.5px solid var(--cerneala);border-radius:var(--r-mic);background:var(--hartie);width:max-content}
@@ -57,15 +56,18 @@ td.n .doar{font:400 13px Barlow;color:var(--gri)}
 .legenda .v{background:var(--verde)} .legenda .g{background:var(--galben);color:var(--cerneala)} .legenda .r{background:var(--rosu)} .legenda .n{background:#5d6873}
 .legenda .p{background:#fff;color:var(--verde);border:1.5px dashed var(--verde);line-height:13px}
 .legenda .bara-l{width:22px;height:7px;border-radius:4px;background:var(--coada);vertical-align:1px;margin-right:4px}
-.banda{position:sticky;top:0;z-index:10;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 18px;padding:7px 22px;background:var(--beton);border-bottom:1px solid var(--linie)}
+.banda{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;background:var(--hartie);border:1px solid var(--linie);border-radius:var(--r-mare);padding:14px 16px}
 #cine-acum{margin:0;font-size:15.5px;max-width:40em}
+.banda>#faza,.banda>#cu-rand,.banda>#rezultat,.banda>.rand-cine,.banda>#alege,.banda>#blocat,.banda>#confirm,.banda>#manual{align-self:stretch}
+.rand-cine{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+#alege:not([hidden]){display:grid;gap:6px}
 .moduri{display:grid;gap:6px}
 button{font:600 16px "Barlow Semi Condensed";padding:7px 10px;border-radius:var(--r-mic);border:1.5px solid var(--cerneala);background:var(--hartie);color:var(--cerneala);cursor:pointer}
 .moduri button,.faze button{display:block;width:100%;text-align:left}
 .moduri b,.faze b{font-weight:600}
 .moduri span{display:block;font:400 13.5px/1.3 Barlow;color:var(--gri)}
 .moduri span.motiv{color:var(--cerneala);font-weight:500}
-button[aria-pressed=true]{background:#e4f2ea;border:2.5px solid var(--verde)}
+button[aria-pressed=true]{background:#e4f2ea;border:1.5px solid var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}   /* marginea rămâne de 1,5px: butonul apăsat are aceeași înălțime, deci panoul nu sare în ciclul semaforului */
 button[aria-pressed=true] b::after{content:"  ● acum";color:var(--verde);white-space:nowrap}
 button.urmeaza b::after{content:"  ○ urmează";color:var(--gri);white-space:nowrap}
 .moduri kbd{float:right;font:500 12px Barlow;color:var(--gri);border:1px solid var(--linie);border-radius:3px;padding:0 5px;background:#fff}
@@ -91,11 +93,11 @@ button:focus-visible{outline:3px solid var(--albastru);outline-offset:2px}
 #rezultat.bun{color:var(--verde)} #rezultat.rau{color:var(--rosu)}
 #istoric{margin-top:6px;font-size:13.5px;color:var(--gri)}
 #istoric ol{margin:2px 0;padding:0;list-style:none}
-#revino{font-size:14px;padding:4px 10px;margin:-3px 0}   /* cât un rând de text, cu tot cu chenar: când apare sau dispare, banda nu-și schimbă înălțimea */
-/* „Ce urmează” (borna M4): anunțul și cele două intervenții, în banda de sus. Se văd doar cu clasa cu-vizibil pe bandă (o pune pagina, din starea simulării)
-   și doar cât nicio confirmare nu e deschisă: cu confirmarea deschisă, banda are exact regulile de până acum. */
+#revino{font-size:14px;padding:4px 10px;margin:0}
+/* „Ce urmează” (borna M4): anunțul și cele două intervenții, în panoul comenzilor. Se văd doar cu clasa cu-vizibil pe panou (o pune pagina, din starea simulării)
+   și doar cât nicio confirmare nu e deschisă: cu confirmarea deschisă, panoul are exact regulile de până acum. */
 #cu-rand,#cu-butoane{display:none}
-#cu-rand{margin:0;font-size:14px;line-height:1.38;font-weight:500;white-space:nowrap}
+#cu-rand{margin:0;font-size:16px;line-height:1.38;font-weight:500}
 #cu-anunt b{font-weight:600;font-variant-numeric:tabular-nums}
 #cu-anunt.gri{color:var(--gri);font-weight:400}
 #cu-anunt:focus{outline:3px solid var(--albastru);outline-offset:2px}
@@ -104,9 +106,9 @@ button:focus-visible{outline:3px solid var(--albastru);outline-offset:2px}
 #cu-butoane{grid-template-columns:auto auto;gap:0 8px;align-items:center}
 .cu-loc{display:inline-grid;align-items:center}   /* locul unui buton: lat cât eticheta cea mai lungă (data-lat), fie că arată butonul, fie nota care spune de ce lipsește */
 .cu-loc>*,.cu-loc::before{grid-area:1/1}
-.cu-loc::before{content:attr(data-lat);visibility:hidden;font:600 14px "Barlow Semi Condensed",sans-serif;padding:4px 10px;border:1.5px solid transparent;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cu-loc::before{content:attr(data-lat);visibility:hidden;font:600 16px "Barlow Semi Condensed",sans-serif;padding:6px 12px;border:1.5px solid transparent;white-space:nowrap;font-variant-numeric:tabular-nums}
 #cu-loc-amana{grid-column:1;grid-row:1} #cu-loc-schimba{grid-column:2;grid-row:1}
-#cu-butoane button{font-size:14px;padding:4px 10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#cu-butoane button{font-size:16px;padding:6px 12px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #cu-butoane button[aria-disabled=true]{color:var(--gri);border-color:var(--gri);border-style:dashed;cursor:not-allowed}   /* ca butoanele dezactivate ale paginii; rămâne în ordinea tastaturii */
 .cu-loc .cu-nota,#cu-nota-grup{width:0;min-width:100%}   /* nota nu lățește locul: se rupe pe două rânduri în lățimea lui */
 #cu-nota-grup{grid-column:1/3;grid-row:1}
@@ -116,65 +118,24 @@ canvas{width:100%;height:150px;display:block}
 .col{display:flex;flex-direction:column;gap:14px;min-width:0}
 footer{padding:6px 22px 22px;color:var(--gri);font-size:13px;max-width:1700px;margin:auto}
 footer a{color:inherit;text-decoration:underline}
-@media (min-width:1200px){.col.comanda{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;position:sticky;top:calc(var(--banda-h,64px) + 8px);align-self:start}   /* sub bandă: înălțimea ei o ține la zi pagina */
-  .col.comanda.lunga{position:static}}   /* mai înaltă decât locul de sub bandă: se derulează cu pagina, ca butoanele fazelor să ajungă pe ecran */
-@media (max-width:1100px){.banda{grid-template-columns:minmax(0,1fr) auto}#rezultat{grid-column:1/-1;grid-row:2}#rezultat:empty{min-height:0}}   /* rezultatul, pe rândul lui, doar după o comandă */
-@media (min-width:761px) and (max-width:1199.98px){main{grid-template-columns:minmax(0,1fr)}.col.comanda{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+@media (min-width:761px) and (max-width:1199.98px){main{grid-template-columns:minmax(0,1fr)}}
 #faza-det{min-height:2.9em}
-@media (max-width:900px){main{grid-template-columns:minmax(0,1fr);padding:12px 16px}header,.nota-sim,.alerta,#ajutor,.banda{padding-left:16px;padding-right:16px}}
-/* pe telefon, banda rămâne sus, dar strânsă: cine conduce se vede pe butonul apăsat („● acum”) și sub fază; fără rezultat și fără „Reveniți la …”, nu ocupă loc */
-@media (max-width:760px){.banda{grid-template-columns:minmax(0,1fr);padding-top:5px;padding-bottom:5px}#cine-acum{display:none}
-  #rezultat{grid-row:1}#revino{grid-row:2;justify-self:start;margin:0}
-  .banda:has(#rezultat:empty):has(#revino[hidden]){padding-top:0;padding-bottom:0;border-bottom:0}}
-/* „Ce urmează”, pe lățimi. De la 1 280 px: cine conduce, cu anunțul sub el; butoanele; rezultatul, cu loc de două rânduri de la început (prima intervenție
-   nu mișcă pagina); „Reveniți la …”. */
+@media (max-width:900px){main{grid-template-columns:minmax(0,1fr);padding:12px 16px}header,.nota-sim,.alerta,#ajutor{padding-left:16px;padding-right:16px}}
+@media (min-width:1200px){#banda{grid-column:2;grid-row:1}#alege .moduri{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+/* pe telefon, panoul are margini mai mici; cine conduce rămâne scris: cartonașele stau în „Alege altul” */
+@media (max-width:760px){.banda{padding:10px 12px}}
+/* „Ce urmează”, în panou: anunțul, apoi butoanele. Cât e deschisă o confirmare, amândouă se ascund, iar tot ce stă sub ele urcă (paza din MutationObserver). */
 body:not(:has(#confirm.vizibil)) .banda.cu-vizibil #cu-rand{display:block}
 body:not(:has(#confirm.vizibil)) .banda.cu-vizibil #cu-butoane{display:inline-grid}
 body:not(:has(#confirm.vizibil)) .banda.cu-vizibil.cu-fara-butoane #cu-butoane{display:none}
 body:not(:has(#confirm.vizibil)) .banda.cu-vizibil.cu-tace #rezultat{color:var(--gri)}   /* simularea tace: și ecoul scris de aici trece pe gri, fără să-și schimbe locul */
 @media (min-width:1101px){body:not(:has(#confirm.vizibil)) .banda.cu-vizibil #rezultat{min-height:2.9em;display:flex;align-items:center}}
-@media (min-width:1280px){
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil{grid-template-columns:auto auto minmax(0,1fr) auto;row-gap:0}
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil #cine-acum{grid-column:1;grid-row:1;align-self:end}
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil #cu-rand{grid-column:1;grid-row:2;align-self:start}
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil #cu-butoane{grid-column:2;grid-row:1/3}
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil #rezultat{grid-column:3;grid-row:1/3}
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil #revino{grid-column:4;grid-row:1/3}
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil.cu-fara-butoane{grid-template-columns:auto minmax(0,1fr) auto}
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil.cu-fara-butoane #rezultat{grid-column:2}
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil.cu-fara-butoane #revino{grid-column:3}
-}
-@media (min-width:1101px) and (max-width:1279.98px){   /* anunțul și butoanele, pe rândul al doilea */
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil{row-gap:4px}
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil #cine-acum{grid-column:1;grid-row:1}
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil #rezultat{grid-column:2;grid-row:1}
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil #revino{grid-column:3;grid-row:1}
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil #cu-rand{grid-column:1;grid-row:2;align-self:center}
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil #cu-butoane{grid-column:2/-1;grid-row:2;justify-self:start}
-}
-@media (max-width:1100px){   /* cine conduce și „Reveniți la …”; anunțul și butoanele; rezultatul, pe rândul lui, doar după o comandă */
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil{row-gap:6px}
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil #cine-acum{grid-column:1;grid-row:1}
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil #revino{grid-column:2;grid-row:1}
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil #cu-rand{grid-column:1;grid-row:2;white-space:normal;align-self:center}
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil #cu-butoane{grid-column:2;grid-row:2}
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil #rezultat{grid-column:1/-1;grid-row:3}
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil:not(.urmarire) #rezultat:empty{grid-column:1;grid-row:1}
-}
-@media (max-width:760px){   /* o singură coloană: anunțul, butoanele, rezultatul, „Reveniți la …” */
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil{row-gap:4px;padding-top:5px;padding-bottom:5px;border-bottom:1px solid var(--linie)}
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil #cu-rand{grid-column:1;grid-row:1}
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil #cu-butoane{grid-column:1;grid-row:2;justify-self:start}
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil #rezultat{grid-column:1;grid-row:3}
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil #revino{grid-column:1;grid-row:4}
-  body:not(:has(#confirm.vizibil)) .banda.cu-vizibil:not(.urmarire) #rezultat:empty{grid-column:1;grid-row:1}
-}
 </style>
 </head>
 <body>
 <header>
   <h1>Dispecerat Piața Romană</h1>
-  <span class="ceas"><button id="b-ajutor" aria-expanded="false" aria-controls="ajutor">Ajutor</button></span>
+  <span class="antet-dreapta"><button id="b-ajutor" aria-expanded="false" aria-controls="ajutor">Ajutor</button></span>
 </header>
 <p class="nota-sim">Comenzile de aici schimbă doar semaforul din simulare. Semafoarele reale din piață nu se schimbă.</p>
 <div id="alerte" role="alert"></div>
@@ -185,10 +146,11 @@ body:not(:has(#confirm.vizibil)) .banda.cu-vizibil.cu-tace #rezultat{color:var(-
   <ul>
     <li><b>Schema</b> arată semaforul din simulare: în cerc, culoarea (V verde, G galben, R roșu, ? nu se știe), iar pe stradă, bara vehiculelor oprite la semafor. În mijloc: pietonii care așteaptă și semaforul lor.</li>
     <li>O <b>fază</b> e o combinație de semafoare verzi în același timp, de exemplu verde pe Magheru și Lascăr Catargiu.</li>
-    <li><b>Cine conduce:</b> planul observat și planul de referință schimbă fazele după un orar fix; presiunea maximă și agentul IA aleg după cozile de la semafoare; la comanda manuală, alegeți de la acest ecran. Trecerea la alt mod cere confirmare, la fel fazele cu risc de blocare; fazele obișnuite se schimbă dintr-un clic. După o comandă, în banda de sus, care rămâne pe ecran și când derulați pagina, scrie dacă s-a aplicat.</li>
-    <li><b>Traficul din simulare</b> e un profil de referință, o ipoteză, nu o măsurătoare de acum; datele setului de numărători, în „Detalii”.</li>
+    <li><b>Cine conduce:</b> planul observat și planul de referință schimbă fazele după un orar fix; presiunea maximă și agentul IA aleg după cozile de la semafoare; la comanda manuală, alegeți de la acest ecran. Trecerea la alt mod cere confirmare, la fel fazele cu risc de blocare; fazele obișnuite se schimbă dintr-un clic. Modurile se aleg din „Alege altul” ori cu tastele 1–5. După o comandă, în panoul comenzilor, sub faza de acum, scrie dacă s-a aplicat.</li>
+    <li><b>Traficul din simulare</b> e un profil de referință, o ipoteză, nu o măsurătoare de acum; data încheierii colectării, în „Detalii”.</li>
     <li><b>Detalii</b> (butonul „Detalii”): cozile pe fiecare stradă, cât ține verdele, graficul cozilor, traficul măsurat de cameră și ultimele comenzi.</li>
-    <li><b>Taste:</b> 1 planul observat, 2 agent IA, 3 plan de referință, 4 presiune maximă, 5 comandă manuală; Esc renunță; ? deschide acest ajutor.</li>
+    <li><b>Licențe:</b> hartă și rețea: © OpenStreetMap contributors, ODbL 1.0; simulare: Eclipse SUMO (EPL-2.0 OR GPL-2.0-or-later); <a href="https://github.com/NiuninMatei/Semaforizare_Piata_Romana">codul sursă</a> (GNU AGPL v3).</li>
+    <li><b>Taste:</b> 1 planul observat, 2 agent IA, 3 plan de referință, 4 presiune maximă, 5 comandă manuală; Esc renunță ori închide lista modurilor; ? deschide acest ajutor.</li>
     <li><label><input type="checkbox" id="taste" checked> Folosesc tastele de mai sus</label></li>
   </ul>
   <h3>Semnele din schemă</h3>
@@ -199,31 +161,22 @@ body:not(:has(#confirm.vizibil)) .banda.cu-vizibil.cu-tace #rezultat{color:var(-
     <li>În mijloc: pietonii care așteaptă și semaforul lor. Străzile desenate subțire sunt doar ieșiri din piață.</li>
   </ul>
   <h3>Comanda manuală</h3>
-  <p class="sub" id="ajutor-manual">Schimbarea se face singură, pe pași, iar banda de sus spune unde a ajuns: pietonii își termină traversarea, 6&nbsp;s, dacă li se închide trecerea; galben 3&nbsp;s; roșu 2&nbsp;s pentru cine trebuie să oprească, cât se eliberează intersecția. Semaforul hotărăște la fiecare 5&nbsp;s. Un verde ține cel puțin 10&nbsp;s, iar cel pe Magheru și Lascăr Catargiu, cel puțin 35&nbsp;s, ca să apuce și pietonii verdele lor. Verdele ales ține cel mult ≈100&nbsp;s. Apoi semaforul trece singur, o vreme, pe altă fază: ≈20&nbsp;s pe Dacia, dacă ați ales Magheru și Lascăr Catargiu, altfel ≈40–45&nbsp;s pe Magheru și Lascăr Catargiu, după care revine singur la alegerea dumneavoastră.</p>
-</div>
-<div class="banda" id="banda" role="region" aria-label="Cine conduce acum și ultima comandă">
-  <p id="cine-acum"></p>
-  <p id="cu-rand"><span id="cu-anunt" aria-live="off" tabindex="-1"></span><span class="cu-nota" id="cu-nota-rand" hidden></span></p>
-  <div id="cu-butoane" role="group">
-    <span class="cu-loc" id="cu-loc-amana"><button type="button" id="cu-amana" aria-describedby="cu-amana-d" aria-disabled="true" hidden></button><span class="cu-nota" id="cu-nota-amana" hidden></span></span>
-    <span class="cu-loc" id="cu-loc-schimba"><button type="button" id="cu-schimba" aria-describedby="cu-schimba-d" aria-disabled="true" hidden></button><span class="cu-nota" id="cu-nota-schimba" hidden></span></span>
-    <span class="cu-nota" id="cu-nota-grup" hidden></span>
-    <span class="ascuns" id="cu-amana-d"></span><span class="ascuns" id="cu-schimba-d"></span>
-  </div>
-  <p id="rezultat" role="status" tabindex="-1"></p>
-  <button id="revino" hidden></button>
+  <p class="sub" id="ajutor-manual">Schimbarea se face singură, pe pași, iar panoul comenzilor spune unde a ajuns: pietonii își termină traversarea, 6&nbsp;s, dacă li se închide trecerea; galben 3&nbsp;s; roșu 2&nbsp;s pentru cine trebuie să oprească, cât se eliberează intersecția. Semaforul hotărăște la fiecare 5&nbsp;s. Un verde ține cel puțin 10&nbsp;s, iar cel pe Magheru și Lascăr Catargiu, cel puțin 35&nbsp;s, ca să apuce și pietonii verdele lor. Verdele ales ține cel mult ≈100&nbsp;s. Apoi semaforul trece singur, o vreme, pe altă fază: ≈20&nbsp;s pe Dacia, dacă ați ales Magheru și Lascăr Catargiu, altfel ≈40–45&nbsp;s pe Magheru și Lascăr Catargiu, după care revine singur la alegerea dumneavoastră.</p>
 </div>
 <main>
-  <div class="col comanda">
-    <section class="schema" aria-labelledby="t-sem">
-      <h2 id="t-sem">Semaforul din simulare</h2>
-      <div class="faza" id="faza">—</div>
-      <svg id="svg-schema" viewBox="-20 0 340 270" role="img" aria-label="Schema pieței: nu sunt încă date de la simulare">
-        <g id="schema"></g>
-      </svg>
-    </section>
-    <section aria-labelledby="t-ctrl">
-      <h2 id="t-ctrl">Cine conduce semaforul din simulare</h2>
+  <div class="banda" id="banda" role="region" aria-label="Cine conduce acum și ultima comandă">
+    <div class="faza" id="faza">—</div>
+    <p id="cu-rand"><span id="cu-anunt" aria-live="off" tabindex="-1"></span><span class="cu-nota" id="cu-nota-rand" hidden></span></p>
+    <div id="cu-butoane" role="group">
+      <span class="cu-loc" id="cu-loc-amana"><button type="button" id="cu-amana" aria-describedby="cu-amana-d" aria-disabled="true" hidden></button><span class="cu-nota" id="cu-nota-amana" hidden></span></span>
+      <span class="cu-loc" id="cu-loc-schimba"><button type="button" id="cu-schimba" aria-describedby="cu-schimba-d" aria-disabled="true" hidden></button><span class="cu-nota" id="cu-nota-schimba" hidden></span></span>
+      <span class="cu-nota" id="cu-nota-grup" hidden></span>
+      <span class="ascuns" id="cu-amana-d"></span><span class="ascuns" id="cu-schimba-d"></span>
+    </div>
+    <p id="rezultat" role="status" tabindex="-1"></p>
+    <button id="revino" hidden></button>
+    <div class="rand-cine"><p id="cine-acum"></p><button type="button" id="b-alege" aria-expanded="false" aria-controls="alege">Alege altul</button></div>
+    <div id="alege" role="group" aria-label="Alegeți cine conduce semaforul din simulare" hidden>
       <h3 id="t-auto" class="ascuns">Decide un calculator, singur</h3>
       <div class="moduri" role="group" aria-labelledby="t-auto">
         <button data-mod="program"><kbd>1</kbd><b>Planul observat</b><span id="d-program" class="ascuns">Plan fix dedus din cameră, la vârful zilei de luni 26.10.</span></button>
@@ -235,21 +188,27 @@ body:not(:has(#confirm.vizibil)) .banda.cu-vizibil.cu-tace #rezultat{color:var(-
       <div class="moduri" role="group" aria-labelledby="t-man">
         <button data-mod="manual"><kbd>5</kbd><b>Comandă manuală</b><span class="ascuns">Alegeți ce direcție primește verde.</span></button>
       </div>
-      <p id="blocat" hidden tabindex="-1"></p>
-      <!-- Ordinea ține de ecranul unui laptop (1536 × 700–730): confirmarea stă imediat sub cartonașele modurilor, iar butoanele direcțiilor se văd
-           deodată cu banda și cu faza de acum. -->
-      <div class="confirm" id="confirm" role="alertdialog" aria-labelledby="confirm-t" aria-describedby="confirm-text" tabindex="-1">
-        <h3 id="confirm-t">Confirmați comanda</h3>
-        <div id="confirm-text"></div>
-        <div class="rand"><button class="da" id="da">Confirm</button><button id="nu">Renunț</button></div>
-      </div>
-      <div class="manual" id="manual">
-        <div class="faze" id="faze"></div>
-        <details><summary>Faze cu risc de blocare</summary><p>Pe lângă direcția care are verde, rămân deschise și celelalte intrări: vehiculele de acolo intră în piață și așteaptă în ea, deci piața se poate bloca. Cer confirmare.</p><div class="faze" id="faze-risc"></div></details>
-      </div>
-    </section>
+    </div>
+    <p id="blocat" hidden tabindex="-1"></p>
+    <!-- Confirmarea stă imediat sub cartonașele modurilor (când lista „Alege altul” e deschisă) și deasupra direcțiilor comenzii manuale:
+         la o fază cu risc, regula `#confirm.risc.vizibil~#manual` oprește mausul pe direcțiile coborâte sub cursor. -->
+    <div class="confirm" id="confirm" role="alertdialog" aria-labelledby="confirm-t" aria-describedby="confirm-text" tabindex="-1">
+      <h3 id="confirm-t">Confirmați comanda</h3>
+      <div id="confirm-text"></div>
+      <div class="rand"><button class="da" id="da">Confirm</button><button id="nu">Renunț</button></div>
+    </div>
+    <div class="manual" id="manual">
+      <div class="faze" id="faze"></div>
+      <details><summary>Faze cu risc de blocare</summary><p>Pe lângă direcția care are verde, rămân deschise și celelalte intrări: vehiculele de acolo intră în piață și așteaptă în ea, deci piața se poate bloca. Cer confirmare.</p><div class="faze" id="faze-risc"></div></details>
+    </div>
   </div>
-  <div class="col">
+  <div class="col harta">
+    <section class="schema" aria-labelledby="t-sem">
+      <h2 id="t-sem" class="ascuns">Semaforul din simulare</h2>
+      <svg id="svg-schema" viewBox="-20 0 340 270" role="img" aria-label="Schema pieței: nu sunt încă date de la simulare">
+        <g id="schema"></g>
+      </svg>
+    </section>
     <details id="detalii">
       <summary id="b-detalii">Detalii</summary>
       <section aria-labelledby="t-cifre">
@@ -269,7 +228,7 @@ body:not(:has(#confirm.vizibil)) .banda.cu-vizibil.cu-tace #rezultat{color:var(-
         <h2 id="t-deb">Trafic măsurat de cameră, nefolosit acum</h2>
         <p class="sub" style="margin:0 0 6px">Câte vehicule trec printr-o stradă într-o oră, nu câte așteaptă la semafor. Numărări brute, fără corecții: Lascăr Catargiu apare de 2–3 ori sub traficul real.</p>
         <p class="sub" id="set-nota"></p>
-        <table><thead><tr><th>Intrare / ieșire</th><th class="n">intră în piață (vehicule/oră)</th><th class="n">ies din piață (vehicule/oră)</th></tr></thead><tbody id="debite"><tr><td colspan="3" class="sub">Așteptăm primele măsurători.</td></tr></tbody></table>
+        <table><thead><tr><th>Intrare / ieșire</th><th class="n">intră în piață (vehicule/oră)</th><th class="n">ies din piață (vehicule/oră)</th></tr></thead><tbody id="debite"><tr><td colspan="3" class="sub">Nu sunt măsurători ale camerei de arătat aici.</td></tr></tbody></table>
         <table id="t-pietoni" hidden style="margin-top:8px"><thead><tr><th>Pietoni care traversează</th><th class="n">numărări/oră</th></tr></thead><tbody id="pietoni"></tbody></table>
         <p class="sub" id="deb-nota" style="margin:6px 0 0"></p>
         <p class="sub">Măsurătorile: camera Webcam România (https://webcamromania.ro); drepturile imaginii aparțin operatorului camerei.</p>
@@ -277,7 +236,7 @@ body:not(:has(#confirm.vizibil)) .banda.cu-vizibil.cu-tace #rezultat{color:var(-
     </details>
   </div>
 </main>
-<footer><span id="sursa-trafic" hidden></span> Hartă și rețea: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL 1.0. Simulare: Eclipse SUMO (EPL-2.0 OR GPL-2.0-or-later). <a href="https://github.com/NiuninMatei/Semaforizare_Piata_Romana">Cod sursă</a> (GNU AGPL v3).</footer>
+<footer><span id="sursa-trafic" hidden></span> <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></footer>
 <script>
 const NUME={magheru:"Magheru",catargiu:"Lascăr Catargiu",dacia_est:"Dacia est",dacia_vest:"Dacia vest",mendeleev:"Mendeleev",caderea_bastiliei:"Căderea Bastiliei"};
 const MODURI={program:{nume:"Planul observat",cine:"un calculator, singur",text:"un plan fix dedus din cameră, la vârful zilei de luni 26.10"},ai:{nume:"Agent IA",cine:"un calculator, singur",text:"un program care alege faza după cozi, antrenat pe simularea veche, neverificat pe cea corectată"},
@@ -321,9 +280,8 @@ const CU_T={
   // același cod la amândouă: o singură notă, în locul ambelor butoane
   notaGrup:{schimbare_pornita:"Schimbarea a pornit: butoanele revin după ea.",etapa_scurta:"Etapă scurtă: butoanele revin după ea.",
     in_afara_planului:"Faza de acum nu e din plan: butoanele revin după ea.",schimbare_ceruta:"„Schimbă acum” e cerut: pornește după verdele minim."},
-  // butoanele ascunse de un mesaj lung din dreapta: după o comandă nereușită, mai des la 1366 și 1280; și la 1536 × 730, la refuzul calculatorului
-  // dispeceratului, cu „Reveniți la …” în bandă
-  notaRand:"fără butoane", notaRandTitlu:"Butoanele „Amână” și „Schimbă acum” stau ascunse cât mesajul din dreapta are nevoie de loc; revin la mesajul următor.",
+  // butoanele ascunse de pază, doar când nu încap lateral în panou (un ecran foarte îngust); revin la mesajul următor
+  notaRand:"fără butoane", notaRandTitlu:"Butoanele „Amână” și „Schimbă acum” stau ascunse cât nu încap în panou; revin la mesajul următor.",
   // drumul unei intervenții, pe treptele unei comenzi: se trimite, cerere primită, se aplică, aplicat
   seTrimite:t=>`Se trimite: „${CU_T.act[t]}”…`,
   primitaServer:t=>`Cerere primită: „${CU_T.act[t]}”. Așteptăm simularea…`,
@@ -451,14 +409,14 @@ function butoane(s){
   else if(s&&$("confirm").classList.contains("vizibil")&&modCerut=="manual"&&fazaCeruta===undefined&&fazaLaPreluare!=null&&fazaDePreluat(s)!=fazaLaPreluare){ inchide(); rezultat(`Între timp semaforul a pornit schimbarea spre „${FAZE_CLARE[fazaDePreluat(s)]}”. Comanda nu s-a trimis; dacă vreți să preluați, apăsați din nou „Comandă manuală”.`,"rau") }   // preluarea trimite faza arătată, deci nu rămâne deschisă pe alta
   if(blocat&&document.activeElement&&document.activeElement.disabled) $("blocat").focus();
   const ultim=simUltim&&MODURI[simUltim.mod]?MODURI[simUltim.mod].nume:null;
-  pune($("cine-acum"),s?`Culorile le schimbă acum: <b>${MODURI[mod]?.cine||"necunoscut"}</b>${mod=="manual"?"":`, cu „${MODURI[mod]?.nume||mod}”`}.`:`Nu se știe cine conduce acum, ${legatura?"fiindcă simularea nu trimite date":"fiindcă nu e legătură cu calculatorul dispeceratului"}.${ultim?` Ultimul mod cunoscut: „${ultim}”.`:""}`);
+  pune($("cine-acum"),s?`Culorile le schimbă: <b>${MODURI[mod]?.cine||"necunoscut"}</b>${mod=="manual"?"":`, cu „${MODURI[mod]?.nume||mod}”`}.`:`Nu se știe cine conduce acum, ${legatura?"fiindcă simularea nu trimite date":"fiindcă nu e legătură cu calculatorul dispeceratului"}.${ultim?` Ultimul mod cunoscut: „${ultim}”.`:""}`);
   try{ cuDeseneaza(s) }catch(e){ try{ $("banda").classList.remove("cu-vizibil","cu-fara-butoane","cu-tace") }catch(_){} }   // „Ce urmează” nu poate opri drumul comenzii
 }
 function deschide(text,de,buton,risc){
   $("confirm-text").textContent=text; $("da").textContent=buton; $("confirm").classList.toggle("risc",!!risc); $("confirm").classList.add("vizibil"); deschisDe=de||document.activeElement;
-  bandaH(); $("confirm").focus();   // focusul nu cade pe „Confirm”, ca să nu se confirme din reflex; întâi coloana află dacă, mai înaltă cu confirmarea, mai încape sub bandă
+  if(deschisDe&&$("alege").contains(deschisDe)) alegeArata(true); $("confirm").focus();   // focusul nu cade pe „Confirm”, ca să nu se confirme din reflex; cartonașul care a cerut confirmarea (și din tastele 1–5) rămâne la vedere, ca focusul să se poată întoarce pe el
 }
-function inchide(){ const era=$("confirm").classList.contains("vizibil"); $("confirm").classList.remove("vizibil"); if(era){ if(deschisDe&&document.contains(deschisDe)&&!deschisDe.disabled) deschisDe.focus(); else $("rezultat").focus() } deschisDe=null }
+function inchide(){ const era=$("confirm").classList.contains("vizibil"); $("confirm").classList.remove("vizibil"); if(era){ if(deschisDe&&document.contains(deschisDe)&&!deschisDe.disabled&&deschisDe.getClientRects().length) deschisDe.focus(); else $("rezultat").focus() } deschisDe=null }
 function cere(mod,faza,de){
   modCerut=mod; fazaCeruta=faza; modLaConfirmare=sim?sim.mod:null; fazaLaPreluare=null;
   const m=MODURI[mod], actual=sim?MODURI[sim.mod]?.nume||sim.mod:null;
@@ -571,19 +529,17 @@ async function cuTrimite(t,incercare){
   if(eroare&&eroare.name=="AbortError"){ t.oarba=t.faraRaspuns=true; t.la=performance.now(); t.ceas=Date.now(); return cuSpune(CU_T.faraRaspuns(t.tip),"",false) }   // poate a ajuns: butoanele rămân inactive, urmărim ecoul
   cu.trimis=null; cuSpune(r&&r.status!=503?CU_T.refuzata(t.tip,j.eroare||CU_T.raspuns(r.status)):CU_T.nescris(t.tip),"rau",true); cuDeseneaza(cu.s,true);
 }
-// Paza: de la 1 280 px în sus, „Ce urmează” nu face banda mai înaltă decât ar fi fără el, iar la orice lățime nu iese din ea lateral. Când un mesaj lung din
-// dreapta are nevoie de loc: întâi se ascund butoanele (rămâne o notă pe rândul anunțului), apoi nota, apoi tot grupul. Se socotește la fiecare text și la fiecare desenare.
+// Paza: „Ce urmează” nu iese din panou lateral, la nicio lățime. Când un rând nu încape: întâi se ascund butoanele (rămâne o notă pe rândul
+// anunțului), apoi nota, apoi tot grupul. Se socotește la fiecare text și la fiecare desenare.
 // butoanele redate de pază în afara desenării (prin rezultat()): inactive chiar acum, active după CU_ARMARE_MS, prin desenarea de atunci
 function cuRearmeaza(){ const acum=performance.now(); let reia=0;
   for(const k of ["amana","schimba"]){ const x=$("cu-"+k), liber=!x.hidden&&!cu.trimis; cu.liber[k]=liber; if(!liber) continue;
     cu.aparut[k]=acum; x.setAttribute("aria-disabled","true"); reia=CU_ARMARE_MS }
   clearTimeout(cu.ceas); if(reia) cu.ceas=setTimeout(()=>cuDeseneaza(cu.s,true),reia+20) }
 function cuPaza(){
-  const b=$("banda"), r=$("rezultat"), nr=$("cu-nota-rand"); if(!b.classList.contains("cu-vizibil")||cuConf()) return;
+  const b=$("banda"), nr=$("cu-nota-rand"); if(!b.classList.contains("cu-vizibil")||cuConf()) return;
   const avea=!b.classList.contains("cu-fara-butoane"); b.classList.remove("cu-fara-butoane"); nr.hidden=true;
-  const strict=matchMedia("(min-width:1280px)").matches, h=()=>b.getBoundingClientRect().height;
-  const prea=()=>{ if(b.scrollWidth>b.clientWidth+1) return true; if(!strict||r.getBoundingClientRect().height<=parseFloat(getComputedStyle(r).minHeight)+0.5) return false;
-    const h1=h(); b.classList.remove("cu-vizibil"); const h0=h(); b.classList.add("cu-vizibil"); return h1>h0+0.5 };
+  const h=()=>b.getBoundingClientRect().height, prea=()=>b.scrollWidth>b.clientWidth+1;
   if(!prea()){ if(!avea) cuRearmeaza(); cu.h=h(); return }   // butoanele revin: armate pe loc, active după CU_ARMARE_MS
   const a=document.activeElement, inGrup=a&&a.closest&&a.closest("#cu-butoane");
   b.classList.add("cu-fara-butoane"); cu.liber.amana=cu.liber.schimba=false; nr.hidden=false; scrie(nr,CU_T.notaRand); nr.title=CU_T.notaRandTitlu;
@@ -606,7 +562,7 @@ async function trimite(mod,faza){
   if(cerere) notaIstoric("înlocuită");
   cerere=aceasta; istoric.push({id,la,nume,stare:"se trimite"}); notaIstoric();
   $("banda").classList.add("urmarire");   // de acum, banda ține loc pentru două rânduri: nu sare între pașii comenzii
-  inchide(); rezultat(`Se trimite: ${nume}…`);
+  alegeArata(false); inchide(); rezultat(`Se trimite: ${nume}…`);
   const inapoi=document.activeElement; butoane(sim);   // cât se trimite, butoanele stau dezactivate, ca două comenzi să nu se încurce
   const corp={mod}; if(mod=="manual") corp.faza=faza??fazaLaPreluare??(sim?fazaDePreluat(sim):0); fazaLaPreluare=null;   // la preluare, faza arătată în confirmare
   const ramas=()=>sim?` Conduce în continuare „${MODURI[sim.mod]?.nume||sim.mod}”.`:"";
@@ -709,6 +665,8 @@ function alerte(){
 }
 $("b-ajutor").onclick=()=>comutaAjutor();
 function comutaAjutor(){ const a=$("ajutor"); a.hidden=!a.hidden; $("b-ajutor").setAttribute("aria-expanded",!a.hidden) }
+function alegeArata(v){ $("alege").hidden=!v; $("b-alege").setAttribute("aria-expanded",String(!!v)) }
+$("b-alege").onclick=e=>{ if(e.detail>1) return; alegeArata($("alege").hidden) };   // al doilea clic al unui dublu clic (detail 2) nu închide la loc lista; tastatura și .click() au detail 0
 document.querySelectorAll("[data-mod]").forEach(b=>b.onclick=()=>apasaMod(b.dataset.mod,b));
 function apasaMod(mod,b){
   if(b.disabled) return;
@@ -720,19 +678,20 @@ $("da").onclick=()=>{ try{ cuAscunde() }catch(e){} const m=$("manual"); m.style.
 $("revino").onclick=()=>{ if(modAnterior) cere(modAnterior,undefined,$("revino")) };
 $("cu-loc-amana").dataset.lat=CU_T.amana(CU_PAS_S); $("cu-loc-schimba").dataset.lat=CU_T.schimba; $("cu-butoane").setAttribute("aria-label",CU_T.grup);
 $("cu-amana").addEventListener("click",()=>cuApasa("amana")); $("cu-schimba").addEventListener("click",()=>cuApasa("schimba"));
-// Confirmarea, urmărită din afara codului ei. Când se deschide cu „Ce urmează” pe ecran și banda se strânge, cartonașele de mod și confirmarea urcă sub cursor:
-// CU_PAZA_MS, ele și „Reveniți la …” nu primesc clicuri de maus (al doilea clic al unui dublu clic ar muta confirmarea pe alt mod ori, la 1366 × 641, ar
-// apăsa „Da”); tastatura merge, iar cu banda neschimbată nu se pune nimic.
+// Confirmarea, urmărită din afara codului ei. Când se deschide cu „Ce urmează” pe ecran, anunțul și butoanele se ascund, deci tot ce stă sub ele în panou
+// (cartonașele de mod, „Reveniți la …”, „Alege altul” și confirmarea) urcă sub cursor: CU_PAZA_MS, ele nu primesc clicuri de maus (al doilea clic al unui
+// dublu clic ar muta confirmarea pe alt mod ori ar apăsa „Da”); tastatura merge. Fără „Ce urmează” pe ecran nu urcă nimic, deci nu se pune nimic.
 // Când se închide fără „Da” (Renunț, Esc, închisă de pagină), grupul reapare prin regula CSS, iar butoanele se armează din nou.
 new MutationObserver(()=>{ const c=cuConf(), b=$("banda"); if(c==cu.conf) return; cu.conf=c;
   if(!c){ if($("rezultat").className=="rau") cu.tinut=null;   // închisă de pagină, cu mesajul ei: acela rămâne (Renunț și Esc scriu fără clasă)
     cu.liber.amana=cu.liber.schimba=false; return cuDeseneaza(cu.s,true) }
-  if(b.classList.contains("cu-vizibil")&&cu.h&&b.getBoundingClientRect().height<cu.h-0.5){ const L=[...document.querySelectorAll(".moduri"),$("revino"),$("confirm")];
+  if(b.classList.contains("cu-vizibil")&&cu.h){ const L=[...document.querySelectorAll(".moduri"),$("revino"),$("b-alege"),$("confirm")];
     for(const e of L) e.style.pointerEvents="none"; clearTimeout(cu.pazaCeas); cu.pazaCeas=setTimeout(()=>{ for(const e of L) e.style.pointerEvents="" },CU_PAZA_MS) }
 }).observe($("confirm"),{attributes:true,attributeFilter:["class"]});
 document.addEventListener("keydown",e=>{
   if(e.key=="Escape"&&$("confirm").classList.contains("vizibil")){ inchide(); rezultat("Ați renunțat. Nu s-a schimbat nimic."); return }
   if(e.ctrlKey||e.altKey||e.metaKey||$("confirm").classList.contains("vizibil")) return;
+  if(e.key=="Escape"&&!$("alege").hidden){ alegeArata(false); $("b-alege").focus(); return }
   if(!$("taste").checked&&e.key!="Escape") return;
   if(e.target.tagName=="INPUT"||e.target.tagName=="SUMMARY") return;
   if(e.key=="?") return comutaAjutor();
@@ -783,23 +742,7 @@ function afiseazaSetul(sd){
   const u=z(sd&&sd.ultima_zi), c=z(sd&&sd.colectare_incheiata), h=sd&&typeof sd.colectare_incheiata=="string"?sd.colectare_incheiata.slice(11,16):"";
   scrie($("set-nota"),u&&c?`Colectarea s-a încheiat pe ${c}${h?`, la ${h}`:""}; setul de numărători publicat se închide cu ziua de ${u}.`:"");
 }
-function deseneaza(){ alerte(); afiseazaDebite(cam); afiseazaSimularea(); urmaresteCererea(); bandaH() }
-// banda de sus rămâne pe ecran; coloana din stânga se lipește sub ea, la înălțimea ei de acum: la fiecare schimbare de mărime și, în plus, la fiecare desenare.
-// Coloana se lipește doar dacă încape sub bandă în toți pașii semaforului; mai înaltă (comanda manuală, cu butoanele fazelor), se derulează cu pagina, altfel
-// partea ei de jos n-ar ajunge pe ecran. Coloana desprinsă se lipește din nou abia cu două rânduri de rezervă (rândul unui text mărunt, `.sub`): altfel ar
-// trece dintr-o așezare în alta la fiecare ciclu al semaforului. La o schimbare a mărimii ferestrei, alegerea se face din nou, fără rezervă.
-let bandaUltim=null;
-function bandaH(dinNou){ const banda=$("banda"), b=banda.offsetHeight, col=document.querySelector(".col.comanda");
-  const crestere=bandaUltim===null?0:b-bandaUltim; if(b!==bandaUltim){ bandaUltim=b; document.documentElement.style.setProperty("--banda-h",b+"px") }
-  const rand=parseFloat(getComputedStyle($("faza-det")).fontSize)*1.45||22, loc=innerHeight-b-16, h=col.offsetHeight;
-  if(h>loc) col.classList.add("lunga"); else if(dinNou===true||h<loc-2*rand) col.classList.remove("lunga");
-  if(crestere>0) aduFocusul(banda,crestere) }
-// Banda care crește (rezultatul, pașii comenzii, „Reveniți la …”) se lungește peste ce e chiar sub ea: pagina își ține conținutul pe loc, deci butonul
-// tocmai apăsat rămâne unde era, iar banda îl acoperă (mai ales pe telefon, unde banda goală nu ocupă loc). Doar dacă banda l-a acoperit acum (înainte se
-// vedea), pagina se derulează cât să-l arate din nou, cu cel mai mic pas; un buton derulat de cititor sub bandă sau departe de ea nu trage pagina după el.
-function aduFocusul(banda,crestere){ const a=document.activeElement; if(!a||a===document.body||banda.contains(a)) return;
-  const r=a.getBoundingClientRect(), acoperit=banda.getBoundingClientRect().bottom-r.top;
-  if(r.height>0&&r.bottom>0&&acoperit>0&&acoperit<=crestere+1) a.scrollIntoView({block:"nearest"}) }
+function deseneaza(){ alerte(); afiseazaDebite(cam); afiseazaSimularea(); urmaresteCererea() }
 
 let nrSondari=0, ultimaSondare=0;   // un răspuns sosit după unul mai nou (o citire lentă, depășită de următoarea) se ignoră, și când e o eroare
 async function actualizeaza(){
@@ -822,8 +765,6 @@ async function actualizeaza(){
   if(modAnterior&&sim&&modAnterior!=sim.mod&&MODURI[modAnterior]){ $("revino").hidden=false; $("revino").textContent=`Reveniți la „${MODURI[modAnterior].nume}”` } else $("revino").hidden=true;
   deseneaza();
 }
-if(window.ResizeObserver){ const ro=new ResizeObserver(()=>bandaH()); ro.observe($("banda")); ro.observe(document.querySelector(".col.comanda")) }   // și coloana: deschisă, lista fazelor cu risc o poate face prea înaltă
-addEventListener("resize",()=>bandaH(true)); bandaH();
 actualizeaza(); setInterval(actualizeaza,1000);
 </script>
 </body>
