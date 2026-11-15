@@ -9,6 +9,7 @@ Prezentarea, ecranul de acum (cu --versiune m2, cel de „înainte”), implicit
 Cu --prezentare, ceasul paginii e fixat la clipa pornirii (ori la --ceas "AAAA-LL-ZZ HH:MM:SS"), iar --scara 2 dă capturi de două ori mai
 mari. A doua versiune se rulează cu ceasul celei dintâi, scris în stari.json:
          python -m romana.dashboard.capturi --versiune m2 --prezentare --ceas "2026-11-10 16:00:00"
+Demonstrația de la M4, pas cu pas, la 1536 × 730:  python -m romana.dashboard.capturi --versiune curent --demonstratie
 """
 from __future__ import annotations
 
@@ -41,6 +42,9 @@ window.fetch=async(url,opt)=>{
   if(String(url).includes("/api/command")){   // ca serverul: comanda, cu `timestamp`-ul ei (crescător), după care pagina o recunoaște în starea simulării
     const corp=JSON.parse(opt.body); window.__posts.push(corp); window.__ultimTs=Math.max(Date.now()/1000,window.__ultimTs+0.001);
     return {ok:true,status:200,json:async()=>({ok:true,...corp,timestamp:window.__ultimTs})}; }
+  if(String(url).includes("/api/interventie")){   // ca serverul: intervenția „Ce urmează”, cu `timestamp`-ul ei (crescător)
+    const corp=JSON.parse(opt.body); window.__posts.push(corp); window.__ultimTs=Math.max(Date.now()/1000,window.__ultimTs+0.001);
+    return {ok:true,status:200,json:async()=>({ok:true,tip:corp.tip,timestamp:window.__ultimTs})}; }
   throw new TypeError("necunoscut");
 };
 const __FAZE=%FAZE%;
@@ -103,6 +107,26 @@ APLICAT = ('__muta(551); __st(__CAM,__P({timp_sim:551,faza:1,faza_nume:__FAZE[1]
            'pana_la_faza_s:[24,0,18,24,24],comanda_citita_ts:__ts})); await actualizeaza(); ')
 PREZENTARE = {"ecran": "", "comanda_citita": PASI_M3, "comanda_degajare": PASI_M3 + DEGAJARE, "comanda_galben": PASI_M3 + DEGAJARE + GALBEN,
               "comanda_aplicata": PASI_M3 + DEGAJARE + GALBEN + APLICAT}
+# Demonstrația de la M4 (--demonstratie), un pas pe stare, la 1536 × 730: geamănul fără cameră, pe profilul de referință (ipoteza din
+# calendar, § 9, M9), „Planul observat” cu cheia `urmeaza` ca în contractul canalului (cele 1 100 ms: butoanele se armează).
+# Întâi, „Detalii” e adus la starea fără cameră: încărcarea a desenat deja numerele lui __CAM (starea implicită din SIMULARI).
+DEMO_BAZA = ('areTrafic=false; pune($("debite"),`<tr><td colspan="3" class="sub">Nu sunt măsurători ale camerei de arătat aici.</td></tr>`); '
+             'pune($("pietoni"),""); $("t-pietoni").hidden=true; '
+             'const __U=(k,sec)=>({anunt:{verde_urmator:k,pana_la_pornire_s:Math.max(1,sec-10),pana_la_verde_s:sec,amanat_s:0,devreme:false,'
+             'amanare:"ok",schimbare:"ok",daca_amana_s:sec+15,daca_schimba_s:Math.max(1,sec-30)},primeste:true,interventie:null,respinsa:null}); '
+             'const __D=(o,u)=>Object.assign(JSON.parse(JSON.stringify(__SIM_PASI)),{sursa:"profil de referință (camera indisponibilă)"},o||{},{urmeaza:u}); '
+             '__st(null,__D({},__U(1,41))); await actualizeaza(); await new Promise(r=>setTimeout(r,1100)); ')
+DEMONSTRATIE = {
+    "m4_1_pornire": DEMO_BAZA,
+    "m4_2_ce_urmeaza": DEMO_BAZA + '__st(null,__D({timp_sim:527,verde_s:36},__U(1,14))); await actualizeaza(); ',
+    "m4_3_amana": DEMO_BAZA + '$("cu-amana").click(); await new Promise(r=>setTimeout(r,60)); ',
+    "m4_4_schimba": DEMO_BAZA + '$("cu-schimba").click(); await new Promise(r=>setTimeout(r,60)); ',
+    "m4_5_alege_altul": DEMO_BAZA + '$("b-alege").click(); ',
+    "m4_6_manual_confirmare": DEMO_BAZA + '$("b-alege").click(); document.querySelector("[data-mod=manual]").click(); ',
+    "m4_7_revenire": DEMO_BAZA + '__st(null,__pasi({mod:"manual",mod_program:null,sursa:"profil de referință (camera indisponibilă)",'
+                     'urmeaza:{anunt:null,primeste:false,interventie:null,respinsa:null}})); await actualizeaza(); $("revino").click(); ',
+    "m4_8_detalii": DEMO_BAZA + '$("detalii").open=true; ',
+}
 # numele stării → lățimea ferestrei, dacă nu e cea implicită
 ECRANE = {"telefon_normal": (375, "normal"), "telefon_confirmare": (375, "confirmare"), "tableta_normal": (768, "normal")}
 # figura din documentație (§ 8): fără imaginea camerei și fără indicatorii ei, care aici ar fi inventați (pagina de acum n-are imaginea; m1 și m2 o au)
@@ -196,23 +220,30 @@ def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--versiune", choices=sorted(VERSIUNI), default="m1")
     ap.add_argument("--out", default=None, help="implicit outputs/evaluare/<versiune>; cu --prezentare, outputs/prezentare/surse_m4/capturi_<versiune>")
-    ap.add_argument("--inaltime", type=int, default=1500)
+    ap.add_argument("--inaltime", type=int, default=1500, help="nu se folosește cu --demonstratie, care are mereu 730")
     ap.add_argument("--figura", default=None, help="doar figura din documentație, în acest fișier JPEG, și nimic altceva")
     ap.add_argument("--prezentare", action="store_true", help="doar stările prezentării (PREZENTARE), fără ecranele mici")
-    ap.add_argument("--ceas", default=None, help="cu --prezentare: ceasul paginii, „AAAA-LL-ZZ HH:MM:SS”; implicit, clipa pornirii. A doua versiune "
+    ap.add_argument("--demonstratie", action="store_true", help="doar pașii demonstrației de la M4 (DEMONSTRATIE), la 1536 × 730, cu textul fiecărei stări")
+    ap.add_argument("--ceas", default=None, help="cu --prezentare ori --demonstratie: ceasul paginii, „AAAA-LL-ZZ HH:MM:SS”; implicit, clipa pornirii. A doua versiune "
                                                  "se rulează cu ceasul celei dintâi (cheia „ceas” din stari.json)")
-    ap.add_argument("--scara", type=int, choices=(1, 2, 3), default=1, help="cu --prezentare: capturi de atâtea ori mai mari, cu același așezat al paginii")
+    ap.add_argument("--scara", type=int, choices=(1, 2, 3), default=1, help="cu --prezentare ori --demonstratie: capturi de atâtea ori mai mari, cu același așezat al paginii")
     a = ap.parse_args(argv)
+    if a.prezentare and a.demonstratie:
+        raise SystemExit("--prezentare și --demonstratie nu merg împreună.")
+    if a.demonstratie and a.versiune != "curent":
+        raise SystemExit("--demonstratie merge doar cu --versiune curent: paginile M1 și M2 n-au „Ce urmează”.")
     ceas = None
-    if not a.prezentare and (a.ceas is not None or a.scara != 1):
-        raise SystemExit("--ceas și --scara merg doar cu --prezentare: stările evaluării rămân cum au fost.")
-    if a.prezentare:
-        if a.versiune == "m1":
+    if not (a.prezentare or a.demonstratie) and (a.ceas is not None or a.scara != 1):
+        raise SystemExit("--ceas și --scara merg doar cu --prezentare ori --demonstratie: stările evaluării rămân cum au fost.")
+    if a.prezentare or a.demonstratie:
+        if a.prezentare and a.versiune == "m1":
             raise SystemExit("Pagina M1 nu urmărește comenzile: --prezentare merge cu --versiune curent sau m2.")
         acum = time.time()
         ceas = citeste_ceasul(a.ceas) if a.ceas is not None else float(int(acum))     # o singură clipă pentru toată rularea, la secundă
         print(f"ceasul paginii: {datetime.fromtimestamp(ceas).strftime(FORMAT_CEAS)}")
     implicit = OUTPUT_DIR / "prezentare" / "surse_m4" / f"capturi_{a.versiune}" if a.prezentare else OUTPUT_DIR / "evaluare" / a.versiune
+    if a.demonstratie:
+        implicit = OUTPUT_DIR / "prezentare" / "surse_m4" / "demonstratie"
     dosar = Path(a.out) if a.out else implicit
     dosar.mkdir(parents=True, exist_ok=True)
     sursa = VERSIUNI[a.versiune].read_text(encoding="utf-8")
@@ -227,14 +258,16 @@ def main(argv=None) -> None:
         shutil.rmtree(dosar / "profil", ignore_errors=True)
         print(f"figura: {a.figura}")
         return
-    if a.prezentare:
+    if a.demonstratie:
+        lista = [(n, 1536, cod, 730) for n, cod in DEMONSTRATIE.items()]
+    elif a.prezentare:
         lista = [(n, 1366, cod, a.inaltime) for n, cod in PREZENTARE.items()]
     else:
         lista = [(n, 1366, cod, a.inaltime) for n, cod in STARI.items()] + [(n, w, STARI[s], 2400 if w < 500 else 1800) for n, (w, s) in ECRANE.items()]
     for nume, latime, cod, inaltime in lista:
         png = dosar / f"{nume}.png"
         png.unlink(missing_ok=True)
-        if a.prezentare:
+        if a.prezentare or a.demonstratie:
             ok = randeaza(sursa, cod, png, latime, inaltime, text=dosar / f"{nume}.txt", ceas=ceas, scara=a.scara)
         else:
             ok = randeaza(sursa, cod, png, latime, inaltime)
@@ -244,7 +277,7 @@ def main(argv=None) -> None:
         print(f"{nume}: {'gata' if ok else 'EȘEC'}")
     shutil.rmtree(dosar / "profil", ignore_errors=True)
     rezumat = {"versiune": a.versiune, "stari": html.escape(", ".join(n for n, *_ in lista))}
-    if a.prezentare:                             # ceasul, în forma lui --ceas, ca a doua versiune să fie rulată cu același
+    if a.prezentare or a.demonstratie:           # ceasul, în forma lui --ceas, ca a doua versiune să fie rulată cu același
         rezumat.update(ceas=datetime.fromtimestamp(ceas).strftime(FORMAT_CEAS), scara=a.scara)
     (dosar / "stari.json").write_text(json.dumps(rezumat, ensure_ascii=False), encoding="utf-8")
 

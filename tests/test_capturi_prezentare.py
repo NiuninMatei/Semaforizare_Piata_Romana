@@ -248,6 +248,40 @@ class TestMain(Temporar):
         self.assertEqual((rezumat["ceas"], erori), (CEAS_TEXT, ""))
 
 
+class TestDemonstratie(Temporar):
+    """--demonstratie, fără Chrome: pașii demonstrației de la M4 (DEMONSTRATIE), câte o stare pe pas, la 1536 × 730."""
+    NUME = ["m4_1_pornire", "m4_2_ce_urmeaza", "m4_3_amana", "m4_4_schimba", "m4_5_alege_altul", "m4_6_manual_confirmare",
+            "m4_7_revenire", "m4_8_detalii"]
+    ruleaza = TestMain.ruleaza
+
+    def test_starile_demonstratiei(self):
+        self.assertEqual(list(capturi.DEMONSTRATIE), self.NUME)
+        for nume, cod in capturi.DEMONSTRATIE.items():
+            self.assertTrue(cod.startswith(capturi.DEMO_BAZA), nume)          # toate pornesc de la aceeași stare de bază
+            self.assertNotIn("senzor", cod.lower(), nume)                     # nimic din starea senzorului, ieșită din pagină
+
+    def test_cate_o_captura_pe_pas_cu_textul_ei(self):
+        chemari, rezumat, erori = self.ruleaza("--versiune", "curent", "--demonstratie", "--ceas", CEAS_TEXT)
+        self.assertEqual([a[2].stem for a, _ in chemari], self.NUME)
+        for (a, k), cod in zip(chemari, capturi.DEMONSTRATIE.values()):
+            self.assertEqual((a[3], a[4]), (1536, 730))
+            self.assertEqual(a[1], cod)                                        # codul stării, așa cum e
+            self.assertEqual(k, {"text": self.d / "out" / f"{a[2].stem}.txt", "ceas": CEAS, "scara": 1})
+        self.assertEqual(set(rezumat), {"versiune", "stari", "ceas", "scara"})
+        self.assertEqual(rezumat, {"versiune": "curent", "stari": ", ".join(self.NUME), "ceas": CEAS_TEXT, "scara": 1})
+        self.assertEqual(erori, "")
+
+    def test_doar_cu_pagina_de_acum_si_fara_prezentare(self):
+        for optiuni in (("--versiune", "m2", "--demonstratie"), ("--demonstratie",),
+                        ("--versiune", "curent", "--prezentare", "--demonstratie")):
+            with self.assertRaises(SystemExit) as e:
+                self.ruleaza(*optiuni)
+            self.assertIn("--demonstratie", str(e.exception))
+
+    def test_simularea_raspunde_si_la_interventie(self):
+        self.assertIn('includes("/api/interventie")', capturi.SIMULARI)
+
+
 def marime_png(f: Path) -> tuple[int, int]:
     return struct.unpack(">II", f.read_bytes()[16:24])
 
