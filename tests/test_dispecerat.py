@@ -1490,10 +1490,11 @@ rez.r503x1=await proba("503x1"); rez.r503=await proba("503"); rez.r400=await pro
   rez.focus={e0,e1,sub_focus,e2,fara_schimbare,taste,enter,buton_stins:f1,grup_stins:f2}; document.activeElement.blur() }
 { await curat(URM(1,40)); let nr=0; const ob=new MutationObserver(()=>nr++); ob.observe($("cu-voce"),{childList:true,characterData:true,subtree:true});
   await pune_(tic(),URM(0,53)); await asteapta(0); const t1=$("cu-voce").textContent, n1=nr; for(let i=0;i<3;i++) await pune_(tic(),URM(0,52-i)); await asteapta(0); rez.voce={text:t1,la_schimbare:n1,dupa:nr}; ob.disconnect() }
-// --- starea veche și anunțul lipsă ori nevalid
-{ await curat(URM(0,38)); const o={};
+// --- starea veche și anunțul lipsă ori nevalid; lista „Alege altul”, rămasă deschisă de la pașii de mai sus (tasta 4, apoi „Renunț”), se închide aici,
+// ca înălțimea panoului să se compare cu H_CU, și revine la sfârșit cum era
+{ await curat(URM(0,38)); const o={}, lista=!$("alege").hidden; alegeArata(false);
   const cuV=async(v,u)=>{ __st(__CAM,Object.assign(SIMP(tic(),u||URM(0,38)),{_varsta_s:v})); await actualizeaza(); await asteapta(20); return Object.assign(scurt(),{anunt:$("cu-anunt").textContent,gri:$("cu-anunt").classList.contains("gri")}) };
-  o.la_2_5=await cuV(2.5); o.la_3_2=await cuV(3.2); o.fara_anunt=await cuV(0.5,Object.assign(URM(0,37),{anunt:null})); o.indice_rau=await cuV(0.5,URM(9,37)); o.secunde_rele=await cuV(0.5,URM(0,"x")); o.inapoi=await cuV(0.5); rez.vechi=o }
+  o.la_2_5=await cuV(2.5); o.la_3_2=await cuV(3.2); o.fara_anunt=await cuV(0.5,Object.assign(URM(0,37),{anunt:null})); o.indice_rau=await cuV(0.5,URM(9,37)); o.secunde_rele=await cuV(0.5,URM(0,"x")); o.inapoi=await cuV(0.5); rez.vechi=o; alegeArata(lista) }
 // --- S1: după o comandă de la M3 nereușită (n-a ajuns; refuzată; necitită 10 s), „Ce urmează” revine, armat, apoi activ
 { modAnterior=null; $("revino").hidden=true; await curat(URM(1,60)); const o={inainte:scurt()};
   tasta("4"); await asteapta(300); window.__cmdRau="retea"; $("da").click(); o.imediat={vizibil:viz(),clasa:banda.classList.contains("cu-vizibil")}; await asteapta(80); window.__cmdRau=null; o.retea=scurt(); await asteapta(1100); o.retea_1s=scurt();

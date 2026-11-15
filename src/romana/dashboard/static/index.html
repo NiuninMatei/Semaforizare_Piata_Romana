@@ -68,8 +68,8 @@ button{font:600 16px "Barlow Semi Condensed";padding:7px 10px;border-radius:var(
 .moduri span{display:block;font:400 13.5px/1.3 Barlow;color:var(--gri)}
 .moduri span.motiv{color:var(--cerneala);font-weight:500}
 button[aria-pressed=true]{background:#e4f2ea;border:1.5px solid var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}   /* marginea rămâne de 1,5px: butonul apăsat are aceeași înălțime, deci panoul nu sare în ciclul semaforului */
-button[aria-pressed=true] b::after{content:"  ● acum";color:var(--verde);white-space:nowrap}
-button.urmeaza b::after{content:"  ○ urmează";color:var(--gri);white-space:nowrap}
+button[aria-pressed=true] b::after{content:"  ● acum";color:var(--verde);white-space:nowrap;line-height:1}   /* semnul vine dintr-un font de rezervă, cu rândul mai înalt: cu înălțimea rândului fixată, butonul marcat rămâne cât celelalte, iar panoul nu sare cu 1px când se mută semnele */
+button.urmeaza b::after{content:"  ○ urmează";color:var(--gri);white-space:nowrap;line-height:1}
 .moduri kbd{float:right;font:500 12px Barlow;color:var(--gri);border:1px solid var(--linie);border-radius:3px;padding:0 5px;background:#fff}
 button:disabled{color:var(--gri);border-color:var(--gri);border-style:dashed;cursor:not-allowed}
 button:focus-visible{outline:3px solid var(--albastru);outline-offset:2px}
