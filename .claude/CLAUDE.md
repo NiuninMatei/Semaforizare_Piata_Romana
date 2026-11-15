@@ -29,7 +29,7 @@ lucrului stă într-un fișier local, neversionat.
 - Lucrați **local, pe calculatorul autorului** cât timp e posibil; cloud doar dacă local nu se poate.
 - **Lucrul greu pe laptop (din 13.11.2026):** testele, SUMO, capturile, exporturile și Chrome fără fereastră rulează doar
   când calculatorul stă nefolosit, după controlul din `outputs/plan_m4/unelte/inactiv.ps1`, și se opresc la prima folosire;
-  altfel, local rulează doar text, git și citire. Colectarea continuă se încheie duminică, 15.11, după „gata” la M3; de
+  altfel, local rulează doar text, git și citire. Colectarea continuă s-a încheiat duminică, 15.11.2026, după borna M3; de
   atunci, nimic al proiectului nu mai rulează de la sine. Hotărârile de după o analiză le ia asistentul și le spune scurt.
 - **Doar proiectul (regulă din 14.11.2026):** în depozit intră doar proiectul. Despre autor apar numele, calitatea de autor
   și de student și hotărârile lui despre proiect; nimic despre viața cuiva din afara proiectului. Regula privește fișierele,
@@ -52,14 +52,21 @@ lucrului stă într-un fișier local, neversionat.
 `src/romana/control` (SignalController sigur, mediu Gymnasium, PPO, Webster/actuated/Max-Pressure, evaluare) →
 `src/romana/dashboard` (Flask, http://localhost:8050). Config în `config/*.json`.
 
-## Stare curentă (14.11.2026)
+## Stare curentă (15.11.2026)
 
-- Bornele M1 (01.11) și M2 (08.11) s-au ținut. M3: duminică, 15.11.2026, online; prezentarea M3 e gata.
-- Colectarea continuă de la cameră se încheie duminică, 15.11, după M3; setul de numărători se închide cu ziua de 14.11.
-- Lucrul pentru bornele următoare (M4, 22.11; M5) se pregătește pe ramuri locale și se publică la borna lui.
+- Bornele M1 (01.11), M2 (08.11) și M3 (15.11) s-au ținut; prezentarea M3 e în `docs/prezentari/Prezentare_M3.pdf`.
+- Colectarea continuă de la cameră s-a încheiat duminică, 15.11, la 09:08, după M3, printr-o oprire anunțată; setul de
+  numărători s-a închis cu ziua de 14.11 și e publicat întreg. Ziua de 15.11, neîncheiată, rămâne local.
+- M4: duminică, 22.11.2026, online. M5, mutată de profesorul coordonator în ianuarie 2027 (data se anunță pe 22.11, la
+  M4): prezentarea cap-coadă, cu proiectul adus în forma lui finală, matură, bună de evaluat de la un capăt la celălalt.
+- Observațiile profesorului coordonator la M3 (`docs/DOCUMENTATIE.md` § 12.2, C1–C3): ecranul dispeceratului se simplifică
+  mult (puțin text, puține locuri de privit deodată), iar fiecare prezentare cuprinde și un scurt rezumat al drumului de
+  până atunci.
+- Lucrul pentru bornele următoare (M4, M5) se pregătește pe ramuri locale și se publică la borna lui.
 - Pe 14.11.2026, istoricul public a fost rescris: versiunile mai vechi ale acestui fișier și arhiva stărilor de lucru au
-  fost retrase, iar nouă mesaje de commit au fost reformulate. De aceea, codurile commit-urilor făcute din 21.10.2026
-  încoace s-au schimbat (primele 16 au rămas aceleași); conținutul celorlalte fișiere a rămas același, la fiecare pas.
+  fost retrase, iar nouă mesaje de commit au fost reformulate. De aceea, codurile commit-urilor s-au schimbat începând cu
+  al 17-lea, din 21.10.2026 (primele 16 au rămas aceleași); conținutul celorlalte fișiere a rămas același, la fiecare pas.
+  Documentația și README citează, din 15.11.2026, codurile noi.
 - Starea amănunțită a lucrului (procese, sarcini programate, pașii zilei) stă local, în `.claude/stare_locala.md`,
   neversionat, și se citește la începutul fiecărei sesiuni:
 
@@ -75,10 +82,9 @@ lucrului stă într-un fișier local, neversionat.
 - **GitHub CLI:** `C:\Users\Matei\AppData\Local\Programs\GitHubCLI\bin\gh.exe` (2.103.3), conectat pe 03.11 ca NiuninMatei, cheia în
   Windows: depozite, issues, versiuni, Actions, Pages, gists, proiecte, discuții, pachete, profil, organizații, webhook-uri, Codespaces;
   fără ștergerea depozitelor sau a pachetelor și fără cheile de securitate ale contului (memoria github-cli-acces).
-- **Cât colectează camera:** nu se ating `run_vision.py`, `stream.py`, `od_counter.py`, `config/camera.json`,
-  `config/demand.json`, `vtypes*`; `veghe.py` citește `fps` din `state.json`. `signals.py` nu se schimbă. Scenariile
-  `zi_2026-10-2[89]_*` nu se regenerează sub același nume. `run_vision` se oprește doar curat (Ctrl+C), altfel jurnalul
-  gzip se poate strica. Calculele grele merg la prioritate scăzută.
+- **Colectarea, încheiată pe 15.11.2026:** nu se repornește (lacătul `outputs/live/fara_repornire` rămâne pus); corecturile
+  de zone se fac prin renumărare pe traiectoriile păstrate, fără colectare nouă. `signals.py` nu se schimbă. Scenariile
+  `zi_2026-10-2[89]_*` nu se regenerează sub același nume. Calculele grele merg la prioritate scăzută.
 - **Date și imagini:** pietonii doar agregat; traiectoriile brute rămân local, public doar vehiculele. Imaginile camerei:
   cel mult 1–2 capturi estompate, cu sursa „Webcam România – https://webcamromania.ro”. Clipurile de calibrare rămân doar
   local, nu intră în commit, se șterg după folosire (memoria borne-curs).
