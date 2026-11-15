@@ -6,12 +6,12 @@ Rulare:  set PYTHONPATH=src && python -m unittest tests.test_dispecerat
 """
 import html
 import json
+import math
 import re
 import shutil
 import subprocess
 import tempfile
 import unittest
-from datetime import datetime, time, timedelta
 from pathlib import Path
 
 from romana.dashboard import capturi as C
@@ -22,18 +22,18 @@ try{
 const text=id=>$(id).textContent, vizibil=el=>!!(el.offsetWidth||el.offsetHeight||el.getClientRects().length);
 const bt=m=>document.querySelector(`[data-mod=${m}]`);
 const titluri=()=>[...document.querySelectorAll("#schema title")].map(t=>t.textContent);
-function instantaneu(){ return {alerte:[...document.querySelectorAll(".alerta")].map(a=>a.textContent),cine:text("cine-acum"),faza:text("faza"),det:text("faza-det"),cam:text("s-cam"),
+function instantaneu(){ return {alerte:[...document.querySelectorAll(".alerta")].map(a=>a.textContent),cine:text("cine-acum"),faza:text("faza"),det:text("faza-det"),
   dezactivate:[...document.querySelectorAll("[data-mod]")].filter(b=>b.disabled).map(b=>b.dataset.mod),apasate:[...document.querySelectorAll("[data-mod][aria-pressed=true]")].map(b=>b.dataset.mod),
   schema_veche:document.querySelector(".schema").classList.contains("vechi"),debite_vechi:$("p-deb").classList.contains("vechi"),nota:text("deb-nota"),blocat:$("blocat").hidden?null:text("blocat"),
-  lumini:titluri(),sursa:text("sursa"),rezultat:text("rezultat"),rez_cls:$("rezultat").className,grafic:text("grafic-rez"),gol:vizibil($("cadru-gol")),confirm:$("confirm").classList.contains("vizibil"),coada_max:text("max-coada")} }
-await actualizeaza(); rez.normal=instantaneu(); rez.text_pagina=document.body.innerText; await new Promise(r=>setTimeout(r,1100)); rez.antet_normal=text("proaspat");
+  lumini:titluri(),sursa:text("sursa"),rezultat:text("rezultat"),rez_cls:$("rezultat").className,grafic:text("grafic-rez"),confirm:$("confirm").classList.contains("vizibil"),coada_max:text("max-coada")} }
+await actualizeaza(); rez.normal=instantaneu(); rez.normal.d_ai_ascuns=$("d-ai").classList.contains("ascuns"); rez.text_pagina=document.body.innerText; rez.text_detalii=$("detalii").textContent;   // „Detalii”, închis: nu intră în innerText
 const nou=(f)=>{ const s=JSON.parse(JSON.stringify(__SIM)); f(s); return s };
 __st(__CAM,nou(s=>{s.etapa="yellow";s.verde_s=12})); await actualizeaza(); rez.galben=instantaneu();
 __st(__CAM,nou(s=>{s.etapa="red";s.verde_s=14;s.faza_tinta=1})); await actualizeaza(); rez.rosu=instantaneu();
 __st(__CAM,nou(s=>{s.faza=2})); await actualizeaza(); rez.pietoni=instantaneu();
-__st(__CAM,nou(s=>{s.model_ai=false})); await actualizeaza(); rez.fara_ai=instantaneu(); rez.fara_ai.d_ai=text("d-ai");
+__st(__CAM,nou(s=>{s.model_ai=false})); await actualizeaza(); rez.fara_ai=instantaneu(); rez.fara_ai.d_ai=text("d-ai"); rez.fara_ai.d_ai_ascuns=$("d-ai").classList.contains("ascuns");
 __st(__CAM,__SIM); await actualizeaza();
-__st(Object.assign({},__CAM,{_varsta_s:40}),__SIM); await actualizeaza(); rez.camera_40=instantaneu(); rez.camera_40.gol_text=text("cadru-gol");
+__st(Object.assign({},__CAM,{_varsta_s:40}),__SIM); await actualizeaza(); rez.camera_40=instantaneu();
 __st(Object.assign({},__CAM,{_varsta_s:200}),__SIM); await actualizeaza(); rez.camera_200=instantaneu();
 __st(__CAM,Object.assign({},__SIM,{_varsta_s:50})); await actualizeaza(); rez.geaman_50=instantaneu();
 __st(__CAM,__SIM); await actualizeaza();
@@ -60,36 +60,31 @@ __st(__CAM,nou(s=>{s.mod="manual";s.mod_program=null;s.etapa="yellow";s.faza_tin
 __st(__CAM,nou(s=>{s.mod="manual";s.mod_program=null;s.faza=1;s.etapa="green";s.verde_s=3})); await actualizeaza(); rez.faza_gata=instantaneu();
 document.querySelector('[data-faza="3"]').click(); rez.faza_risc={text:text("confirm-text"),confirm:$("confirm").classList.contains("vizibil")}; $("nu").click();
 __st(__CAM,nou(s=>{s.mod="manual";s.mod_program=null;s.faza=1;s.etapa="green";s.verde_s=70})); await actualizeaza(); rez.verde_lung=instantaneu();
-// imaginea
-$("b-imagine").click(); rez.imagine={oprita:text("b-imagine"),are_src:$("cadru").hasAttribute("src"),stare:text("s-cam"),gol:vizibil($("cadru-gol"))}; await actualizeaza(); rez.imagine.tot_oprita=!$("cadru").hasAttribute("src"); $("b-imagine").click(); rez.imagine.pornita=$("cadru").hasAttribute("src");
 // cele găsite la a doua evaluare
 bt("fix").click(); rez.buton_da=text("da"); $("nu").click();
 __st(null,__SIM); await actualizeaza(); rez.fara_camera={vechi:$("p-deb").classList.contains("vechi"),nota:text("deb-nota")};
-__st(Object.assign({},__CAM,{_varsta_s:40}),__SIM); await actualizeaza(); __st(__CAM,__SIM); await actualizeaza(); rez.anunt_revenire=text("anunt");
+__st(Object.assign({},__CAM,{_varsta_s:40}),__SIM); await actualizeaza(); __st(__CAM,__SIM); await actualizeaza();
 __st(__CAM,nou(s=>{s.mod="manual";s.mod_program=null;s.etapa="yellow";s.faza_tinta=2})); await actualizeaza(); rez.faza_urmeaza=document.querySelector('[data-faza="2"]').className;
 __st(__CAM,__SIM); await actualizeaza();
 $("taste").checked=false; document.dispatchEvent(new KeyboardEvent("keydown",{key:"3"})); rez.taste_oprite=$("confirm").classList.contains("vizibil"); $("taste").checked=true;
 // ajutorul
-document.dispatchEvent(new KeyboardEvent("keydown",{key:"?"})); rez.ajutor=vizibil($("ajutor"));
+rez.ajutor_inainte=vizibil($("ajutor")); document.dispatchEvent(new KeyboardEvent("keydown",{key:"?"})); rez.ajutor=vizibil($("ajutor"));
 // cele găsite la a doua rundă cu evaluatori
 __st(__CAM,__SIM); await actualizeaza();
-const stilul=(el,p)=>getComputedStyle(el,p||null), alerteCuClasa=()=>[...document.querySelectorAll(".alerta")].map(a=>({cls:a.className,text:a.textContent}));
+const stilul=(el,p)=>getComputedStyle(el,p||null);
 window.__netOK=false; await actualizeaza(); const inainte=text("deb-nota"); await new Promise(r=>setTimeout(r,3000));
-rez.fara_legatura={inainte,dupa:text("deb-nota"),antet:text("proaspat"),blocat:text("blocat"),faza:text("faza"),revino_blocat:$("revino").disabled}; window.__netOK=true; await actualizeaza(); rez.fara_legatura.revino_dupa=$("revino").disabled;
+rez.fara_legatura={inainte,dupa:text("deb-nota"),blocat:text("blocat"),faza:text("faza"),revino_blocat:$("revino").disabled}; window.__netOK=true; await actualizeaza(); rez.fara_legatura.revino_dupa=$("revino").disabled;
 const retea=window.fetch, raspunde=(parte,raspuns)=>{ window.fetch=async(u,o)=>String(u).includes(parte)?raspuns:retea(u,o) };
 raspunde("/api/state",{ok:false,status:500,json:async()=>({})}); await actualizeaza(); rez.eroare_500=instantaneu(); rez.eroare_500.tehnic=document.querySelector(".alerta details").textContent; window.fetch=retea; await actualizeaza();
 raspunde("/api/command",{ok:false,status:400,json:async()=>({eroare:"mod necunoscut"})}); bt("fix").click(); await $("da").onclick(); window.fetch=retea; rez.refuzata=instantaneu(); rez.refuzata.istoric=text("istoric-lista"); rez.refuzata.urmarita=!!cerere;
 bt("fix").click(); __st(__CAM,nou(s=>{s.mod="max_pressure";s.mod_program=null})); await actualizeaza(); rez.confirmare_depasita=instantaneu(); __st(__CAM,__SIM); await actualizeaza();
 __st(__CAM,Object.assign({},__SIM,{_varsta_s:50})); await actualizeaza(); rez.simulare_veche=instantaneu();
 Object.assign(rez.simulare_veche,{eticheta:$("svg-schema").getAttribute("aria-label"),opacitate:[".schema svg","#grafic","#faza"].map(q=>stilul(document.querySelector(q)).opacity),marcaj:stilul($("t-sem"),"::after").content,semne:$("schema").innerHTML}); __st(__CAM,__SIM); await actualizeaza();
-__st(Object.assign({},__CAM,{conectat:false}),__SIM); await actualizeaza(); await new Promise(r=>setTimeout(r,1100));
-rez.reconectare=Object.assign(instantaneu(),{antet:text("proaspat"),punct:$("p-cam").className,nesigur:$("p-deb").classList.contains("nesigur")}); __st(__CAM,__SIM); await actualizeaza();
-const camera=()=>({alerte:alerteCuClasa(),punct:$("p-cam").className,cam:text("s-cam"),gol:text("cadru-gol"),nota:text("deb-nota")});
-__st(Object.assign({},__CAM,{_varsta_s:700}),__SIM); await actualizeaza(); rez.camera_700=camera();
-__st(Object.assign({},__CAM,{_varsta_s:200}),__SIM); await actualizeaza(); rez.camera_200_alerta=camera();
-__st(__CAM,__SIM); await actualizeaza(); __st(null,__SIM); await actualizeaza(); rez.camera_lipsa=camera();
-camUltimLa=0; await actualizeaza(); rez.camera_niciodata=camera();
-__st(Object.assign({},__CAM,{_varsta_s:200}),Object.assign({},__SIM,{_varsta_s:50})); await actualizeaza(); rez.ambele=document.body.innerText; __st(__CAM,__SIM); await actualizeaza();
+__st(Object.assign({},__CAM,{conectat:false}),__SIM); await actualizeaza();
+rez.reconectare={nesigur:$("p-deb").classList.contains("nesigur"),nota:text("deb-nota")}; __st(__CAM,__SIM); await actualizeaza();
+__st(Object.assign({},__CAM,{_varsta_s:200}),Object.assign({},__SIM,{_varsta_s:50})); await actualizeaza(); rez.ambele=document.body.innerText;
+await actualizeaza(); cheieAlerte=""; alerte(); rez.ambele_din_nou={text:document.body.innerText,alerte:document.querySelectorAll(".alerta").length};   // aceeași alertă, desenată din nou
+__st(__CAM,__SIM); await actualizeaza();
 let gata; window.fetch=async(u,o)=>{ if(String(u).includes("/api/command")) await new Promise(r=>gata=r); return retea(u,o) };
 bt("fix").click(); const pe_drum=$("da").onclick(); rez.se_trimite={active:[...document.querySelectorAll("[data-mod],[data-faza],#revino")].filter(b=>!b.disabled).length,istoric:text("istoric-lista")}; gata(); await pe_drum; window.fetch=retea;
 rez.se_trimite.dezactivate_dupa=[...document.querySelectorAll("[data-mod]")].filter(b=>b.disabled).length;
@@ -100,10 +95,8 @@ cerere.la-=40000; await actualizeaza(); rez.faza_in_curs_40=text("rezultat"); ce
 rez.faza_expirata=Object.assign(instantaneu(),{istoric:text("istoric-lista"),clasa:document.querySelector('[data-faza="1"]').className});
 __st(__CAM,nou(s=>{man(s);s.faza=3})); await actualizeaza(); rez.risc_3={lumini:titluri(),legenda:!$("leg-plus").hidden}; document.querySelector('[data-faza="4"]').click(); rez.risc_3.confirmare=text("confirm-text"); $("nu").click();
 __st(__CAM,nou(s=>{man(s);s.faza=4})); await actualizeaza(); rez.risc_4={lumini:titluri()};
-__st(__CAM,nou(man)); await actualizeaza(); rez.manual_text=document.querySelector("#manual > p.sub").textContent; rez.legenda_fara_risc=$("leg-plus").hidden;
+__st(__CAM,nou(man)); await actualizeaza(); rez.manual_text=$("ajutor-manual").textContent; rez.legenda_fara_risc=$("leg-plus").hidden;
 __st(__CAM,nou(s=>{s.model_ai=false})); await actualizeaza(); rez.fara_ai_stil={opacitate:stilul(bt("ai")).opacity,culoare:stilul($("d-ai")).color}; __st(__CAM,__SIM); await actualizeaza();
-await new Promise(r=>{ $("cadru").addEventListener("error",r,{once:true}); $("cadru").src="data:,nimic" }); await actualizeaza();
-rez.imagine_cazuta={stare:text("s-cam"),gol:text("cadru-gol"),vizibil:vizibil($("cadru-gol")),punct:$("p-cam").className};
 __st(__CAM,nou(s=>{s.etapa="green";s.faza=5})); await actualizeaza(); rez.preluare=[fazaDePreluat(sim)];
 __st(__CAM,nou(s=>{s.etapa="yellow";s.faza=1;s.faza_tinta=5})); await actualizeaza(); rez.preluare.push(fazaDePreluat(sim));
 __st(__CAM,nou(s=>{s.etapa="yellow";s.faza=0;s.faza_tinta=1})); await actualizeaza(); rez.preluare.push(fazaDePreluat(sim));
@@ -306,173 +299,36 @@ rez.aplicata={rezultat:text("rezultat"),cls:$("rezultat").className,istoric:text
 const pre=document.createElement("pre"); pre.id="rez"; pre.textContent=JSON.stringify(rez); document.body.appendChild(pre);
 """
 
-# starea senzorului, în locul imaginii (GET /api/senzor, din `capturi`: o copie a lui window.__senzor), banda de sus și eticheta agentului
-SENZOR = r"""
+# banda de sus, cu o comandă aplicată (deci și „Reveniți la …”), la 1366 px, fără ramă; eticheta agentului IA; duratele scrise de pagină.
+# Coloana din stânga se lipește sub bandă doar cât are loc în rândul ei: cu „Detalii” închis, coloana din dreapta e scurtă, deci rândul e cât
+# coloana din stânga și n-are unde se lipi (regresie a treptei 1, ținută la vedere: test_coloana_lipita_si_cu_detaliile_inchise); cu „Detalii”
+# deschis, rândul e mai înalt și coloana stă sub bandă.
+BANDA = r"""
 const rez={};
 try{
-const text=id=>$(id).textContent, vizibil=el=>!!(el.offsetWidth||el.offsetHeight||el.getClientRects().length), asteapta=ms=>new Promise(r=>setTimeout(r,ms));
-const memorat=()=>{ try{ return localStorage.getItem("dispecerat.imagine") }catch(e){ return "eroare" } };
-const randuri=()=>[...document.querySelectorAll("#senzor-verigi li")].map(li=>({cheie:li.dataset.cheie,stare:li.dataset.stare,punct:li.querySelector(".punct").className,
-  nume:li.querySelector("b").textContent,cuvant:li.querySelector(".cuv").textContent,text:li.textContent,prag:li.querySelector(".prag").textContent,titlu:li.title}));
-const panou=()=>({vizibil:vizibil($("senzor")),vechi:$("senzor").classList.contains("vechi"),eticheta:getComputedStyle($("t-senzor"),"::after").content,antet:text("senzor-antet"),
-  rezumat:text("senzor-rezumat"),fisa:text("senzor-fisa"),randuri:randuri(),cereri:window.__cereriSenzor});
-const raspuns=f=>{ const s=JSON.parse(JSON.stringify(__SENZOR)); f(s,k=>s.verigi.find(v=>v.cheie==k)); window.__senzor=s };   // ce răspunde serverul de acum încolo
-const citeste=async()=>{ $("anunt").textContent=""; await citesteSenzorul(); return Object.assign(panou(),{anunt:text("anunt")}) };
-// cu imaginea arătată, panoul e ascuns și nu se cere nimic
+const text=id=>$(id).textContent, asteapta=ms=>new Promise(r=>setTimeout(r,ms)), r=el=>el.getBoundingClientRect();
 await actualizeaza(); await asteapta(50);
-rez.inceput=Object.assign(panou(),{buton:text("b-imagine"),src:$("cadru").hasAttribute("src"),imagine:vizibil($("cadru"))});
-// „Ascunde imaginea”: panoul stă în locul imaginii și se citește pe loc; focusul trece pe panou
-$("b-imagine").focus(); $("b-imagine").click(); const deschidere=[text("senzor-antet"),text("senzor-rezumat")]; await asteapta(20);   // înaintea primului răspuns, apoi după el
-const descriere=()=>($("senzor").getAttribute("aria-describedby")||"").split(" ").map(id=>document.getElementById(id)?document.getElementById(id).textContent:null);
-rez.ascunsa=Object.assign(panou(),{buton:text("b-imagine"),imagine:vizibil($("cadru")),gol:vizibil($("cadru-gol")),src:$("cadru").hasAttribute("src"),focus:document.activeElement.id,
-  memorat:memorat(),rol:$("senzor").getAttribute("role"),live:$("senzor").getAttribute("aria-live"),cam:text("s-cam"),loc:$("senzor").parentElement===$("cadru").parentElement,
-  descris:$("senzor").getAttribute("aria-describedby"),descriere:descriere(),deschidere,la:Date.now()});
-rez.acum=__SENZOR.ora_server*1000;   // ora răspunsului de exemplu: din ea se socotesc, în test, zilele și orele rulărilor de noapte
-const c0=window.__cereriSenzor; await asteapta(10300); rez.dupa_10s=window.__cereriSenzor-c0;   // încă o citire la 10 s
-// stările verigilor: cuvântul, punctul și fraza fiecăreia; un singur anunț, doar când o verigă trece în „problemă”
-raspuns((s,v)=>{ Object.assign(v("camera"),{stare:"atent",fps:3.1});
-  Object.assign(v("colectarea"),{stare:"problema",ultima_dovada:s.calculat_la-7300,varsta_s:7300,vehicule_urmarite:0}); Object.assign(v("colectarea").sfert,{inceput:"06:45",sfarsit:"07:00",vehicule_intrate:1,pietoni:0});
-  Object.assign(v("paznicul"),{stare:"atent",in_regula:false,text:"camera: starea are 40 s"}); Object.assign(v("noaptea"),{stare:"necunoscut",eroare:"ValueError"}) });
-rez.stari_1=await citeste();
-raspuns((s,v)=>{ Object.assign(v("camera"),{stare:"problema",lipsa:true,ultima_dovada:null,varsta_s:null,conectat:null,fps:null});
-  Object.assign(v("colectarea"),{stare:"necunoscut",ultima_dovada:null,varsta_s:null,sfert:null,vehicule_urmarite:null});
-  Object.assign(v("veghea"),{stare:"problema",ultima_dovada:s.calculat_la-700,varsta_s:700,fps:2.1,pauze_5min:14,episoade_30min:5,randuri_ora:58,pauze_ora:3,
-    alerta:{ora:s.calculat_la-750,semne:["rata mică: 2.1 cadre/s (mediana ultimelor 3 min)","pauze: 14 pauze de peste 2.5 s între cadre în ultimele 5 min"],dupa_ultimul_rand:true}});
-  Object.assign(v("paznicul"),{stare:"problema",ultima_dovada:s.calculat_la-7300,varsta_s:7300});
-  v("noaptea").stare="problema"; Object.assign(v("noaptea").lanturi[1],{stare:"lipsa",zi:null,rezultat:null,pornit:null,incheiat_la:null,pasi:null,coduri_nenule:null}) });
-rez.stari_2=await citeste();
-raspuns((s,v)=>{ Object.assign(v("camera"),{stare:"necunoscut",conectat:null,fps:null});
-  Object.assign(v("colectarea"),{stare:"atent",ultima_dovada:s.calculat_la-1500,varsta_s:1500});
-  Object.assign(v("veghea"),{stare:"necunoscut",ultima_dovada:null,varsta_s:null,ultimul_rand:null,fps:null,pauze_5min:null,episoade_30min:null,randuri_ora:null,pauze_ora:null});
-  Object.assign(v("paznicul"),{stare:"necunoscut",ultima_dovada:null,varsta_s:null,in_regula:null,text:null});
-  const [a,b]=v("noaptea").lanturi; v("noaptea").stare="atent"; Object.assign(a,{stare:"in_curs",incheiat_la:null}); Object.assign(b,{stare:"neinceput",pornit:null,incheiat_la:null}) });
-rez.stari_3=await citeste();
-raspuns((s,v)=>{ const [a,b]=v("noaptea").lanturi; v("noaptea").stare="problema"; Object.assign(a,{stare:"esuat",rezultat:"oprit: scenarii_zi",coduri_nenule:2}); b.stare="necitibil";
-  v("veghea").stare="atent"; v("veghea").alerta={ora:s.calculat_la-60,semne:"nu e o listă",dupa_ultimul_rand:true}; s.fisa.publica=false });   // veghea, oprită pe o alertă de acum un minut
-rez.stari_4=await citeste(); rez.stari_4_din_nou=await citeste();   // același răspuns: niciun anunț nou
-raspuns(s=>{ s.fisa=null }); rez.fara_fisa=await citeste();
-raspuns(s=>{ Object.assign(s.fisa,{caderi_sursa:2,caderi_neprevazute:1}) }); rez.fisa_caderi=await citeste();   // o fișă din 10.11 încoace
-raspuns(s=>{ s.fisa.caderi_sursa=0 }); rez.fisa_fara_caderi=await citeste();
-raspuns((s,v)=>{ v("veghea").alerta={ora:s.calculat_la-60,semne:["rata mică: jurnal …"]} }); rez.semn_taiat=await citeste();   // un semn tăiat la o cale: fără „….”
-raspuns(()=>{}); rez.din_nou_ok=await citeste();
-// valorile vechi: o citire reușită, dar de acum 30 s
-senzorLa-=30000; afiseazaSenzorul(); rez.veche_30s=panou(); senzorLa=Date.now(); afiseazaSenzorul();
-// cererea nu ajunge la server, apoi serverul răspunde cu 500, apoi cu un răspuns fără verigi: rămân valorile de până atunci, arătate ca vechi
-const retea=window.fetch;
-window.fetch=async(u,o)=>{ if(String(u).includes("/api/senzor")){ window.__cereriSenzor++; throw new TypeError("Failed to fetch") } return retea(u,o) };
-rez.eroare_retea=await citeste(); window.fetch=retea;
-window.__senzorOK=false; rez.eroare_500=await citeste(); window.__senzorOK=true;
-window.__senzor={verigi:"nimic"}; rez.forma=await citeste();
-window.fetch=async(u,o)=>{ if(String(u).includes("/api/senzor")){ window.__cereriSenzor++; return {ok:true,status:200,json:async()=>{ throw new SyntaxError("Unexpected token '<'") }} } return retea(u,o) };
-rez.json_stricat=await citeste(); window.fetch=retea;   // un corp care nu e JSON: a ajuns la server, dar nu are forma așteptată
-raspuns(()=>{}); rez.revenit=await citeste();
-// fără nicio valoare citită până atunci
-senzor=null; window.__senzorOK=false; rez.fara_valori=await citeste(); window.__senzorOK=true; await citesteSenzorul();
-// fără legătură cu calculatorul dispeceratului: ca alerta de sus; la revenire, starea senzorului se citește pe loc
-window.__netOK=false; await actualizeaza();
-rez.fara_legatura=Object.assign(panou(),{cazut:ora(cazutLa),alerta:[...document.querySelectorAll(".alerta")].map(a=>a.textContent).join(" | ")});
-const c1=window.__cereriSenzor; window.__netOK=true; await actualizeaza(); await asteapta(20); rez.legatura_revenita=Object.assign(panou(),{cereri_noi:window.__cereriSenzor-c1});
-// un răspuns mai vechi, sosit după unul mai nou, se ignoră
-let tine=false; const eliberari=[];
-window.fetch=async(u,o)=>{ if(!tine||!String(u).includes("/api/senzor")) return retea(u,o); tine=false; window.__cereriSenzor++;
-  const copie=JSON.parse(JSON.stringify(window.__senzor)); await new Promise(r=>eliberari.push(r)); return {ok:true,status:200,json:async()=>copie} };
-raspuns((s,v)=>{ v("veghea").stare="problema" }); tine=true; $("anunt").textContent=""; const lenta=citesteSenzorul();
-raspuns(()=>{}); await citesteSenzorul(); eliberari.shift()(); await lenta;
-rez.tarziu=Object.assign(panou(),{anunt:text("anunt")});
-// „Arată imaginea”, cu o cerere încă pe drum: răspunsul ei nu mai schimbă nimic, iar citirile se opresc
-raspuns((s,v)=>{ v("camera").stare="problema" }); tine=true; const pe_drum=citesteSenzorul();
-$("b-imagine").click(); eliberari.shift()(); await pe_drum; await asteapta(20); window.fetch=retea;
-rez.aratata={vizibil:vizibil($("senzor")),buton:text("b-imagine"),focus:document.activeElement.id,memorat:memorat(),src:$("cadru").hasAttribute("src"),imagine:vizibil($("cadru")),
-  camera:stariSenzor.camera,anunt:text("anunt"),cam:text("s-cam")};
-const c2=window.__cereriSenzor; await asteapta(10500); rez.dupa_aratare=window.__cereriSenzor-c2;
-// pornirea: ?imagine=0 sau 1 din adresă, altfel alegerea ținută minte; un depozit care aruncă nu oprește pagina
-const dep=x=>({getItem:k=>k=="dispecerat.imagine"?x:null}), blocat={getItem:()=>{ throw new DOMException("blocat","SecurityError") }};
-rez.la_pornire=[["?imagine=0",dep(null)],["?imagine=1",dep("0")],["",dep("0")],["",dep("1")],["",null],["",blocat],["?imagine=x",dep("0")],["?a=1&imagine=0",dep("1")],["",dep(null)]]
-  .map(([c,d])=>imagineLaPornire(c,d));
-// vechimea spusă în cuvinte, cu granițele serverului: colectarea și paznicul de urmărit peste prag, veghea de la prag
-rez.tacere=[[1020,1020,false],[1020.1,1020,false],[179.9,180,true],[180,180,true],[3720,3720,false],[3720.5,3720,false],[null,180,true]]
-  .map(([a,p,e])=>tacere({varsta_s:a,prag_s:p},e,"Nimic nou"));
-// banda de sus, cu o comandă aplicată (deci și „Reveniți la …”)
 __st(__CAM,Object.assign(JSON.parse(JSON.stringify(__SIM)),{mod:"fix",mod_program:null})); await actualizeaza(); await asteapta(100);
-const banda=$("banda"), sb=getComputedStyle(banda), col=document.querySelector(".col.comanda"), r=el=>el.getBoundingClientRect();
+const banda=$("banda"), sb=getComputedStyle(banda), col=document.querySelector(".col.comanda");
 rez.banda={parinte:banda.parentElement.tagName,dupa_alerte:!!($("alerte").compareDocumentPosition(banda)&Node.DOCUMENT_POSITION_FOLLOWING),urmatorul:banda.nextElementSibling.tagName,
   are:["cine-acum","rezultat","revino"].map(id=>$(id).parentElement===banda),pozitie:sb.position,sus:sb.top,z:sb.zIndex,fundal:sb.backgroundColor,fundal_pagina:getComputedStyle(document.body).backgroundColor,
   rol:$("rezultat").getAttribute("role"),revino:$("revino").hidden?null:text("revino"),rezultat:text("rezultat"),cine:text("cine-acum"),latime:innerWidth,inaltime:banda.offsetHeight,
   col_pozitie:getComputedStyle(col).position,col_sus:getComputedStyle(col).top};
 const spatiu=document.createElement("div"); spatiu.style.height="4000px"; document.body.appendChild(spatiu); window.scrollTo(0,300); await asteapta(50);
 const inEcran=el=>r(el).top>=0&&r(el).bottom<=innerHeight;
-Object.assign(rez.banda,{derulat:scrollY,sus_derulat:r(banda).top,rezultat_in_ecran:inEcran($("rezultat")),revino_in_ecran:inEcran($("revino")),cine_in_ecran:inEcran($("cine-acum")),
-  col_sus_derulat:r(col).top,banda_jos:r(banda).bottom});
-spatiu.remove(); window.scrollTo(0,0);
+Object.assign(rez.banda,{derulat:scrollY,sus_derulat:r(banda).top,rezultat_in_ecran:inEcran($("rezultat")),revino_in_ecran:inEcran($("revino")),cine_in_ecran:inEcran($("cine-acum")),banda_jos:r(banda).bottom,col_sus_derulat_inchis:r(col).top});
+window.scrollTo(0,0); $("detalii").open=true; await asteapta(50); window.scrollTo(0,300); await asteapta(50);
+Object.assign(rez.banda,{deschis_derulat:scrollY,col_sus_derulat:r(col).top,banda_jos_deschis:r(banda).bottom});
+$("detalii").open=false; spatiu.remove(); window.scrollTo(0,0); await asteapta(20);
 // agentul IA: antrenat pe simularea veche
 rez.agent={d_ai:text("d-ai"),moduri:MODURI.ai.text}; cere("ai"); rez.agent.confirmare=text("confirm-text"); $("nu").click();
-rez.ajutor=$("ajutor").textContent;
-// frazele unei singure verigi, dintr-o copie a răspunsului de exemplu, schimbată doar cât trebuie
-const rand=(k,f)=>{ const s=JSON.parse(JSON.stringify(__SENZOR)), v=s.verigi.find(x=>x.cheie==k); f(v,s); const li=document.createElement("li"); puneRand(li,randVeriga(v));
-  return {text:li.textContent,prag:li.querySelector(".prag").textContent,cuvant:li.querySelector(".cuv").textContent,titlu:li.title} };
-const lant=(i,x)=>rand("noaptea",v=>Object.assign(v.lanturi[i],x));
-rez.alerte={oprita:rand("veghea",v=>{ v.alerta={ora:v.ultima_dovada+20,semne:["rata mică: 3.2 cadre/s (mediana ultimelor 3 min)"],dupa_ultimul_rand:true} }),
-  trecuta:rand("veghea",v=>{ v.alerta={ora:v.ultima_dovada-7200,semne:["proces: run_vision nu mai rulează"],dupa_ultimul_rand:false} }),
-  fara_semne:rand("veghea",v=>{ v.alerta={ora:v.ultima_dovada,semne:[],dupa_ultimul_rand:true} }),   // fișierul alertei, prins la jumătatea scrierii
-  semne_null:rand("veghea",v=>{ v.alerta={ora:v.ultima_dovada-7200,semne:null,dupa_ultimul_rand:false} }),
-  fara_rand:rand("veghea",v=>{ Object.assign(v,{ultimul_rand:null,fps:null,ultima_dovada:null,varsta_s:null,alerta:{ora:__SENZOR.calculat_la-30,semne:["proces: run_vision nu mai rulează"],dupa_ultimul_rand:true}}) })};
-rez.cadre=[3.47,0,0.5,1.02,3.5].map(fps=>({camera:rand("camera",v=>{ v.fps=fps }).text,veghea:rand("veghea",v=>{ v.fps=fps }).text}));
-rez.csv_vechi=rand("veghea",v=>{ v.pauze_5min=null; v.pauze_ora=null });   // un CSV al vegherii mai vechi, fără pauze
-rez.csv_foarte_vechi=rand("veghea",v=>{ v.pauze_5min=null; v.episoade_30min=null; v.pauze_ora=null });   // nici pauze, nici reconectări
-rez.eroare=rand("noaptea",v=>{ Object.assign(v,{stare:"necunoscut",eroare:"KeyError",ultima_dovada:null,varsta_s:null}) });
-const ieri=new Date(Date.now()-864e5), z2=n=>String(n).padStart(2,"0"); ieri.setHours(11,28,43,0); rez.ieri=ziua(ieri.getTime());
-rez.note={repornire:rand("paznicul",v=>{ Object.assign(v,{in_regula:true,text:"repornirea ține de 600 s: încercările se numără de la capăt"}) }),
-  repornire_veche:rand("paznicul",v=>{ Object.assign(v,{stare:"atent",in_regula:true,text:"repornirea ține de 600 s: încercările se numără de la capăt",varsta_s:4000}) }),
-  alta:rand("paznicul",v=>{ Object.assign(v,{stare:"atent",in_regula:false,text:`jurnalul zilei crește: prima traiectorie nouă la ${ieri.getFullYear()}-${z2(ieri.getMonth()+1)}-${z2(ieri.getDate())}T11:28:43`}) })};
-rez.la_noapte=Date.now();   // ziua în care se scriu rândurile de mai jos: scenariul poate trece de miezul nopții
-rez.noapte={fluxul:lant(0,{stare:"in_curs",asteapta:"fluxul",incheiat_la:null,rezultat:null,pasi:null,coduri_nenule:null}),
-  lant:lant(1,{stare:"neinceput",asteapta:"lant",pornit:null,incheiat_la:null,rezultat:null,pasi:null,coduri_nenule:null}),
-  pornire:lant(1,{stare:"neinceput",asteapta:"pornire",pornit:null,incheiat_la:null,rezultat:null,pasi:null,coduri_nenule:null}),   // lanțul vechi s-a încheiat după 03:30
-  atentie:lant(0,{atentie:"jurnalul are membri stricați",coduri_nenule:1}), atentie_generala:lant(0,{atentie:"un pas a avut o atenționare",coduri_nenule:1}),
-  lunga:lant(0,{stare:"in_curs",prea_lunga:true,incheiat_la:null}), esecuri:lant(0,{stare:"esuat",rezultat:"cu_esecuri: rulare_zi",coduri_nenule:1})};
 rez.durate=[75,89,90,120,3599,3600,3629,3630,7170,7199,7200,7320].map(durata);
 rez.durate_jos=[0.4,59.99,89.6,3659.9,7199.9,-3].map(durata);   // și secundele cu zecimale se rotunjesc în jos
-// runda a doua: sfertul de oră în patru forme; rata camerei doar când explică starea; fără câmpul legăturii; fără dosarele prelucrării de noapte
-rez.colectare=[[1046,714],[0,0],[0,5],[1,0]].map(([a,b])=>rand("colectarea",v=>{ Object.assign(v.sfert,{inceput:"12:15",sfarsit:"12:30",vehicule_intrate:a,pietoni:b}) }));
-rez.camera_rata=[{conectat:true,fps:5.96},{conectat:false,fps:5.9,stare:"atent"},{conectat:false,fps:0,stare:"atent"},{conectat:false,fps:null,stare:"atent"},{conectat:true,fps:3.1,stare:"atent"}].map(x=>rand("camera",v=>Object.assign(v,x)));
-rez.camera_nule=[{conectat:null},{conectat:null,fps:3.1,stare:"atent"},{conectat:null,fps:0,stare:"atent"},{conectat:"da",fps:null}].map(x=>rand("camera",v=>Object.assign(v,x)));
-rez.fara_dosare=rand("noaptea",v=>{ Object.assign(v,{stare:"necunoscut",fara_dosare:true,ultima_dovada:null,varsta_s:null});
-  v.lanturi.forEach(l=>Object.assign(l,{stare:"lipsa",zi:null,rezultat:null,pornit:null,incheiat_la:null,pasi:null,coduri_nenule:null})) });
-rez.praguri=[15,600,900,1020,3600,3720,7200].map(pragT);
-rez.urmariti=[];   // rândul camerei de sub imagine: urmărirea ține și vehiculele, și pietonii
-for(const n of [53,19,1,0]){ __st(Object.assign({},__CAM,{vehicule_urmarite:n}),__SIM); await actualizeaza(); rez.urmariti.push(text("s-urm")) }
-// nume din prototip, date imposibile și verigi necunoscute, cu panoul din nou în locul imaginii: nimic nu aruncă și nu ajunge pe ecran „undefined”, „NaN” sau cod
-$("b-imagine").click(); await asteapta(20);
-raspuns((s,v)=>{ v("camera").stare="constructor"; v("colectarea").sfert.zi="2026-13-45"; v("veghea").prag_pauze=0; v("paznicul").stare="__proto__";
-  const [a,b]=v("noaptea").lanturi; Object.assign(a,{cheie:"constructor",stare:"in_curs",pornit:"2026-13-45T25:61:00"}); Object.assign(b,{stare:"toString",urmatoarea:"2026-13-45T00:00:00"});
-  s.verigi.push({stare:"problema"},{cheie:"constructor",stare:"toString"}); s.fisa.inceput="2026-13-45T00:00:00" });
-rez.prototip={aruncat:null};
-try{ await citesteSenzorul(); deseneaza() }catch(e){ rez.prototip.aruncat=String(e&&e.stack||e) }
-Object.assign(rez.prototip,panou(),{tot:$("senzor").innerText});
-raspuns(()=>{}); await citesteSenzorul();
 }catch(e){ rez.__eroare=String(e&&e.stack||e) }   // o eroare ajunge în rezultat, cu locul ei, iar ruleaza_pagina o arată
 const pre=document.createElement("pre"); pre.id="rez"; pre.textContent=JSON.stringify(rez); document.body.appendChild(pre);
 """
 
-# pornirea paginii, în cinci deschideri cu același profil (a cincea, starea „senzor” din capturi): înaintea paginii, un observator numără orice `src` pus pe imagine
-SURSE = r"""
-window.__surse=0; window.__obs=new MutationObserver(l=>{ window.__surse+=l.length }); window.__obs.observe(document.getElementById("cadru"),{attributes:true,attributeFilter:["src"]});
-"""
-PORNIRE = r"""
-const rez={};
-try{
-const vizibil=el=>!!(el.offsetWidth||el.offsetHeight||el.getClientRects().length), asteapta=ms=>new Promise(r=>setTimeout(r,ms));
-const memorat=()=>{ try{ return localStorage.getItem("dispecerat.imagine") }catch(e){ return "eroare" } };
-const stare=()=>({ascunsa:imagineOprita,panou:vizibil($("senzor")),imagine:vizibil($("cadru")),src:$("cadru").hasAttribute("src"),surse:window.__surse+window.__obs.takeRecords().length,
-  cereri:window.__cereriSenzor,randuri:document.querySelectorAll("#senzor-verigi li").length,buton:$("b-imagine").textContent,memorat:memorat(),cautare:location.search});
-await asteapta(50); rez.pornire=stare();
-%DUPA%
-}catch(e){ rez.__eroare=String(e&&e.stack||e) }   // o eroare ajunge în rezultat, cu locul ei, iar ruleaza_pagina o arată
-const pre=document.createElement("pre"); pre.id="rez"; pre.textContent=JSON.stringify(rez); document.body.appendChild(pre);
-"""
-
-# așezarea pe ecranul unui laptop, 1366×641 (în ramă): panoul senzorului sub bandă, lista rând cu rând, coloana din stânga în comanda
-# manuală, banda în timpul unei comenzi urmărite și „Reveniți la …” după o reîncărcare
+# așezarea pe ecranul unui laptop, 1366×641 (în ramă): coloana din stânga în comanda manuală, banda în timpul unei comenzi urmărite și „Reveniți la …” după o reîncărcare
 ASEZARE = r"""
 const rez={};
 try{
@@ -481,28 +337,13 @@ const nou=f=>{ const s=JSON.parse(JSON.stringify(__SIM)); f(s); return s };
 const cuPasi=o=>nou(s=>{ Object.assign(s,{mod:"manual",mod_program:null,pas:"verde",pas_ramas_s:null,faza_tinta:0,pana_la_tinta_s:0,verde_min_s:35,verde_max_s:90,cadenta_s:5,citire_peste_s:0,
   pana_la_faza_s:[0,50,44,50,50],durate_s:{galben:3,rosu:2,degajare:6},comanda_citita_ts:1000},o); s.etapa={verde:"green",degajare:"green",galben:"yellow",rosu:"red"}[s.pas] });
 await actualizeaza(); await asteapta(50); rez.ecran=[innerWidth,innerHeight];
-// panoul, cu imaginea ascunsă și banda pe un rând (nicio comandă încă): de la titlu la linia fișei, încape sub bandă
-$("b-imagine").click(); await asteapta(50); window.scrollTo(0,0); await asteapta(20);
-const p=$("senzor"), randuri=()=>[...document.querySelectorAll("#senzor-verigi li")];
-rez.panou={vizibil:!p.hidden,randuri:randuri().length,rezumat:text("senzor-rezumat"),h:r(p).height,banda:banda.offsetHeight,rand:parseFloat(getComputedStyle($("cine-acum")).lineHeight),
-  rezultat:text("rezultat"),vh:innerHeight};
-window.scrollTo(0,Math.round(r(p).top+scrollY-banda.offsetHeight-8)); await asteapta(20);   // derulat cât să înceapă chiar sub bandă
-Object.assign(rez.panou,{sus:r(p).top,jos:r(p).bottom,fisa_jos:r($("senzor-fisa")).bottom,banda_jos:r(banda).bottom});
-window.scrollTo(0,0); await asteapta(20);
-// o citire nouă în care s-a schimbat doar camera rescrie doar rândul ei; celelalte rânduri rămân aceleași elemente (cititorul de ecran, o selecție)
-const li0=randuri(), text0=li0.map(li=>li.textContent);
-const s2=JSON.parse(JSON.stringify(window.__senzor)); s2.calculat_la+=10; s2.verigi[0].ultima_dovada+=10; window.__senzor=s2; await citesteSenzorul();
-const li1=randuri();
-rez.rand_cu_rand={aceleasi:li0.map((li,i)=>li===li1[i]),legate:li0.map(li=>li.isConnected),schimbate:li1.map((li,i)=>li.textContent!==text0[i]),chei:li1.map(li=>li.dataset.cheie)};
-const s3=JSON.parse(JSON.stringify(s2)); s3.verigi.push({cheie:"alta",stare:"ok"}); window.__senzor=s3; await citesteSenzorul();   // altă listă de verigi: lista se refață
-rez.rand_cu_rand.refacuta={randuri:randuri().length,aceleasi:randuri().filter((li,i)=>li===li1[i]).length};
-window.__senzor=JSON.parse(JSON.stringify(s2)); await citesteSenzorul();
-// comanda manuală: coloana din stânga, cu butoanele fazelor, e mai înaltă decât locul de sub bandă, deci se derulează cu pagina
+// comanda manuală: coloana din stânga, cu butoanele fazelor; mai înaltă decât locul de sub bandă, se derulează cu pagina. Pagina se derulează
+// cât să aducă butoanele fazelor deasupra marginii de jos (deloc, dacă sunt deja pe ecran)
 __st(__CAM,nou(s=>{s.mod="manual";s.mod_program=null})); await actualizeaza(); await asteapta(30); window.scrollTo(0,0); await asteapta(20);
 const fz=$("faze"), c0=r(col).top;
 rez.coloana={lunga:col.classList.contains("lunga"),pozitie:getComputedStyle(col).position,h:col.offsetHeight,loc:innerHeight-banda.offsetHeight-16,butoane:fz.querySelectorAll("button").length,
   jos0:r(fz).bottom,vh:innerHeight};
-const y=Math.ceil(r(fz).bottom-innerHeight+16); window.scrollTo(0,y); await asteapta(20);
+const y=Math.max(0,Math.ceil(r(fz).bottom-innerHeight+16)); window.scrollTo(0,y); await asteapta(20);
 Object.assign(rez.coloana,{y,derulat:scrollY,mutata:c0-r(col).top,faze_sus:r(fz).top,faze_jos:r(fz).bottom,banda_jos:r(banda).bottom});
 window.scrollTo(0,0); await asteapta(20);
 // comanda urmărită pas cu pas, cu pagina sus: banda crește o dată, la clic, apoi nu mai sare
@@ -562,8 +403,8 @@ d.open=false; await asteapta(1100); rez.inchisa_iar=stare();
 const pre=document.createElement("pre"); pre.id="rez"; pre.textContent=JSON.stringify(rez); document.body.appendChild(pre);
 """
 
-# ecranele de laptop (în ramă): ciclul obișnuit al semaforului, în planul observat și în comanda manuală, cu imaginea ascunsă; la fiecare pas,
-# coloana din stânga (lipită sau desprinsă); apoi panoul senzorului, sub bandă, și textul rar din bandă
+# ecranele de laptop (în ramă): ciclul obișnuit al semaforului, în planul observat și în comanda manuală; la fiecare pas,
+# coloana din stânga (lipită sau desprinsă); apoi textul rar din bandă
 CICLU = r"""
 const rez={};
 try{
@@ -573,9 +414,6 @@ const cuPasi=o=>nou(s=>{ Object.assign(s,{mod:"manual",mod_program:null,pas:"ver
   pana_la_faza_s:[0,50,44,50,50],durate_s:{galben:3,rosu:2,degajare:6},comanda_citita_ts:1000,debit_echilibrat_veh_h:1854,varsta_debite_s:1},o);   // debitul, ca geamănul în timp real (live_twin)
   s.etapa={verde:"green",degajare:"green",galben:"yellow",rosu:"red"}[s.pas] });
 await actualizeaza(); await asteapta(50); rez.ecran=[innerWidth,innerHeight];
-if(!imagineOprita) $("b-imagine").click(); await asteapta(50);
-window.scrollTo(0,Math.round(r($("senzor")).top+scrollY-banda.offsetHeight-8)); await asteapta(20);   // panoul, derulat chiar sub bandă
-rez.panou={h:r($("senzor")).height,loc:innerHeight-banda.offsetHeight-8,jos:r($("senzor")).bottom,vh:innerHeight,rezumat:$("senzor-rezumat").textContent};
 window.scrollTo(0,0); await asteapta(20);
 const PASI=[["verde",{timp_sim:701,verde_s:23}],["degajare",{timp_sim:750,verde_s:47,pas:"degajare",pas_ramas_s:5,faza_tinta:0}],
   ["galben",{timp_sim:756,verde_s:47,pas:"galben",pas_ramas_s:2,faza_tinta:0}],["rosu",{timp_sim:759,verde_s:47,pas:"rosu",pas_ramas_s:1,faza_tinta:0}],
@@ -607,6 +445,8 @@ const nou=f=>{ const s=JSON.parse(JSON.stringify(__SIM)); f(s); return s }, zec=
 const stare=()=>({banda:banda.offsetHeight,sus:zec(r(bt).top),acoperit:Math.max(0,zec(r(banda).bottom-r(bt).top)),in_ecran:r(bt).top>=0&&r(bt).bottom<=innerHeight,
   focus:document.activeElement===bt,y:Math.round(scrollY),rezultat:$("rezultat").textContent});
 const LUNG="Un text lung, pe mai multe rânduri, ca banda să crească din nou. ".repeat(5);
+// pagina de după borna M3 e scurtă: fără spațiu sub ea, nu s-ar putea derula cât să aducă butonul la 20 px de marginea de sus (ori mai jos de ecran)
+const spatiu=document.createElement("div"); spatiu.style.height="2000px"; document.body.appendChild(spatiu);
 await actualizeaza(); await asteapta(50); rez.ecran=[innerWidth,innerHeight];
 window.scrollBy(0,r(bt).top-20); await asteapta(20); rez.inainte=stare();
 bt.focus(); bt.click(); await asteapta(20); rez.confirmare={deschisa:$("confirm").classList.contains("vizibil")};
@@ -622,26 +462,27 @@ window.scrollBy(0,r(bt).top-r(banda).bottom+10); await asteapta(20); const b=sta
 const pre=document.createElement("pre"); pre.id="rez"; pre.textContent=JSON.stringify(rez); document.body.appendChild(pre);
 """
 
-# fereastra mărită a lui Chrome pe laptopul prezentării, 1536×730 și 1536×700 (în ramă), cu imaginea ascunsă: drumul din demonstrație, fără nicio
+# fereastra mărită a lui Chrome pe laptopul prezentării, 1536×730 și 1536×700 (în ramă): drumul din demonstrație, fără nicio
 # derulare făcută de scenariu (pagina se derulează doar singură, când mută focusul): tasta 5, „Da, preiau comanda”, „Reveniți la …” din bandă;
 # apoi butoanele și confirmarea, ca înainte: o direcție obișnuită dintr-un clic, o fază cu risc cu confirmare, Esc, întoarcerea la program.
 # La faza cu risc, scenariul derulează ca omul, până la buton: confirmarea se deschide deasupra butoanelor și le coboară sub cursor, deci se
 # apasă din nou în locul clicului (sus, la mijloc și jos pe buton), ca la un dublu clic. La sfârșit, același drum a doua oară, pe aceeași pagină:
-# banda ține de la prima comandă loc pentru două rânduri, deci coloana stă cu ≈21 px mai jos (așa a fost măsurată pagina reală pe 11.11.2026)
+# banda ține de la prima comandă loc pentru două rânduri, deci coloana stă cu ≈21 px mai jos (așa a fost măsurată pagina reală pe 11.11.2026).
+# Explicația comenzii manuale stă în Ajutor (#ajutor-manual): comanda manuală se încheie cu lista fazelor cu risc
 LAPTOP = r"""
 const rez={};
 try{
 const asteapta=ms=>new Promise(r=>setTimeout(r,ms)), text=id=>$(id).textContent, banda=$("banda"), fz=f=>document.querySelector(`[data-faza="${f}"]`);
 const loc=el=>{ const b=el.getBoundingClientRect(); return {sus:b.top,jos:b.bottom} }, inainte=(a,b)=>!!(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING);
 const focus=()=>{ const a=document.activeElement; return a.id||(a.dataset.mod?"mod:"+a.dataset.mod:a.dataset.faza!==undefined?"faza:"+a.dataset.faza:a.tagName) };
-const stare=()=>({y:scrollY,vh:innerHeight,banda:loc(banda),rezumat:loc($("senzor-rezumat")),faze:[...document.querySelectorAll("#faze button")].map(loc),
+const stare=()=>({y:scrollY,vh:innerHeight,banda:loc(banda),faza:loc($("faza")),faze:[...document.querySelectorAll("#faze button")].map(loc),
   confirm:loc($("confirm")),da:loc($("da")),deschisa:$("confirm").classList.contains("vizibil"),risc:$("confirm").classList.contains("risc"),focus:focus(),text:text("confirm-text"),buton:text("da")});
 const debit={debit_echilibrat_veh_h:1854,varsta_debite_s:1};   // ca geamănul în timp real (live_twin)
 __st(__CAM,Object.assign(JSON.parse(JSON.stringify(__SIM_PASI)),debit)); await actualizeaza(); await asteapta(50); rez.ecran=[innerWidth,innerHeight];
-if(!imagineOprita) $("b-imagine").click(); await asteapta(1100); window.scrollTo(0,0); await asteapta(20);
-const ex=document.querySelector("#manual > p.sub");
-rez.ordine={blocat_confirm:inainte($("blocat"),$("confirm")),confirm_manual:inainte($("confirm"),$("manual")),faze_risc:inainte($("faze"),$("faze-risc")),risc_explicatie:inainte($("faze-risc"),ex),
-  faze_explicatie:inainte($("faze"),ex),explicatia_incheie:$("manual").lastElementChild===ex,manual_istoric:inainte($("manual"),$("istoric")),explicatie:ex.textContent,
+await asteapta(1100); window.scrollTo(0,0); await asteapta(20);
+const ex=$("ajutor-manual");
+rez.ordine={blocat_confirm:inainte($("blocat"),$("confirm")),confirm_manual:inainte($("confirm"),$("manual")),faze_risc:inainte($("faze"),$("faze-risc")),
+  manual_incheie:$("manual").lastElementChild.tagName,explicatie_in_ajutor:!!ex.closest("#ajutor"),istoric_in_detalii:!!$("istoric").closest("#detalii"),explicatie:ex.textContent,
   cartonas:document.querySelector("[data-mod=manual] span").textContent,pagina:document.querySelector("main").textContent.includes("Alegeți direcția")};
 document.dispatchEvent(new KeyboardEvent("keydown",{key:"5"})); await asteapta(1100); rez.preluare=stare();
 let n=__posts.length; $("da").click(); await asteapta(50); const ts=__ultimTs; rez.preluare.trimise=__posts.slice(n);
@@ -693,7 +534,7 @@ const pre=document.createElement("pre"); pre.id="rez"; pre.textContent=JSON.stri
 def ruleaza_pagina(d: Path, pagina: str, cautare: str = "", buget_ms: int = 30000, ecran: tuple[int, int] | None = None) -> dict:
     """Pagina, în Chrome fără fereastră, cu un profil separat și fără cererile de fundal ale lui Chrome; întoarce rezultatele scenariului
     din `<pre id="rez">`. Dacă scenariul a aruncat o eroare, ea apare aici, cu locul ei, nu ca un scenariu neîncheiat.
-    `cautare` se adaugă la adresa paginii (de exemplu ?imagine=0); același `d` înseamnă același profil, deci același localStorage.
+    `cautare` se adaugă la adresa paginii (de exemplu ?a=1); același `d` înseamnă același profil, deci același localStorage.
     `ecran` (lățime, înălțime): pagina stă într-o ramă de exact atâția pixeli, ca fereastra unui laptop (1366×641). Fără ramă, fereastra
     fără cadru a lui Chrome păstrează sus o margine a ei: la 641 px, pagina ar vedea doar ≈545. În ramă, adresa paginii nu are `cautare`."""
     f = d / "pagina.html"
@@ -746,6 +587,7 @@ class TestPagina(unittest.TestCase):
         t = self.r["text_pagina"]
         for vechi in ("live", "dashboard", "Max-Pressure", "PPO", "models/", "5.94", "Debite", "~5"):
             self.assertNotIn(vechi, t, vechi)
+            self.assertNotIn(vechi, self.r["text_detalii"], vechi)        # și în „Detalii”, închis: nu intră în innerText
         self.assertIn("doar semaforul din simulare", t)
 
     def test_galbenul_si_rosul_nu_arata_durata_verdelui(self):
@@ -763,19 +605,19 @@ class TestPagina(unittest.TestCase):
         s = self.r["fara_ai"]
         self.assertEqual(s["dezactivate"], ["ai"])
         self.assertIn("Indisponibil", s["d_ai"])
+        self.assertFalse(s["d_ai_ascuns"])                                # fraza se vede doar cât agentul lipsește...
+        self.assertTrue(self.r["normal"]["d_ai_ascuns"])                  # ...iar cu agentul la locul lui stă ascunsă (clasa `ascuns`)
 
     def test_camera_veche_nu_pare_proaspata(self):
+        """Traficul măsurat de cameră (în „Detalii”) se arată ca vechi, cu vechimea lui; colectarea s-a încheiat, deci nicio alertă de cameră."""
         s = self.r["camera_40"]
-        self.assertIn("40\u00a0s", s["cam"])                    # numărul și unitatea, nedespărțite pe rânduri
         self.assertTrue(s["debite_vechi"])
-        self.assertTrue(s["gol"])
-        self.assertEqual(s["alerte"], [])         # o oprire scurtă nu ridică alertă
-        self.assertNotIn("în mai puțin de un minut", s["gol_text"])
+        self.assertEqual(s["alerte"], [])
+        self.assertIn("vechi de 40\u00a0s", s["nota"])           # numărul și unitatea, nedespărțite pe rânduri
         l = self.r["camera_200"]
-        self.assertIn("3\u00a0min 20\u00a0s", l["cam"])
-        self.assertIn("Camera nu mai trimite date", l["alerte"][0])
-        self.assertIn("vechi de", l["nota"])
-        self.assertNotIn("nu rulează", l["cam"])
+        self.assertTrue(l["debite_vechi"])
+        self.assertEqual(l["alerte"], [])
+        self.assertIn("vechi de 3\u00a0min 20\u00a0s", l["nota"])
 
     def test_geamanul_oprit_blocheaza_comenzile(self):
         s = self.r["geaman_50"]
@@ -793,8 +635,6 @@ class TestPagina(unittest.TestCase):
         self.assertTrue(s["schema_veche"])
         self.assertTrue(s["debite_vechi"])
         self.assertEqual(len(s["dezactivate"]), 5)
-        self.assertIn("legătură", s["cam"])
-        self.assertTrue(s["gol"])
         r = self.r["revenit"]
         self.assertEqual(r["alerte"], [])
         self.assertEqual(r["dezactivate"], [])
@@ -869,7 +709,6 @@ class TestPagina(unittest.TestCase):
         self.assertIn("Da, trec la „Plan de referință”", self.r["buton_da"])
         self.assertEqual(self.r["fara_camera"]["vechi"], True)
         self.assertIn("Ultimele valori", self.r["fara_camera"]["nota"])
-        self.assertIn("a revenit", self.r["anunt_revenire"])
         self.assertIn("urmeaza", self.r["faza_urmeaza"])
         self.assertEqual(self.r["taste_oprite"], False)
 
@@ -877,7 +716,6 @@ class TestPagina(unittest.TestCase):
         s = self.r["fara_legatura"]
         secunde = lambda t: int(re.search(r"(\d+)\u00a0s", t)[1])
         self.assertGreaterEqual(secunde(s["dupa"]), secunde(s["inainte"]) + 2)
-        self.assertGreaterEqual(secunde(s["dupa"]), secunde(s["antet"]))
         self.assertIn("calculatorul dispeceratului", s["blocat"])
         self.assertIn("Ultima fază cunoscută", s["faza"])
         self.assertTrue(s["revino_blocat"])
@@ -919,45 +757,18 @@ class TestPagina(unittest.TestCase):
         self.assertTrue(s["coada_max"].startswith("La ultima valoare primită"), s["coada_max"])
 
     def test_camera_care_se_reconecteaza_nu_e_la_zi(self):
+        """O măsurătoare proaspătă, dar cu camera în reconectare: tabelul din „Detalii” are chenarul „valori nesigure” și nota spune de ce."""
         s = self.r["reconectare"]
-        self.assertIn("camera se reconectează", s["antet"])
-        self.assertIn("atent-p", s["punct"])
         self.assertTrue(s["nesigur"])
-        self.assertIn("nesigure", s["nota"])
-        self.assertTrue(s["gol"])
-        self.assertEqual(self.r["antet_normal"], "date la zi")
-        i = self.r["imagine_cazuta"]
-        self.assertIn("imaginea nu se încarcă", i["stare"])
-        self.assertIn("încercăm din nou", i["gol"])
-        self.assertTrue(i["vizibil"])
-        self.assertIn("atent-p", i["punct"])
-
-    def test_alerta_camerei_are_trepte_dupa_vechime(self):
-        l = self.r["camera_700"]
-        self.assertEqual(l["alerte"][0]["cls"].split(), ["alerta"])       # roșie
-        self.assertIn("de peste 10 minute", l["alerte"][0]["text"])
-        self.assertNotIn("revin singure", l["alerte"][0]["text"])
-        self.assertIn("err", l["punct"])
-        m = self.r["camera_200_alerta"]
-        self.assertIn("atent", m["alerte"][0]["cls"])
-        self.assertIn("revin singure", m["alerte"][0]["text"])
-        self.assertIn("atent-p", m["punct"])
-        self.assertNotIn("anunțați", m["gol"])
-        f = self.r["camera_lipsa"]       # starea lipsește, dar ultima măsurătoare e de acum câteva secunde
-        self.assertEqual(f["alerte"], [])
-        self.assertIn("atent-p", f["punct"])
-        self.assertIn("nicio măsurătoare nouă de", f["cam"])
-        self.assertIn("s-a oprit de", f["gol"])
-        n = self.r["camera_niciodata"]
-        self.assertIn("Camera nu trimite date", n["alerte"][0]["text"])
-        self.assertIn("atent", n["alerte"][0]["cls"])
-        self.assertNotIn("revin singure", n["alerte"][0]["text"])
-        self.assertEqual(n["cam"], "camera: nu trimite date")
+        self.assertEqual(s["nota"], "Valori nesigure: camera se reconectează.")
 
     def test_ce_aveti_de_facut_se_spune_o_singura_data(self):
-        t = self.r["ambele"]
-        self.assertEqual(t.count("anunțați autorul proiectului"), 1)
-        self.assertIn("în 2 minute", t)
+        # pe ecran stă cel mult o alertă (serverul ori simularea), deci paza e ca îndemnul să nu se adauge a doua oară la o nouă desenare
+        t, d = self.r["ambele"], self.r["ambele_din_nou"]
+        self.assertEqual(d["alerte"], 1)
+        for x in (t, d["text"]):
+            self.assertEqual(x.count("anunțați autorul proiectului"), 1)
+            self.assertIn("în 2 minute", x)
         self.assertNotIn("administrează", t)
 
     def test_comenzile_nu_se_incurca(self):
@@ -1069,23 +880,16 @@ class TestPagina(unittest.TestCase):
         self.assertIn("Cele mai multe vehicule oprite: Dacia vest (21)", n["coada_max"])
         self.assertIn("pe toate străzile", n["grafic"])
         self.assertIn("schema", n["grafic"])
-        self.assertIn("intră în piață", self.r["text_pagina"])
-        self.assertIn("ies din piață", self.r["text_pagina"])
+        self.assertIn("intră în piață", self.r["text_detalii"])          # capul tabelului traficului măsurat, în „Detalii”
+        self.assertIn("ies din piață", self.r["text_detalii"])
 
     def test_motivul_agentului_indisponibil_se_citeste(self):
         self.assertEqual(self.r["fara_ai_stil"]["opacitate"], "1")
         self.assertEqual(self.r["fara_ai_stil"]["culoare"], "rgb(31, 42, 51)")
 
-    def test_imaginea_si_ajutorul(self):
-        i = self.r["imagine"]
-        self.assertEqual(i["oprita"], "Arată imaginea")
-        self.assertIn("măsoară", i["stare"])
-        self.assertIn("imaginea e ascunsă aici", i["stare"])
-        self.assertFalse(i["gol"])                 # în locul imaginii stă starea senzorului, nu mesajul imaginii
-        self.assertFalse(i["are_src"])
-        self.assertTrue(i["tot_oprita"])
-        self.assertTrue(i["pornita"])
-        self.assertTrue(self.r["ajutor"])
+    def test_ajutorul_se_deschide_cu_tasta(self):
+        self.assertFalse(self.r["ajutor_inainte"])        # închis la pornire
+        self.assertTrue(self.r["ajutor"])                 # deschis de tasta „?”
 
     # blocurile de după revizia din 8.11
     def test_ceruta_in_degajarea_din_faza_ei_si_inlocuita_dupa_citire(self):
@@ -1226,9 +1030,10 @@ class TestPagina(unittest.TestCase):
         self.assertEqual(self.r["nota_devreme"], "Valori încă nesigure: au trecut doar 3\u00a0min din acest sfert de oră.")
 
     def test_coloana_pietonilor_spune_numarari(self):
-        """Pietonii se numără pe zone, nu ca persoane: capul coloanei spune „numărări/oră”, ca panoul senzorului."""
+        """Pietonii se numără pe zone, nu ca persoane: capul coloanei spune „numărări/oră”, în tabelul din „Detalii”."""
         self.assertEqual(self.r["pietoni_antet"], ["Pietoni care traversează", "numărări/oră"])
-        self.assertNotIn("persoane/oră", self.r["text_pagina"])
+        self.assertIn("numărări/oră", self.r["text_detalii"])
+        self.assertNotIn("persoane/oră", self.r["text_detalii"])
 
     def test_textul_rar_e_scurt_si_adevarat(self):
         """Cerută altă fază în galbenul schimbării spre Dacia: întâi se încheie acea schimbare, în câte secunde, apoi vine verdele cerut;
@@ -1274,528 +1079,10 @@ class TestReincarcare(unittest.TestCase):
 
 
 @unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
-class TestSenzor(unittest.TestCase):
-    """Starea senzorului în locul imaginii: se citește doar cât se vede, spune starea fiecărei verigi în cuvinte, iar valorile
-    vechi se arată ca vechi; banda de sus, cu comanda și „Reveniți la …”; eticheta agentului IA."""
-
-    CUVINTE = {"ok": "în regulă", "atent": "de urmărit", "problema": "problemă", "necunoscut": "nu se știe"}
-    PUNCTE = {"ok": ["punct", "ok"], "atent": ["punct", "atent-p"], "problema": ["punct", "err"], "necunoscut": ["punct"]}   # „nu se știe”: gri
-    CHEI = ["camera", "colectarea", "veghea", "paznicul", "noaptea"]
-
-    @classmethod
-    def setUpClass(cls):
-        cls.d = Path(tempfile.mkdtemp())
-        cls.addClassCleanup(shutil.rmtree, cls.d, True)      # și când scenariul eșuează în setUpClass
-        cls.r = ruleaza_pagina(cls.d, C.pagina(C.VERSIUNI["curent"].read_text(encoding="utf-8"), SENZOR), buget_ms=60000)
-
-    def randuri(self, k):
-        return {x["cheie"]: x for x in self.r[k]["randuri"]}
-
-    @staticmethod
-    def fraza(x):
-        """Rândul unei verigi fără rândul pragurilor de sub el."""
-        return x["text"][:len(x["text"]) - len(x["prag"])]
-
-    def noapte(self, la="ascunsa"):
-        """Rulările de noapte ale răspunsului de exemplu, socotite aici din ora lui: ultima încheiată (azi după 00:21, respectiv
-        03:40, altfel ieri), pentru ziua dinaintea ei, cu data în față dacă nu e azi, și următoarea pornire, cum o spune pagina.
-        `la`: pasul din scenariu după a cărui oră se judecă „azi” (pagina scrie data doar pentru altă zi decât cea de atunci)."""
-        t = datetime.fromtimestamp(self.r["acum"] / 1000)
-        azi = datetime.fromtimestamp((self.r["ascunsa"]["la"] if la == "ascunsa" else self.r[la]) / 1000).date()
-        zi = lambda d: f"{d.day}.{d.month:02d}"
-
-        def lant(gata):
-            baza = t.date() if t.time() >= gata else t.date() - timedelta(days=1)
-            return zi(baza - timedelta(days=1)), "" if baza == azi else zi(baza) + ", "
-        urm = min(x for k in (0, 1) for h, m in ((0, 15), (3, 30)) if (x := datetime.combine(t.date() + timedelta(days=k), time(h, m))) > t)
-        cand = {0: "azi", 1: "mâine"}.get((urm.date() - azi).days, zi(urm.date()))
-        return lant(time(0, 21)), lant(time(3, 40)), f"{cand}, la {urm:%H:%M}"
-
-    def verifica_stari(self, k, stari):
-        """Fiecare verigă cu starea dată: cuvântul, punctul și o frază din cifre, nu doar culoarea."""
-        r = self.r[k]["randuri"]
-        self.assertEqual([x["cheie"] for x in r], self.CHEI)
-        for x, stare in zip(r, stari):
-            with self.subTest(pas=k, veriga=x["cheie"]):
-                self.assertEqual(x["stare"], stare)
-                self.assertEqual(x["cuvant"], self.CUVINTE[stare])
-                self.assertEqual(x["punct"].split(), self.PUNCTE[stare])
-                self.assertGreater(len(x["text"]) - len(x["prag"]), 40)
-                self.assertIn("Ultimul semn de viață: ", x["prag"])
-                for gresit in ("undefined", "NaN", "null", "[object", "Invalid Date"):
-                    self.assertNotIn(gresit, x["text"])
-
-    def test_cu_imaginea_aratata_panoul_e_ascuns_si_nu_se_cere(self):
-        i = self.r["inceput"]
-        self.assertFalse(i["vizibil"])
-        self.assertEqual(i["cereri"], 0)
-        self.assertEqual(i["randuri"], [])
-        self.assertEqual(i["buton"], "Ascunde imaginea")
-        self.assertTrue(i["src"])
-        self.assertTrue(i["imagine"])
-
-    def test_imaginea_ascunsa_lasa_locul_starii_senzorului(self):
-        a = self.r["ascunsa"]
-        self.assertTrue(a["vizibil"])
-        self.assertTrue(a["loc"])                       # în rama imaginii, nu pe altă pagină
-        self.assertFalse(a["imagine"])
-        self.assertFalse(a["gol"])
-        self.assertFalse(a["src"])                      # fluxul camerei nu se mai cere
-        self.assertEqual(a["cereri"], 1)
-        self.assertEqual(a["buton"], "Arată imaginea")
-        self.assertEqual(a["focus"], "senzor")          # nu pe buton: Spațiul sau Enter nu-l mai apasă o dată, din greșeală
-        self.assertEqual(a["memorat"], "0")
-        self.assertEqual(a["rol"], "region")
-        self.assertEqual(a["live"], "off")              # reîmprospătarea nu se citește
-        self.assertIn("măsoară, iar imaginea e ascunsă aici", a["cam"])
-        self.assertEqual([x["nume"] for x in a["randuri"]], ["Camera", "Numărătorile", "Veghea", "Paznicul", "Prelucrarea de noapte"])
-        self.verifica_stari("ascunsa", ["ok"] * 5)
-        self.assertEqual(a["rezumat"], "Toate cele cinci verigi sunt în regulă.")
-        self.assertRegex(a["antet"], r"^Citită la (\d{1,2}\.\d\d, )?\d\d:\d\d:\d\d; se reîmprospătează la 10\u00a0s\.$")
-        self.assertFalse(a["vechi"])
-        self.assertEqual(self.r["dupa_10s"], 1)         # încă o citire la 10 s, cât panoul se vede
-        # numele panoului, citit de cititorul de ecran, vine cu antetul și cu rezumatul: de la prima deschidere, și înaintea primului răspuns
-        self.assertEqual(a["descris"], "senzor-antet senzor-rezumat")
-        self.assertEqual(a["descriere"], [a["antet"], a["rezumat"]])
-        self.assertEqual(a["deschidere"], ["Se citește starea senzorului…", ""])
-
-    def test_randurile_spun_cifrele_si_pragurile(self):
-        t = self.randuri("ascunsa")
-        self.assertEqual(self.fraza(t["camera"]), "Camera: în regulă. Conectată la fluxul camerei.")   # rata de acum e sub imagine; aici, doar când explică starea
-        self.assertRegex(t["camera"]["prag"], r"^Ultimul semn de viață: (\d{1,2}\.\d\d, )?\d\d:\d\d:\d\d\. Starea se scrie în fiecare secundă; veche de 15\u00a0s, "
-                                              r"e de urmărit, iar de 10\u00a0min, o problemă\. Tot de urmărit: fără fluxul camerei sau sub 3,5\u00a0cadre/s\.$")
-        self.assertRegex(self.fraza(t["colectarea"]), r"^Numărătorile: în regulă\. Ultimul sfert de oră, \d\d:\d\d–\d\d:\d\d( din \d{1,2}\.\d\d)?, "
-                                                      r"are 1\.234 de vehicule intrate și 266 de numărări de pietoni\.$")
-        self.assertNotIn("urmărește", t["colectarea"]["text"])       # cei urmăriți acum, doar în rândul camerei, de sub panou
-        self.assertIn("Un sfert de oră se încheie la fiecare 15\u00a0min; fără unul nou de 17\u00a0min, e de urmărit, iar de 1\u00a0h, o problemă.", t["colectarea"]["prag"])
-        self.assertNotIn("cadre/s", self.fraza(t["veghea"]))     # la sau peste prag, rata nu se spune: cea de acum e chiar deasupra panoului (RT-1)
-        self.assertIn("La ultimul rând: nicio pauză de peste 2,5\u00a0s între cadre în 5\u00a0min, niciun episod de reconectare în 30\u00a0min. "
-                      "În ultima oră: 60 de rânduri și nicio pauză de cel puțin 10\u00a0s.", t["veghea"]["text"])
-        self.assertIn("Scrie un rând pe minut; tăcută de 3\u00a0min, e de urmărit, iar de 10\u00a0min, o problemă. Tot de urmărit: sub 3,5\u00a0cadre/s, "
-                      "de la 10 pauze de peste 2,5\u00a0s în 5\u00a0min sau de la 4 episoade de reconectare în 30\u00a0min. "
-                      "După o alertă, veghea se oprește: e de urmărit, iar tăcută de 3\u00a0min, o problemă.", t["veghea"]["prag"])     # pragurile din răspuns
-        self.assertIn("Ultima notă: totul în regulă, analiza camerei rulează.", t["paznicul"]["text"])
-        self.assertIn("Notează „în regulă” în fiecare oră; fără notă de 1\u00a0h 2\u00a0min, e de urmărit, iar de 2\u00a0h, o problemă. "
-                      "Altă notă, în afară de „repornirea ține”, e de urmărit până la următorul „în regulă”.", t["paznicul"]["prag"])
-        (zv, pv), (zn, pn), cand = self.noapte()                      # zilele și orele, socotite din ora răspunsului, nu doar „azi sau mâine”
-        self.assertIn(f"Măsura veche, pentru ziua de {zv}: rularea s-a încheiat la {pv}00:20. "
-                      f"Măsura nouă, pentru ziua de {zn}: rularea s-a încheiat la {pn}03:39.", t["noaptea"]["text"])
-        self.assertTrue(t["noaptea"]["prag"].endswith("Prelucrarea pentru măsura veche pornește la 00:15, cea pentru măsura nouă la 03:30; "
-                                                      f"o rulare mai lungă de 2\u00a0h e de urmărit; următoarea rulare: {cand}."), t["noaptea"]["prag"])
-
-    def test_linia_fisei(self):
-        f = self.r["ascunsa"]["fisa"]
-        self.assertTrue(f.startswith("Ultima fișă a senzorului acoperă 110,9\u00a0h, de la 1.11, 09:04, până la 6.11, 00:00; cadre în "), f)
-        self.assertNotRegex(f, r"\d\d:\d\d: ")                        # fără două puncte după oră
-        for bucata in ("cadre în 98,8% din minute", "o mediană de 5,98\u00a0cadre analizate pe secundă", "2 opriri anunțate și nicio cădere neprevăzută",
-                       "prelucrări de noapte încheiate: 6 din 6.", "Fișa e publicată în documentație."):
-            self.assertIn(bucata, f)
-        self.assertIn("Fișa e calculată doar pe acest calculator, nepublicată.", self.r["stari_4"]["fisa"])
-        self.assertEqual(self.r["fara_fisa"]["fisa"], "Nu există încă o fișă a senzorului.")
-        self.assertEqual(len(self.r["fara_fisa"]["randuri"]), 5)
-        # din 10.11, fișa are și căderile sursei: alături de căderile colectării, fiecare cu numele ei
-        self.assertIn("2 opriri anunțate, o cădere neprevăzută a colectării și 2 căderi ale sursei camerei; prelucrări de noapte",
-                      self.r["fisa_caderi"]["fisa"])
-        self.assertIn("2 opriri anunțate, nicio cădere neprevăzută a colectării și nicio cădere a sursei camerei; ",
-                      self.r["fisa_fara_caderi"]["fisa"])
-        self.assertNotIn("sursei", f)                                  # fișa publicată la M2 nu le socotea
-
-    def test_fiecare_stare_are_cuvantul_si_fraza_ei(self):
-        self.verifica_stari("stari_1", ["atent", "problema", "ok", "atent", "necunoscut"])
-        t = self.randuri("stari_1")
-        self.assertIn("analizează 3,1\u00a0cadre pe secundă, sub pragul de 3,5.", t["camera"]["text"])
-        self.assertRegex(self.fraza(t["colectarea"]), r"Ultimul sfert de oră, 06:45–07:00( din \d{1,2}\.\d\d)?, are un vehicul intrat și nu are nicio numărare de pietoni\.$")
-        self.assertIn("Ultima notă nu e „în regulă”: „camera: starea are 40\u00a0s”.", t["paznicul"]["text"])   # nota, citată, cu numărul lipit de unitate
-        self.assertIn("Prelucrarea de noapte: nu se știe. Nu se poate citi acum: calculul a dat o eroare neprevăzută.", t["noaptea"]["text"])
-        self.assertNotIn("ValueError", t["noaptea"]["text"])         # felul erorii, pentru autor, doar în titlul rândului
-        self.assertEqual(t["noaptea"]["titlu"], "ValueError")
-        self.assertEqual(t["camera"]["titlu"], "")
-        self.assertEqual(self.r["stari_1"]["rezumat"], "O problemă: Numărătorile. De urmărit: Camera, Paznicul. Nu se știe: Prelucrarea de noapte. În regulă: Veghea.")
-
-        self.verifica_stari("stari_2", ["problema", "necunoscut", "problema", "problema", "problema"])
-        t = self.randuri("stari_2")
-        self.assertIn("Starea camerei lipsește: programul care analizează imaginea pare oprit.", t["camera"]["text"])
-        self.assertIn("Ultimul semn de viață: niciunul.", t["camera"]["prag"])
-        self.assertIn("Nu s-a găsit niciun sfert de oră numărat azi sau ieri.", t["colectarea"]["text"])
-        self.assertRegex(self.fraza(t["veghea"]), r"La ultimul rând: 2,1\u00a0cadre/s, sub 3,5, 14 pauze de peste 2,5\u00a0s între cadre în 5\u00a0min, 5 episoade de reconectare în 30\u00a0min\. "
-                                                  r"În ultima oră: 58 de rânduri și 3 pauze de cel puțin 10\u00a0s\. Veghea s-a oprit pe alerta de la (\d{1,2}\.\d\d, )?\d\d:\d\d:\d\d, "
-                                                  r"cu semnele: „rata mică: 2,1\u00a0cadre/s \(mediana ultimelor 3\u00a0min\); pauze: 14 pauze de peste 2,5\u00a0s între cadre în ultimele 5\u00a0min”\.$")
-        self.assertIn("Nicio notă nouă de 2\u00a0h 1\u00a0min. Ultima notă: totul era în regulă, analiza camerei rula.", t["paznicul"]["text"])   # o notă veche spune ce era atunci
-        self.assertRegex(t["noaptea"]["text"], r"Măsura nouă, pentru ziua de \d{1,2}\.\d\d: rularea lipsește, deși trebuia să pornească la 03:30\.")
-        self.assertEqual(self.r["stari_2"]["rezumat"], "4 probleme: Camera, Veghea, Paznicul, Prelucrarea de noapte. Nu se știe: Numărătorile.")
-
-        self.verifica_stari("stari_3", ["necunoscut", "atent", "necunoscut", "necunoscut", "atent"])
-        t = self.randuri("stari_3")
-        self.assertIn("Starea camerei există, dar nu se poate citi.", t["camera"]["text"])
-        self.assertIn("Nu s-a găsit niciun rând al vegherii.", t["veghea"]["text"])
-        self.assertIn("Nu s-a găsit nicio notă a paznicului.", t["paznicul"]["text"])
-        self.assertIn("Ultimul semn de viață: niciunul.", t["paznicul"]["prag"])
-        self.assertRegex(t["noaptea"]["text"], r"Măsura veche, pentru ziua de \d{1,2}\.\d\d: rularea e în curs, de la (\d{1,2}\.\d\d, )?00:15\. "
-                                               r"Măsura nouă, pentru ziua de \d{1,2}\.\d\d: rularea n-a pornit încă, deși ora ei, 03:30, a trecut\.")
-
-        t = self.randuri("stari_4")
-        self.assertEqual(t["noaptea"]["cuvant"], "problemă")
-        self.assertIn("rularea s-a oprit cu eroare; au eșuat 2 pași din 6", t["noaptea"]["text"])
-        self.assertIn("starea rulării nu se poate citi", t["noaptea"]["text"])
-        self.assertIn("Valorile primite nu au forma așteptată.", t["veghea"]["text"])    # o alertă cu semnele altfel decât o listă
-        self.assertEqual(t["veghea"]["cuvant"], "de urmărit")         # veghea, oprită pe alertă de mai puțin de 3 min
-        self.assertEqual(self.r["din_nou_ok"]["rezumat"], "Toate cele cinci verigi sunt în regulă.")
-
-    def test_vechimea_trecuta_de_prag_se_spune_in_cuvinte(self):
-        """O verigă veche spune de cât timp tace, nu doar ora ultimului semn: altfel „problemă” lângă o notă „în regulă” s-ar contrazice."""
-        fraza = self.fraza                                            # fără rândul pragurilor („fără unul nou de 17 min”)
-        t = self.randuri("stari_1")
-        self.assertIn("Niciun sfert de oră nou de 2\u00a0h 1\u00a0min. Ultimul sfert de oră, 06:45–07:00", t["colectarea"]["text"])
-        self.assertNotIn("nou", fraza(t["paznicul"]))                 # de urmărit doar după notă, nu după vechime
-        t = self.randuri("stari_2")
-        self.assertIn("Niciun rând nou de 11\u00a0min 40\u00a0s. La ultimul rând: 2,1\u00a0cadre/s", t["veghea"]["text"])
-        self.assertIn("Nicio notă nouă de 2\u00a0h 1\u00a0min. Ultima notă: totul era în regulă, analiza camerei rula.", t["paznicul"]["text"])
-        self.assertIn("Niciun sfert de oră nou de 25\u00a0min. Ultimul sfert de oră", self.randuri("stari_3")["colectarea"]["text"])
-        for cheie, x in self.randuri("ascunsa").items():              # proaspete: fără nicio vechime
-            self.assertNotIn(" nou de ", fraza(x), cheie)
-            self.assertNotIn(" nouă de ", fraza(x), cheie)
-        self.assertEqual(self.r["tacere"], ["", "Nimic nou de 17\u00a0min. ", "", "Nimic nou de 3\u00a0min. ", "", "Nimic nou de 1\u00a0h 2\u00a0min. ", ""])
-        v = fraza(self.randuri("semn_taiat")["veghea"])
-        self.assertRegex(v, r"Ultima alertă, la (\d{1,2}\.\d\d, )?\d\d:\d\d:\d\d, cu semnele: „rata mică: jurnal …”\.$")   # semnul tăiat, citat: fără încă un punct lipit de „…”
-        self.assertNotIn("….", v)
-
-    def test_un_singur_anunt_cand_o_veriga_trece_in_problema(self):
-        self.assertEqual(self.r["stari_1"]["anunt"], "Starea senzorului, problemă nouă: Numărătorile.")
-        self.assertEqual(self.r["stari_2"]["anunt"], "Starea senzorului, probleme noi: Camera, Veghea, Paznicul, Prelucrarea de noapte.")
-        self.assertEqual(self.r["stari_3"]["anunt"], "")              # nicio problemă
-        self.assertEqual(self.r["stari_4"]["anunt"], "Starea senzorului, problemă nouă: Prelucrarea de noapte.")
-        self.assertEqual(self.r["stari_4_din_nou"]["anunt"], "")      # aceeași problemă, citită din nou: niciun anunț
-        self.assertEqual(self.r["din_nou_ok"]["anunt"], "")
-        self.assertEqual(self.r["ascunsa"]["randuri"][0]["stare"], "ok")
-
-    def test_valorile_vechi_se_arata_ca_vechi(self):
-        v = self.r["veche_30s"]
-        self.assertTrue(v["vechi"])
-        self.assertRegex(v["antet"], r"^Se citește din nou; mai jos, starea citită la (\d{1,2}\.\d\d, )?\d\d:\d\d:\d\d\.$")
-        e = self.r["eroare_retea"]
-        self.assertTrue(e["vechi"])
-        self.assertEqual(e["eticheta"], '"date vechi"')
-        self.assertEqual(len(e["randuri"]), 5)                        # valorile de până atunci rămân
-        self.assertRegex(e["antet"], r"^Starea senzorului nu se mai poate citi de la (\d\d:\d\d:\d\d), fiindcă cererea nu a ajuns la server\. Mai jos, cea citită la (\d{1,2}\.\d\d, )?\d\d:\d\d:\d\d\.$")
-        self.assertEqual(e["rezumat"], "Toate cele cinci verigi erau în regulă.")
-        c = self.r["eroare_500"]
-        self.assertTrue(c["vechi"])
-        self.assertIn(", fiindcă serverul răspunde cu eroarea 500.", c["antet"])
-        de_la = re.search(r"de la (\d\d:\d\d:\d\d)", e["antet"]).group(1)
-        self.assertIn(f"de la {de_la},", c["antet"])                  # de la prima eroare, nu de la ultima
-        self.assertIn("răspunsul serverului nu are forma așteptată", self.r["forma"]["antet"])
-        self.assertTrue(self.r["forma"]["vechi"])
-        self.assertIn(", fiindcă răspunsul serverului nu are forma așteptată.", self.r["json_stricat"]["antet"])   # nu „cererea nu a ajuns la server”
-        self.assertTrue(self.r["json_stricat"]["vechi"])
-        r = self.r["revenit"]
-        self.assertFalse(r["vechi"])
-        self.assertEqual(r["eticheta"], "none")
-        self.assertTrue(r["antet"].startswith("Citită la "))
-
-    def test_fara_nicio_valoare_spune_ca_nu_se_poate_citi(self):
-        f = self.r["fara_valori"]
-        self.assertTrue(f["vizibil"])
-        self.assertEqual(f["randuri"], [])
-        self.assertEqual(f["antet"], "Starea senzorului nu se poate citi: serverul răspunde cu eroarea 500. Încercăm din nou la 10\u00a0s.")
-        self.assertEqual(f["rezumat"], "")
-        self.assertEqual(f["fisa"], "")
-
-    def test_fara_legatura_ca_alerta_de_sus(self):
-        f = self.r["fara_legatura"]
-        self.assertTrue(f["vechi"])
-        self.assertTrue(f["antet"].startswith(f"Nu e legătură cu calculatorul dispeceratului de la {f['cazut']}; mai jos, starea citită la "), f["antet"])
-        self.assertIn(f"Nu mai e legătură cu calculatorul dispeceratului, de la {f['cazut']}.", f["alerta"])
-        self.assertEqual(f["rezumat"], "Toate cele cinci verigi erau în regulă.")
-        r = self.r["legatura_revenita"]
-        self.assertFalse(r["vechi"])
-        self.assertEqual(r["cereri_noi"], 1)                          # la revenire, starea senzorului se citește pe loc
-        self.assertTrue(r["antet"].startswith("Citită la "))
-
-    def test_raspunsul_vechi_sosit_tarziu_se_ignora(self):
-        t = self.r["tarziu"]
-        self.assertEqual(self.randuri("tarziu")["veghea"]["stare"], "ok")
-        self.assertEqual(t["anunt"], "")
-        self.assertEqual(self.r["aratata"]["camera"], "ok")          # nici cel sosit după ascunderea panoului
-        self.assertEqual(self.r["aratata"]["anunt"], "")
-
-    def test_imaginea_aratata_din_nou_opreste_citirile(self):
-        a = self.r["aratata"]
-        self.assertFalse(a["vizibil"])
-        self.assertEqual(a["buton"], "Ascunde imaginea")
-        self.assertEqual(a["focus"], "t-cam")
-        self.assertEqual(a["memorat"], "1")
-        self.assertTrue(a["src"])
-        self.assertTrue(a["imagine"])
-        self.assertEqual(self.r["dupa_aratare"], 0)
-
-    def test_pornirea_din_adresa_sau_din_alegerea_tinuta_minte(self):
-        self.assertEqual(self.r["la_pornire"], [True, False, True, False, False, False, True, True, False])
-
-    def test_banda_de_sus_ramane_pe_ecran(self):
-        b = self.r["banda"]
-        self.assertGreaterEqual(b["latime"], 1200)                   # fereastra de 1366 px, fără bara de derulare: coloana din stânga e lipită
-        self.assertEqual(b["parinte"], "BODY")
-        self.assertTrue(b["dupa_alerte"])
-        self.assertEqual(b["urmatorul"], "MAIN")
-        self.assertEqual(b["are"], [True, True, True])
-        self.assertEqual(b["pozitie"], "sticky")
-        self.assertEqual(b["sus"], "0px")
-        self.assertGreater(int(b["z"]), 0)
-        self.assertEqual(b["fundal"], b["fundal_pagina"])
-        self.assertEqual(b["rol"], "status")
-        self.assertIn("Planul observat", b["revino"])
-        self.assertIn("Plan de referință", b["rezultat"])
-        self.assertEqual(b["col_pozitie"], "sticky")
-        self.assertEqual(b["col_sus"], f"{b['inaltime'] + 8}px")       # coloana din stânga se lipește sub bandă
-        self.assertEqual(b["derulat"], 300)
-        self.assertEqual(b["sus_derulat"], 0)
-        self.assertTrue(b["rezultat_in_ecran"] and b["revino_in_ecran"] and b["cine_in_ecran"])
-        self.assertGreaterEqual(b["col_sus_derulat"], b["banda_jos"] - 0.5)
-
-    def test_agentul_ia_spune_pe_ce_a_fost_antrenat(self):
-        a = self.r["agent"]
-        for text in (a["d_ai"], a["moduri"], a["confirmare"]):
-            self.assertIn("antrenat pe simularea veche, neverificat pe cea corectată", text)
-
-    def test_ajutorul_spune_de_starea_senzorului(self):
-        self.assertIn("Starea senzorului:", self.r["ajutor"])
-        self.assertIn("„Ascunde imaginea”", self.r["ajutor"])
-        self.assertNotIn("sub butoane", self.r["ajutor"])
-        for bucata in ("apar camera, numărătorile, veghea, paznicul și prelucrarea de noapte",       # ce sunt veghea și paznicul, ca în § 4.6
-                       "Veghea urmărește în fiecare secundă starea prelucrării și se oprește cu o alertă la primul semn de problemă",
-                       "paznicul verifică o dată pe minut dacă analiza camerei rulează și o repornește singur dacă s-a oprit"):
-            self.assertIn(bucata, self.r["ajutor"])
-
-    def test_alerta_vegherii_spune_daca_veghea_s_a_oprit_pe_ea(self):
-        a = {k: self.fraza(x) for k, x in self.r["alerte"].items()}
-        ora = r"(\d{1,2}\.\d\d, )?\d\d:\d\d:\d\d"
-        self.assertRegex(a["oprita"], rf"\. Veghea s-a oprit pe alerta de la {ora}, cu semnele: „rata mică: 3,2\u00a0cadre/s \(mediana ultimelor 3\u00a0min\)”\.$")   # zecimala cu virgulă, numărul lipit de unitate
-        self.assertRegex(a["trecuta"], rf"\. Ultima alertă, la {ora}, a trecut: veghea a pornit din nou după ea; semnele ei: „proces: run_vision nu mai rulează”\.$")
-        self.assertRegex(a["fara_semne"], rf"\. Veghea s-a oprit pe alerta de la {ora}; semnele ei nu se pot citi încă\.$")
-        self.assertRegex(a["semne_null"], rf"\. Ultima alertă, la {ora}, a trecut: veghea a pornit din nou după ea; semnele ei nu se pot citi încă\.$")
-        self.assertRegex(a["fara_rand"], rf"^Veghea: în regulă\. Nu s-a găsit niciun rând al vegherii\. Veghea s-a oprit pe alerta de la {ora}, "
-                                         r"cu semnele: „proces: run_vision nu mai rulează”\.$")   # alerta, spusă și fără niciun rând
-
-    def test_cadrele_pe_secunda_spuse_in_cuvinte(self):
-        c = self.r["cadre"]                                           # 3,47; 0; 0,5; 1,02 și 3,5 cadre pe secundă
-        self.assertIn("Conectată la fluxul camerei, analizează 3,4\u00a0cadre pe secundă, sub pragul de 3,5.", c[0]["camera"])   # sub prag, rotunjit în jos
-        self.assertIn("La ultimul rând: 3,4\u00a0cadre/s, sub 3,5, nicio pauză", c[0]["veghea"])
-        self.assertIn("Conectată la fluxul camerei, nu analizează niciun cadru.", c[1]["camera"])
-        self.assertIn("La ultimul rând: niciun cadru pe secundă, nicio pauză", c[1]["veghea"])
-        self.assertIn("Conectată la fluxul camerei, analizează sub un cadru pe secundă.", c[2]["camera"])
-        self.assertIn("La ultimul rând: sub un cadru pe secundă, nicio pauză", c[2]["veghea"])
-        self.assertIn("Conectată la fluxul camerei, analizează un cadru pe secundă, sub pragul de 3,5.", c[3]["camera"])
-        self.assertIn("La ultimul rând: un cadru pe secundă, sub 3,5, nicio pauză", c[3]["veghea"])
-        self.assertIn("Conectată la fluxul camerei.", c[4]["camera"])            # la prag, nu sub el: rata nu explică nimic, deci nu se spune
-        self.assertNotIn("cadre pe secundă", c[4]["camera"])
-        self.assertIn("La ultimul rând: nicio pauză", c[4]["veghea"])           # și în rândul vegherii
-        for x in c:
-            for gresit in ("0 cadre pe secundă", " 1 cadre", "0\u00a0cadre/s", "1\u00a0cadre/s", "0\u00a0cadre pe secundă", " 1\u00a0cadre"):
-                self.assertNotIn(gresit, x["camera"] + x["veghea"])
-
-    def test_un_csv_vechi_al_vegherii_nu_spune_pauze_necunoscute(self):
-        self.assertIn("La ultimul rând: cel puțin 3,5\u00a0cadre/s. În ultima oră: 60 de rânduri.", self.fraza(self.r["csv_foarte_vechi"]))   # nici pauze, nici reconectări
-        f = self.fraza(self.r["csv_vechi"])
-        self.assertIn("La ultimul rând: niciun episod de reconectare în 30\u00a0min. În ultima oră: 60 de rânduri.", f)
-        self.assertNotIn("pauz", f)
-        self.assertNotIn("—", f)
-
-    def test_eroarea_calculului_ramane_in_titlul_randului(self):
-        e = self.r["eroare"]
-        self.assertEqual(e["cuvant"], "nu se știe")
-        self.assertTrue(self.fraza(e).endswith(": nu se știe. Nu se poate citi acum: calculul a dat o eroare neprevăzută."), e["text"])
-        self.assertTrue(e["prag"].startswith("Ultimul semn de viață: nu se știe. "), e["prag"])
-        self.assertEqual(e["titlu"], "KeyError")
-        self.assertNotIn("KeyError", e["text"])
-        self.assertIn("Ultimul semn de viață: niciunul.", self.randuri("stari_3")["paznicul"]["prag"])   # fără eroare și fără semn: „niciunul”
-
-    def test_notele_paznicului_in_cuvinte(self):
-        n = {k: self.fraza(x) for k, x in self.r["note"].items()}
-        self.assertTrue(n["repornire"].endswith(": în regulă. Ultima notă: repornirea a ținut, analiza camerei rulează."), n["repornire"])
-        self.assertTrue(n["repornire_veche"].endswith(": de urmărit. Nicio notă nouă de 1\u00a0h 6\u00a0min. Ultima notă: repornirea a ținut, analiza camerei rula."),
-                        n["repornire_veche"])
-        self.assertTrue(n["alta"].endswith(f"Ultima notă nu e „în regulă”: „jurnalul zilei crește: prima traiectorie nouă la {self.r['ieri']}, 11:28:43”."), n["alta"])
-        self.assertNotRegex(n["alta"], r"\d{4}-\d\d-\d\dT")             # ora din notă, scrisă ca în restul panoului
-
-    def test_rularile_de_noapte_care_asteapta_sau_au_o_atentionare(self):
-        n = {k: self.fraza(x) for k, x in self.r["noapte"].items()}
-        (zv, pv), (zn, pn), _ = self.noapte("la_noapte")
-        self.assertIn(f"Măsura veche, pentru ziua de {zv}: rularea a pornit la {pv}00:15 și așteaptă imaginea camerei, cel mult 30\u00a0min. ", n["fluxul"])
-        self.assertTrue(n["lant"].endswith(f"Măsura nouă, pentru ziua de {zn}: rularea așteaptă să se încheie prelucrarea pentru măsura veche."), n["lant"])
-        self.assertTrue(n["pornire"].endswith(f"Măsura nouă, pentru ziua de {zn}: rularea pornește în curând, fiindcă prelucrarea pentru măsura veche "
-                                              "s-a terminat."), n["pornire"])     # lanțul vechi încheiat după 03:30: nu „așteaptă” un lanț încheiat (RT-2)
-        self.assertIn(f"rularea s-a încheiat la {pv}00:20, cu o atenționare: „jurnalul are membri stricați”. ", n["atentie"])
-        self.assertIn(f"rularea s-a încheiat la {pv}00:20; un pas a avut o atenționare. ", n["atentie_generala"])   # textul general, necitat
-        self.assertIn(f"rulează din {pv}00:15, de peste 2\u00a0h. ", n["lunga"])
-        self.assertIn(f"Măsura veche, pentru ziua de {zv}: rularea s-a încheiat, dar a eșuat un pas din 6. ", n["esecuri"])   # „cu_esecuri”: a mers până la capăt
-
-    def test_duratele_rotunjite_in_jos(self):
-        nb = "\u00a0"
-        self.assertEqual(self.r["durate"], [f"75{nb}s", f"89{nb}s", f"1{nb}min 30{nb}s", f"2{nb}min", f"59{nb}min 59{nb}s", f"1{nb}h", f"1{nb}h",
-                                            f"1{nb}h", f"1{nb}h 59{nb}min", f"1{nb}h 59{nb}min", f"2{nb}h", f"2{nb}h 2{nb}min"])   # niciodată „1 h 60 min” sau „1 h 0 min”
-        self.assertEqual(self.r["praguri"], [f"15{nb}s", f"10{nb}min", f"15{nb}min", f"17{nb}min", f"1{nb}h", f"1{nb}h 2{nb}min", f"2{nb}h"])
-
-    def test_randul_camerei_spune_participantii_urmariti(self):
-        self.assertEqual(self.r["urmariti"], ["53 de participanți urmăriți", "19 participanți urmăriți", "un participant urmărit", "niciun participant urmărit"])
-
-    def test_nume_din_prototip_si_date_imposibile(self):
-        p = self.r["prototip"]
-        self.assertIsNone(p["aruncat"])
-        r = p["randuri"]
-        self.assertEqual([x["nume"] for x in r], ["Camera", "Numărătorile", "Veghea", "Paznicul", "Prelucrarea de noapte", "—", "constructor"])
-        self.assertEqual([x["cuvant"] for x in r], ["nu se știe", "în regulă", "în regulă", "nu se știe", "în regulă", "problemă", "nu se știe"])
-        self.assertIn(": rularea e în curs, de la —. ", r[4]["text"])   # o oră imposibilă: o liniuță
-        self.assertIn("constructor, pentru ziua de ", r[4]["text"])
-        self.assertIn("starea „toString”", r[4]["text"])
-        self.assertIn("de la —, până la 6.11, 00:00", p["fisa"])
-        self.assertEqual(p["rezumat"], "O problemă: —. Nu se știe: Camera, Paznicul, constructor. În regulă: Numărătorile, Veghea, Prelucrarea de noapte.")
-        self.assertNotRegex(p["tot"], r"undefined|NaN|null|\[object|native code|Invalid Date|function")
-
-    def test_constantele_paginii_ca_ale_colectarii(self):
-        """PAUZA_S și ASTEPTARE_FLUX_MIN din pagină copiază veghe.PAUZA și lant_zilnic.ASTEPTARE_FLUX_S: citite ca text, fără import."""
-        pagina = C.VERSIUNI["curent"].read_text(encoding="utf-8")
-        m = re.search(r"const PAUZA_S=([\d.]+), ASTEPTARE_FLUX_MIN=(\d+);", pagina)
-        src = Path(C.__file__).resolve().parents[1]
-        pauza = re.search(r"^PAUZA = ([\d.]+)", (src / "vision" / "veghe.py").read_text(encoding="utf-8"), re.M)
-        flux = re.search(r"^ASTEPTARE_FLUX_S = ([\d.]+)", (src / "lant_zilnic.py").read_text(encoding="utf-8"), re.M)
-        self.assertEqual(float(m[1]), float(pauza[1]))
-        self.assertEqual(float(m[2]) * 60, float(flux[1]))
-
-    # runda a doua a reparațiilor (B1–B7)
-    def test_in_panou_numarul_nu_se_desparte_de_unitate(self):
-        simplu = r"\d (s|min|h|cadre)\b"
-        for k in ("ascunsa", "stari_1", "stari_2", "stari_3", "stari_4"):
-            for x in self.r[k]["randuri"]:
-                self.assertNotRegex(re.sub(r"„[^”]*”", "", x["text"]), simplu, (k, x["cheie"]))   # fără citatele din jurnale, scrise de programe
-            self.assertNotRegex(self.r[k]["fisa"], simplu, k)
-        self.assertIn("o mediană de 5,98\u00a0cadre analizate pe secundă", self.r["ascunsa"]["fisa"])
-
-    def test_dupa_ora_fara_doua_puncte_si_niciun_cu_nu(self):
-        """Sfertul de oră, în cele patru forme: după oră urmează o virgulă, nu două puncte, iar „niciun” vine cu „nu” pe verb; antetul cu
-        valorile vechi spune motivul după „fiindcă”."""
-        cap = "Numărătorile: în regulă. Ultimul sfert de oră, 12:15–12:30, "
-        self.assertEqual([self.fraza(x) for x in self.r["colectare"]], [cap + "are 1.046 de vehicule intrate și 714 numărări de pietoni.",
-                                                                       cap + "nu are niciun vehicul intrat și nicio numărare de pietoni.",
-                                                                       cap + "nu are niciun vehicul intrat, dar are 5 numărări de pietoni.",
-                                                                       cap + "are un vehicul intrat și nu are nicio numărare de pietoni."])
-        for k in ("eroare_retea", "eroare_500", "forma", "json_stricat"):
-            self.assertRegex(self.r[k]["antet"], r"^Starea senzorului nu se mai poate citi de la \d\d:\d\d:\d\d, fiindcă (serverul răspunde cu eroarea 500|"
-                                                 r"răspunsul serverului nu are forma așteptată|cererea nu a ajuns la server)\. Mai jos, cea citită la ", k)
-        for k in ("ascunsa", "stari_1", "stari_2", "stari_3", "stari_4"):
-            for x in self.r[k]["randuri"]:
-                self.assertNotRegex(self.fraza(x), r"\d\d:\d\d: ", (k, x["cheie"]))
-
-    def test_randul_camerei_spune_rata_doar_cand_explica_starea(self):
-        """Rata cadrelor, doar sub prag sau la reconectare; în rest, rata de acum se vede sub imagine."""
-        self.assertEqual([self.fraza(x) for x in self.r["camera_rata"]], [
-            "Camera: în regulă. Conectată la fluxul camerei.",
-            "Camera: de urmărit. Se reconectează la fluxul camerei, analizează 5,9\u00a0cadre pe secundă.",
-            "Camera: de urmărit. Se reconectează la fluxul camerei, nu analizează niciun cadru.",
-            "Camera: de urmărit. Se reconectează la fluxul camerei.",
-            "Camera: de urmărit. Conectată la fluxul camerei, analizează 3,1\u00a0cadre pe secundă, sub pragul de 3,5."])
-
-    def test_fara_campul_legaturii_nu_spune_conectata(self):
-        """Fără câmpul `conectat` (sau cu altă valoare decât adevărat ori fals), rândul nu spune nici „conectată”, nici „se reconectează”."""
-        f = [self.fraza(x) for x in self.r["camera_nule"]]
-        self.assertEqual(f, ["Camera: în regulă. Starea camerei e la zi.",
-                             "Camera: de urmărit. Analizează 3,1\u00a0cadre pe secundă, sub pragul de 3,5.",
-                             "Camera: de urmărit. Nu analizează niciun cadru.",
-                             "Camera: în regulă. Starea camerei e la zi."])
-        for x in f:
-            self.assertNotIn("onecta", x)
-
-    def test_fara_dosarele_noptii_nu_spune_ca_rularile_lipsesc(self):
-        x = self.r["fara_dosare"]
-        self.assertEqual(self.fraza(x), "Prelucrarea de noapte: nu se știe. Pe acest calculator nu s-a găsit nicio prelucrare de noapte.")
-        self.assertEqual(x["cuvant"], "nu se știe")
-        self.assertNotIn("lipsește", x["text"])
-        self.assertTrue(x["prag"].endswith("Unde rulează, prelucrarea pentru măsura veche pornește la 00:15, cea pentru măsura nouă la 03:30; "
-                                           "o rulare mai lungă de 2\u00a0h e de urmărit."), x["prag"])   # pragul, cu orele, rămâne
-        self.assertNotIn("următoarea rulare", x["prag"])                      # aici nu rulează nimic (RT-3)
-
-    def test_masura_noua_asteapta_prelucrarea_pentru_masura_veche(self):
-        n = self.fraza(self.r["noapte"]["lant"])
-        self.assertIn("rularea așteaptă să se încheie prelucrarea pentru măsura veche.", n)
-        self.assertNotIn("să se încheie măsura veche", n)
-
-    def test_durata_rotunjita_in_jos_si_cu_zecimale(self):
-        nb = "\u00a0"
-        self.assertEqual(self.r["durate_jos"], [f"0{nb}s", f"59{nb}s", f"89{nb}s", f"1{nb}h", f"1{nb}h 59{nb}min", f"0{nb}s"])
-
-
-@unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
-class TestPornire(unittest.TestCase):
-    """Pagina deschisă de cinci ori, cu același profil: ?imagine=0 pornește fără imagine și fără să ceară fluxul camerei,
-    ?imagine=1 cu imagine; fără parametru, ultima alegere făcută cu butonul, ținută minte în browser. Parametrul nu se ține minte.
-    A cincea, starea „senzor” din capturi, ascunde imaginea fără să schimbe alegerea ținută minte."""
-
-    @classmethod
-    def setUpClass(cls):
-        cls.d = Path(tempfile.mkdtemp())
-        cls.addClassCleanup(shutil.rmtree, cls.d, True)      # și când scenariul eșuează în setUpClass
-
-        def deschide(cautare="", dupa=""):
-            p = C.pagina(C.VERSIUNI["curent"].read_text(encoding="utf-8"), PORNIRE.replace("%DUPA%", dupa))
-            p = p.replace("<script>\nconst NUME=", "<script>" + SURSE + "</script>\n<script>\nconst NUME=", 1)   # după simulări, înaintea paginii
-            return ruleaza_pagina(cls.d, p, cautare, buget_ms=10000)
-
-        cls.cu_0 = deschide("?imagine=0")
-        cls.fara_1 = deschide(dupa='$("b-imagine").click(); await asteapta(50); rez.dupa=stare();')
-        cls.fara_2 = deschide()
-        cls.cu_1 = deschide("?imagine=1")
-        cls.captura = deschide("?imagine=1", C.STARI["senzor"] + " await asteapta(50); rez.dupa=stare(); rez.focus=document.activeElement.id;")   # starea „senzor” din capturi
-
-    def test_cu_imagine_0_porneste_fara_flux(self):
-        p = self.cu_0["pornire"]
-        self.assertEqual(p["cautare"], "?imagine=0")
-        self.assertTrue(p["ascunsa"])
-        self.assertTrue(p["panou"])
-        self.assertFalse(p["imagine"])
-        self.assertFalse(p["src"])
-        self.assertEqual(p["surse"], 0)                  # fluxul camerei nu s-a cerut nicio clipă
-        self.assertGreaterEqual(p["cereri"], 1)
-        self.assertEqual(p["randuri"], 5)
-        self.assertEqual(p["buton"], "Arată imaginea")
-        self.assertIsNone(p["memorat"])                  # parametrul din adresă nu se ține minte
-
-    def test_alegerea_cu_butonul_se_tine_minte(self):
-        p = self.fara_1["pornire"]
-        self.assertFalse(p["ascunsa"])
-        self.assertTrue(p["src"])
-        self.assertEqual(p["cereri"], 0)
-        self.assertIsNone(p["memorat"])
-        self.assertEqual(self.fara_1["dupa"]["memorat"], "0")
-        self.assertTrue(self.fara_1["dupa"]["panou"])
-        p = self.fara_2["pornire"]                       # deschisă din nou, fără parametru: tot fără imagine
-        self.assertTrue(p["ascunsa"])
-        self.assertTrue(p["panou"])
-        self.assertEqual(p["surse"], 0)
-        self.assertEqual(p["buton"], "Arată imaginea")
-
-    def test_cu_imagine_1_porneste_cu_imaginea_si_nu_schimba_alegerea(self):
-        p = self.cu_1["pornire"]
-        self.assertFalse(p["ascunsa"])
-        self.assertFalse(p["panou"])
-        self.assertTrue(p["src"])
-        self.assertEqual(p["cereri"], 0)
-        self.assertEqual(p["buton"], "Ascunde imaginea")
-        self.assertEqual(p["memorat"], "0")
-
-    def test_starea_senzor_din_capturi(self):
-        d = self.captura["dupa"]
-        self.assertTrue(d["ascunsa"])
-        self.assertTrue(d["panou"])
-        self.assertFalse(d["src"])
-        self.assertEqual(d["randuri"], 5)
-        self.assertNotEqual(self.captura["focus"], "senzor")    # fără chenarul focusului în captură
-        self.assertIsNone(d["memorat"])                         # capturile de după ea, din același profil, pornesc cu imaginea
-
-
-@unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
 class TestAsezare(unittest.TestCase):
-    """Pe ecranul unui laptop, 1366×641: panoul senzorului încape sub bandă, lista se rescrie rând cu rând, coloana din stânga se
-    derulează cu pagina când e mai înaltă decât locul de sub bandă, banda nu sare în timpul unei comenzi urmărite, iar „Reveniți la …”
-    apare după o reîncărcare doar pentru comenzile date de când rulează simularea de acum."""
+    """Pe ecranul unui laptop, 1366×641: în comanda manuală, coloana din stânga se derulează cu pagina când e mai înaltă decât locul de
+    sub bandă (altfel stă lipită sub ea), iar butoanele fazelor ajung pe ecran; banda nu sare în timpul unei comenzi urmărite, iar
+    „Reveniți la …” apare după o reîncărcare doar pentru comenzile date de când rulează simularea de acum."""
 
     @classmethod
     def setUpClass(cls):
@@ -1806,38 +1093,20 @@ class TestAsezare(unittest.TestCase):
     def test_ecranul_unui_laptop(self):
         self.assertEqual(self.r["ecran"], [1366, 641])
 
-    def test_panoul_incape_sub_banda(self):
-        p = self.r["panou"]
-        self.assertTrue(p["vizibil"])
-        self.assertEqual(p["randuri"], 5)
-        self.assertIn("Toate cele cinci verigi sunt în regulă", p["rezumat"])
-        self.assertEqual(p["rezultat"], "")                          # nicio comandă încă: banda are un singur rând
-        self.assertLess(p["banda"], 2 * p["rand"])
-        self.assertLessEqual(p["h"], p["vh"] - p["banda"] - 8)        # de la titlu la linia fișei, tot panoul, sub bandă
-        self.assertAlmostEqual(p["sus"], p["banda"] + 8, delta=1)     # derulat chiar sub bandă...
-        self.assertGreaterEqual(p["sus"], p["banda_jos"])
-        self.assertLessEqual(p["fisa_jos"], p["vh"])                  # ...se vede până la linia fișei
-        self.assertLessEqual(p["jos"], p["vh"])
-
-    def test_lista_se_rescrie_rand_cu_rand(self):
-        x = self.r["rand_cu_rand"]
-        self.assertEqual(x["chei"], TestSenzor.CHEI)
-        self.assertEqual(x["aceleasi"], [True] * 5)                   # aceleași elemente, încă în pagină
-        self.assertEqual(x["legate"], [True] * 5)
-        self.assertEqual(x["schimbate"], [True, False, False, False, False])   # s-a rescris doar rândul camerei
-        self.assertEqual(x["refacuta"], {"randuri": 6, "aceleasi": 0})          # altă listă de verigi: rândurile se fac din nou
-
     def test_in_comanda_manuala_coloana_se_deruleaza_cu_pagina(self):
+        """Fără explicația comenzii manuale (acum în Ajutor), coloana poate încăpea sub bandă: se cere doar așezarea potrivită înălțimii ei
+        și butoanele fazelor pe ecran, sub bandă, după derularea care le aduce deasupra marginii de jos (deloc, dacă se văd deja)."""
         c = self.r["coloana"]
         self.assertGreater(c["butoane"], 0)
-        self.assertGreater(c["h"], c["loc"])                          # mai înaltă decât locul de sub bandă...
-        self.assertTrue(c["lunga"])
-        self.assertEqual(c["pozitie"], "static")                      # ...deci nu se lipește sub ea
-        self.assertGreater(c["jos0"], c["vh"])                        # cu pagina sus, butoanele fazelor sunt mai jos de ecran
-        self.assertEqual(c["derulat"], c["y"])
-        self.assertAlmostEqual(c["mutata"], c["y"], delta=1)          # la derulare, coloana urcă odată cu pagina
-        self.assertGreaterEqual(c["faze_sus"], c["banda_jos"])        # și butoanele ajung pe ecran, sub bandă
-        self.assertLessEqual(c["faze_jos"], c["vh"])
+        if c["h"] > c["loc"]:
+            self.assertTrue(c["lunga"], c)                            # mai înaltă decât locul de sub bandă: nu se lipește sub ea
+        self.assertEqual(c["pozitie"], "static" if c["lunga"] else "sticky", c)
+        self.assertEqual(c["y"], max(0, math.ceil(c["jos0"] - c["vh"] + 16)), c)
+        self.assertEqual(c["derulat"], c["y"], c)
+        if c["lunga"]:
+            self.assertAlmostEqual(c["mutata"], c["y"], delta=1)      # la derulare, coloana urcă odată cu pagina
+        self.assertGreaterEqual(c["faze_sus"], c["banda_jos"] - 1, c) # butoanele, pe ecran, sub bandă
+        self.assertLessEqual(c["faze_jos"], c["vh"], c)
 
     def test_banda_nu_sare_in_timpul_comenzii_urmarite(self):
         pasi = {et: (h, sus, text) for et, h, sus, text in self.r["pasi"]}
@@ -1904,8 +1173,9 @@ class TestIngust(unittest.TestCase):
 
 @unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
 class TestEcranInalt(unittest.TestCase):
-    """Pe un ecran mai înalt, 1536×1030: coloana comenzii manuale încape sub bandă și stă lipită sub ea; cu lista fazelor cu risc
-    deschisă, nu mai încape și se derulează cu pagina; închisă, se lipește din nou."""
+    """Pe un ecran mai înalt, 1536×1030: coloana comenzii manuale stă lipită sub bandă cât încape sub ea și se derulează cu pagina cât nu
+    încape; lista fazelor cu risc, deschisă, o face mai înaltă, iar închisă, coloana revine la așezarea de dinainte. Coloana e acum mult
+    mai scurtă (explicația a trecut în Ajutor), deci și cu lista deschisă poate încăpea."""
 
     @classmethod
     def setUpClass(cls):
@@ -1913,24 +1183,24 @@ class TestEcranInalt(unittest.TestCase):
         cls.addClassCleanup(shutil.rmtree, cls.d, True)      # și când scenariul eșuează în setUpClass
         cls.r = ruleaza_pagina(cls.d, C.pagina(C.VERSIUNI["curent"].read_text(encoding="utf-8"), INALT), ecran=(1536, 1030))
 
-    def test_lista_fazelor_cu_risc_deschisa_desprinde_coloana(self):
+    def test_lista_fazelor_cu_risc_si_asezarea_coloanei(self):
         self.assertEqual(self.r["ecran"], [1536, 1030])
         a, b = self.r["inchisa"], self.r["deschisa"]
-        self.assertLessEqual(a["h"], a["loc"])
-        self.assertFalse(a["lunga"])
-        self.assertEqual(a["pozitie"], "sticky")
-        self.assertGreater(b["h"], b["loc"])
-        self.assertTrue(b["lunga"])
-        self.assertEqual(b["pozitie"], "static")
+        self.assertGreater(b["h"], a["h"])                            # lista deschisă lungește coloana
+        for k in ("inchisa", "deschisa", "inchisa_iar"):
+            x = self.r[k]
+            with self.subTest(stare=k):
+                if x["h"] > x["loc"]:
+                    self.assertTrue(x["lunga"], x)                    # nu încape sub bandă: se derulează cu pagina
+                self.assertEqual(x["pozitie"], "static" if x["lunga"] else "sticky", x)
         self.assertEqual(self.r["inchisa_iar"], a)
 
 
 @unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
 class TestLaptopMic(unittest.TestCase):
     """Pe ecranele de laptop, 1280×720, 1366×641 și 1536×730 (în ramă): în ciclul obișnuit al semaforului (verde, degajarea pietonilor, galben,
-    roșu), în planul observat și în comanda manuală, coloana din stânga rămâne în aceeași așezare la fiecare pas; la 1280×720, în degajare,
-    rândurile de sub fază o fac prea înaltă, deci se derulează cu pagina tot timpul, nu doar în degajare. Panoul senzorului încape sub bandă,
-    iar textul rar din bandă are cel mult două rânduri."""
+    roșu), în planul observat și în comanda manuală, coloana din stânga rămâne în aceeași așezare la fiecare pas, potrivită înălțimii ei;
+    textul rar din bandă are cel mult două rânduri."""
 
     ECRANE = ((1280, 720), (1366, 641), (1536, 730))
 
@@ -1940,7 +1210,7 @@ class TestLaptopMic(unittest.TestCase):
         cls.addClassCleanup(shutil.rmtree, cls.d, True)      # și când scenariul eșuează în setUpClass
         pagina = C.pagina(C.VERSIUNI["curent"].read_text(encoding="utf-8"), CICLU)
         cls.r = {}
-        for w, h in cls.ECRANE:                              # câte un profil pentru fiecare ecran: alegerea imaginii nu trece de la unul la altul
+        for w, h in cls.ECRANE:                              # câte un profil pentru fiecare ecran: nimic ținut minte nu trece de la unul la altul
             (cls.d / str(w)).mkdir()
             cls.r[(w, h)] = ruleaza_pagina(cls.d / str(w), pagina, ecran=(w, h))
 
@@ -1950,18 +1220,10 @@ class TestLaptopMic(unittest.TestCase):
             for mod in ("program", "manual", "program_iar"):
                 with self.subTest(ecran=ecran, mod=mod):
                     self.assertEqual(len({(x["lunga"], x["pozitie"]) for x in r[mod]}), 1, r[mod])
-        p = self.r[(1280, 720)]["program"]                   # aici sărea, la fiecare degajare
-        self.assertTrue(all(x["lunga"] and x["pozitie"] == "static" for x in p), p)
-        self.assertTrue(any(x["h"] <= x["loc"] for x in p), p)                    # încăpea în pașii cu verde: rezerva o ține desprinsă și în ei
-        self.assertTrue(any(x["h"] > x["loc"] and x["pas"].startswith("degajare") for x in p), p)
-
-    def test_panoul_incape_sub_banda(self):
-        for ecran, r in self.r.items():
-            with self.subTest(ecran=ecran):
-                p = r["panou"]
-                self.assertEqual(p["rezumat"], "Toate cele cinci verigi sunt în regulă.")
-                self.assertLessEqual(p["h"], p["loc"])
-                self.assertLessEqual(p["jos"], p["vh"])
+                    for x in r[mod]:
+                        if x["h"] > x["loc"]:
+                            self.assertTrue(x["lunga"], x)            # nu încape sub bandă: se derulează cu pagina
+                        self.assertEqual(x["pozitie"], "static" if x["lunga"] else "sticky", x)
 
     def test_textul_rar_pe_cel_mult_doua_randuri(self):
         for ecran, r in self.r.items():
@@ -2022,10 +1284,10 @@ class TestBandaPesteButon(unittest.TestCase):
 
 @unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
 class TestComandaPeLaptop(unittest.TestCase):
-    """Pe laptopul prezentării, în fereastra mărită a lui Chrome (1536×730 și 1536×700, în ramă), cu imaginea ascunsă: confirmarea stă înaintea
-    comenzii manuale, iar butoanele direcțiilor, înaintea explicației. Așa, în comanda manuală, primele două butoane de direcție, banda și
-    rândul de rezumat al panoului „Starea senzorului” se văd deodată, iar confirmarea întoarcerii la program se deschide pe ecran, fără să
-    scoată panoul din vedere, și la prima comandă, și a doua oară pe aceeași pagină. Butoanele și confirmarea merg ca înainte; cât e deschisă
+    """Pe laptopul prezentării, în fereastra mărită a lui Chrome (1536×730 și 1536×700, în ramă): confirmarea stă înaintea comenzii manuale,
+    iar explicația comenzii manuale stă în Ajutor. Așa, în comanda manuală, primele două butoane de direcție, banda și faza de acum („Semaforul
+    din simulare”) se văd deodată, iar confirmarea întoarcerii la program se deschide pe ecran, fără să scoată faza din vedere, și la prima
+    comandă, și a doua oară pe aceeași pagină. Butoanele și confirmarea merg ca înainte; cât e deschisă
     confirmarea unei faze cu risc, butoanele coborâte sub cursor nu se apasă cu mausul, iar după „Da”, al doilea clic al unui dublu clic nu
     nimerește o direcție."""
 
@@ -2055,13 +1317,16 @@ class TestComandaPeLaptop(unittest.TestCase):
             with self.subTest(ecran=ecran):
                 self.assertEqual(r["ecran"], list(ecran))
                 o = r["ordine"]
-                self.assertTrue(o["blocat_confirm"] and o["confirm_manual"] and o["manual_istoric"], o)      # confirmarea, imediat sub cartonașele modurilor
-                self.assertTrue(o["faze_risc"] and o["risc_explicatie"] and o["faze_explicatie"] and o["explicatia_incheie"], o)   # butoanele, apoi fazele cu risc, apoi explicația
+                self.assertTrue(o["blocat_confirm"] and o["confirm_manual"], o)      # confirmarea, imediat sub cartonașele modurilor
+                self.assertTrue(o["istoric_in_detalii"], o)                          # ultimele comenzi, în „Detalii” (a doua coloană)
+                self.assertTrue(o["faze_risc"], o)                                   # butoanele, apoi fazele cu risc...
+                self.assertEqual(o["manual_incheie"], "DETAILS", o)                  # ...cu care se încheie comanda manuală
+                self.assertTrue(o["explicatie_in_ajutor"], o)                        # explicația, în Ajutor
                 self.assertTrue(o["explicatie"].startswith("Schimbarea se face singură, pe pași, iar banda de sus spune unde a ajuns"), o)
                 self.assertFalse(o["pagina"])                # „Alegeți direcția.” ar trimite la butoane aflate acum deasupra; o spune cartonașul
                 self.assertEqual(o["cartonas"], "Alegeți ce direcție primește verde.")
 
-    def test_in_comanda_manuala_butoanele_banda_si_panoul_se_vad_deodata(self):
+    def test_in_comanda_manuala_butoanele_banda_si_faza_se_vad_deodata(self):
         for ecran, r in self.r.items():
             with self.subTest(ecran=ecran):
                 p = r["preluare"]                            # tasta 5: confirmarea preluării, pe ecran
@@ -2070,7 +1335,7 @@ class TestComandaPeLaptop(unittest.TestCase):
                 self.assertEqual(p["buton"], "Da, preiau comanda")
                 self.assertEqual(p["trimise"], [{"mod": "manual", "faza": 0}])
                 self.assertLessEqual(p["y"], self.DERULARE)
-                self.pe_ecran(p, p["confirm"], p["da"], p["rezumat"])
+                self.pe_ecran(p, p["confirm"], p["da"], p["faza"])
                 m = r["manual"]
                 self.assertFalse(m["deschisa"])
                 self.assertEqual(m["focus"], "mod:manual")   # focusul s-a întors la „Comandă manuală”
@@ -2078,11 +1343,11 @@ class TestComandaPeLaptop(unittest.TestCase):
                 self.assertEqual(m["revino"], "Reveniți la „Planul observat”")
                 self.assertEqual(len(m["faze"]), 3)
                 self.assertLessEqual(m["y"], self.DERULARE)
-                self.pe_ecran(m, m["faze"][0], m["faze"][1], m["rezumat"])
+                self.pe_ecran(m, m["faze"][0], m["faze"][1], m["faza"])
 
     def test_a_doua_oara_pe_aceeasi_pagina_tot_incap(self):
         """După prima comandă, banda păstrează loc pentru două rânduri, deci coloana stă cu ≈21 px mai jos, iar la tasta 5 pagina coboară
-        cu atât mai mult (pe pagina reală, la 1536×730: 28 px, nu 7). Butoanele, banda și rândul de rezumat se văd tot deodată."""
+        cel puțin la fel de mult (pagina de după borna M3 e scurtă, deci poate să nu coboare deloc). Butoanele, banda și faza se văd tot deodată."""
         for ecran, r in self.r.items():
             with self.subTest(ecran=ecran):
                 g = r["program2"]
@@ -2091,14 +1356,14 @@ class TestComandaPeLaptop(unittest.TestCase):
                 p, m, v = r["preluare2"], r["manual2"], r["revenire2"]
                 self.assertTrue(p["deschisa"])
                 self.assertEqual(p["buton"], "Da, preiau comanda")
-                self.assertGreater(p["y"], r["preluare"]["y"] + 10)          # banda mai înaltă: pagina coboară mai mult decât prima oară
-                self.pe_ecran(p, p["confirm"], p["da"], p["rezumat"])
+                self.assertGreaterEqual(p["y"], r["preluare"]["y"])          # banda mai înaltă: pagina nu coboară mai puțin decât prima oară
+                self.pe_ecran(p, p["confirm"], p["da"], p["faza"])
                 self.assertFalse(m["deschisa"])
                 self.assertIn("Aplicat", m["rezultat"])
-                self.pe_ecran(m, m["faze"][0], m["faze"][1], m["rezumat"])
+                self.pe_ecran(m, m["faze"][0], m["faze"][1], m["faza"])
                 self.assertTrue(v["deschisa"])
                 self.assertIn("către „Planul observat”", v["text"])
-                self.pe_ecran(v, v["confirm"], v["da"], v["rezumat"])
+                self.pe_ecran(v, v["confirm"], v["da"], v["faza"])
                 for s in (p, m, v):
                     self.assertLessEqual(s["y"], self.DERULARE, s)
 
@@ -2110,7 +1375,7 @@ class TestComandaPeLaptop(unittest.TestCase):
                 self.assertEqual(v["focus"], "confirm")
                 self.assertIn("către „Planul observat”", v["text"])
                 self.assertLessEqual(v["y"], self.DERULARE)
-                self.pe_ecran(v, v["confirm"], v["da"], v["rezumat"])       # panoul senzorului nu iese din vedere
+                self.pe_ecran(v, v["confirm"], v["da"], v["faza"])          # faza de acum nu iese din vedere
                 self.assertEqual(r["renuntat"], {"deschisa": False, "focus": "revino"})
 
     def test_butoanele_si_confirmarea_merg_ca_inainte(self):
@@ -2210,7 +1475,7 @@ const grup=()=>{ if(!$("cu-rand")) return null; const an=$("cu-anunt");
 const stare=()=>{ oreFixe(); const r=$("rezultat"); return {y:z(scrollY),vh:innerHeight,
   banda:Object.assign(loc(banda),{h:z(R(banda).height)}),cine:cutie("cine-acum"),rezultat:Object.assign(loc(r),{text:r.textContent,randuri:randuri(r)}),revino:cutie("revino"),
   col:loc(col),moduri:[...document.querySelectorAll("[data-mod]")].map(loc),confirm:Object.assign(loc($("confirm")),{deschisa:$("confirm").classList.contains("vizibil")}),da:loc($("da")),nu:loc($("nu")),
-  faze:[...document.querySelectorAll("#faze button")].map(loc),istoric:loc($("istoric")),rezumat:loc($("senzor-rezumat")),svg:loc($("svg-schema")),
+  faze:[...document.querySelectorAll("#faze button")].map(loc),istoric:loc($("istoric")),svg:loc($("svg-schema")),
   doc:{sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth},cu:grup(),focus:focus()} };
 const clicLa=(x,y)=>{ const e=document.elementFromPoint(x,y); if(e) for(const tip of ["mousedown","mouseup","click"]) e.dispatchEvent(new MouseEvent(tip,{bubbles:true,cancelable:true,clientX:x,clientY:y,view:window}));
   const b=e&&e.closest("button"); return b?b.id||(b.dataset.mod?"mod:"+b.dataset.mod:b.tagName):(e?(e.id||e.tagName):"") };
@@ -2220,7 +1485,7 @@ const A=$("cu-amana"), S=$("cu-schimba"), dis=()=>[A.getAttribute("aria-disabled
 const scurt=()=>({banda_h:z(R(banda).height),col_sus:z(R(col).top),y:z(scrollY),dis:dis(),rezultat:txt(),cls:cls(),vizibil:viz(),butoane:[arata(A),arata(S)],amana_st:arata(A)?z(R(A).left):null});
 const pune_=async(o,u,ms)=>{ __st(__CAM,SIMP(o,u)); await actualizeaza(); await asteapta(ms===undefined?40:ms) };
 __st(__CAM,SIMP()); await actualizeaza(); await asteapta(50); rez.ecran=[innerWidth,innerHeight];
-if(!imagineOprita) $("b-imagine").click(); await asteapta(1100); window.scrollTo(0,0); await asteapta(20);
+await asteapta(1100); window.scrollTo(0,0); await asteapta(20);
 """
 
 CU_SFARSIT = r"""
@@ -2478,7 +1743,8 @@ def pagina_cu(scenariu: str, varianta: str = "cu") -> str:
     return C.pagina(C.VERSIUNI["curent"].read_text(encoding="utf-8"), (CU_COMUN + scenariu + CU_SFARSIT).replace("%VAR%", json.dumps(varianta)))
 
 
-CUTII_H1 = ("banda", "cine", "rezultat", "revino", "col", "confirm", "da", "nu", "istoric", "rezumat", "svg")      # drumul comenzii de la M3, cutie cu cutie
+# drumul comenzii de la M3, cutie cu cutie; fără „istoric”: din treapta 1 stă în „Detalii”, închis, deci n-are cutie și n-ar păzi nimic
+CUTII_H1 = ("banda", "cine", "rezultat", "revino", "col", "confirm", "da", "nu", "svg")
 LISTE_H1 = ("moduri", "faze")
 
 
@@ -3281,6 +2547,301 @@ class TestCeUrmeazaSursa(unittest.TestCase):
             self.assertEqual(afara.count(nume), 1, nume)
 
 
+# ---------------------------------------------------------------- Ecranul simplu (borna M4, treapta 1: „scăderea”)
+# Ce vede omul la prima vedere, fără niciun clic, cu pagina sus, în fereastra laptopului de la demonstrație: cuvintele, locurile de privit, ce se
+# schimbă de la o secundă la alta, derularea; apoi cererile paginii, alertele, „Detalii” și setul de date închis. Pornește de la CU_COMUN: „Planul
+# observat”, cu cheia `urmeaza` (URM(1,41)), legătura bună. Un text se vede dacă are o cutie în fereastră și nu stă într-un `details` închis (în afara
+# rezumatului lui), într-un `.ascuns`, într-un `title` ori într-un script. %LOCURI%: lista selectoarelor din LOCURI_DE_PRIVIT.
+ECRAN_SIMPLU = r"""
+const LOCURI=%LOCURI%;
+const inchisDeDetalii=e=>{ for(let d=e.closest("details:not([open])"); d; d=d.parentElement?d.parentElement.closest("details:not([open])"):null){
+  const s=d.querySelector(":scope>summary"); if(!s||!s.contains(e)) return true } return false };
+const vede=n=>{ const e=n.parentElement; if(!e||e.closest("script,style,title,#rez,.ascuns")||inchisDeDetalii(e)) return false;
+  if(getComputedStyle(e).visibility=="hidden") return false;
+  const q=document.createRange(); q.selectNodeContents(n); let l=[...q.getClientRects()];
+  if(!l.length&&e instanceof SVGElement) l=[R(e)];                  // textul din schemă: cutia elementului <text>
+  return l.some(x=>x.width>0&&x.height>0&&x.top<innerHeight&&x.bottom>0&&x.left<innerWidth&&x.right>0) };
+const texte=()=>{ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT), out=[]; let n;
+  while(n=w.nextNode()) if(n.textContent.trim()&&vede(n)) out.push({id:(n.parentElement.closest("[id]")||{}).id||"",t:n.textContent.replace(/\s+/g," ").trim()}); return out };
+const cuvinte=l=>l.reduce((s,x)=>s+x.t.split(/\s+/).filter(w=>/[0-9A-Za-zÀ-ɏ]/.test(w)).length,0);
+const locuri=()=>LOCURI.filter(q=>{ const e=document.querySelector(q); if(!e||inchisDeDetalii(e)) return false; const r=R(e);
+  return e.getClientRects().length>0&&r.width>0&&r.height>0&&r.top<innerHeight&&r.bottom>0&&(/^(svg|canvas|img)$/i.test(e.tagName)||e.textContent.trim()!=="") });
+// tot textul paginii, și cel ascuns (Ajutor, „Detalii”, descrierile butoanelor), fără scripturi
+const tot=()=>{ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT), out=[]; let n;
+  while(n=w.nextNode()){ const e=n.parentElement; if(e&&!e.closest("script,style,#rez")) out.push(n.textContent) } return out.join(" ").replace(/\s+/g," ") };
+const peId=l=>{ const m={}; for(const x of l) (m[x.id]=m[x.id]||[]).push(x.t); return m };
+const dif=(a,b)=>{ const A=peId(a), B=peId(b); return [...new Set([...Object.keys(A),...Object.keys(B)])].filter(k=>JSON.stringify(A[k])!==JSON.stringify(B[k])).sort() };
+const cutieEl=el=>{ if(!el) return null; const r=R(el); return {sus:z(r.top),jos:z(r.bottom),st:z(r.left),dr:z(r.right),w:z(r.width),h:z(r.height)} };
+const ia=()=>{ const t=texte(); return {texte:t,cuvinte:cuvinte(t),locuri:locuri()} };
+// cererile paginii de aici încolo (cele de la încărcare le numără SIMULARI, în __cereriSenzor)
+window.__urls=[]; const _fetchCereri=window.fetch; window.fetch=(u,o)=>{ __urls.push(String(u)); return _fetchCereri(u,o) };
+const de=document.documentElement, aj=$("ajutor");
+rez.prima=Object.assign(ia(),{sh:de.scrollHeight,vh:innerHeight,sw:de.scrollWidth,cw:de.clientWidth,y:scrollY,
+  nota:cutieEl(document.querySelector(".nota-sim")),osm:cutieEl(document.querySelector('a[href*="openstreetmap.org/copyright"]')),
+  sursa_trafic:{text:$("sursa-trafic").textContent,hidden:$("sursa-trafic").hidden},set_nota:$("set-nota").textContent,
+  img:document.querySelectorAll("img").length,detalii_deschis:$("detalii").open,ajutor_ascuns:aj.hidden,tot:tot()});
+rez.ajutor={text:aj.textContent,legenda:!!aj.querySelector("ul.legenda"),plus:!!aj.querySelector("#leg-plus"),
+  manual:aj.querySelector("#ajutor-manual")?aj.querySelector("#ajutor-manual").textContent:null};
+// (a) aceeași stare, după 1,1 s: nimic nu se schimbă pe ecran; (b) simularea, cu o secundă mai departe: doar secundele din anunț
+await asteapta(1100); const a2=ia(); rez.aceeasi_stare=dif(rez.prima.texte,a2.texte);
+await asteapta(1500);                                              // în total, 2,6 s de cereri urmărite
+rez.cereri={senzor:window.__cereriSenzor,urls:[...new Set(__urls.map(u=>u.replace(/[?#].*$/,"")))],img:document.querySelectorAll("img").length};
+await pune_({timp_sim:501,verde_s:10},URM(1,40),50); rez.dupa_secunda=dif(a2.texte,texte());
+await pune_({},undefined,50);
+// „Detalii”: închis la pornire, deschis dintr-un clic, cu cifrele semaforului, graficul și traficul măsurat; încă un clic îl închide
+const cutii=()=>["faza-det","cozi","max-coada","p-ist","p-deb","sursa"].map(id=>{ const e=$(id), r=R(e); return [id,e.getClientRects().length>0&&r.width>0&&r.height>0&&!inchisDeDetalii(e)] });
+rez.detalii={la_pornire:rez.prima.detalii_deschis};
+$("b-detalii").click(); await asteapta(100); Object.assign(rez.detalii,{dupa_clic:$("detalii").open,cutii:cutii()});
+$("b-detalii").click(); await asteapta(100); Object.assign(rez.detalii,{dupa_al_doilea:$("detalii").open,cutii_inchis:cutii()});
+// alertele: camera veche de 700 s, fără cameră și fără nicio măsurătoare de la deschiderea paginii, apoi martorul (simularea veche de 50 s)
+const nrAlerte=()=>$("alerte").querySelectorAll(".alerta").length, cameraDe=v=>Object.assign(JSON.parse(JSON.stringify(__CAM)),{_varsta_s:v});
+rez.alerte={};
+__st(cameraDe(700),SIMP()); await actualizeaza(); rez.alerte.veche_700=nrAlerte();
+__st(null,SIMP()); await actualizeaza(); rez.alerte.fara_camera=nrAlerte();
+camUltimLa=0; __st(null,SIMP()); await actualizeaza(); rez.alerte.niciodata=nrAlerte();
+__st(__CAM,Object.assign(SIMP(),{_varsta_s:50})); await actualizeaza(); rez.alerte.martor=nrAlerte();
+__st(__CAM,SIMP()); await actualizeaza(); rez.alerte.dupa=nrAlerte();
+// setul de date: lipsă (serverul fără config/set_date.json), apoi înapoi
+const setul=()=>({hidden:$("sursa-trafic").hidden,text:$("sursa-trafic").textContent,nota:$("set-nota").textContent,vede:arata($("sursa-trafic"))});
+__st(__CAM,SIMP(),{set_date:null}); await actualizeaza(); await asteapta(20); rez.set_lipsa=setul();
+__st(__CAM,SIMP()); await actualizeaza(); await asteapta(20); rez.set_inapoi=setul();
+"""
+
+LOCURI_DE_PRIVIT = ["#alerte .alerta", "#cine-acum", "#cu-anunt", "#cu-butoane", "#rezultat", "#revino", "#faza", "#faza-det", "#max-coada",
+                    "#svg-schema", "section[aria-labelledby=t-ctrl] .moduri", "#blocat", "#confirm", "#manual", "#cadru", "#cadru-gol", ".stare",
+                    "#senzor", "#grafic", "#sursa", "#debite", "#sursa-trafic", "#proaspat", "#ceas"]     # aceeași listă înainte și după (spec, § 1.3)
+NUME_MODURI = r"Planul observat|Agent IA|Plan de referință|Presiune maximă|Comandă manuală"
+TEXTE_PERMISE = [                                   # fiecare text văzut la prima vedere se potrivește întreg cu unul dintre ele
+    r"Dispecerat Piața Romană", r"Ajutor",
+    r"Comenzile de aici schimbă doar semaforul din simulare\. Semafoarele reale din piață nu se schimbă\.",
+    r"Culorile le schimbă acum:", r"un calculator, singur", rf", cu „({NUME_MODURI})”\.",       # #cine-acum, cu numele modului îngroșat
+    r"Urmează: .+, în", r"≈\d+ s", r"\.",                                    # #cu-anunt, cu secundele îngroșate
+    r"Amână cu \d+ s", r"Schimbă acum",
+    r"Semaforul din simulare", r"Verde (pe|pentru) .+",                                         # #faza: un nume din FAZE_CLARE
+    r"[VGR?]", r"Magheru|Lascăr Catargiu|Dacia est|Dacia vest", r"(Mendeleev|Căderea Bastiliei) \(ieșire\)", r"pietoni",   # schema
+    r"Cine conduce semaforul din simulare", r"[1-5]", NUME_MODURI,
+    r"Detalii", r"Trafic: profil de referință \(ipoteză\)\.",
+    r"Hartă și rețea: ©", r"OpenStreetMap contributors", r", ODbL 1\.0\. Simulare: Eclipse SUMO \(EPL-2\.0 OR GPL-2\.0-or-later\)\.",
+    r"Cod sursă", r"\(GNU AGPL v3\)\.",
+]
+TEXTE_INTERZISE = ("în timp real", "Ascunde imaginea", "Arată imaginea", "Starea senzorului", "camera indisponibilă", "alături de camera",
+                   "nu trimite date: camera")
+
+
+@unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
+class TestEcranSimplu(unittest.TestCase):
+    """Treapta 1 a ecranului simplu („scăderea”), în fereastra laptopului de la demonstrație (1536×730 și 1536×700, în ramă): la prima vedere,
+    fără niciun clic, puține cuvinte și puține locuri de privit, nimic care să se schimbe singur în afara secundelor din anunț și nicio derulare;
+    pagina nu mai cere nimic camerei ori senzorului, nu mai are alerte despre cameră, iar cifrele stau în „Detalii”, închis la pornire. Tot aici,
+    mutate din clasa senzorului: banda de sus, eticheta agentului IA și duratele scrise de pagină (1366 px, fără ramă)."""
+
+    # Pragurile treptei 1. Treapta 2 le coboară la 80 de cuvinte și la 6 locuri de privit.
+    CUVINTE_PRIMA_VEDERE_MAX = 130
+    LOCURI_PRIMA_VEDERE_MAX = 7
+    ECRANE = ((1536, 730), (1536, 700))
+
+    @classmethod
+    def setUpClass(cls):
+        cls.d = Path(tempfile.mkdtemp())
+        cls.addClassCleanup(shutil.rmtree, cls.d, True)      # și când scenariul eșuează în setUpClass
+        pagina = pagina_cu(ECRAN_SIMPLU.replace("%LOCURI%", json.dumps(LOCURI_DE_PRIVIT)), "cu")
+        cls.r = {}
+        for w, h in cls.ECRANE:
+            dosar = cls.d / f"{w}x{h}"
+            dosar.mkdir()
+            cls.r[(w, h)] = ruleaza_pagina(dosar, pagina, buget_ms=60000, ecran=(w, h))
+        (cls.d / "banda").mkdir()
+        cls.b = ruleaza_pagina(cls.d / "banda", C.pagina(C.VERSIUNI["curent"].read_text(encoding="utf-8"), BANDA), buget_ms=60000)
+
+    def toate(self):
+        """Rezultatele celor două ferestre, fiecare la mărimea cerută."""
+        for ecran, r in self.r.items():
+            self.assertEqual(r["ecran"], list(ecran))
+        return list(self.r.items())
+
+    def test_cuvintele_la_prima_vedere(self):
+        for ecran, r in self.toate():
+            with self.subTest(ecran=ecran):
+                p = r["prima"]
+                ids = {x["id"] for x in p["texte"]}
+                self.assertLessEqual({"cine-acum", "cu-anunt", "faza", "schema", "b-detalii", "sursa-trafic"}, ids, p["texte"])   # numărătoarea vede ecranul
+                self.assertGreater(p["cuvinte"], 60, p["texte"])
+                self.assertLessEqual(p["cuvinte"], self.CUVINTE_PRIMA_VEDERE_MAX, [x["t"] for x in p["texte"]])
+
+    def test_locurile_la_prima_vedere(self):
+        for ecran, r in self.toate():
+            with self.subTest(ecran=ecran):
+                loc = r["prima"]["locuri"]
+                self.assertIn("#cine-acum", loc)
+                self.assertIn("#svg-schema", loc)
+                self.assertLessEqual(len(loc), self.LOCURI_PRIMA_VEDERE_MAX, loc)
+                for q in ("#faza-det", "#max-coada", "#grafic", "#sursa", "#debite", "#rezultat", "#revino", "#confirm", "#manual"):
+                    self.assertNotIn(q, loc)                      # în „Detalii”, închis, ori goale și ascunse la pornire
+
+    def test_un_singur_lucru_pe_secunda(self):
+        for ecran, r in self.toate():
+            with self.subTest(ecran=ecran):
+                self.assertEqual(r["aceeasi_stare"], [])          # aceeași stare: nimic nu se mișcă pe ecran
+                self.assertEqual(r["dupa_secunda"], ["cu-anunt"]) # o secundă mai târziu: doar secundele din „Urmează: … în ≈N s”
+
+    def test_fara_derulare(self):
+        for ecran, r in self.toate():
+            with self.subTest(ecran=ecran):
+                p = r["prima"]
+                self.assertEqual(p["y"], 0)
+                self.assertLessEqual(p["sh"], p["vh"], p)
+                self.assertLessEqual(p["sw"], p["cw"], p)
+
+    def test_doar_textele_permise(self):
+        tipare = [re.compile(t) for t in TEXTE_PERMISE]
+        for ecran, r in self.toate():
+            with self.subTest(ecran=ecran):
+                straine = [x for x in r["prima"]["texte"] if not any(t.fullmatch(x["t"]) for t in tipare)]
+                self.assertEqual(straine, [])
+                for urma in TEXTE_INTERZISE:                      # nicăieri în pagină, nici în textele ascunse
+                    self.assertNotIn(urma, r["prima"]["tot"])
+
+    def test_nicio_cerere_catre_camera_ori_senzor(self):
+        for ecran, r in self.toate():
+            with self.subTest(ecran=ecran):
+                c = r["cereri"]
+                self.assertEqual(c["senzor"], 0)
+                self.assertEqual((c["img"], r["prima"]["img"]), (0, 0))
+                self.assertIn("/api/state", c["urls"])            # pagina citește starea: cererile se văd
+                self.assertLessEqual(set(c["urls"]), {"/api/state", "/api/command", "/api/interventie"}, c["urls"])
+
+    def test_nicio_alerta_de_camera(self):
+        for ecran, r in self.toate():
+            with self.subTest(ecran=ecran):
+                a = r["alerte"]
+                self.assertEqual((a["veche_700"], a["fara_camera"], a["niciodata"]), (0, 0, 0), a)
+                self.assertGreaterEqual(a["martor"], 1, a)        # alertele simulării au rămas
+                self.assertEqual(a["dupa"], 0, a)
+
+    def test_detaliile_inchise_la_pornire_si_un_clic(self):
+        for ecran, r in self.toate():
+            with self.subTest(ecran=ecran):
+                d = r["detalii"]
+                self.assertFalse(d["la_pornire"])
+                self.assertTrue(d["dupa_clic"])
+                self.assertEqual(d["cutii"], [[k, True] for k in ("faza-det", "cozi", "max-coada", "p-ist", "p-deb", "sursa")])
+                self.assertFalse(d["dupa_al_doilea"])
+                self.assertEqual(d["cutii_inchis"], [[k, False] for k in ("faza-det", "cozi", "max-coada", "p-ist", "p-deb", "sursa")])
+
+    def test_sursa_traficului_un_singur_text(self):
+        for ecran, r in self.toate():
+            with self.subTest(ecran=ecran):
+                p = r["prima"]
+                self.assertEqual(p["sursa_trafic"], {"text": "Trafic: profil de referință (ipoteză).", "hidden": False})
+                self.assertEqual(p["tot"].count("profil de referință ("), 1)        # Ajutorul spune „un profil de referință, o ipoteză”
+                self.assertEqual(p["set_nota"], "Colectarea s-a încheiat pe 15.11.2026, la 09:08; setul de numărători publicat se închide cu ziua de 14.11.2026.")
+                self.assertEqual(r["set_lipsa"], {"hidden": True, "text": "", "nota": "", "vede": False})
+                self.assertEqual(r["set_inapoi"], {"hidden": False, "text": "Trafic: profil de referință (ipoteză).", "nota": p["set_nota"], "vede": True})
+
+    def test_nota_si_osm_vizibile(self):
+        for ecran, r in self.toate():
+            with self.subTest(ecran=ecran):
+                p = r["prima"]
+                for k in ("nota", "osm"):
+                    c = p[k]
+                    self.assertIsNotNone(c, k)
+                    self.assertGreater(c["w"], 0, k)
+                    self.assertGreater(c["h"], 0, k)
+                    self.assertGreaterEqual(c["sus"], 0, k)
+                    self.assertLessEqual(c["jos"], p["vh"], k)
+                    self.assertGreaterEqual(c["st"], 0, k)
+                    self.assertLessEqual(c["dr"], p["cw"], k)
+
+    def test_ajutorul_fara_camera_si_senzor(self):
+        for ecran, r in self.toate():
+            with self.subTest(ecran=ecran):
+                self.assertTrue(r["prima"]["ajutor_ascuns"])
+                a = r["ajutor"]
+                self.assertTrue(a["legenda"] and a["plus"], a)
+                self.assertTrue((a["manual"] or "").startswith("Schimbarea se face singură"), a["manual"])
+                self.assertIn("Traficul din simulare", a["text"])
+                for urma in ("Starea senzorului", "Ascunde imaginea", "Camera măsoară"):
+                    self.assertNotIn(urma, a["text"])
+
+    def test_banda_de_sus_ramane_pe_ecran(self):
+        b = self.b["banda"]
+        self.assertGreaterEqual(b["latime"], 1200)                   # fereastra de 1366 px, fără bara de derulare: coloana din stânga e lipită
+        self.assertEqual(b["parinte"], "BODY")
+        self.assertTrue(b["dupa_alerte"])
+        self.assertEqual(b["urmatorul"], "MAIN")
+        self.assertEqual(b["are"], [True, True, True])
+        self.assertEqual(b["pozitie"], "sticky")
+        self.assertEqual(b["sus"], "0px")
+        self.assertGreater(int(b["z"]), 0)
+        self.assertEqual(b["fundal"], b["fundal_pagina"])
+        self.assertEqual(b["rol"], "status")
+        self.assertIn("Planul observat", b["revino"])
+        self.assertIn("Plan de referință", b["rezultat"])
+        self.assertEqual(b["col_pozitie"], "sticky")
+        self.assertEqual(b["col_sus"], f"{b['inaltime'] + 8}px")       # coloana din stânga se lipește sub bandă
+        self.assertEqual(b["derulat"], 300)
+        self.assertEqual(b["sus_derulat"], 0)
+        self.assertTrue(b["rezultat_in_ecran"] and b["revino_in_ecran"] and b["cine_in_ecran"])
+        self.assertEqual(b["deschis_derulat"], 300)                 # cu „Detalii” deschis, rândul e mai înalt decât coloana: ea stă sub bandă
+        self.assertGreaterEqual(b["col_sus_derulat"], b["banda_jos_deschis"] - 0.5)
+
+    @unittest.expectedFailure
+    def test_coloana_lipita_si_cu_detaliile_inchise(self):
+        """Regresie cunoscută a treptei 1, ținută la vedere: cu „Detalii” închis, rândul din `main` e cât coloana din stânga, deci coloana
+        (tot `sticky`) urcă la derulare sub banda lipită. O `main` mai înaltă ar strica „fără derulare” la 1536 × 700; se repară odată cu
+        treapta 2 (banda și coloana se mută). Când trece, `expectedFailure` iese de aici."""
+        b = self.b["banda"]
+        self.assertEqual(b["derulat"], 300)
+        self.assertGreaterEqual(b["col_sus_derulat_inchis"], b["banda_jos"] - 0.5)
+
+    def test_agentul_ia_spune_pe_ce_a_fost_antrenat(self):
+        a = self.b["agent"]
+        for text in (a["d_ai"], a["moduri"], a["confirmare"]):
+            self.assertIn("antrenat pe simularea veche, neverificat pe cea corectată", text)
+
+    def test_duratele_rotunjite_in_jos(self):
+        self.assertEqual(self.b["durate"], [f"75{NB}s", f"89{NB}s", f"1{NB}min 30{NB}s", f"2{NB}min", f"59{NB}min 59{NB}s", f"1{NB}h", f"1{NB}h",
+                                            f"1{NB}h", f"1{NB}h 59{NB}min", f"1{NB}h 59{NB}min", f"2{NB}h", f"2{NB}h 2{NB}min"])   # niciodată „1 h 60 min” sau „1 h 0 min”
+
+    def test_durata_rotunjita_in_jos_si_cu_zecimale(self):
+        self.assertEqual(self.b["durate_jos"], [f"0{NB}s", f"59{NB}s", f"89{NB}s", f"1{NB}h", f"1{NB}h 59{NB}min", f"0{NB}s"])
+
+
+class TestEcranSimpluSursa(unittest.TestCase):
+    """Ecranul simplu, pe fișiere, fără Chrome."""
+
+    def setUp(self):
+        self.idx = C.VERSIUNI["curent"].read_text(encoding="utf-8")
+
+    def test_pagina_nu_cere_camera_ori_senzorul(self):
+        for urma in ("/api/video", "/api/senzor", "/api/frame", "<img", "b-imagine", 'id="senzor"', "CAMERA_ALERTA_S", 'setInterval(()=>{ $("ceas")'):
+            self.assertNotIn(urma, self.idx)
+        self.assertNotIn("senzor", self.idx.lower())
+        self.assertEqual(self.idx.count("setInterval("), 1)                 # doar citirea stării, o dată pe secundă
+        self.assertIn("setInterval(actualizeaza,1000)", self.idx)
+        self.assertEqual(sorted(re.findall(r'fetch\("([^"]+)"', self.idx)), ["/api/command", "/api/interventie", "/api/state"])
+
+    def test_detaliile_sunt_un_details_inchis(self):
+        self.assertEqual(self.idx.count('<details id="detalii">'), 1)       # fără `open`: închis la pornire
+        self.assertEqual(self.idx.count('<summary id="b-detalii">Detalii</summary>'), 1)
+        self.assertEqual(re.findall(r'<details id="detalii"[^>]*\bopen\b', self.idx), [])
+
+    def test_set_date_e_in_config(self):
+        from romana.dashboard import server as S
+        d = json.loads((C.CONFIG_DIR / "set_date.json").read_text(encoding="utf-8"))
+        self.assertLessEqual({"sursa_trafic", "ultima_zi", "colectare_incheiata"}, set(d))
+        self.assertEqual(d["sursa_trafic"], "profil de referință (ipoteză)")
+        self.assertEqual(S.SET_DATE_CHEI, ("sursa_trafic", "ultima_zi", "colectare_incheiata"))
+        for k in S.SET_DATE_CHEI:                                            # capturile au același set, în starea simulată
+            self.assertIn(f'{k}:"{d[k]}"', C.SIMULARI)
+
+    def test_niciun_nbsp_brut(self):
+        rad = Path(__file__).resolve().parents[1]
+        for f in (C.CONFIG_DIR / "set_date.json", C.STATIC / "index.html", rad / "src" / "romana" / "dashboard" / "capturi.py", Path(__file__),
+                  rad / "tests" / "test_capturi_prezentare.py"):
+            self.assertNotIn(chr(160), f.read_text(encoding="utf-8"), f.name)
+
+
 class TestServer(unittest.TestCase):
     def setUp(self):
         from romana.dashboard import server as S
@@ -3344,6 +2905,31 @@ class TestServer(unittest.TestCase):
                 r = self.c.get("/api/state")
                 self.assertEqual(r.status_code, 200)               # o listă sau null dădeau HTTP 500
                 self.assertIsNone(r.get_json()["comanda"])
+
+    def test_setul_de_date_fara_cai(self):
+        """Setul de date închis (config/set_date.json): în stare pleacă doar cele trei câmpuri, nu și nota; un fișier lipsă ori stricat dă None, un
+        câmp prea lung se scoate, iar răspunsul nu spune nimic despre locul fișierului."""
+        S = self.S
+        st = self.c.get("/api/state").get_json()
+        self.assertIn("set_date", st)
+        self.assertIsNotNone(S.SET_DATE)                                                     # config/set_date.json e în depozit (altfel None == None)
+        self.assertEqual(st["set_date"], S.SET_DATE)                                        # (a) citit o dată, la pornire
+        bun = {"sursa_trafic": "profil de referință (ipoteză)", "ultima_zi": "2026-11-14", "colectare_incheiata": "2026-11-15T09:08"}
+        f = self.d / "set_date.json"
+        f.write_text(json.dumps(dict(bun, nota="Setul se închide cu ziua de 14.11.2026."), ensure_ascii=False), encoding="utf-8")
+        self.assertEqual(S._set_date(f), bun)                                               # (b) exact cele trei chei, fără „nota”
+        self.assertIsNone(S._set_date(self.d / "lipsa.json"))                               # (c) fișierul lipsă...
+        for continut in (b"[1]", b"null", b'{"sursa_trafic": "prof', b"{}", b'{"sursa_trafic": 5}'):
+            with self.subTest(continut=continut):
+                f.write_bytes(continut)
+                self.assertIsNone(S._set_date(f))                                           # ...ori stricat, ori fără niciun câmp bun
+        f.write_bytes(json.dumps(bun, ensure_ascii=False).encode("utf-16"))                 # UTF-16, cu BOM (Notepad, „Unicode”)
+        self.assertEqual(S._set_date(f), bun)
+        f.write_text(json.dumps(dict(bun, sursa_trafic="x" * 200)), encoding="utf-8")      # un câmp de 200 de caractere se scoate
+        self.assertEqual(S._set_date(f), {k: v for k, v in bun.items() if k != "sursa_trafic"})
+        text = json.dumps(st, ensure_ascii=False)                                           # (d) fără căi
+        for urma in ("config", "set_date.json", ":" + chr(92), "/Users"):
+            self.assertNotIn(urma, text)
 
 
 if __name__ == "__main__":

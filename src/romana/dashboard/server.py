@@ -1,8 +1,7 @@
 """Dashboard-ul operatorului (Borna 5) – server web local Flask.
 
-Afișează în timp real: imaginea camerei cu zonele și vehiculele detectate (persoane estompate),
-debitele pe brațe, starea semaforului din geamănul digital SUMO, cozile și istoricul lor,
-și permite schimbarea modului de control (AI / plan fix / Max-Pressure / manual) cu confirmare.
+Afișează în timp real starea semaforului din geamănul digital SUMO, cozile, ce urmează și istoricul cozilor,
+cu sursa traficului din setul de date închis (config/set_date.json), și permite schimbarea modului de control (AI / plan fix / Max-Pressure / manual) cu confirmare.
 
 Rulare:  python -m romana.dashboard.server     → http://localhost:8050
 """
@@ -16,7 +15,7 @@ from pathlib import Path
 
 from flask import Flask, abort, jsonify, request, send_file
 
-from romana.common import OUTPUT_DIR
+from romana.common import CONFIG_DIR, OUTPUT_DIR
 from romana.dashboard import senzor
 
 LIVE = OUTPUT_DIR / "live"
@@ -25,6 +24,23 @@ LOGURI, NUMARATORI, LANTURI, FISE = senzor.LOGURI, senzor.NUMARATORI, senzor.LAN
 STATIC = Path(__file__).parent / "static"
 app = Flask(__name__, static_folder=str(STATIC), static_url_path="/static")
 MODES = {"ai", "fix", "max_pressure", "manual", "program"}
+SET_DATE_CHEI = ("sursa_trafic", "ultima_zi", "colectare_incheiata")      # doar acestea pleacă spre pagină; „nota” rămâne în fișier
+
+
+def _set_date(cale: Path = CONFIG_DIR / "set_date.json") -> dict | None:
+    """Setul de date închis (config/set_date.json), citit o singură dată, la pornirea serverului: doar câmpurile din SET_DATE_CHEI,
+    texte de cel mult 120 de caractere. None dacă fișierul lipsește, nu se poate citi ori nu are niciun câmp bun."""
+    try:
+        d = json.loads(cale.read_bytes())    # din octeți, ca la _read: UTF-8, cu ori fără BOM, și UTF-16
+    except (OSError, ValueError):
+        return None
+    if not isinstance(d, dict):
+        return None
+    out = {k: d[k] for k in SET_DATE_CHEI if isinstance(d.get(k), str) and 0 < len(d[k]) <= 120}
+    return out or None
+
+
+SET_DATE = _set_date()
 
 
 def _read(name: str):
@@ -64,7 +80,8 @@ def _ultimele_comenzi(n: int = 5) -> list[dict]:
 @app.get("/api/state")
 def state():
     return jsonify({"camera": _read("state.json"), "simulare": _read("sim_state.json"),
-                    "comanda": _read("command.json"), "comenzi": _ultimele_comenzi(), "ora_server": time.time()})
+                    "comanda": _read("command.json"), "comenzi": _ultimele_comenzi(), "set_date": SET_DATE,
+                    "ora_server": time.time()})
 
 
 _senzor_lacat = threading.Lock()       # Flask servește cererile în fire paralele: starea se calculează o singură dată

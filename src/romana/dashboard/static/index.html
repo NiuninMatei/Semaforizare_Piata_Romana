@@ -16,11 +16,7 @@ html{scroll-padding-top:calc(var(--banda-h,64px) + 8px)}   /* un element primit 
 body{margin:0;background:var(--beton);color:var(--cerneala);font:15px/1.45 Barlow,system-ui,sans-serif}
 header{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;padding:10px 22px;background:var(--cerneala);color:var(--hartie)}
 header h1{margin:0;font:700 26px/1 "Barlow Semi Condensed",sans-serif;letter-spacing:.2px}
-header .loc{color:#aeb8c1}
 .ceas{margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-#proaspat{color:#c9d2da;font-size:14px}
-#proaspat.intarziat{color:#ffd166;font-weight:600}
-#ceas{font:600 20px "Barlow Semi Condensed";font-variant-numeric:tabular-nums}
 header button{padding:4px 12px;background:transparent;color:var(--hartie);border-color:#aeb8c1}
 header button:focus-visible{outline-color:#ffd166}
 .nota-sim{margin:0;padding:6px 22px;background:#dfe8f1;color:#17324d;font-size:14px}
@@ -40,28 +36,11 @@ h3{margin:12px 0 6px;font:600 15px "Barlow Semi Condensed",sans-serif;color:var(
 .nesigur>h2::after{content:"valori nesigure"}
 .vechi .faza{font-size:18px;color:var(--gri)}
 .ascuns{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.cam{position:relative}
-.cam img{width:100%;display:block;border-radius:var(--r-mic);background:#2b333a;aspect-ratio:16/9;object-fit:cover}
-.cam .gol{position:absolute;inset:0;display:none;place-items:center;text-align:center;color:#e7e9e4;padding:20px;background:#2b333a;border-radius:var(--r-mic)}
-.cam .gol p{margin:0}
-/* în locul imaginii; crește cât îi trebuie, dar strâns: pe un laptop (1366×641), tot panoul încape sub bandă */
-.senzor{aspect-ratio:16/9;padding:8px 12px;border:1px solid var(--linie);border-radius:var(--r-mic);background:#fff;font-size:14px;line-height:1.38}
-.senzor.vechi{border:2px dashed var(--gri);padding:7px 11px}
-.senzor.vechi .punct{background:var(--gri)}   /* date vechi: culoarea de acum nu se știe, rămâne cuvântul de la ultima citire */
-.senzor h3{display:inline;margin:0 8px 0 0;color:var(--cerneala)}
-#senzor-antet{display:inline}   /* pe același rând cu titlul */
-.senzor p{margin:0 0 3px}
-#senzor-rezumat{font-weight:500}
-.senzor ul{list-style:none;margin:3px 0 4px;padding:0}
-.senzor li{padding:2px 0;border-top:1px solid var(--linie)}
-.senzor .cuv{font-weight:600}
-.senzor .prag,#senzor-fisa{font-size:12.5px;line-height:1.32}   /* pragurile și fișa, mai mici și în gri: de citit la nevoie */
-.senzor .prag{display:block;color:var(--gri)}
-.senzor:focus-visible,#t-cam:focus-visible{outline:3px solid var(--albastru);outline-offset:2px}
-.stare{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:8px;color:var(--gri);font-size:14px}
-.stare button{padding:2px 10px;font-size:14px;margin-left:auto}
-.punct{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--gri)}
-.ok{background:var(--verde)} .atent-p{background:var(--galben)} .err{background:var(--rosu)}
+/* „Detalii”: cifrele, graficul, traficul măsurat și ultimele comenzi, închise la pornire; un clic pe titlu le deschide, același clic le închide */
+#detalii>summary{cursor:pointer;font:600 16px "Barlow Semi Condensed",sans-serif;padding:7px 12px;border:1.5px solid var(--cerneala);border-radius:var(--r-mic);background:var(--hartie);width:max-content}
+#detalii>summary:focus-visible{outline:3px solid var(--albastru);outline-offset:2px}
+#detalii[open]>section{margin-top:10px}
+#cozi{margin:4px 0 0}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 td,th{padding:5px 4px;border-bottom:1px solid var(--linie);text-align:left}
 th{font-weight:500;color:var(--gri)}
@@ -95,10 +74,9 @@ button:focus-visible{outline:3px solid var(--albastru);outline-offset:2px}
 #blocat{margin:8px 0 0;color:var(--rosu);font-weight:500}
 .manual{display:none;margin-top:10px}
 .manual.vizibil{display:block}
-.manual>p{margin:8px 0 0}   /* explicația, sub butoanele direcțiilor și sub fazele cu risc */
 .manual .faze{display:grid;gap:6px}
 .manual details{margin-top:6px;font-size:14px}
-.manual details[open]{padding-bottom:10px;border-bottom:1px solid var(--linie)}   /* lista deschisă se încheie cu o linie: explicația de sub ea ține de orice schimbare, nu de fazele cu risc */
+.manual details[open]{padding-bottom:10px;border-bottom:1px solid var(--linie)}   /* lista deschisă se încheie cu o linie: se vede unde se termină (explicația schimbării stă în Ajutor) */
 .manual details p{margin:4px 0 6px;color:var(--rosu)}
 .confirm{display:none;margin-top:10px;padding:10px 12px;border-radius:var(--r-mic);background:#fff4d6;border:1px solid var(--galben)}
 .confirm.vizibil{display:block}
@@ -196,8 +174,7 @@ body:not(:has(#confirm.vizibil)) .banda.cu-vizibil.cu-tace #rezultat{color:var(-
 <body>
 <header>
   <h1>Dispecerat Piața Romană</h1>
-  <span class="loc">Simularea intersecției, alături de camera care măsoară traficul</span>
-  <span class="ceas"><span id="proaspat" aria-live="off"></span><span id="ceas">--:--:--</span><button id="b-ajutor" aria-expanded="false" aria-controls="ajutor">Ajutor</button></span>
+  <span class="ceas"><button id="b-ajutor" aria-expanded="false" aria-controls="ajutor">Ajutor</button></span>
 </header>
 <p class="nota-sim">Comenzile de aici schimbă doar semaforul din simulare. Semafoarele reale din piață nu se schimbă.</p>
 <div id="alerte" role="alert"></div>
@@ -206,14 +183,23 @@ body:not(:has(#confirm.vizibil)) .banda.cu-vizibil.cu-tace #rezultat{color:var(-
 <div id="ajutor" hidden>
   <h2>Ce vedeți pe ecran</h2>
   <ul>
-    <li><b>Schema</b> arată semaforul din simulare: în cerc, culoarea (V verde, G galben, R roșu, ? nu se știe), iar lângă stradă, câte vehicule stau oprite la semafor. În mijloc: pietonii care așteaptă și semaforul lor.</li>
+    <li><b>Schema</b> arată semaforul din simulare: în cerc, culoarea (V verde, G galben, R roșu, ? nu se știe), iar pe stradă, bara vehiculelor oprite la semafor. În mijloc: pietonii care așteaptă și semaforul lor.</li>
     <li>O <b>fază</b> e o combinație de semafoare verzi în același timp, de exemplu verde pe Magheru și Lascăr Catargiu.</li>
     <li><b>Cine conduce:</b> planul observat și planul de referință schimbă fazele după un orar fix; presiunea maximă și agentul IA aleg după cozile de la semafoare; la comanda manuală, alegeți de la acest ecran. Trecerea la alt mod cere confirmare, la fel fazele cu risc de blocare; fazele obișnuite se schimbă dintr-un clic. După o comandă, în banda de sus, care rămâne pe ecran și când derulați pagina, scrie dacă s-a aplicat.</li>
-    <li><b>Camera</b> măsoară traficul din piață, iar simularea îl folosește. Dacă datele sunt vechi, apare un mesaj sus, roșu când lipsește legătura sau simularea, galben când camera lipsește de peste 3 minute și roșu de peste 10 minute; lângă valorile vechi scrie de când sunt, iar panoul lor are chenar punctat și eticheta „date vechi”.</li>
-    <li><b>Starea senzorului:</b> cu „Ascunde imaginea”, în locul imaginii apar camera, numărătorile, veghea, paznicul și prelucrarea de noapte, fiecare cu starea ei în cuvinte și cu ora ultimului semn de viață, citite din nou la fiecare 10&nbsp;s. Veghea urmărește în fiecare secundă starea prelucrării și se oprește cu o alertă la primul semn de problemă; paznicul verifică o dată pe minut dacă analiza camerei rulează și o repornește singur dacă s-a oprit.</li>
+    <li><b>Traficul din simulare</b> e un profil de referință, o ipoteză, nu o măsurătoare de acum; datele setului de numărători, în „Detalii”.</li>
+    <li><b>Detalii</b> (butonul „Detalii”): cozile pe fiecare stradă, cât ține verdele, graficul cozilor, traficul măsurat de cameră și ultimele comenzi.</li>
     <li><b>Taste:</b> 1 planul observat, 2 agent IA, 3 plan de referință, 4 presiune maximă, 5 comandă manuală; Esc renunță; ? deschide acest ajutor.</li>
     <li><label><input type="checkbox" id="taste" checked> Folosesc tastele de mai sus</label></li>
   </ul>
+  <h3>Semnele din schemă</h3>
+  <ul class="legenda">
+    <li><i class="v">V</i><i class="g">G</i><i class="r">R</i><i class="n">?</i> culoarea semaforului: verde, galben, roșu; ? înseamnă că nu se știe</li>
+    <li id="leg-plus" hidden><i class="p">V</i> cerc gol: intrare deschisă în plus față de direcția care are verde</li>
+    <li><i class="bara-l"></i>bara: vehicule oprite la semafor; plină: 25 sau mai multe; cifrele, în „Detalii”</li>
+    <li>În mijloc: pietonii care așteaptă și semaforul lor. Străzile desenate subțire sunt doar ieșiri din piață.</li>
+  </ul>
+  <h3>Comanda manuală</h3>
+  <p class="sub" id="ajutor-manual">Schimbarea se face singură, pe pași, iar banda de sus spune unde a ajuns: pietonii își termină traversarea, 6&nbsp;s, dacă li se închide trecerea; galben 3&nbsp;s; roșu 2&nbsp;s pentru cine trebuie să oprească, cât se eliberează intersecția. Semaforul hotărăște la fiecare 5&nbsp;s. Un verde ține cel puțin 10&nbsp;s, iar cel pe Magheru și Lascăr Catargiu, cel puțin 35&nbsp;s, ca să apuce și pietonii verdele lor. Verdele ales ține cel mult ≈100&nbsp;s. Apoi semaforul trece singur, o vreme, pe altă fază: ≈20&nbsp;s pe Dacia, dacă ați ales Magheru și Lascăr Catargiu, altfel ≈40–45&nbsp;s pe Magheru și Lascăr Catargiu, după care revine singur la alegerea dumneavoastră.</p>
 </div>
 <div class="banda" id="banda" role="region" aria-label="Cine conduce acum și ultima comandă">
   <p id="cine-acum"></p>
@@ -230,37 +216,28 @@ body:not(:has(#confirm.vizibil)) .banda.cu-vizibil.cu-tace #rezultat{color:var(-
 <main>
   <div class="col comanda">
     <section class="schema" aria-labelledby="t-sem">
-      <h2 id="t-sem">Semaforul din simulare și vehiculele oprite, pe străzi</h2>
+      <h2 id="t-sem">Semaforul din simulare</h2>
       <div class="faza" id="faza">—</div>
-      <div class="sub" id="faza-det"></div>
-      <p id="max-coada"></p>
       <svg id="svg-schema" viewBox="-20 0 340 270" role="img" aria-label="Schema pieței: nu sunt încă date de la simulare">
         <g id="schema"></g>
       </svg>
-      <ul class="legenda">
-        <li><i class="v">V</i><i class="g">G</i><i class="r">R</i><i class="n">?</i> culoarea semaforului: verde, galben, roșu; ? înseamnă că nu se știe</li>
-        <li id="leg-plus" hidden><i class="p">V</i> cerc gol: intrare deschisă în plus față de direcția care are verde</li>
-        <li><i class="bara-l"></i>cifra și bara: vehicule oprite la semafor; bara plină: 25 sau mai multe</li>
-        <li>În mijloc: pietonii care așteaptă și semaforul lor. Străzile desenate subțire sunt doar ieșiri din piață.</li>
-      </ul>
-      <div class="sub" id="sursa"></div>
     </section>
     <section aria-labelledby="t-ctrl">
       <h2 id="t-ctrl">Cine conduce semaforul din simulare</h2>
-      <h3 id="t-auto">Decide un calculator, singur</h3>
+      <h3 id="t-auto" class="ascuns">Decide un calculator, singur</h3>
       <div class="moduri" role="group" aria-labelledby="t-auto">
-        <button data-mod="program"><kbd>1</kbd><b>Planul observat</b><span id="d-program">Plan fix dedus din cameră, la vârful zilei de luni 26.10.</span></button>
-        <button data-mod="ai"><kbd>2</kbd><b>Agent IA</b><span id="d-ai">Un program alege faza după cozi: antrenat pe simularea veche, neverificat pe cea corectată.</span></button>
-        <button data-mod="fix"><kbd>3</kbd><b>Plan de referință</b><span>Pentru comparație, mereu la fel: verde 36 s Magheru–Catargiu, 28 s Dacia, ≈16 s pietoni.</span></button>
-        <button data-mod="max_pressure"><kbd>4</kbd><b>Presiune maximă</b><span>La câteva secunde, dă verde direcției cu cele mai lungi cozi.</span></button>
+        <button data-mod="program"><kbd>1</kbd><b>Planul observat</b><span id="d-program" class="ascuns">Plan fix dedus din cameră, la vârful zilei de luni 26.10.</span></button>
+        <button data-mod="ai"><kbd>2</kbd><b>Agent IA</b><span id="d-ai" class="ascuns">Un program alege faza după cozi: antrenat pe simularea veche, neverificat pe cea corectată.</span></button>
+        <button data-mod="fix"><kbd>3</kbd><b>Plan de referință</b><span class="ascuns">Pentru comparație, mereu la fel: verde 36 s Magheru–Catargiu, 28 s Dacia, ≈16 s pietoni.</span></button>
+        <button data-mod="max_pressure"><kbd>4</kbd><b>Presiune maximă</b><span class="ascuns">La câteva secunde, dă verde direcției cu cele mai lungi cozi.</span></button>
       </div>
-      <h3 id="t-man">Decide un om, de la acest ecran</h3>
+      <h3 id="t-man" class="ascuns">Decide un om, de la acest ecran</h3>
       <div class="moduri" role="group" aria-labelledby="t-man">
-        <button data-mod="manual"><kbd>5</kbd><b>Comandă manuală</b><span>Alegeți ce direcție primește verde.</span></button>
+        <button data-mod="manual"><kbd>5</kbd><b>Comandă manuală</b><span class="ascuns">Alegeți ce direcție primește verde.</span></button>
       </div>
       <p id="blocat" hidden tabindex="-1"></p>
-      <!-- Ordinea ține de ecranul unui laptop (1536 × 700–730): confirmarea stă imediat sub cartonașele modurilor, iar în comanda manuală butoanele
-           direcțiilor stau înaintea explicației, ca să se vadă deodată cu banda și cu panoul „Starea senzorului”, fără derulare. -->
+      <!-- Ordinea ține de ecranul unui laptop (1536 × 700–730): confirmarea stă imediat sub cartonașele modurilor, iar butoanele direcțiilor se văd
+           deodată cu banda și cu faza de acum. -->
       <div class="confirm" id="confirm" role="alertdialog" aria-labelledby="confirm-t" aria-describedby="confirm-text" tabindex="-1">
         <h3 id="confirm-t">Confirmați comanda</h3>
         <div id="confirm-text"></div>
@@ -269,47 +246,38 @@ body:not(:has(#confirm.vizibil)) .banda.cu-vizibil.cu-tace #rezultat{color:var(-
       <div class="manual" id="manual">
         <div class="faze" id="faze"></div>
         <details><summary>Faze cu risc de blocare</summary><p>Pe lângă direcția care are verde, rămân deschise și celelalte intrări: vehiculele de acolo intră în piață și așteaptă în ea, deci piața se poate bloca. Cer confirmare.</p><div class="faze" id="faze-risc"></div></details>
-        <p class="sub">Schimbarea se face singură, pe pași, iar banda de sus spune unde a ajuns: pietonii își termină traversarea, 6&nbsp;s, dacă li se închide trecerea; galben 3&nbsp;s; roșu 2&nbsp;s pentru cine trebuie să oprească, cât se eliberează intersecția. Semaforul hotărăște la fiecare 5&nbsp;s. Un verde ține cel puțin 10&nbsp;s, iar cel pe Magheru și Lascăr Catargiu, cel puțin 35&nbsp;s, ca să apuce și pietonii verdele lor. Verdele ales ține cel mult ≈100&nbsp;s. Apoi semaforul trece singur, o vreme, pe altă fază: ≈20&nbsp;s pe Dacia, dacă ați ales Magheru și Lascăr Catargiu, altfel ≈40–45&nbsp;s pe Magheru și Lascăr Catargiu, după care revine singur la alegerea dumneavoastră.</p>
       </div>
-      <div id="istoric"><div id="istoric-parte" hidden><b>Ultimele comenzi</b><ol id="istoric-lista"></ol></div></div>
     </section>
   </div>
   <div class="col">
-    <section class="cam" aria-labelledby="t-cam">
-      <h2 id="t-cam" tabindex="-1">Camera Webcam România, analizată în timp real</h2>
-      <div style="position:relative">
-        <img id="cadru" alt="Cadrul curent al camerei din Piața Romană, cu zonele de numărare și vehiculele detectate">
-        <div class="gol" id="cadru-gol"></div>
-        <div class="senzor" id="senzor" role="region" aria-labelledby="t-senzor" aria-describedby="senzor-antet senzor-rezumat" aria-live="off" tabindex="-1" hidden>
-          <h3 id="t-senzor">Starea senzorului</h3>
-          <p class="sub" id="senzor-antet"></p>
-          <p id="senzor-rezumat"></p>
-          <ul id="senzor-verigi"></ul>
-          <p class="sub" id="senzor-fisa"></p>
-        </div>
-      </div>
-      <div class="stare">
-        <span><i class="punct" id="p-cam"></i><span id="s-cam">camera: necunoscut</span></span>
-        <span id="s-fps"></span>
-        <span id="s-urm"></span>
-        <button id="b-imagine">Ascunde imaginea</button>
-      </div>
-    </section>
-    <section aria-labelledby="t-ist" id="p-ist">
-      <h2 id="t-ist">Totalul vehiculelor oprite la semafoarele din simulare, ultimele 10&nbsp;minute</h2>
-      <canvas id="grafic" role="img" aria-label="Evoluția cozii totale în ultimele 10 minute: nu sunt încă date"></canvas>
-      <p id="grafic-rez"></p>
-    </section>
-    <section aria-labelledby="t-deb" id="p-deb">
-      <h2 id="t-deb">Trafic măsurat de cameră</h2>
-      <p class="sub" style="margin:0 0 6px">Câte vehicule trec printr-o stradă într-o oră, nu câte așteaptă la semafor. Numărări brute, fără corecții: Lascăr Catargiu apare de 2–3 ori sub traficul real.</p>
-      <table><thead><tr><th>Intrare / ieșire</th><th class="n">intră în piață (vehicule/oră)</th><th class="n">ies din piață (vehicule/oră)</th></tr></thead><tbody id="debite"><tr><td colspan="3" class="sub">Așteptăm primele măsurători.</td></tr></tbody></table>
-      <table id="t-pietoni" hidden style="margin-top:8px"><thead><tr><th>Pietoni care traversează</th><th class="n">numărări/oră</th></tr></thead><tbody id="pietoni"></tbody></table>
-      <p class="sub" id="deb-nota" style="margin:6px 0 0"></p>
-    </section>
+    <details id="detalii">
+      <summary id="b-detalii">Detalii</summary>
+      <section aria-labelledby="t-cifre">
+        <h2 id="t-cifre">Semaforul, în cifre</h2>
+        <div class="sub" id="faza-det"></div>
+        <p id="cozi"></p>
+        <p id="max-coada"></p>
+        <div class="sub" id="sursa"></div>
+        <div id="istoric"><div id="istoric-parte" hidden><b>Ultimele comenzi</b><ol id="istoric-lista"></ol></div></div>
+      </section>
+      <section aria-labelledby="t-ist" id="p-ist">
+        <h2 id="t-ist">Totalul vehiculelor oprite la semafoarele din simulare, ultimele 10&nbsp;minute</h2>
+        <canvas id="grafic" role="img" aria-label="Evoluția cozii totale în ultimele 10 minute: nu sunt încă date"></canvas>
+        <p id="grafic-rez"></p>
+      </section>
+      <section aria-labelledby="t-deb" id="p-deb">
+        <h2 id="t-deb">Trafic măsurat de cameră, nefolosit acum</h2>
+        <p class="sub" style="margin:0 0 6px">Câte vehicule trec printr-o stradă într-o oră, nu câte așteaptă la semafor. Numărări brute, fără corecții: Lascăr Catargiu apare de 2–3 ori sub traficul real.</p>
+        <p class="sub" id="set-nota"></p>
+        <table><thead><tr><th>Intrare / ieșire</th><th class="n">intră în piață (vehicule/oră)</th><th class="n">ies din piață (vehicule/oră)</th></tr></thead><tbody id="debite"><tr><td colspan="3" class="sub">Așteptăm primele măsurători.</td></tr></tbody></table>
+        <table id="t-pietoni" hidden style="margin-top:8px"><thead><tr><th>Pietoni care traversează</th><th class="n">numărări/oră</th></tr></thead><tbody id="pietoni"></tbody></table>
+        <p class="sub" id="deb-nota" style="margin:6px 0 0"></p>
+        <p class="sub">Măsurătorile: camera Webcam România (https://webcamromania.ro); drepturile imaginii aparțin operatorului camerei.</p>
+      </section>
+    </details>
   </div>
 </main>
-<footer>Imaginea camerei: sursa Webcam România; drepturile aparțin operatorului camerei – analizată în memorie, persoanele estompate, afișată doar local. Hartă și rețea: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL 1.0. Simulare: Eclipse SUMO (EPL-2.0 OR GPL-2.0-or-later). <a href="https://github.com/NiuninMatei/Semaforizare_Piata_Romana">Cod sursă</a> (GNU AGPL v3).</footer>
+<footer><span id="sursa-trafic" hidden></span> Hartă și rețea: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL 1.0. Simulare: Eclipse SUMO (EPL-2.0 OR GPL-2.0-or-later). <a href="https://github.com/NiuninMatei/Semaforizare_Piata_Romana">Cod sursă</a> (GNU AGPL v3).</footer>
 <script>
 const NUME={magheru:"Magheru",catargiu:"Lascăr Catargiu",dacia_est:"Dacia est",dacia_vest:"Dacia vest",mendeleev:"Mendeleev",caderea_bastiliei:"Căderea Bastiliei"};
 const MODURI={program:{nume:"Planul observat",cine:"un calculator, singur",text:"un plan fix dedus din cameră, la vârful zilei de luni 26.10"},ai:{nume:"Agent IA",cine:"un calculator, singur",text:"un program care alege faza după cozi, antrenat pe simularea veche, neverificat pe cea corectată"},
@@ -327,14 +295,13 @@ const LUMINI={verde:["#12713f","V","#fff"],galben:["#e2a013","G","#1f2a33"],"ro�
 const BRATE={catargiu:[-130,"in",70,50,"middle"],caderea_bastiliei:[-80,"out",172,30,"middle"],dacia_est:[0,"in",276,121,"end"],magheru:[100,"in",131,246,"middle"],mendeleev:[140,"out",62,212,"middle"],dacia_vest:[180,"in",14,121,"start"]};
 const FAZA_BRATE=[["magheru","catargiu"],["dacia_est","dacia_vest"],[],["magheru","catargiu","dacia_est","dacia_vest"],["magheru","catargiu","dacia_est","dacia_vest"]];
 const BRATE_IN_PLUS=[[],[],[],["dacia_est","dacia_vest"],["magheru","catargiu"]];
-const FLUX="/api/video";
 // Simularea citește comanda în fiecare secundă: fără ea după 10 s, ceva nu merge. Pentru o fază cerută, termenul vine din pașii publicați
 // de simulare (pana_la_faza_s, în secunde simulate), plus MARJA_S; cazul cel mai lung are 60 s simulate (src/romana/control/pasi.py).
 // Un geamăn mai vechi, fără câmpurile pașilor, primește termenul fix ASTEPTARE_FAZA_MS, pe ceasul paginii: acele 60 s, plus 5 s pentru citirea comenzii și rezervă.
 // După o reîncărcare a paginii, ultima comandă, dacă nu e mai veche de REFACERE_S și nu s-a aplicat încă, se urmărește mai departe.
 // „Reveniți la …” după o reîncărcare: doar comenzile date de când rulează simularea de acum, cu MARJA_PORNIRE_S, sau, fără timp_sim, din ultimele REVINO_S.
 const ASTEPTARE_COMANDA_MS=10000, ASTEPTARE_FAZA_MS=65000, TIMP_MAXIM_CERERE_MS=4000, MARJA_S=3, REFACERE_S=70, MARJA_PORNIRE_S=30, REVINO_S=1800;
-const CAMERA_ALERTA_S=180, CAMERA_ROSU_S=600, DESCHIS_LA=Date.now();
+const DESCHIS_LA=Date.now();
 // „Ce urmează” (borna M4): cât conduce „Planul observat”, banda spune care verde urmează și în câte secunde, iar două butoane mută acel moment
 // (POST /api/interventie; ecoul vine în simulare.urmeaza). Toate textele noi ale paginii stau aici, în CU_T. Fără cheia `urmeaza` în starea simulării,
 // pagina se poartă ca înainte.
@@ -387,8 +354,8 @@ const CU_T={
 // conf: confirmarea era deschisă (ținut la zi de observatorul ei); pauza: de când nu se poate citi ecoul; scris: ultimul text pus de aici în #rezultat;
 // h: înălțimea benzii cu „Ce urmează” pe ecran; liber: butonul se putea apăsa la ultima desenare; aparut: de când (rearmare)
 const cu={trimis:null,urm:null,tinut:null,conf:false,pauza:null,scris:null,h:0,pazaCeas:null,aparut:{amana:0,schimba:0},liber:{amana:false,schimba:false},dir:null,ceas:null,s:null};
-let sim=null, simUltim=null, simUltimLa=0, cam=null, camUltimLa=0, areTrafic=false, legatura=true, cazutLa=null, ultimaStare=0, subVazut=null, stareCam="", codEroare=null;
-let modCerut=null, fazaCeruta=null, deschisDe=null, cerere=null, modVazut=null, modAnterior=null, imagineOprita=false, fluxPornit=false, reluare=false, cheieAlerte="", modLaConfirmare=null, imagineCazuta=false, nrCereri=0, fazaLaPreluare=null;
+let sim=null, simUltim=null, simUltimLa=0, cam=null, camUltimLa=0, areTrafic=false, legatura=true, cazutLa=null, subVazut=null, codEroare=null;
+let modCerut=null, fazaCeruta=null, deschisDe=null, cerere=null, modVazut=null, modAnterior=null, cheieAlerte="", modLaConfirmare=null, nrCereri=0, fazaLaPreluare=null;
 const istoric=[], schimbari=[];
 const $=id=>document.getElementById(id);
 const ora=ms=>new Date(ms).toLocaleTimeString("ro-RO");
@@ -404,14 +371,8 @@ function durata(s){   // între număr și unitate, un spațiu care nu se rupe p
   s=Math.max(0,Math.floor(s)); if(!isFinite(s)) return "—"; if(s<90) return `${s}\u00a0s`; if(s<3600) return `${Math.floor(s/60)}\u00a0min${s%60?` ${s%60}\u00a0s`:""}`;
   const m=Math.floor(s/60), h=Math.floor(m/60); return m%60?`${h}\u00a0h ${m%60}\u00a0min`:`${h}\u00a0h` }
 const varstaCam=()=>(Date.now()-(camUltimLa||DESCHIS_LA))/1000;   // vechimea ultimei măsurători; dacă n-a venit niciuna, de când e deschisă pagina
-function camDegradata(){ return !legatura||!cam||cam._varsta_s>=15?"":!cam.conectat?"camera se reconectează":imagineCazuta&&!imagineOprita?"imaginea nu se încarcă":"" }
 function pune(el,html){ if(el.dataset.ultim!==html){ el.dataset.ultim=html; el.innerHTML=html } }   // rescrie doar când se schimbă, ca să nu mute cititorul de ecran
-setInterval(()=>{ $("ceas").textContent=new Date().toLocaleTimeString("ro-RO");
-  const v=ultimaStare?(Date.now()-ultimaStare)/1000:null;
-  const vechi=[...(legatura&&!sim?["simularea"]:[]),...(legatura&&(!cam||cam._varsta_s>=15)?["camera"]:[])];
-  const parti=[vechi.length?`nu trimite date: ${vechi.join(", ")}`:"",camDegradata()].filter(Boolean);
-  $("proaspat").textContent=v===null?"":!legatura?`fără legătură de ${durata(v)}`:parti.join("; ")||"date la zi"; $("proaspat").className=legatura&&!parti.length?"":"intarziat";
-},1000);
+const scrie=(el,t)=>{ if(el.textContent!==t) el.textContent=t };
 
 // o intrare verde și în faza de acum, și în cea spre care se merge (spre fazele cu risc și între ele) rămâne pe verde cât ceilalți au galben și roșu
 function starea(s,b,etapa,verzi){ if(!s) return "necunoscut"; if(!verzi.includes(b)) return "roșu"; if(etapa!="green"&&(FAZA_BRATE[s.faza_tinta]||[]).includes(b)) return "verde"; return etapa=="yellow"?"galben":etapa=="red"?"roșu de degajare":"verde" }
@@ -430,7 +391,7 @@ function schema(s,viu){
       if(q) brate+=`<line x1="${x1}" y1="${y1}" x2="${xq}" y2="${yq}" stroke="#27465f" stroke-width="10" stroke-linecap="round"/>`;
       const st=starea(s,b,etapa,verzi), plus=inPlus.includes(b), gol=plus&&!vechi, [col,lit,cl]=LUMINI[vechi?"necunoscut":st];   // date vechi: culoarea de acum nu se știe; intrare deschisă în plus: cerc gol
       lumini+=`<g><title>${NUME[b]}: ${vechi?`necunoscut; ultima culoare primită: ${st}`:st}${plus?", deschisă în plus":""}</title><circle cx="${x1}" cy="${y1}" r="9.5" fill="${gol?"#fff":col}" stroke="${gol?col:"#1f2a33"}" stroke-width="${gol?2:1.5}"${gol?' stroke-dasharray="3 2"':""}/><text x="${x1}" y="${y1+4}" text-anchor="middle" font-family="Barlow" font-weight="700" font-size="11.5" fill="${gol?col:cl}">${lit}</text></g>`;
-      texte+=`<text x="${xl}" y="${yl}" text-anchor="${anc}" font-family="Barlow" font-size="14" fill="#1f2a33">${NUME[b]}: <tspan font-weight="600">${q===null?"—":q}</tspan></text>`;
+      texte+=`<text x="${xl}" y="${yl}" text-anchor="${anc}" font-family="Barlow" font-size="14" fill="#1f2a33">${NUME[b]}</text>`;
       descriere.push(`${NUME[b]} ${st}${plus?", deschisă în plus":""}, ${q===null?"coadă necunoscută":`${q} vehicule oprite`}`);
     } else {
       texte+=`<text x="${xl}" y="${yl}" text-anchor="${anc}" font-family="Barlow" font-size="13.5" fill="#3f4a54">${NUME[b]} (ieșire)</text>`;
@@ -440,13 +401,14 @@ function schema(s,viu){
   const stP=!s?"necunoscut":pietoniVerde?"verde":"roșu", [colP,litP,clP]=LUMINI[vechi?"necunoscut":stP];
   const centru=`<circle cx="${cx}" cy="${cy}" r="26" fill="#dfe3dc" stroke="#1f2a33" stroke-width="1.5"/>`+
     `<g><title>Pietonii: ${vechi?`necunoscut; ultima culoare primită: ${stP}`:stP}, ${pw===null?"nu se știe câți așteaptă":`${pw} așteaptă la treceri`}</title><circle cx="${cx}" cy="${cy-14}" r="7.5" fill="${colP}"/><text x="${cx}" y="${cy-10.5}" text-anchor="middle" font-family="Barlow" font-weight="700" font-size="10" fill="${clP}">${litP}</text>`+
-    `<text x="${cx}" y="${cy+4}" text-anchor="middle" font-family="Barlow" font-size="13.5" fill="#1f2a33">pietoni</text><text x="${cx}" y="${cy+18.5}" text-anchor="middle" font-family="Barlow" font-weight="700" font-size="14" fill="#1f2a33">${pw===null?"—":pw}</text></g>`;
+    `<text x="${cx}" y="${cy+4}" text-anchor="middle" font-family="Barlow" font-size="13.5" fill="#1f2a33">pietoni</text></g>`;
   pune($("schema"),brate+centru+lumini+texte);
   $("svg-schema").setAttribute("aria-label",s?`${viu?"Schema pieței":`Ultimele valori primite, vechi de ${durata((Date.now()-simUltimLa)/1000)}: schema pieței`}. ${descriere.join("; ")}. Pietoni care așteaptă: ${pw??0}, cu ${pietoniVerde?"verde":"roșu"}.`:"Schema pieței: nu sunt date de la simulare");
   $("leg-plus").hidden=!inPlus.length||vechi;
   const coz=s&&s.coada_brate?Object.keys(BRATE).filter(b=>BRATE[b][1]=="in").map(b=>[NUME[b],s.coada_brate[b]||0]):[], mx=Math.max(0,...coz.map(c=>c[1]));
   const fraza=mx?`Cele mai multe vehicule oprite: ${coz.filter(c=>c[1]==mx).map(c=>c[0]).join(", ")} (${mx}).`:"Niciun vehicul oprit la semafor.";
   $("max-coada").textContent=!coz.length?"":viu?fraza:"La ultima valoare primită, "+fraza[0].toLowerCase()+fraza.slice(1);
+  scrie($("cozi"),coz.length?`Vehicule oprite la semafor: ${coz.map(c=>`${c[0]} ${c[1]}`).join(" · ")}; pietoni care așteaptă: ${pw??0}.`:"");
 }
 function grafic(ist,viu){
   const c=$("grafic"), r=window.devicePixelRatio||1, w=c.clientWidth, hh=150; c.width=w*r; c.height=hh*r;
@@ -477,7 +439,7 @@ function butoane(s){
   const mod=s?s.mod:null, trimitem=!!cerere&&cerere.etapa=="se trimite", blocat=!legatura?"Comenzile sunt blocate: nu e legătură cu calculatorul dispeceratului.":!s?"Comenzile sunt blocate: simularea nu trimite date.":"";
   document.querySelectorAll("[data-mod]").forEach(b=>{ b.setAttribute("aria-pressed",b.dataset.mod==mod); b.disabled=!!blocat||trimitem||(b.dataset.mod=="ai"&&!!s&&!s.model_ai) });
   $("revino").disabled=!!blocat||trimitem;
-  $("d-ai").textContent=s&&!s.model_ai?"Indisponibil: pe acest calculator nu există un agent antrenat.":"Un program alege faza după cozi: antrenat pe simularea veche, neverificat pe cea corectată."; $("d-ai").classList.toggle("motiv",!!s&&!s.model_ai);
+  $("d-ai").textContent=s&&!s.model_ai?"Indisponibil: pe acest calculator nu există un agent antrenat.":"Un program alege faza după cozi: antrenat pe simularea veche, neverificat pe cea corectată."; $("d-ai").classList.toggle("motiv",!!s&&!s.model_ai); $("d-ai").classList.toggle("ascuns",!(s&&!s.model_ai));   // fraza agentului se vede doar cât agentul nu e disponibil
   $("d-program").textContent=s&&s.mod_program&&SUBPROGRAM[s.mod_program]?`${s.mod_program=="plan_observat"?"Dedus din cameră":["plan_60_40","plan_45_30","ai_e15"].includes(s.mod_program)?"Ales după regula zilelor noi":"Rulează"}: ${SUBPROGRAM[s.mod_program]}.`:"Plan fix dedus din cameră, la vârful zilei de luni 26.10.";
   $("blocat").hidden=!blocat; $("blocat").textContent=blocat;
   $("manual").classList.toggle("vizibil",mod=="manual");
@@ -735,171 +697,15 @@ function refaDupaReincarcare(d){
   if(istoric.length) notaIstoric();
 }
 function alerte(){
-  const lista=[], v=varstaCam(), lung=v>=CAMERA_ROSU_S, tehnicCam="Dacă modulul de viziune s-a oprit, porniți scripts\\2_viziune_live.bat. Verificați întâi că nu rulează deja.";
+  const lista=[];   // colectarea de la cameră s-a încheiat: nicio alertă despre cameră, doar despre server și simulare
   if(!legatura) lista.push(["server","",`Nu mai e legătură cu calculatorul dispeceratului, de la ${ora(cazutLa)}.`,"Ce vedeți mai jos e din acel moment, iar comenzile sunt blocate. Încercăm din nou la fiecare secundă.",`${codEroare?`Serverul paginii răspunde cu eroarea ${codEroare}. `:""}Pe calculatorul dispeceratului, porniți ${codEroare?"din nou ":""}scripts\\7_dashboard.bat.`]);
   else{
     if(!sim) lista.push(["sim","",simUltim?"Simularea nu mai trimite date.":"Simularea nu rulează.",simUltim?"Schema și graficul arată ultimele valori, iar comenzile sunt blocate până revine.":"Nu sunt date despre semafor, iar comenzile sunt blocate.","Dacă s-a oprit, pe calculatorul dispeceratului porniți scripts\\6_geaman_digital.bat."]);
-    // aceeași perioadă de grație, fie că starea lipsește, fie că e veche (§ 4.6); o oprire lungă nu mai promite că trece singură
-    if(lung) lista.push(["cam","",`Camera ${camUltimLa?"nu mai trimite":"nu trimite"} date de peste 10 minute.`,`Imaginea și traficul măsurat ${camUltimLa?"sunt vechi":"lipsesc"}, iar o oprire atât de lungă nu trece, de obicei, singură.`,tehnicCam]);
-    else if(!camUltimLa) lista.push(["cam","atent","Camera nu trimite date.","Imaginea și traficul măsurat lipsesc: programul care analizează imaginea pare oprit.",tehnicCam]);
-    else if(v>=CAMERA_ALERTA_S) lista.push(["cam","atent","Camera nu mai trimite date.","Imaginea și traficul măsurat sunt vechi. De obicei, revin singure.",tehnicCam]);
   }
   const u=lista[lista.length-1];   // ce aveți de făcut se spune o singură dată pe ecran, la ultima alertă
-  if(u) u[3]+=u[0]=="cam"&&lung?" Anunțați autorul proiectului.":` Dacă nu ${u[0]=="cam"?"revin":"revine"} în 2 minute, anunțați autorul proiectului.`;
+  if(u) u[3]+=" Dacă nu revine în 2 minute, anunțați autorul proiectului.";
   const cheie=lista.map(a=>a.join("|")).join("||");
   if(cheie!==cheieAlerte){ cheieAlerte=cheie; $("alerte").innerHTML=lista.map(([,cl,tit,txt,teh])=>`<div class="alerta ${cl}"><p><b>${tit}</b> ${txt}</p><details><summary>Pentru autorul proiectului</summary>${teh}</details></div>`).join("") }
-}
-function pornesteFlux(){ if(imagineOprita||fluxPornit) return; $("cadru").src=reluare?FLUX+(FLUX.includes("?")?"&":"?")+"t="+Date.now():FLUX; fluxPornit=true; reluare=true }
-$("cadru").onerror=()=>{ fluxPornit=false; imagineCazuta=true };
-// Imaginea ascunsă: în locul ei, starea senzorului, iar fluxul camerei nu se cere deloc. La pornire hotărăște ?imagine=0 sau ?imagine=1 din adresă (modul de prezentare),
-// fără să se țină minte; altfel, ultima alegere făcută cu butonul, ținută minte în acest browser.
-const CHEIE_IMAGINE="dispecerat.imagine";
-function imagineLaPornire(cautare,depozit){   // true: pagina pornește cu imaginea ascunsă
-  const p=new URLSearchParams(cautare||"").get("imagine"); if(p=="0"||p=="1") return p=="0";
-  try{ return !!depozit&&depozit.getItem(CHEIE_IMAGINE)=="0" }catch(e){ return false }   // un browser care nu lasă pagina să țină date
-}
-function aplicaImaginea(laPornire){
-  $("b-imagine").textContent=imagineOprita?"Arată imaginea":"Ascunde imaginea";
-  if(imagineOprita){ $("cadru").removeAttribute("src"); fluxPornit=false; $("cadru").style.display="none"; $("cadru-gol").style.display="none" }
-  if($("senzor").hidden==imagineOprita){ $("senzor").hidden=!imagineOprita; senzorVizibil(imagineOprita) }
-  if(!laPornire) afiseazaCamera(cam);   // la pornire, camera o așază prima stare primită, fără un anunț fals despre ea
-}
-$("b-imagine").onclick=()=>{ imagineOprita=!imagineOprita; imagineCazuta=false; try{ localStorage.setItem(CHEIE_IMAGINE,imagineOprita?"0":"1") }catch(e){}
-  aplicaImaginea(); (imagineOprita?$("senzor"):$("t-cam")).focus() };   // focusul pleacă de pe buton: Spațiul sau Enter nu-l mai apasă o dată, din greșeală
-
-// Starea senzorului, din GET /api/senzor (doar citire; serverul o ține minte 5 s, iar pagina o cere la 10 s, deci fiecare citire e calculată din nou): cele cinci verigi
-// ale colectării, fiecare cu starea în cuvinte, nu doar în culori. Se cere doar cât panoul se vede: la deschidere, apoi la fiecare SENZOR_MS. Un răspuns sosit după unul mai nou
-// sau după ascunderea panoului se ignoră.
-const SENZOR_MS=10000, SENZOR_VECHI_MS=25000;   // după 25 s fără o citire reușită, valorile se arată ca vechi
-const PAUZA_S=2.5, ASTEPTARE_FLUX_MIN=30;   // ca veghe.PAUZA (o pauză între cadre ține peste 2,5 s) și lant_zilnic.ASTEPTARE_FLUX_S (1800 s); un test le ține la fel
-const tabel=o=>Object.assign(Object.create(null),o);   // tabel fără prototip: o cheie din răspuns ca „constructor” sau „toString” nu găsește nimic în el
-const VERIGI=tabel({camera:"Camera",colectarea:"Numărătorile",veghea:"Veghea",paznicul:"Paznicul",noaptea:"Prelucrarea de noapte"});   // „colectarea” citește doar numărătorile pe sferturi de oră
-const LANT=tabel({lant:["măsura veche","Măsura veche, pentru ziua de "],lant_cor:["măsura nouă","Măsura nouă, pentru ziua de "]});   // prelucrările de noapte de la 00:15 și de la 03:30 (§ 4.6, § 9.11)
-const CUV=tabel({ok:["ok","în regulă"],atent:["atent-p","de urmărit"],problema:["err","problemă"],necunoscut:["","nu se știe"]});   // clasa punctului și cuvântul stării
-let senzor=null, senzorLa=0, senzorCazut=null, nrSenzor=0, ultimSenzor=0, ceasSenzor=null, stariSenzor={};
-const sir=x=>typeof x=="string"?x:typeof x=="number"&&isFinite(x)?String(x):"—";   // doar texte și numere: un obiect, o listă sau null din răspuns nu ajung pe ecran ca „[object …]” sau „null”
-const esc=t=>sir(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
-const scrie=(el,t)=>{ if(el.textContent!==t) el.textContent=t };
-const msDin=x=>{ const ms=typeof x=="number"?x*1000:typeof x=="string"?new Date(/^\d{4}-\d\d-\d\d$/.test(x)?x+"T00:00":x).getTime():NaN; return isNaN(new Date(ms))?NaN:ms };   // secunde de la 1970 sau ora locală, scrisă ISO, fără fus; o dată imposibilă dă NaN
-const ziua=ms=>isFinite(ms)?new Date(ms).toLocaleDateString("ro-RO",{day:"numeric",month:"2-digit"}):"—", hm=ms=>isFinite(ms)?new Date(ms).toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"}):"—";
-const eAzi=ms=>new Date(ms).toDateString()==new Date().toDateString();
-const laOra=(x,sec)=>{ const ms=msDin(x); return isFinite(ms)?`${eAzi(ms)?"":`${ziua(ms)}, `}${sec?ora(ms):hm(ms)}`:"—" };   // ziua apare doar dacă nu e azi
-const cand=ms=>{ const z=new Date(), d=new Date(ms); z.setHours(0,0,0,0); d.setHours(0,0,0,0); const n=Math.round((d-z)/864e5); return `${n==0?"azi":n==1?"mâine":ziua(ms)}, la ${hm(ms)}` };
-const numar=(n,multe,unul,nici=`0 ${multe}`)=>typeof n!="number"||!isFinite(n)?`— ${multe}`:n==0?nici:n==1?unul:`${nr(n)}${n%100>=20||(n>=100&&n%100==0)?" de":""} ${multe}`;   // ca `cate`: 20 de pauze, dar 19 pauze
-const pragT=s=>typeof s!="number"||!isFinite(s)?"—":s>=3600&&s%3600==0?`${s/3600}\u00a0h`:durata(s);
-const tacere=(v,egal,text)=>typeof v.varsta_s=="number"&&typeof v.prag_s=="number"&&(egal?v.varsta_s>=v.prag_s:v.varsta_s>v.prag_s)?`${text} de ${durata(v.varsta_s)}. `:"";   // vechimea trecută de prag, cu granița serverului: motivul stării, spus, nu lăsat de dedus din oră
-const cadre=(fps,prag,scurt)=>{ const x=fps<prag?Math.floor(fps*10+1e-9)/10:fps, n=nr(x), sub=fps<prag&&x>=1?`, sub ${scurt?"":"pragul de "}${nr(prag)}`:"";   // sub prag, rotunjit în jos: 3,47 nu apare „3,5 …, sub pragul de 3,5”
-  return fps<0.05?(scurt?"niciun cadru pe secundă":"niciun cadru"):x<1?"sub un cadru pe secundă":(n=="1"?"un cadru pe secundă":scurt?`${n}\u00a0cadre/s`:`${n}\u00a0cadre pe secundă`)+sub };
-const numeVeriga=k=>VERIGI[k]||(typeof k=="string"&&k?k:"—");
-const lipit=t=>t.replace(/(\d) (cadre\/s|min|s)(?![\wăâîșțĂÂÎȘȚ-])/g,"$1\u00a0$2");   // într-un text citat, numărul nu se desparte de unitate („are 45 s”); „s-a” nu e o unitate
-function alertaVeghii(a){   // alerta din ultimele 24 h, cu semnele ei citate, zecimalele cu virgulă: pe ea s-a oprit veghea, sau a trecut și veghea a pornit din nou
-  if(a.semne!=null&&!Array.isArray(a.semne)) throw new TypeError("semnele alertei nu sunt o listă");
-  const t=laOra(a.ora,true), s=(a.semne||[]).filter(x=>typeof x=="string"&&x.trim()).map(x=>lipit(esc(x).replace(/(\d)\.(\d)/g,"$1,$2"))).join("; ");   // și în citat, numărul nu se desparte de unitate
-  return a.dupa_ultimul_rand===true?`Veghea s-a oprit pe alerta de la ${t}${s?`, cu semnele: „${s}”`:"; semnele ei nu se pot citi încă"}.`   // fișierul alertei se scrie în doi pași
-    :a.dupa_ultimul_rand===false?`Ultima alertă, la ${t}, a trecut: veghea a pornit din nou după ea${s?`; semnele ei: „${s}”`:"; semnele ei nu se pot citi încă"}.`
-    :`Ultima alertă, la ${t}${s?`, cu semnele: „${s}”`:"; semnele ei nu se pot citi încă"}.`;   // un server mai vechi, fără câmpul care spune dacă veghea s-a oprit pe ea
-}
-function stareLant(l,v){   // v: veriga nopții, pentru pragul unei rulări prea lungi
-  const n=l.coduri_nenule, pasi=typeof n=="number"&&n>0?`${n==1?"a eșuat un pas":`au eșuat ${numar(n,"pași")}`}${typeof l.pasi=="number"?` din ${nr(l.pasi)}`:""}`:"", t=tabel({
-    incheiat:()=>`rularea s-a încheiat la ${laOra(l.incheiat_la)}${typeof l.atentie=="string"&&l.atentie?/atenționare/.test(l.atentie)?`; ${esc(l.atentie)}`:`, cu o atenționare: „${esc(l.atentie)}”`:l.atentie?", cu o atenționare":""}`,   // un pas acceptat cu o atenționare, de exemplu jurnalul cu membri stricați; textul general al serverului („un pas a avut o atenționare”) nu se mai citează
-    in_curs:()=>l.prea_lunga?`rulează din ${laOra(l.pornit)}, de peste ${typeof v.lunga_s=="number"?pragT(v.lunga_s):"cât ține de obicei"}`
-      :l.asteapta=="fluxul"?`rularea a pornit la ${laOra(l.pornit)} și așteaptă imaginea camerei, cel mult ${ASTEPTARE_FLUX_MIN}\u00a0min`:`rularea e în curs, de la ${laOra(l.pornit)}`,
-    esuat:()=>String(l.rezultat).startsWith("cu_esecuri")?`rularea s-a încheiat, dar ${pasi||"un pas a eșuat"}`:`rularea s-a oprit cu eroare${pasi?`; ${pasi}`:""}`,   // „cu_esecuri”: a mers până la capăt
-    necitibil:()=>"starea rulării nu se poate citi",
-    neinceput:()=>l.asteapta=="lant"?"rularea așteaptă să se încheie prelucrarea pentru măsura veche"
-      :l.asteapta=="pornire"?"rularea pornește în curând, fiindcă prelucrarea pentru măsura veche s-a terminat"   // lanțul vechi s-a încheiat după ora ei: îl vede la următoarea verificare
-      :`rularea n-a pornit încă, deși ora ei, ${esc(l.ora)}, a trecut`,   // „neînceput” e doar în primele 10 min după ora ei (sau după încheierea târzie a lanțului vechi)
-    lipsa:()=>`rularea lipsește, deși trebuia să pornească la ${esc(l.ora)}`})[l.stare];
-  return t?t():`starea „${esc(l.stare)}”`;
-}
-const ISO=/\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?/g;   // o oră scrisă ISO într-o notă a paznicului
-const FRAZE=tabel({   // o frază scurtă, din cifrele verigii; pietonii, doar ca total
-  camera:v=>v.lipsa?"Starea camerei lipsește: programul care analizează imaginea pare oprit.":v.stare=="necunoscut"?"Starea camerei există, dar nu se poate citi.":typeof v.varsta_s!="number"?"Nu se știe când s-a scris starea camerei."
-    :v.varsta_s>=v.prag_s?`Starea nu s-a mai scris de ${durata(v.varsta_s)}.`
-    :(()=>{ const rata=typeof v.fps=="number"&&(v.conectat===false||typeof v.prag_fps=="number"&&v.fps<v.prag_fps), a=rata?`${v.fps<0.05?"nu ":""}analizează ${cadre(v.fps,v.prag_fps)}`:"";   // rata, doar când explică starea: sub prag sau la reconectare (rata de acum e sub imagine)
-      return v.conectat===true||v.conectat===false?`${v.conectat?"Conectată":"Se reconectează"} la fluxul camerei${a?`, ${a}`:""}.`
-        :a?`${a[0].toUpperCase()}${a.slice(1)}.`:"Starea camerei e la zi." })(),   // fără câmpul legăturii, nu se spune nici „conectată”, nici „se reconectează”
-  colectarea:v=>{ const s=v.sfert, z=s?msDin(s.zi):NaN; if(!s) return "Nu s-a găsit niciun sfert de oră numărat azi sau ieri.";   // pietonii se numără pe zone, nu pe persoane (§ 4.4): numărări, nu oameni
-    const ve=s.vehicule_intrate, pi=s.pietoni, V=numar(ve,"vehicule intrate","un vehicul intrat"), P=numar(pi,"numărări de pietoni","o numărare de pietoni");
-    const are=ve===0&&pi===0?"nu are niciun vehicul intrat și nicio numărare de pietoni":ve===0?`nu are niciun vehicul intrat, dar are ${P}`:pi===0?`are ${V} și nu are nicio numărare de pietoni`:`are ${V} și ${P}`;   // „niciun” cere „nu” pe verb
-    return `${tacere(v,false,"Niciun sfert de oră nou")}Ultimul sfert de oră, ${esc(s.inceput)}–${esc(s.sfarsit)}${isFinite(z)&&!eAzi(z)?` din ${ziua(z)}`:""}, ${are}.` },
-  veghea:v=>{ const al=v.alerta?` ${alertaVeghii(v.alerta)}`:""; if(v.ultimul_rand==null&&typeof v.fps!="number") return `Nu s-a găsit niciun rând al vegherii.${al}`;
-    const peste=typeof v.fps=="number"&&typeof v.prag_fps=="number"&&v.fps>=v.prag_fps;   // la prag sau peste, rata nu se spune: cea de acum stă chiar deasupra panoului, iar două valori diferite ar încurca
-    const rand=[typeof v.fps!="number"?"cadre/s necunoscute":peste?"":cadre(v.fps,v.prag_fps,true),
-      typeof v.pauze_5min=="number"?`${numar(v.pauze_5min,"pauze","o pauză","nicio pauză")} de peste ${nr(PAUZA_S)}\u00a0s între cadre în 5\u00a0min`:"",   // un CSV mai vechi, fără coloana lui: lipsește doar fraza ei
-      typeof v.episoade_30min=="number"?`${numar(v.episoade_30min,"episoade de reconectare","un episod de reconectare","niciun episod de reconectare")} în 30\u00a0min`:""].filter(Boolean).join(", ")||`cel puțin ${nr(v.prag_fps)}\u00a0cadre/s`;   // un CSV vechi, fără pauze și reconectări
-    const ora1=[typeof v.randuri_ora=="number"?numar(v.randuri_ora,"rânduri","un rând","niciun rând"):"",typeof v.pauze_ora=="number"?`${numar(v.pauze_ora,"pauze","o pauză","nicio pauză")} de cel puțin 10\u00a0s`:""].filter(Boolean).join(" și ");
-    return `${tacere(v,true,"Niciun rând nou")}La ultimul rând: ${rand}.${ora1?` În ultima oră: ${ora1}.`:""}${al}` },
-  paznicul:v=>{ if(typeof v.text!="string"||!v.text) return "Nu s-a găsit nicio notă a paznicului.";
-    const vechi=tacere(v,false,"Nicio notă nouă"), ruleaza=vechi?"rula":"rulează";   // o notă veche spune ce era atunci
-    return vechi+(v.text.startsWith("în regulă")?`Ultima notă: totul ${vechi?"era ":""}în regulă, analiza camerei ${ruleaza}.`:v.text.startsWith("repornirea ține de")?`Ultima notă: repornirea a ținut, analiza camerei ${ruleaza}.`
-      :`Ultima notă nu e „în regulă”: „${lipit(esc(v.text.replace(ISO,m=>laOra(m,true))))}”.`) },   // altă notă, citată, cu orele ca în restul panoului și numărul lipit de unitate
-  noaptea:v=>{ if(v.fara_dosare===true) return "Pe acest calculator nu s-a găsit nicio prelucrare de noapte.";   // nu rulează aici: rulările nu „lipsesc”
-    const l=(v.lanturi||[]).map(l=>`${LANT[l.cheie]?LANT[l.cheie][1]:`${esc(l.cheie)}, pentru ziua de `}${ziua(msDin(l.zi_asteptata))}: ${stareLant(l,v)}`); return l.length?l.join(". ")+".":"Nu s-a găsit nicio prelucrare de noapte." }
-});
-const PRAGURI=tabel({   // pragurile vin din răspuns, ca pagina să spună aceleași cifre ca serverul
-  camera:v=>`Starea se scrie în fiecare secundă; veche de ${pragT(v.prag_s)}, e de urmărit, iar de ${pragT(v.rosu_s)}, o problemă.${typeof v.prag_fps=="number"?` Tot de urmărit: fără fluxul camerei sau sub ${nr(v.prag_fps)}\u00a0cadre/s.`:""}`,
-  colectarea:v=>`Un sfert de oră se încheie la fiecare ${pragT(v.interval_s)}; fără unul nou de ${pragT(v.prag_s)}, e de urmărit${typeof v.rosu_s=="number"?`, iar de ${pragT(v.rosu_s)}, o problemă`:""}.`,
-  veghea:v=>`Scrie un rând pe minut; tăcută de ${pragT(v.prag_s)}, e de urmărit, iar de ${pragT(v.rosu_s)}, o problemă.${[v.prag_fps,v.prag_pauze,v.max_episoade].every(x=>typeof x=="number")?
-    ` Tot de urmărit: sub ${nr(v.prag_fps)}\u00a0cadre/s, de la ${numar(v.prag_pauze,"pauze","o pauză")} de peste ${nr(PAUZA_S)}\u00a0s în 5\u00a0min sau de la ${numar(v.max_episoade,"episoade de reconectare","un episod de reconectare")} în 30\u00a0min.`:""}`+
-    ` După o alertă, veghea se oprește: e de urmărit, iar tăcută de ${pragT(v.prag_s)}, o problemă.`,
-  paznicul:v=>`Notează „în regulă” ${v.semn_de_viata_s==3600?"în fiecare oră":`la fiecare ${pragT(v.semn_de_viata_s)}`}; fără notă de ${pragT(v.prag_s)}, e de urmărit, iar de ${pragT(v.rosu_s)}, o problemă. `+
-    "Altă notă, în afară de „repornirea ține”, e de urmărit până la următorul „în regulă”.",
-  noaptea:v=>{ const l=v.lanturi||[], urm=Math.min(...l.map(x=>msDin(x.urmatoarea)).filter(isFinite)), cine=l.map((x,i)=>`${i?"cea pentru":v.fara_dosare===true?"Unde rulează, prelucrarea pentru":"Prelucrarea pentru"} ${LANT[x.cheie]?LANT[x.cheie][0]:esc(x.cheie)}${i?"":" pornește"} la ${esc(x.ora)}`).join(", ");
-    return cine?`${cine}${typeof v.lunga_s=="number"?`; o rulare mai lungă de ${pragT(v.lunga_s)} e de urmărit`:""}${isFinite(urm)&&v.fara_dosare!==true?`; următoarea rulare: ${cand(urm)}`:""}.`:"" }   // fără dosare, aici nu rulează nimic: pragul spune unde se aplică, fără o rulare următoare
-});
-function randVeriga(v){   // rândul unei verigi: cheia, starea, titlul (felul erorii, pentru autor) și conținutul
-  const st=CUV[v.stare]?v.stare:"necunoscut", [cls,cuv]=CUV[st], sigur=(f,altfel)=>{ try{ return f() }catch(e){ return altfel } }, eroare=v.stare=="necunoscut"&&!!v.eroare;   // o valoare de altă formă strică doar fraza ei
-  const fraza=sigur(()=>eroare?"Nu se poate citi acum: calculul a dat o eroare neprevăzută.":FRAZE[v.cheie]?FRAZE[v.cheie](v):"","Valorile primite nu au forma așteptată.");   // felul erorii, pentru autor, doar în titlul rândului
-  const prag=sigur(()=>PRAGURI[v.cheie]?PRAGURI[v.cheie](v):"","");
-  return {cheie:sir(v.cheie),stare:st,titlu:eroare?sir(v.eroare):"",html:`<i class="punct${cls?` ${cls}`:""}"></i><b>${esc(numeVeriga(v.cheie))}</b>: <span class="cuv">${cuv}</span>. ${fraza}`+
-    `<span class="prag">Ultimul semn de viață: ${typeof v.ultima_dovada=="number"?laOra(v.ultima_dovada,true):v.eroare?"nu se știe":"niciunul"}. ${prag}</span>`};
-}
-function puneRand(li,r){ li.dataset.cheie=r.cheie; li.dataset.stare=r.stare; if(r.titlu) li.title=r.titlu; else li.removeAttribute("title"); pune(li,r.html) }   // doar ce s-a schimbat
-function puneVerigile(ul,v){   // rând cu rând: lista se refață doar când se schimbă verigile, altfel se rescrie doar rândul schimbat (cititorul de ecran și o selecție rămân pe loc)
-  const r=v.map(randVeriga), chei=JSON.stringify(r.map(x=>x.cheie));
-  if(ul.dataset.chei!==chei||ul.children.length!==r.length){ ul.dataset.chei=chei; ul.replaceChildren(...r.map(()=>document.createElement("li"))) }
-  r.forEach((x,i)=>puneRand(ul.children[i],x));
-}
-function liniaFisei(f){
-  if(!f) return "Nu există încă o fișă a senzorului.";
-  const zo=x=>{ const ms=msDin(x); return isFinite(ms)?`${ziua(ms)}, ${hm(ms)}`:"—" }, n=x=>typeof x=="number"?nr(x):"—";
-  const n2=x=>typeof x=="number"?x.toLocaleString("ro-RO",{maximumFractionDigits:2}):"—";   // mediana, cu două zecimale, ca în fișă și în documentație (5,98)
-  return `Ultima fișă a senzorului acoperă ${n(f.ore)}\u00a0h, de la ${zo(f.inceput)}, până la ${zo(f.taietura)}; cadre în ${n(typeof f.pondere_minute_cu_cadre=="number"?f.pondere_minute_cu_cadre*100:null)}% din minute, o mediană de ${n2(f.fps_mediana)}\u00a0cadre analizate pe secundă, `+
-    `${numar(f.opriri_anuntate,"opriri anunțate","o oprire anunțată","nicio oprire anunțată")}${typeof f.caderi_sursa=="number"?`, ${numar(f.caderi_neprevazute,"căderi neprevăzute ale colectării","o cădere neprevăzută a colectării","nicio cădere neprevăzută a colectării")} și ${numar(f.caderi_sursa,"căderi ale sursei camerei","o cădere a sursei camerei","nicio cădere a sursei camerei")}`:` și ${numar(f.caderi_neprevazute,"căderi neprevăzute","o cădere neprevăzută","nicio cădere neprevăzută")}`}; prelucrări de noapte încheiate: ${n(f.lanturi_incheiate)} din ${n(f.lanturi_asteptate)}. `+
-    (f.publica?"Fișa e publicată în documentație.":"Fișa e calculată doar pe acest calculator, nepublicată.");
-}
-function afiseazaSenzorul(){
-  const p=$("senzor"); if(p.hidden) return;
-  const d=senzor, vechi=!!d&&(!legatura||!!senzorCazut||Date.now()-senzorLa>SENZOR_VECHI_MS), citita=d?laOra(d.calculat_la,true):"", v=d?d.verigi:[];
-  p.classList.toggle("vechi",vechi);   // ca panourile cu date vechi: chenar punctat și eticheta „date vechi”
-  scrie($("senzor-antet"),!d?(!legatura?"Nu e legătură cu calculatorul dispeceratului, deci nici starea senzorului nu se poate citi.":senzorCazut?`Starea senzorului nu se poate citi: ${senzorCazut.motiv}. Încercăm din nou la ${SENZOR_MS/1000}\u00a0s.`:"Se citește starea senzorului…")
-    :!legatura?`Nu e legătură cu calculatorul dispeceratului de la ${ora(cazutLa)}; mai jos, starea citită la ${citita}.`   // ca alerta de sus
-    :senzorCazut?`Starea senzorului nu se mai poate citi de la ${ora(senzorCazut.la)}, fiindcă ${senzorCazut.motiv}. Mai jos, cea citită la ${citita}.`
-    :vechi?`Se citește din nou; mai jos, starea citită la ${citita}.`:`Citită la ${citita}; se reîmprospătează la ${SENZOR_MS/1000}\u00a0s.`);
-  const [pr,at,nu,ok]=["problema","atent","necunoscut","ok"].map(s=>v.filter(x=>(CUV[x.stare]?x.stare:"necunoscut")==s).map(x=>numeVeriga(x.cheie)));
-  scrie($("senzor-rezumat"),!v.length?"":ok.length==v.length?`Toate cele ${v.length==5?"cinci":v.length} verigi ${vechi?"erau":"sunt"} în regulă.`
-    :[pr.length?`${pr.length==1?"O problemă":`${pr.length} probleme`}: ${pr.join(", ")}.`:"",at.length?`De urmărit: ${at.join(", ")}.`:"",nu.length?`Nu se știe: ${nu.join(", ")}.`:"",ok.length?`În regulă: ${ok.join(", ")}.`:""].filter(Boolean).join(" "));
-  puneVerigile($("senzor-verigi"),v);
-  scrie($("senzor-fisa"),d?liniaFisei(d.fisa):"");
-}
-async function citesteSenzorul(){
-  const eu=++nrSenzor, ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),TIMP_MAXIM_CERERE_MS); let d=null, motiv=null;
-  try{ const r=await fetch("/api/senzor",{cache:"no-store",signal:ctl.signal}); if(!r.ok) throw {cod:r.status}; d=await r.json(); if(!d||!Array.isArray(d.verigi)||!d.verigi.every(x=>x&&typeof x=="object")) throw {forma:true} }
-  catch(e){ motiv=e&&e.cod?`serverul răspunde cu eroarea ${e.cod}`:e&&(e.forma||e.name=="SyntaxError")?"răspunsul serverului nu are forma așteptată":e&&e.name=="AbortError"?`serverul n-a răspuns în ${TIMP_MAXIM_CERERE_MS/1000}\u00a0s`:"cererea nu a ajuns la server" }
-  finally{ clearTimeout(t) }
-  if(eu<ultimSenzor) return; ultimSenzor=eu;
-  if(motiv) senzorCazut={la:senzorCazut?senzorCazut.la:Date.now(),motiv};   // valorile de până acum rămân, arătate ca vechi
-  else{
-    const noi=d.verigi.filter(x=>x.stare=="problema"&&Object.hasOwn(stariSenzor,x.cheie)&&stariSenzor[x.cheie]!="problema").map(x=>numeVeriga(x.cheie));
-    stariSenzor=Object.fromEntries(d.verigi.map(x=>[x.cheie,x.stare])); senzor=d; senzorLa=Date.now(); senzorCazut=null;
-    if(noi.length) anunta(`Starea senzorului, ${noi.length==1?"problemă nouă":"probleme noi"}: ${noi.join(", ")}.`);   // un singur anunț, doar când o verigă trece în „problemă”; reîmprospătarea nu se citește
-  }
-  afiseazaSenzorul();
-}
-function senzorVizibil(da){
-  clearInterval(ceasSenzor); ceasSenzor=null; ultimSenzor=++nrSenzor;   // o cerere încă pe drum nu mai schimbă panoul
-  if(da){ afiseazaSenzorul(); citesteSenzorul(); ceasSenzor=setInterval(citesteSenzorul,SENZOR_MS) }
 }
 $("b-ajutor").onclick=()=>comutaAjutor();
 function comutaAjutor(){ const a=$("ajutor"); a.hidden=!a.hidden; $("b-ajutor").setAttribute("aria-expanded",!a.hidden) }
@@ -933,30 +739,8 @@ document.addEventListener("keydown",e=>{
   const k=ORDINE[+e.key-1]; if(k){ const b=document.querySelector(`[data-mod=${k}]`); if(b.disabled) rezultat($("blocat").hidden?`„${MODURI[k].nume}” nu e disponibil acum.`:$("blocat").textContent); else apasaMod(k,b) }
 });
 
-function afiseazaCamera(c){
-  if($("cadru").naturalWidth) imagineCazuta=false;
-  const proaspat=legatura&&!!c&&c._varsta_s<15, v=varstaCam(), scurt=!!camUltimLa&&v<CAMERA_ALERTA_S;
-  $("cadru").style.display=imagineOprita?"none":"";   // imaginea ascunsă: în locul ei și al mesajului ei, starea senzorului
-  if(proaspat){
-    const faraImagine=imagineCazuta&&!imagineOprita, mesaj=!c.conectat?"Camera se reconectează. De obicei, imaginea revine singură.":faraImagine?"Imaginea nu se încarcă; încercăm din nou. Măsurarea traficului continuă.":"";
-    $("p-cam").className="punct "+(c.conectat&&!faraImagine?"ok":"atent-p");
-    $("s-cam").textContent=!c.conectat?"camera: se reconectează":imagineOprita?"camera: măsoară, iar imaginea e ascunsă aici":faraImagine?"camera: măsoară, dar imaginea nu se încarcă":"camera: în timp real";
-    $("s-fps").textContent=`${nr(c.fps)}\u00a0cadre/s analizate`;
-    $("s-urm").textContent=typeof c.vehicule_urmarite=="number"?numar(c.vehicule_urmarite,"participanți urmăriți","un participant urmărit","niciun participant urmărit"):"";   // urmărirea ține și vehiculele, și pietonii
-    pornesteFlux();   // flux MJPEG continuu, nu o imagine reîncărcată la fiecare secundă; repornit după o întrerupere
-    if(mesaj&&!imagineOprita){ pune($("cadru-gol"),`<p>${mesaj}</p>`); $("cadru-gol").style.display="grid"; $("cadru").setAttribute("aria-hidden","true") }
-    else { $("cadru-gol").style.display="none"; $("cadru").removeAttribute("aria-hidden") }
-  } else {
-    // starea veche de cel mult 3 minute = o microînghețare sau o întrerupere scurtă a fluxului (§ 4.6): modulul rulează, de obicei
-    $("p-cam").className="punct "+(legatura&&v<CAMERA_ROSU_S?"atent-p":"err");
-    $("s-cam").textContent=!legatura?"camera: stare necunoscută, nu e legătură cu calculatorul dispeceratului":camUltimLa?`camera: nicio măsurătoare nouă de ${durata(v)}`:"camera: nu trimite date";
-    $("s-fps").textContent=""; $("s-urm").textContent=""; fluxPornit=false;
-    pune($("cadru-gol"),`<p>${!legatura?"Nu e legătură cu calculatorul dispeceratului, deci nici imagine.":!camUltimLa?"Nu e nicio imagine: camera nu trimite date.":`Imaginea s-a oprit de ${durata(v)}.${scurt?" De obicei revine singură.":""}`}</p>`);
-    $("cadru-gol").style.display=imagineOprita?"none":"grid"; $("cadru").setAttribute("aria-hidden","true");
-  }
-  const stareNoua=!legatura?"":proaspat?(c.conectat?"ok":"reconectare"):"oprita";
-  if(stareNoua&&stareNoua!=stareCam){ if(stareCam) anunta(stareNoua=="ok"?"Camera a revenit.":stareNoua=="reconectare"?"Camera se reconectează.":"Camera nu mai trimite date noi."); stareCam=stareNoua }
-  // butonul rămâne folosibil și când camera nu trimite date: tocmai atunci, starea senzorului din locul imaginii spune unde s-a oprit lanțul
+function afiseazaDebite(c){   // traficul măsurat de cameră până la încheierea colectării, în „Detalii”; simularea nu-l folosește acum
+  const proaspat=legatura&&!!c&&c._varsta_s<15, v=varstaCam();
   if(c&&c.intrari_veh_h){
     areTrafic=true;
     const ins=c.intrari_veh_h||{}, outs=c.iesiri_veh_h||{}, ped=c.pietoni_h||{}, doarIesiri=b=>b=="mendeleev"||b=="caderea_bastiliei";
@@ -986,22 +770,28 @@ function afiseazaSimularea(){
     const aproape=s.mod=="manual"&&verde&&s.verde_s>=vmax-30&&!altaCeruta?` · mai sunt ${panaLaMax}\u00a0s până la schimbarea automată`:"";
     const risc=FAZE_RISC.includes(s.faza)?" · fază cu risc de blocare":"";
     $("faza-det").textContent=viu?`${et} · ${conduce}${aproape}${risc} · în simulare: ${cate(s.vehicule_in_retea,"vehicule")} și ${cate(s.pietoni_in_retea??0,"pietoni")}`:`Ultimele valori, vechi de ${vechime}.`;
-    const de_la=s.sursa&&s.sursa.startsWith("camera")?(s.varsta_debite_s>120?`ultimele măsurători bune ale camerei, vechi de ${durata(s.varsta_debite_s)}`:"măsurătorile camerei"):"un profil de referință, fiindcă nu sunt măsurători bune de la cameră";
-    $("sursa").textContent=viu?`Simularea folosește ${de_la}${s.debit_echilibrat_veh_h?`: aprox. ${nr(s.debit_echilibrat_veh_h)} vehicule/oră prin piață`:""}.`:"";
+    $("sursa").textContent=viu&&s.debit_echilibrat_veh_h?`Simularea: aprox. ${nr(s.debit_echilibrat_veh_h)} vehicule/oră prin piață.`:"";   // de unde vine traficul spune doar subsolul, din setul de date
   } else { $("faza").textContent="—"; $("faza-det").textContent=""; $("sursa").textContent="" }
   grafic(s?s.istoric_coada:null,viu); schema(s,viu); butoane(viu?sim:null);
 }
-function deseneaza(){ alerte(); afiseazaCamera(cam); afiseazaSimularea(); urmaresteCererea(); afiseazaSenzorul(); bandaH() }
+// Setul de date închis (config/set_date.json, prin /api/state): singurul text despre sursa traficului, în subsol, și data încheierii colectării, în „Detalii”.
+// Fără el (o clonă veche), subsolul nu spune nimic despre sursă. Ipoteza: colectarea s-a încheiat și nu mai pornește, deci geamănul
+// nu mai primește debite de la cameră; dacă ar porni din nou, simulare.sursa ar spune „camera live”, iar textul de aici ar trebui legat de ea.
+function afiseazaSetul(sd){
+  const ok=!!sd&&typeof sd.sursa_trafic=="string"; scrie($("sursa-trafic"),ok?`Trafic: ${sd.sursa_trafic}.`:""); $("sursa-trafic").hidden=!ok;
+  const z=x=>typeof x=="string"&&/^\d{4}-\d\d-\d\d/.test(x)?`${x.slice(8,10)}.${x.slice(5,7)}.${x.slice(0,4)}`:null;
+  const u=z(sd&&sd.ultima_zi), c=z(sd&&sd.colectare_incheiata), h=sd&&typeof sd.colectare_incheiata=="string"?sd.colectare_incheiata.slice(11,16):"";
+  scrie($("set-nota"),u&&c?`Colectarea s-a încheiat pe ${c}${h?`, la ${h}`:""}; setul de numărători publicat se închide cu ziua de ${u}.`:"");
+}
+function deseneaza(){ alerte(); afiseazaDebite(cam); afiseazaSimularea(); urmaresteCererea(); bandaH() }
 // banda de sus rămâne pe ecran; coloana din stânga se lipește sub ea, la înălțimea ei de acum: la fiecare schimbare de mărime și, în plus, la fiecare desenare.
 // Coloana se lipește doar dacă încape sub bandă în toți pașii semaforului; mai înaltă (comanda manuală, cu butoanele fazelor), se derulează cu pagina, altfel
-// partea ei de jos n-ar ajunge pe ecran. Rândurile de sub fază se socotesc la cel mai lung text al lor, de patru rânduri (degajarea pietonilor), iar coloana
-// desprinsă se lipește din nou abia cu două rânduri de rezervă: altfel ar trece dintr-o așezare în alta la fiecare ciclu al semaforului. La o schimbare a
-// mărimii ferestrei, alegerea se face din nou, fără rezervă.
+// partea ei de jos n-ar ajunge pe ecran. Coloana desprinsă se lipește din nou abia cu două rânduri de rezervă (rândul unui text mărunt, `.sub`): altfel ar
+// trece dintr-o așezare în alta la fiecare ciclu al semaforului. La o schimbare a mărimii ferestrei, alegerea se face din nou, fără rezervă.
 let bandaUltim=null;
-function bandaH(dinNou){ const banda=$("banda"), b=banda.offsetHeight, col=document.querySelector(".col.comanda"), fd=$("faza-det");
+function bandaH(dinNou){ const banda=$("banda"), b=banda.offsetHeight, col=document.querySelector(".col.comanda");
   const crestere=bandaUltim===null?0:b-bandaUltim; if(b!==bandaUltim){ bandaUltim=b; document.documentElement.style.setProperty("--banda-h",b+"px") }
-  const rand=parseFloat(getComputedStyle(fd).fontSize)*1.45||22, parte=fd.closest(".col.comanda > *"), loc=innerHeight-b-16;
-  const h=Math.max(col.offsetHeight,parte?parte.offsetHeight+Math.max(0,4*rand-fd.offsetHeight):0);
+  const rand=parseFloat(getComputedStyle($("faza-det")).fontSize)*1.45||22, loc=innerHeight-b-16, h=col.offsetHeight;
   if(h>loc) col.classList.add("lunga"); else if(dinNou===true||h<loc-2*rand) col.classList.remove("lunga");
   if(crestere>0) aduFocusul(banda,crestere) }
 // Banda care crește (rezultatul, pașii comenzii, „Reveniți la …”) se lungește peste ce e chiar sub ea: pagina își ține conținutul pe loc, deci butonul
@@ -1019,8 +809,8 @@ async function actualizeaza(){
     const r=await fetch("/api/state",{cache:"no-store",signal:ctl.signal}); clearTimeout(t); if(!r.ok) throw {cod:r.status}; d=await r.json();
   }catch(e){ if(eu<ultimaSondare) return; ultimaSondare=eu; codEroare=e.cod||null; if(legatura){ legatura=false; cazutLa=Date.now(); sim=null } deseneaza(); return }
   if(eu<ultimaSondare) return; ultimaSondare=eu;
-  const revine=!legatura;
-  legatura=true; cazutLa=null; codEroare=null; ultimaStare=Date.now(); cam=d.camera; if(cam) camUltimLa=Date.now()-(cam._varsta_s||0)*1000;
+  legatura=true; cazutLa=null; codEroare=null; cam=d.camera; if(cam) camUltimLa=Date.now()-(cam._varsta_s||0)*1000;
+  afiseazaSetul(d.set_date);
   const s=d.simulare; sim=s&&s._varsta_s<10?s:null; comandaInVigoare=d.comanda||null;
   if(s){ simUltim=s; simUltimLa=Date.now()-s._varsta_s*1000 }
   refaDupaReincarcare(d);
@@ -1031,11 +821,9 @@ async function actualizeaza(){
   if(sim&&sim.mod=="program"&&sim.mod_program!==subVazut){ if(subVazut&&SUBPROGRAM[sim.mod_program]) anunta(`Planul observat a trecut la: ${SUBPROGRAM[sim.mod_program]}.`); subVazut=sim.mod_program }
   if(modAnterior&&sim&&modAnterior!=sim.mod&&MODURI[modAnterior]){ $("revino").hidden=false; $("revino").textContent=`Reveniți la „${MODURI[modAnterior].nume}”` } else $("revino").hidden=true;
   deseneaza();
-  if(revine&&!$("senzor").hidden) citesteSenzorul();   // legătura a revenit: starea senzorului se citește acum, nu abia la următoarea citire, peste cel mult 10 s
 }
 if(window.ResizeObserver){ const ro=new ResizeObserver(()=>bandaH()); ro.observe($("banda")); ro.observe(document.querySelector(".col.comanda")) }   // și coloana: deschisă, lista fazelor cu risc o poate face prea înaltă
 addEventListener("resize",()=>bandaH(true)); bandaH();
-imagineOprita=imagineLaPornire(location.search,(()=>{ try{ return window.localStorage }catch(e){ return null } })()); aplicaImaginea(true);
 actualizeaza(); setInterval(actualizeaza,1000);
 </script>
 </body>
