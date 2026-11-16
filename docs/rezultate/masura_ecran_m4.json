@@ -1,0 +1,106 @@
+{
+ "inainte_1536x730": {
+  "cuvinte": 262,
+  "locuri": [
+   "#cine-acum",
+   "#faza",
+   "#faza-det",
+   "#max-coada",
+   "#svg-schema",
+   ".moduri",
+   "#cadru",
+   ".stare",
+   "#grafic",
+   "#proaspat",
+   "#ceas"
+  ],
+  "sh": 1408,
+  "pe_secunda": [
+   "ceas",
+   "faza-det"
+  ]
+ },
+ "inainte_1536x700": {
+  "cuvinte": 246,
+  "locuri": [
+   "#cine-acum",
+   "#faza",
+   "#faza-det",
+   "#max-coada",
+   "#svg-schema",
+   ".moduri",
+   "#cadru",
+   ".stare",
+   "#grafic",
+   "#proaspat",
+   "#ceas"
+  ],
+  "sh": 1408,
+  "pe_secunda": [
+   "ceas",
+   "faza-det"
+  ]
+ },
+ "treapta1_1536x730": {
+  "cuvinte": 118,
+  "locuri": [
+   "#cine-acum",
+   "#cu-anunt",
+   "#cu-butoane",
+   "#faza",
+   "#svg-schema",
+   ".moduri",
+   "#sursa-trafic"
+  ],
+  "sh": 730,
+  "pe_secunda": [
+   "cu-anunt"
+  ]
+ },
+ "treapta1_1536x700": {
+  "cuvinte": 118,
+  "locuri": [
+   "#cine-acum",
+   "#cu-anunt",
+   "#cu-butoane",
+   "#faza",
+   "#svg-schema",
+   ".moduri",
+   "#sursa-trafic"
+  ],
+  "sh": 700,
+  "pe_secunda": [
+   "cu-anunt"
+  ]
+ },
+ "treapta2_1536x730": {
+  "cuvinte": 79,
+  "locuri": [
+   "#cine-acum",
+   "#cu-anunt",
+   "#cu-butoane",
+   "#faza",
+   "#svg-schema",
+   "#sursa-trafic"
+  ],
+  "sh": 730,
+  "pe_secunda": [
+   "cu-anunt"
+  ]
+ },
+ "treapta2_1536x700": {
+  "cuvinte": 79,
+  "locuri": [
+   "#cine-acum",
+   "#cu-anunt",
+   "#cu-butoane",
+   "#faza",
+   "#svg-schema",
+   "#sursa-trafic"
+  ],
+  "sh": 700,
+  "pe_secunda": [
+   "cu-anunt"
+  ]
+ }
+}
