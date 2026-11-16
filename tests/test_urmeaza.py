@@ -1013,5 +1013,17 @@ class TestInAfaraPlanului(unittest.TestCase):
         self.assertEqual(pana_la(c, PLAN_OBSERVAT, lambda k: pe(k, 3)), a["pana_la_verde_s"])
 
 
+class TestCartonasul(unittest.TestCase):
+    """Textul de pe ecran al planului de referință spune duratele pe care le ține controlerul, nu pe cele din configurație."""
+
+    def test_textul_planului_de_referinta_e_cel_al_controlerului(self):
+        from pathlib import Path
+        html = (Path(__file__).resolve().parents[1] / "src" / "romana" / "dashboard" / "static" / "index.html").read_text(encoding="utf-8")
+        a, b, c = REFERINTA_PE_GEAMANUL_CORECTAT["verde_s"]
+        js = chr(92) + "u00a0"
+        self.assertIn(f"verde {a}{js}s Magheru–Catargiu, {b}{js}s Dacia, {c}{js}s pietoni", html)          # textul din confirmare (MODURI.fix.text)
+        self.assertIn(f"verde {a}&nbsp;s Magheru–Catargiu, {b}&nbsp;s Dacia, {c}&nbsp;s pietoni", html)   # cartonașul
+
+
 if __name__ == "__main__":
     unittest.main()

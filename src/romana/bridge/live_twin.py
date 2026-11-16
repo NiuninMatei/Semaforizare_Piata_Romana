@@ -398,7 +398,7 @@ def main(argv=None) -> None:
             durate_plan = None
             if efectiv in PLANURI_FIXE or efectiv == "fix":
                 # planurile fixe se urmăresc în fiecare secundă, ca duratele să nu se rotunjească în sus (o verificare la 5 s ar fi făcut din 12 s, 15 s).
-                # Pe geamănul corectat, verdele minim lungește etapa de pietoni a planului de referință: 12 s devin ≈16 s, cu degajarea
+                # Pe geamănul corectat, programul pietonilor lungește planul de referință: 36 s devin 41 s pe Magheru–Catargiu, 12 s devin 16 s la pietoni, iar ciclul are 100 s (tests/test_urmeaza.py)
                 durate_plan = PLANURI_FIXE.get(efectiv) or tuple(plan_green[i] for i in plan_cycle)
             # intervențiile „Ce urmează”: citite în fiecare secundă, judecate după comandă; în afara „Planului observat” sunt respinse (canal.py)
             amanat_s, devreme = canal.inainte(citeste_interventie(LIVE / "interventie.json"), ctrl, durate_plan, plan_cycle, mode, sub, t, time.time())
