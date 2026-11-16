@@ -116,11 +116,74 @@ DEMO_BAZA = ('areTrafic=false; pune($("debite"),`<tr><td colspan="3" class="sub"
              'amanare:"ok",schimbare:"ok",daca_amana_s:sec+15,daca_schimba_s:Math.max(1,sec-30)},primeste:true,interventie:null,respinsa:null}); '
              'const __D=(o,u)=>Object.assign(JSON.parse(JSON.stringify(__SIM_PASI)),{sursa:"profil de referință (camera indisponibilă)"},o||{},{urmeaza:u}); '
              '__st(null,__D({},__U(1,41))); await actualizeaza(); await new Promise(r=>setTimeout(r,1100)); ')
+# „Amână” și „Schimbă acum”, cu efectul lor (m4_3, m4_4): stările scrise de geamăn, pe „Planul observat” (72/48/3), când intervenția vine pe starea
+# cu timp_sim EFECT_T (verde de 36 s pe Magheru–Catargiu: Dacia, în 41 s, ca în DEMO_BAZA) și ajunge la geamăn înaintea deciziei acelei secunde.
+# Fiecare pereche e (simularea: timp_sim, faza, etapa, verde_s și pașii din pasi.py; cheia `urmeaza`, din canal.py), cu valorile ieșite din bucla
+# geamănului rejucată pe controlerul real; tests/test_capturi_prezentare.py (TestEfectulInterventiilor) le reface câmp cu câmp. În ecou, ceasul
+# calculatorului (`timestamp`, `citit_la`, `aplicat_la`) e None aici și îl pune pagina simulată: `timestamp` e cel din răspunsul la clic, după
+# care pagina își recunoaște intervenția; `aplicat_la` vine după secundele simulate dintre citire și aplicare, ca la geamănul pornit de
+# lansator, la viteza 1 (timp real): „Aplicat la” arată ora clicului plus 11 s.
+EFECT_T = 588
+_PASI_PE_VERDE = {"pas": "verde", "pas_ramas_s": None, "pana_la_tinta_s": 0, "verde_max_s": 90, "cadenta_s": 5,
+                  "durate_s": {"galben": 3, "rosu": 2, "degajare": 6}}
+_FARA_ECOU = {"anunt": None, "primeste": True, "interventie": None, "respinsa": None}
+_ECOU = {"timestamp": None, "stare": "primita", "cod": "ok", "citit_la": None, "citit_t": 588, "verde": 1, "plan_t": 629, "inlocuieste": None,
+         "aplicat_t": None, "aplicat_la": None, "fata_de_plan_s": None, "mod_nou": None}
+EFECT = {
+    "inainte": ({"timp_sim": 588, "faza": 0, "etapa": "green", "verde_s": 36, **_PASI_PE_VERDE, "faza_tinta": 0, "verde_min_s": 35,
+                 "citire_peste_s": 2, "pana_la_faza_s": [0, 13, 7, 13, 13]},
+                {**_FARA_ECOU, "anunt": {"verde_urmator": 1, "pana_la_pornire_s": 31, "pana_la_verde_s": 41, "amanat_s": 0, "devreme": False,
+                                         "amanare": "ok", "schimbare": "ok", "daca_amana_s": 56, "daca_schimba_s": 11}}),
+    # „Amână”: la 589, anunțul spune verdele Daciei cu 15 s mai târziu, iar o a doua amânare ar trece de verdele maxim (72 + 15 + 15 > 90)
+    "amana": [({"timp_sim": 589, "faza": 0, "etapa": "green", "verde_s": 37, **_PASI_PE_VERDE, "faza_tinta": 0, "verde_min_s": 35,
+                "citire_peste_s": 1, "pana_la_faza_s": [0, 12, 6, 12, 12]},
+               {**_FARA_ECOU, "anunt": {"verde_urmator": 1, "pana_la_pornire_s": 45, "pana_la_verde_s": 55, "amanat_s": 15, "devreme": False,
+                                        "amanare": "verde_maxim", "schimbare": "ok", "daca_amana_s": None, "daca_schimba_s": 11},
+                "interventie": {**_ECOU, "tip": "amana", "promis_t": 644, "mutat_s": 15, "amanat_s": 15}})],
+    # „Schimbă acum”: la 589 a pornit degajarea; verdele Daciei vine la 599, la secunda promisă (aplicată, cu 30 s mai devreme decât în plan);
+    # captura se oprește la 600, cu 1 s de verde, ecoul aplicat rămânând în stare
+    "schimba": [({"timp_sim": 589, "faza": 0, "etapa": "green", "verde_s": 37, **_PASI_PE_VERDE, "pas": "degajare", "pas_ramas_s": 5,
+                  "faza_tinta": 1, "pana_la_tinta_s": 10, "verde_min_s": 10, "citire_peste_s": 1, "pana_la_faza_s": [32, 10, 26, 32, 32]},
+                 {**_FARA_ECOU, "anunt": {"verde_urmator": 1, "pana_la_pornire_s": 0, "pana_la_verde_s": 10, "amanat_s": 0, "devreme": False,
+                                          "amanare": "schimbare_pornita", "schimbare": "schimbare_pornita", "daca_amana_s": None, "daca_schimba_s": None},
+                  "interventie": {**_ECOU, "tip": "schimba", "promis_t": 599, "mutat_s": -30, "amanat_s": 0}}),
+                ({"timp_sim": 599, "faza": 1, "etapa": "green", "verde_s": 0, **_PASI_PE_VERDE, "faza_tinta": 1, "verde_min_s": 10,
+                  "citire_peste_s": 1, "pana_la_faza_s": [22, 0, 16, 22, 22]},
+                 {**_FARA_ECOU, "anunt": {"verde_urmator": 0, "pana_la_pornire_s": 43, "pana_la_verde_s": 61, "amanat_s": 0, "devreme": False,
+                                          "amanare": "ok", "schimbare": "ok", "daca_amana_s": 76, "daca_schimba_s": 29},
+                  "interventie": {**_ECOU, "tip": "schimba", "stare": "aplicata", "promis_t": 599, "mutat_s": -30, "amanat_s": 0, "aplicat_t": 599,
+                                  "fata_de_plan_s": -30}}),
+                ({"timp_sim": 600, "faza": 1, "etapa": "green", "verde_s": 1, **_PASI_PE_VERDE, "faza_tinta": 1, "verde_min_s": 10,
+                  "citire_peste_s": 0, "pana_la_faza_s": [21, 0, 15, 21, 21]},
+                 {**_FARA_ECOU, "anunt": {"verde_urmator": 0, "pana_la_pornire_s": 42, "pana_la_verde_s": 60, "amanat_s": 0, "devreme": False,
+                                          "amanare": "ok", "schimbare": "ok", "daca_amana_s": 75, "daca_schimba_s": 28},
+                  "interventie": {**_ECOU, "tip": "schimba", "stare": "aplicata", "promis_t": 599, "mutat_s": -30, "amanat_s": 0, "aplicat_t": 599,
+                                  "fata_de_plan_s": -30}})],
+}
+# __E: starea simulării, cu numele fazei ca în geamăn; __C: ceasul ecoului (timestamp-ul răspunsului la clic; aplicarea, după secundele simulate)
+EFECT_JS = ('const __E=(s,u)=>__D(Object.assign({faza_nume:__FAZE[s.faza]},s),u); '
+            'const __C=u=>{ const v=JSON.parse(JSON.stringify(u)); for(const k of ["interventie","respinsa"]) if(v[k]) '
+            'Object.assign(v[k],{timestamp:__ultimTs,citit_la:__ultimTs},v[k].stare=="aplicata"?{aplicat_la:__ultimTs+(v[k].aplicat_t-v[k].citit_t)}:{}); return v }; ')
+
+
+def _stare_efect(sim: dict, urm: dict, cu_ceas: bool) -> str:
+    u = json.dumps(urm, ensure_ascii=False, separators=(",", ":"))
+    return f'__st(null,__E({json.dumps(sim, ensure_ascii=False, separators=(",", ":"))},{f"__C({u})" if cu_ceas else u})); await actualizeaza(); '
+
+
+def efect(tip: str) -> str:
+    """Codul stării m4_3 ori m4_4, după DEMO_BAZA: starea de la EFECT_T, clicul (intervenția ajunge la geamăn înaintea deciziei secundei
+    EFECT_T), apoi stările geamănului de după citirea intervenției;
+    la sfârșit, 1 100 ms, ca butoanele reapărute să se armeze (CU_ARMARE_MS)."""
+    return (EFECT_JS + _stare_efect(*EFECT["inainte"], False) + f'$("cu-{tip}").click(); await new Promise(r=>setTimeout(r,60)); ' +
+            "".join(_stare_efect(s, u, True) for s, u in EFECT[tip]) + 'await new Promise(r=>setTimeout(r,1100)); ')
+
+
 DEMONSTRATIE = {
     "m4_1_pornire": DEMO_BAZA,
     "m4_2_ce_urmeaza": DEMO_BAZA + '__st(null,__D({timp_sim:527,verde_s:36},__U(1,14))); await actualizeaza(); ',
-    "m4_3_amana": DEMO_BAZA + '$("cu-amana").click(); await new Promise(r=>setTimeout(r,60)); ',
-    "m4_4_schimba": DEMO_BAZA + '$("cu-schimba").click(); await new Promise(r=>setTimeout(r,60)); ',
+    "m4_3_amana": DEMO_BAZA + efect("amana"),
+    "m4_4_schimba": DEMO_BAZA + efect("schimba"),
     "m4_5_alege_altul": DEMO_BAZA + '$("b-alege").click(); ',
     "m4_6_manual_confirmare": DEMO_BAZA + '$("b-alege").click(); document.querySelector("[data-mod=manual]").click(); ',
     "m4_7_revenire": DEMO_BAZA + '__st(null,__pasi({mod:"manual",mod_program:null,sursa:"profil de referință (camera indisponibilă)",'

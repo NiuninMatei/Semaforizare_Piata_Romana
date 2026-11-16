@@ -19,8 +19,10 @@ from datetime import datetime
 from pathlib import Path
 from unittest import mock
 
+from romana.control import canal as C
 from romana.control import pasi
 from romana.dashboard import capturi
+from test_canal import bucla, interv
 from test_pasi import manual, semafor_corectat
 
 CEAS = datetime(2026, 6, 10, 8, 30).timestamp()        # miercuri, 10.06.2026, 08:30:00, ora locală
@@ -281,6 +283,91 @@ class TestDemonstratie(Temporar):
     def test_simularea_raspunde_si_la_interventie(self):
         self.assertIn('includes("/api/interventie")', capturi.SIMULARI)
 
+    def test_amana_si_schimba_arata_efectul(self):
+        """m4_3 și m4_4 nu se mai opresc după clic: urmează stările geamănului de după citirea intervenției (EFECT), în ordine."""
+        for nume, tip in (("m4_3_amana", "amana"), ("m4_4_schimba", "schimba")):
+            cod = capturi.DEMONSTRATIE[nume][len(capturi.DEMO_BAZA):]
+            self.assertEqual(cod, capturi.efect(tip))
+            clic = cod.index(f'$("cu-{tip}").click();')
+            self.assertLess(cod.index('"timp_sim":588'), clic)                 # clicul vine cât pagina arată starea de la EFECT_T
+            dupa = cod[clic:]
+            self.assertEqual(dupa.count("await actualizeaza();"), len(capturi.EFECT[tip]))     # fiecare stare de după e citită de pagină
+            self.assertEqual(dupa.count("__C("), len(capturi.EFECT[tip]))
+            pozitii = [dupa.index(f'"timp_sim":{s["timp_sim"]},') for s, _ in capturi.EFECT[tip]]
+            self.assertEqual(pozitii, sorted(pozitii))
+            self.assertTrue(cod.endswith("await new Promise(r=>setTimeout(r,1100)); "))
+            self.assertNotIn("cu-" + ("schimba" if tip == "amana" else "amana") + '").click', cod)
+        # ecoul poartă timestamp-ul din răspunsul la clic: altfel pagina nu-și recunoaște intervenția
+        self.assertIn("timestamp:__ultimTs", capturi.EFECT_JS)
+        self.assertIn('v[k].stare=="aplicata"?{aplicat_la:__ultimTs+(v[k].aplicat_t-v[k].citit_t)}:{}', capturi.EFECT_JS)
+
+
+# ceasul calculatorului din ecou: în capturi.EFECT e None, îl pune pagina simulată (EFECT_JS)
+CEAS_ECOU = ("timestamp", "citit_la", "aplicat_la")
+
+
+class TestEfectulInterventiilor(unittest.TestCase):
+    """Stările din capturi.EFECT sunt cele pe care geamănul le scrie: bucla lui (hamul `bucla` din tests/test_canal.py, cu
+    canal.py, urmeaza.py și controlerul real, pe „Planul observat”), cu intervenția ajunsă înaintea deciziei secundei EFECT_T.
+    Fiecare câmp se compară; o valoare aleasă de mână, care nu iese din calcul, face testul să cadă."""
+
+    def real(self, tip, t: int):
+        r = bucla(t, fisier=None if tip is None else {capturi.EFECT_T: interv(tip, capturi.EFECT_T)})
+        c = r.ctrl
+        self.assertFalse(getattr(c, "scurta", False))
+        self.assertEqual(capturi.fazele()[c.faza_afisata()], c.names[c.current])        # faza_nume (__FAZE), ca în geamăn
+        sim = {"timp_sim": t, "faza": c.faza_afisata(), "etapa": c.stage, "verde_s": c.green_time, **pasi.pasi_semafor(c, t)}
+        return sim, r.stari[t]
+
+    def compara(self, a_mea, sim, urm, eticheta):
+        s, u = a_mea
+        self.assertEqual(s, sim, eticheta)
+        self.assertEqual(set(u), set(C.CHEI_STARE), eticheta)
+        self.assertIsNone(u["respinsa"], eticheta)
+        self.assertIsNone(urm["respinsa"], eticheta)
+        self.assertEqual((u["anunt"], u["primeste"]), (urm["anunt"], urm["primeste"]), eticheta)
+        e, er = u["interventie"], urm["interventie"]
+        if er is None:
+            self.assertIsNone(e, eticheta)
+            return
+        self.assertEqual(set(e), set(C.CHEI_ECOU), eticheta)
+        for k in CEAS_ECOU:
+            self.assertIsNone(e[k], (eticheta, k))
+        self.assertEqual({k: v for k, v in e.items() if k not in CEAS_ECOU}, {k: v for k, v in er.items() if k not in CEAS_ECOU}, eticheta)
+        self.assertEqual(er["aplicat_la"] is not None, er["stare"] == C.APLICATA, eticheta)     # EFECT_JS pune `aplicat_la` doar atunci
+
+    def test_starea_de_dinainte(self):
+        sim, urm = self.real(None, capturi.EFECT_T)
+        self.compara(capturi.EFECT["inainte"], sim, urm, "inainte")
+        for tip in ("amana", "schimba"):                       # intervenția se citește abia la decizia secundei EFECT_T, după starea arătată
+            self.assertEqual(self.real(tip, capturi.EFECT_T), (sim, urm))
+        a = urm["anunt"]
+        self.assertEqual((a["amanare"], a["schimbare"]), ("ok", "ok"))      # amândouă butoanele se văd la clic
+
+    def test_starile_de_dupa(self):
+        for tip in ("amana", "schimba"):
+            self.assertTrue(capturi.EFECT[tip])
+            for k, pereche in enumerate(capturi.EFECT[tip]):
+                t = pereche[0]["timp_sim"]
+                sim, urm = self.real(tip, t)
+                self.compara(pereche, sim, urm, (tip, t))
+                self.assertEqual(urm["interventie"]["tip"], tip)
+                self.assertEqual(urm["interventie"]["citit_t"], capturi.EFECT_T)
+            self.assertEqual(capturi.EFECT[tip][0][0]["timp_sim"], capturi.EFECT_T + 1)   # prima stare scrisă după citire
+
+    def test_efectul_care_se_vede(self):
+        """Ce trebuie să arate cele două capturi: amânarea mută verdele cu 15 s, iar a doua nu se mai poate; „Schimbă acum” se încheie aplicat."""
+        a0 = capturi.EFECT["inainte"][1]["anunt"]
+        s, u = capturi.EFECT["amana"][-1]
+        self.assertEqual((u["interventie"]["stare"], u["interventie"]["mutat_s"]), ("primita", 15))
+        self.assertEqual(u["anunt"]["pana_la_verde_s"], a0["pana_la_verde_s"] + 15 - (s["timp_sim"] - capturi.EFECT_T))
+        self.assertEqual(u["anunt"]["amanare"], "verde_maxim")
+        s, u = capturi.EFECT["schimba"][-1]
+        e = u["interventie"]
+        self.assertEqual((e["stare"], e["aplicat_t"], e["fata_de_plan_s"]), ("aplicata", e["promis_t"], -30))
+        self.assertEqual((s["faza"], s["pas"]), (e["verde"], "verde"))
+        self.assertGreater(s["verde_s"], 0)
+
 
 def marime_png(f: Path) -> tuple[int, int]:
     return struct.unpack(">II", f.read_bytes()[16:24])
@@ -320,6 +407,38 @@ class TestInChrome(Temporar):
         ms = int(CEAS) * 1000
         for text in (acum, inainte):
             self.assertIn(f"__ceas string true {ms} 5 {ms} true 0 1000", text) # Date() fără new nu oprește scriptul stării
+
+
+@unittest.skipUnless(Path(capturi.CHROME).exists(), "Chrome nu e instalat aici")
+class TestEfectulInChrome(Temporar):
+    """m4_3 și m4_4, la 1536 × 730, cu ceasul fixat: textul scris de pagină după starea de după aplicare, nu „Cerere primită”."""
+    def text(self, nume: str) -> str:
+        png, text = self.d / f"{nume}.png", self.d / f"{nume}.txt"
+        self.assertTrue(capturi.randeaza(sursa(), capturi.DEMONSTRATIE[nume], png, 1536, 730, text=text, ceas=CEAS))
+        self.assertEqual(marime_png(png), (1536, 730))
+        return text.read_text(encoding="utf-8")
+
+    def comun(self, t: str) -> None:
+        for vechi in ("Cerere primită", "Așteptăm simularea", "Se trimite", "nu s-a putut", "n-a citit", "Nu știm"):
+            self.assertNotIn(vechi, t)
+
+    def test_amana(self):
+        t = self.text("m4_3_amana")
+        self.comun(t)
+        self.assertIn("Se aplică „Amână”: verdele următor vine cu 15\u00a0s mai târziu.", t)
+        self.assertIn("în ≈55\u00a0s.", t)                                   # anunțul mutat: 41 s, apoi 15 s mai târziu, cu 1 s trecută
+        self.assertNotIn("în ≈41\u00a0s", t)
+        self.assertIn("Nu se mai poate amâna", t)                            # în locul butonului folosit
+        self.assertNotIn("Amână cu", t)
+        self.assertIn("Schimbă acum", t)
+
+    def test_schimba(self):
+        t = self.text("m4_4_schimba")
+        self.comun(t)
+        self.assertIn("Aplicat la 08:30:11: „Schimbă acum”, cu 30\u00a0s mai devreme decât în plan.", t)   # ora clicului (ceasul fixat) + 11 s simulate, la viteza 1
+        self.assertNotIn("Se aplică", t)
+        self.assertIn("în ≈60\u00a0s.", t)                                   # anunțul de după: verdele următor, al Magheru–Catargiu
+        self.assertIn("Amână cu 15\u00a0s", t)
 
 
 if __name__ == "__main__":

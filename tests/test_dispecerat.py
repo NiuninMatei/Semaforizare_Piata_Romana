@@ -2822,10 +2822,16 @@ class TestDemonstratiaM4(unittest.TestCase):
             x = r["m4_2_ce_urmeaza"]
             self.assertIn("≈14", x["anunt"])
             self.assertEqual(x["rezultat"], "")
-        with self.subTest(stare="m4_3_amana"):
-            self.assertEqual(r["m4_3_amana"]["rezultat"], CU_PRIMITA)
-        with self.subTest(stare="m4_4_schimba"):
-            self.assertTrue(r["m4_4_schimba"]["rezultat"].startswith("Cerere primită:"), r["m4_4_schimba"]["rezultat"])
+        with self.subTest(stare="m4_3_amana"):       # captura arată efectul: anunțul mutat mai târziu, iar în locul butonului folosit, „Nu se mai poate amâna”
+            x = r["m4_3_amana"]
+            self.assertEqual(x["rezultat"], "Se aplică „Amână”: verdele următor vine cu 15\u00a0s mai târziu.")
+            self.assertIn("≈55", x["anunt"])
+            self.assertIsNone(x["in_ecran"]["cu-amana"], x)      # butonul e ascuns (fără loc pe ecran), nu doar ieșit din vedere
+        with self.subTest(stare="m4_4_schimba"):     # verdele cerut a venit: rândul „Aplicat la …” și numărătoarea verdelui următor, cu ambele butoane
+            x = r["m4_4_schimba"]
+            self.assertRegex(x["rezultat"], r"^Aplicat la \d\d:\d\d:\d\d: „Schimbă acum”, cu 30\u00a0s mai devreme decât în plan\.$")
+            self.assertIn("≈60", x["anunt"])
+            self.assertTrue(x["in_ecran"]["cu-amana"], x)
         with self.subTest(stare="m4_5_alege_altul"):
             x = r["m4_5_alege_altul"]
             self.assertEqual((x["alege"], x["expanded"]), (True, "true"), x)
