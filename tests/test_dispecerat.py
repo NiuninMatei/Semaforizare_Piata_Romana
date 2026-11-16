@@ -237,6 +237,8 @@ __st(__CAM,plan({timp_sim:3000,faza:0,verde_s:65})); await actualizeaza(); cerer
 let nB5=__posts.length; bt("manual").click(); rez.preluare_schimbata={deschisa:text("confirm-text")};
 __st(__CAM,plan({timp_sim:3001,faza:0,faza_tinta:1,pas:"degajare",pas_ramas_s:5,verde_s:66,pana_la_tinta_s:10,pana_la_faza_s:[60,10,54,60,60]})); await actualizeaza();
 Object.assign(rez.preluare_schimbata,{confirm:$("confirm").classList.contains("vizibil"),rezultat:text("rezultat"),cls:$("rezultat").className,trimise:__posts.length-nB5});
+// „Da” al confirmării retrase nu mai trimite nimic, nici apăsat din script
+await $("da").onclick(); rez.preluare_schimbata.trimise_retrasa=__posts.length-nB5;
 // „Da” trimite faza arătată în confirmare, chiar dacă starea s-a schimbat între două citiri ale paginii
 bt("manual").click(); rez.preluare_schimbata.a_doua=text("confirm-text");
 sim=Object.assign({},sim,{faza:1,faza_tinta:0,pas:"degajare"});   // fără o citire nouă, deci fără verificarea care închide confirmarea
@@ -945,6 +947,7 @@ class TestPagina(unittest.TestCase):
         self.assertEqual(p["rezultat"], "Între timp semaforul a pornit schimbarea spre „Verde pe Bd. Dacia, est și vest”. Comanda nu s-a trimis; "
                                         "dacă vreți să preluați, apăsați din nou „Comandă manuală”.")
         self.assertEqual((p["cls"], p["trimise"]), ("rau", 0))
+        self.assertEqual(p["trimise_retrasa"], 0)                                # nici „Da”, apăsat din script după retragere, nu trimite
         self.assertIn("Rămâne „Verde pe Bd. Dacia, est și vest”, spre care se schimbă acum semaforul", p["a_doua"])
         self.assertEqual((p["trimise_da"], p["corp"]), (1, {"mod": "manual", "faza": 1}))
 
@@ -2454,7 +2457,7 @@ class TestCeUrmeazaSursa(unittest.TestCase):
         sursa = C.VERSIUNI["curent"].read_text(encoding="utf-8")
         self.assertIn('try{ cuDeseneaza(s) }catch(e){ try{ $("banda").classList.remove("cu-vizibil","cu-fara-butoane","cu-tace") }catch(_){} }', sursa)
         self.assertIn('$("rezultat").className=cls||""; try{ cuPaza() }catch(e){} }', sursa)
-        self.assertIn('$("da").onclick=()=>{ try{ cuAscunde() }catch(e){} const m=$("manual"); m.style.pointerEvents="none"; setTimeout(()=>{ m.style.pointerEvents="" },700); return trimite(modCerut,fazaCeruta) };', sursa)
+        self.assertIn('$("da").onclick=()=>{ if(!$("confirm").classList.contains("vizibil")) return; try{ cuAscunde() }catch(e){} const m=$("manual"); m.style.pointerEvents="none"; setTimeout(()=>{ m.style.pointerEvents="" },700); return trimite(modCerut,fazaCeruta) };', sursa)
         for nume in ("cuDeseneaza(", "cuPaza(", "cuAscunde("):           # în afara blocului „Ce urmează”, doar aceste trei chemări
             afara = sursa[:sursa.index("const cuNume=")] + sursa[sursa.index("function notaIstoric("):sursa.index('$("cu-loc-amana").dataset.lat')]
             self.assertEqual(afara.count(nume), 1, nume)
