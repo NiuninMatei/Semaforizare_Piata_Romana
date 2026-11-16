@@ -158,7 +158,7 @@ trimitere la locul unde sunt prezentate în detaliu.
 | `calitate` | Modulul `romana.vision.calitate`: verifică, după colectare, cât de continuă a fost urmărirea. Măsoară golurile dintre punctele traiectoriilor, densitatea punctelor și pașii lungi, apoi marchează intervalele încetinite. | § 4.6 |
 | `veghe` | Modulul `romana.vision.veghe`: rulează alături de analiza camerei și urmărește în fiecare secundă starea prelucrării. La primul semn de problemă se oprește cu o alertă și un diagnostic, ca problema să fie analizată pe loc, nu a doua zi. | § 4.6 |
 | `paznic` | Modulul `romana.vision.paznic`, paznicul colectării: o dată pe minut verifică dacă analiza camerei rulează și dă semne de viață. Dacă procesul lipsește la două verificări la rând sau tace de 5 minute, deși camera răspunde, îl repornește singur; dacă problema e la cameră sau la rețea, doar așteaptă. Înaintea unei opriri voite se pune fișierul `outputs/live/fara_repornire`, iar fiecare gol se trece în `outputs/logs/reporniri_<zi>.csv`. | § 4.6 |
-| fișa senzorului, `fisa_senzor` | Modulul `romana.vision.fisa_senzor`: reface din jurnalele laptopului, până la o oră aleasă și cu aceleași definiții de fiecare dată, cifrele colectării: de când merge, câte opriri anunțate și câte căderi neprevăzute au fost, câte căderi ale sursei camerei, ce parte din minute au cadre, câte cadre se analizează pe secundă, câte pauze și reconectări au fost, câte prelucrări de noapte s-au încheiat și câte vehicule s-au numărat; pietonii, doar ca total pe zi. | § 4.6 |
+| fișa senzorului, `fisa_senzor` | Modulul `romana.vision.fisa_senzor`: reface din jurnalele laptopului, până la o oră aleasă și cu aceleași definiții de fiecare dată, cifrele colectării: de când merge, câte opriri anunțate și câte căderi neprevăzute au fost, câte căderi ale sursei camerei, ce parte din minute au cadre, câte minute au avut o rată mică a cadrelor, câte cadre se analizează pe secundă, câte pauze și reconectări au fost, câte prelucrări de noapte s-au încheiat și câte vehicule s-au numărat; pietonii, doar ca total pe zi. | § 4.6 |
 | starea senzorului, `?imagine=0` | Panoul din dispecerat, din 9.11, care spune în cuvinte cum merg cele cinci verigi ale colectării: camera, numărătorile, veghea, paznicul și prelucrarea de noapte. Fiecare are una dintre stările „în regulă”, „de urmărit”, „problemă” sau „nu se știe”, cu regula scrisă sub ea. Panoul stă în locul imaginii camerei, când aceasta e ascunsă; adresa paginii terminată în `?imagine=0` o deschide direct așa, de exemplu la o prezentare online. | § 4.6, § 8 |
 | microînghețare | Oprire a imaginii de 10–30 s, de câteva ori pe zi, cam 0,1–0,2% din timpul înregistrat, când un segment al fluxului întârzie. Trece singură; efectul asupra numărătorilor e neglijabil, dar nu nul. | § 4.6 |
 | pas, pași lungi | Pasul este timpul dintre două puncte consecutive ale unei traiectorii, în mod normal ≈0,17–0,2 s. Un pas lung, de peste 0,5 s, înseamnă cadre pierdute. | § 4.6 |
@@ -1371,19 +1371,21 @@ scenarii nu atinge aceste sferturi, deci scenariile și poarta nu sunt atinse; c
 lucrurilor (§ 3). Colectarea a mers pe laptop din 1.11, 09:04, până pe 15.11, la 09:08, zi și noapte, iar procesul ei n-a căzut niciodată neprevăzut; înainte de încheiere, s-a
 oprit doar de cinci ori, anunțat: pe 1.11, pe 5.11, pe 8.11, pe 10.11 și pe 12.11, iar a șasea oprire, tot anunțată, a fost încheierea ei, pe 15.11, după borna M3. Setul de numărători publicat se încheie cu ziua de 14.11. Pe 9, pe 10 și pe 13.11 a lipsit o
 vreme doar fluxul camerei, cum scrie mai sus. Cât de bine a lucrat o arată fișa senzorului, `python -m romana.vision.fisa_senzor`,
-care calculează cifrele colectării până la ora dată cu `--pana-la`, mereu cu aceleași definiții.
+care calculează cifrele colectării până la ora dată cu `--pana-la` sau, cu `--inchidere`, până la încheierea colectării,
+mereu cu aceleași definiții.
 Ea citește rândurile de minut și alertele „fără
-cadre” ale vegherii, urmele paznicului, starea prelucrărilor de noapte și numărătorile din `data/counts/`; imaginile și
-traiectoriile nu le atinge.
+cadre” și „rata mică” ale vegherii, urmele paznicului, starea prelucrărilor de noapte și numărătorile din `data/counts/`;
+imaginile și traiectoriile nu le atinge.
 Jurnalele vegherii și ale paznicului rămân pe calculatorul autorului, deci fișa se poate calcula doar acolo. Prima fișă
 publicată, citată la borna M2 și calculată până la sfârșitul zilei de 5.11, adică până pe 6.11, la 00:00, e în
 `docs/rezultate/fisa_senzor_2026-11-06_0000.json`, cu tabelul în `docs/rezultate/fisa_senzor_2026-11-06_0000.md`.
 Definițiile sunt în `python -m romana.vision.fisa_senzor --help`, iar testele, în `tests/test_fisa_senzor.py`. Fișa află
 pauzele și, din 10.11, căderile sursei doar din jurnalele vegherii: un minut fără rândul ei, în afara opririlor și a
 căderilor, se socotește cu cadre, iar câte astfel de minute sunt arată câmpul `fara_rand_veghe` din fișierul JSON: 31 în
-prima fișă, care nu cuprinde nicio cădere a sursei, și 93 în a doua, cea de la borna M3, descrisă mai jos. Amândouă
-sunt calculate fix până la miezul nopții, dar numai tabelul primei are și un rând al zilei de 6.11, doar cu zerouri: din
-10.11, fișa nu mai scrie un astfel de rând, iar totalurile rămân aceleași.
+prima fișă, care nu cuprinde nicio cădere a sursei, 93 în a doua, cea de la borna M3, și 105 în fișa de închidere, dintre
+care 8 după o alertă „rata mică”; a doua și a treia sunt descrise mai jos. Primele două sunt calculate fix până la miezul
+nopții, dar numai tabelul primei are și un rând al zilei de 6.11, doar cu zerouri: din 10.11, fișa nu mai scrie un astfel
+de rând, iar totalurile rămân aceleași.
 
 În cele ≈111 ore scurse între 1.11, 09:04, și 6.11, 00:00, colectarea a fost pornită 98,8% din timp, adică ≈110 ore, iar analiza a
 avut cadre în 98,8% din minute, cu o mediană de 5,98 cadre analizate pe secundă. Au fost 30 de pauze de cel puțin 10 s, de
@@ -1411,6 +1413,44 @@ niciodată neprevăzut. Cele trei căderi ale sursei au ținut, socotite la secu
 măsurii noi. În același timp, modulul de viziune a numărat 785 873 de vehicule intrate în piață, fără factorii de corecție:
 734 142 de autoturisme, 22 273 de autobuze și troleibuze, 26 857 de camioane, 1 451 de motociclete și 1 150 de biciclete.
 Pietonii apar doar ca totaluri pe zi, 334 890 de numărări în total.
+
+**Fișa de închidere (1.11.2026, 09:04:46 – 15.11.2026, 09:08:47).** Colectarea s-a încheiat pe 15.11, la 09:08:47: atunci
+modulul de viziune a închis ultimul interval al numărătorilor, început la 09:00:00, iar cu trei secunde înainte paznicul
+notase oprirea anunțată. Fișa de închidere e calculată cu aceleași definiții până în această clipă, cu comanda
+`python -m romana.vision.fisa_senzor --pana-la "2026-11-15 09:08:47" --inchidere`. Comanda verifică dacă tăietura e
+chiar sfârșitul ultimului interval al zilei și dacă oprirea a fost anunțată. Fișa e publicată în
+`docs/rezultate/fisa_senzor_2026-11-15_0908.json`, cu tabelul în `docs/rezultate/fisa_senzor_2026-11-15_0908.md`.
+Dimineața de 15.11, de la 00:00 până la încheiere, intră în fișă din numărătoarea făcută în timpul colectării: ziua n-a mai
+avut o renumărare de noapte, iar fișierul ei nu se publică, fiindcă setul de numărători se încheie cu ziua de 14.11. Ultimul
+ei interval are doar 8 min 47 s. În cele ≈336 de ore ale colectării, aceasta a fost pornită 99,20% din timp, iar analiza a
+avut cadre în 98,8% din minute, 19 926 din 20 163, cu o mediană de 6,00 cadre analizate pe secundă. Au fost 94 de pauze de
+cel puțin 10 s, de 2 171 s în total, cea mai lungă de 64 s, și 33 de episoade de reconectare la fluxul camerei (174 de
+creșteri ale contorului), dintre care fișa socotește 32 refăcute singure. Opririle anunțate din fereastră rămân cele cinci
+de mai sus, de 2 h 41 min în total, iar încheierea a fost a șasea; procesul colectării n-a căzut niciodată neprevăzut, iar
+căderile sursei rămân cele trei din 9, 10 și 13.11. Toate cele 26 de prelucrări de noapte s-au încheiat fără eroare: 14
+ale măsurii vechi și 12 ale măsurii noi. Modulul de viziune a numărat 852 121 de vehicule intrate în piață, fără factorii de
+corecție: 797 848 de autoturisme, 23 723 de autobuze și troleibuze, 27 897 de camioane, 1 480 de motociclete și 1 173 de
+biciclete; dintre ele, 10 051 în dimineața de 15.11, deci 842 070 în setul publicat. Pietonii apar doar ca totaluri pe zi,
+348 414 numărări în total.
+
+**Minutele cu rată mică a cadrelor.** În fiecare minut, veghea notează și rata cadrelor analizate, citită din starea
+colectării: o medie exponențială pe ultimele ≈10 cadre, adică pe ≈2 s. Un minut cu rată mică e un minut cu cadre al cărui
+rând, cu starea proaspătă, arată sub 3,5 cadre pe secundă, pragul semnului „rata mică” al vegherii, ales pe 21–29.10,
+înaintea colectării continue. E o singură citire pe minut, un eșantion de câteva secunde, nu media minutului; semnul
+vegherii cere, în plus, ca rata să stea sub prag în trei sferturi din ultimele trei minute. Din 16.11, fișa numără aceste
+minute la orice tăietură: în toată colectarea au fost 18, rămase toate între minutele cu cadre. De două ori, veghea s-a
+oprit odată cu alerta „rata mică” și a fost pornită din nou după câteva minute, deci 8 minute n-au nicio citire: fișa le
+numără separat, ca minute fără citire. Mediana cadrelor pe secundă se dă și fără minutele cu rată mică: 6,00, aceeași ca
+împreună cu ele. Sferturile de oră ale numărătorilor care cuprind cel puțin un minut cu rată mică ori fără citire sunt doar
+semnalate: sunt 12, cu 9 575 de vehicule intrate, iar fără ele rămân 842 546 de vehicule, dintre care 832 495 în setul
+publicat. Lista lor, cu ziua, ora, minutele și vehiculele fiecăruia, e în fișierul JSON și în tabel, iar setul publicat de
+numărători rămâne neschimbat. Prelucrările făcute deja nu le scot: profilul pe sferturi al fiecărei zile le cuprinde, iar
+două ferestre de seară ale scenariilor cuprind câte unul, pe 2.11 sfertul de la 18:00, în măsura veche, și pe 14.11
+sfertul de la 18:15, în ambele măsuri, fiecare cu o singură citire sub prag. Măsura nouă scoate din ferestre sferturile
+încetinite după pasul median al traiectoriilor, cum scrie mai sus, iar sfertul din 14.11 nu l-a găsit încetinit; scenariile
+rămân cum sunt. Lista cuprinde doar sferturile atinse de minutele cu rată mică ori fără citire; pe cele incomplete, de la
+opriri, le tratează prelucrarea de noapte, cum scrie mai sus. Fișele din 6.11 și din 14.11 rămân publicate așa cum au fost calculate, fără aceste câmpuri;
+codul de acum, la tăietura din 14.11, dă aceleași cifre ca fișa publicată atunci, la care se adaugă doar câmpurile noi.
 
 **Starea senzorului în dispecerat (9.11.2026).** Fișa se calculează abia mai târziu, din jurnale. Ca operatorul să vadă pe loc
 dacă senzorul merge, dispeceratul are panoul „Starea senzorului”, care stă în locul imaginii camerei când aceasta e ascunsă (§ 4.5, § 8).
@@ -4610,7 +4650,7 @@ Tabelul este harta depozitului: ce conține fiecare director și fiecare fișier
 | `data/counts/`, `data/counts_cor/`, `data/trajectories/` | datele reale colectate: numărătorile agregate și traiectoriile vehiculelor, fără imagini și fără identificatori, adică pseudonimizate. Licența lor este în `data/LICENTA.txt`. Jurnalul complet, cu pietoni, rămâne doar local, în `data/trajectories_brute/`, exclus din Git |
 | `sumo/scenarios/` | scenariile construite din date reale: `cor_zi_*` și `indisciplinat_cor_zi_*` sunt cele ale măsurii noi, pe geamănul corectat (§ 6.5, § 9.11); `zi_*`, `indisciplinat_zi_*` și `capacitate_*` sunt cele ale măsurii vechi, pe geamănul cu defectul din § 6.5, păstrate pentru istoric; `referinta_*` sunt scenariile ipotetice de la începutul proiectului |
 | `models/` | agenții antrenați: fișierele `.zip`, în formatul bibliotecii Stable-Baselines3, și fișierele `.npz`, pentru rulare fără PyTorch |
-| `docs/rezultate/` | datele brute ale evaluărilor, adică tabele CSV, grafice și tabelul detaliat generat automat, plus numărătorile de referință (`referinta/`, `referinta_v2/`). Cele mai multe fișiere sunt descrise în Anexa A; evaluările dispeceratului (`evaluare_m1/`, `evaluare_m2/`), în § 8, iar cele două fișe ale senzorului (`fisa_senzor_2026-11-06_0000.json` și `fisa_senzor_2026-11-14_0000.json`, fiecare cu tabelul ei, în fișierul `.md` cu același nume), în § 4.6 |
+| `docs/rezultate/` | datele brute ale evaluărilor, adică tabele CSV, grafice și tabelul detaliat generat automat, plus numărătorile de referință (`referinta/`, `referinta_v2/`). Cele mai multe fișiere sunt descrise în Anexa A; evaluările dispeceratului (`evaluare_m1/`, `evaluare_m2/`), în § 8, iar cele trei fișe ale senzorului (`fisa_senzor_2026-11-06_0000.json`, `fisa_senzor_2026-11-14_0000.json` și fișa de închidere, `fisa_senzor_2026-11-15_0908.json`, fiecare cu tabelul ei, în fișierul `.md` cu același nume), în § 4.6 |
 | `docs/imagini/` | figurile documentației. Două sunt imaginile camerei, figurile 4.1 și 4.2 (`camera_*.jpg`), obținute dintr-un singur cadru estompat din 28.10.2026 și publicate cu acordul scris al Webcam România; ele nu intră sub licențele proiectului (`LicenseRef-Toate-drepturile-rezervate`, § 14.1). Celelalte, figurile 6.1, 6.2 și 8.1, sunt figuri proprii, fără imagini ale camerei, sub licența documentației, CC BY 4.0 |
 | `docs/prezentari/` | prezentările bornelor cursului, la disciplinele *Interfețe om-calculator* și *Internet of Things*, în PDF. Prezentarea M1 folosește același cadru estompat al camerei, cu sursa indicată; prezentările M2 și M3 nu au imagini ale camerei |
 | `docs/sondare/` | pagina publică a sondării (§ 8), construită cu `python -m romana.dashboard.sondare --pachet` din sursele dispeceratului și servită de GitHub Pages |
@@ -4654,7 +4694,7 @@ Tabelul adună problemele întâlnite cel mai des și soluția fiecăreia.
 | strategiile, cu teleportări și ciocniri | `python -m romana.control.validare <strategii> --scenarii "cor_zi_<zi>_*" --seeds 1-10 --fara-alegere --out outputs/validare/<fișier>.csv` |
 | decizia zilei de validare, 4.11 (§ 9.11) | `python -m romana.lant_cor --zi 2026-11-04 --uscat` arată, fără să ruleze nimic, comenzile exacte ale zilei: geamănul față de cameră, cu poarta, strategiile pe seed-urile 11–15 și regula din § 9.11. Decizia scrisă de lanț e copiată octet cu octet în `docs/rezultate/cor_decizie_2026-11-04.json`, iar poarta zilei e în `docs/rezultate/poarta_cor_2026-11-04.json` |
 
-**Fișa senzorului** (§ 4.6) se calculează cu `python -m romana.vision.fisa_senzor --pana-la "AAAA-LL-ZZ HH:MM" --out-json outputs/fisa.json --out-md outputs/fisa.md`. Modulul citește jurnalele locale ale colectării, ale paznicului, ale vegherii și ale lanțurilor de noapte, din `outputs/`, care nu intră în depozit, plus numărătorile din `data/counts/`; pe o copie a depozitului fără aceste jurnale, fișa nu se poate reface. Rezultatele publicate, la tăieturile din 6.11, 00:00, și din 14.11, 00:00, sunt `docs/rezultate/fisa_senzor_2026-11-06_0000.json` și `docs/rezultate/fisa_senzor_2026-11-14_0000.json`, fiecare cu tabelul scurt în fișierul `.md` cu același nume. Din 10.11, la o tăietură fix la miezul nopții, fișa nu mai scrie rândul gol al zilei care abia începe, ca rândul „vin. 06.11” din primul tabel publicat; totalurile nu se schimbă, fiindcă rândul are doar zerouri. Tot din 10.11, fișa citește și alertele vegherii, `outputs/logs/veghe_alerta_*.json`, iar căderile sursei din alertele „fără cadre” le socotește ca minute fără cadre, cu o margine de sus (§ 4.6).
+**Fișa senzorului** (§ 4.6) se calculează cu `python -m romana.vision.fisa_senzor --pana-la "AAAA-LL-ZZ HH:MM" --out-json outputs/fisa.json --out-md outputs/fisa.md`. Modulul citește jurnalele locale ale colectării, ale paznicului, ale vegherii și ale lanțurilor de noapte, din `outputs/`, care nu intră în depozit, plus numărătorile din `data/counts/`; pe o copie a depozitului fără aceste jurnale, fișa nu se poate reface. Rezultatele publicate, la tăieturile din 6.11, 00:00, și din 14.11, 00:00, și la încheierea colectării, pe 15.11, la 09:08:47, sunt `docs/rezultate/fisa_senzor_2026-11-06_0000.json`, `docs/rezultate/fisa_senzor_2026-11-14_0000.json` și `docs/rezultate/fisa_senzor_2026-11-15_0908.json`, fiecare cu tabelul scurt în fișierul `.md` cu același nume. Fișa de închidere se calculează cu `python -m romana.vision.fisa_senzor --pana-la "2026-11-15 09:08:47" --inchidere --out-json docs/rezultate/fisa_senzor_2026-11-15_0908.json --out-md docs/rezultate/fisa_senzor_2026-11-15_0908.md`: cu `--inchidere`, modulul se oprește cu o eroare dacă tăietura nu e sfârșitul ultimului interval al numărătorilor din ziua ei, închis la oprire, dacă paznicul n-a notat o oprire anunțată cu cel mult 10 minute înainte sau după ea ori dacă în primele 10 minute de după ea colectarea sau veghea au mai lucrat; ce vine mai târziu nu mai contează, nici la această verificare, nici la cifrele fișei, iar ziua de 15.11 se citește din fișierul ei local, care nu se publică. Din 10.11, la o tăietură fix la miezul nopții, fișa nu mai scrie rândul gol al zilei care abia începe, ca rândul „vin. 06.11” din primul tabel publicat; totalurile nu se schimbă, fiindcă rândul are doar zerouri. Tot din 10.11, fișa citește și alertele vegherii, `outputs/logs/veghe_alerta_*.json`, iar căderile sursei din alertele „fără cadre” le socotește ca minute fără cadre, cu o margine de sus (§ 4.6). Din 16.11, la orice tăietură, fișa numără și minutele cu rată mică a cadrelor, dă mediana cadrelor pe secundă și fără ele și semnalează sferturile de oră care le cuprind (§ 4.6); în JSON, căile fișierelor citite se scriu doar cu numele lor logic, iar modulul refuză să scrie o fișă care ar cuprinde o cale absolută.
 
 Această secțiune arată cum se verifică rezultatele: statisticile din capitolul 9 se recalculează exact din fișierele
 publicate, iar o simulare repetată cu aceleași date dă exact același rezultat. Comenzile, de la paragraful „Pentru
@@ -5228,6 +5268,11 @@ prezentarea bornei M4, pe 22.11.2026, e în commit-urile „Borna M4: …”. Pe
   proiectul în forma lui finală, matură, bună de evaluat de la un capăt la celălalt (C3).
 * **Setul de numărători, închis (15.11):** numărătorile zilei de 14.11, ultima zi a setului, sunt publicate (commitul
   `0d2386c`); colectarea s-a încheiat pe 15.11, la 09:08, printr-o oprire anunțată (§ 4.6).
+* **Fișa de închidere (16.11):** calculată până la încheierea colectării, pe 15.11, la 09:08:47, și publicată în
+  `docs/rezultate`, ea arată ≈336 de ore de colectare, cadre în 98,8% din minute, nicio cădere neprevăzută a colectării și
+  toate cele 26 de prelucrări de noapte încheiate fără eroare. Tot de atunci, la orice tăietură, fișa numără minutele cu
+  rată mică a cadrelor, dă mediana cadrelor pe secundă și fără ele și semnalează sferturile de oră care le cuprind, fără
+  să le scoată din set (§ 4.6).
 
 ### 12.4 Ce am învățat
 
@@ -5723,6 +5768,7 @@ corectură.
 | `poarta_cor_2026-11-07.json`, `geaman_cor_2026-11-07.csv`, `stare_lant_cor_2026-11-07.json` | Ziua de 7.11, sâmbăta de generalizare, prelucrată de lanțul măsurii noi pe 8.11 (§ 9.11), în același format ca zilele de test: doar geamănul și poarta, fără strategii, fiindcă niciun candidat nu a trecut de validare; verdictul porții pe fiecare dintre cele 5 ore. Poarta trece pe toate, dar pe Dacia vest, care nu e un rând al porții, geamănul rămâne sub cameră la vârf și la prânz. | măsura nouă, `cor_` | `romana.lant_cor --zi 2026-11-07`; comenzile pașilor sunt în `stare_lant_cor_2026-11-07.json` |
 | `fisa_senzor_2026-11-06_0000.json`, `fisa_senzor_2026-11-06_0000.md` | Fișa senzorului (§ 4.6), la tăietura citată la borna M2, de la 1.11, 09:04:46, până la 6.11, 00:00: timpul scurs și cel cu colectarea pornită, minutele cu cadre, cadrele analizate pe secundă, pauzele, reconectările, opririle anunțate și căderile neprevăzute, prelucrările de noapte și vehiculele intrate, pe zile și pe clase; pietonii, doar ca totaluri pe zi. JSON-ul e fișa întreagă, iar `.md`, tabelul scurt; rândul „vin. 06.11”, doar cu zerouri, e al zilei care abia începea la tăietură, iar codul din 10.11 nu-l mai scrie. | – (din jurnalele locale ale colectării, care nu intră în depozit) | `romana.vision.fisa_senzor --pana-la "2026-11-06 00:00" --out-json … --out-md …`, doar pe calculatorul care a colectat (§ 11.8) |
 | `fisa_senzor_2026-11-14_0000.json`, `fisa_senzor_2026-11-14_0000.md` | Fișa senzorului (§ 4.6), la tăietura citată la borna M3, de la 1.11, 09:04:46, până la 14.11, 00:00, cu aceleași mărimi ca fișa din 6.11 și, în plus, căderile sursei camerei. JSON-ul e fișa întreagă, iar `.md`, tabelul scurt, cu un rând pentru fiecare zi, de la 1.11 la 13.11, fără rândul gol al zilei de 14.11, care abia începea la tăietură. | – (din jurnalele locale ale colectării, care nu intră în depozit) | `romana.vision.fisa_senzor --pana-la "2026-11-14 00:00" --out-json … --out-md …`, doar pe calculatorul care a colectat (§ 11.8) |
+| `fisa_senzor_2026-11-15_0908.json`, `fisa_senzor_2026-11-15_0908.md` | Fișa de închidere a senzorului (§ 4.6), de la 1.11, 09:04:46, până la încheierea colectării, pe 15.11, la 09:08:47, cu aceleași mărimi ca fișa din 14.11 și, în plus, încheierea, cu ultimul interval al numărătorilor, minutele cu rată mică a cadrelor, pe zile, și cele fără citire, mediana cadrelor pe secundă fără ele, sferturile de oră care le cuprind, semnalate cu vehiculele lor, și vehiculele setului publicat, al zilelor renumărate. Rândul „dum. 15.11” vine din numărătoarea făcută în timpul colectării, fără renumărarea de noapte, iar fișierul acelei zile nu se publică. Fișele din 6.11 și din 14.11 nu au aceste câmpuri. | – (din jurnalele locale ale colectării, care nu intră în depozit) | `romana.vision.fisa_senzor --pana-la "2026-11-15 09:08:47" --inchidere --out-json … --out-md …`, doar pe calculatorul care a colectat (§ 11.8) |
 | `referinta_v2/` | Numărătoarea de referință a măsurii noi pe 11 clipuri din 1.11 și 2.11 (pe ținte și bucăți de 30 s), factorii de corecție pe zi, pe întuneric și pe tot, cu intervalele de încredere, și momentele pietonilor pe valuri, fără imagini (§ 4.3). | – (din clipuri) | `romana.vision.referinta factori` |
 | `grila_calibrat.csv` | Grila de 23 de planuri fixe încercate pe geamănul calibrat (§ 9.9), pe luni 26.10, cu ambele comportamente și seed-urile 11–15, la care se adaugă planul fix de referință. | arborele curent | `romana.control.validare PLAN_a_b_12 …` |
 | `test_28_indisciplinat.csv`, `test_28_normal.csv` | Testul pe miercuri 28.10 (§ 9.10): planul fix, actuated, agentul oficial, E3, E13 și planurile 12/14/12 și 16/10/12, pe seed-urile 1–10. Pierderea de timp e dată și pe tipuri de participanți, în coloanele `pierdere_h_<tip>`. | arborele curent | `romana.control.validare --seeds 1-10 --fara-alegere` |
