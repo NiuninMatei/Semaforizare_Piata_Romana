@@ -5,6 +5,8 @@ rem fila 2 = dispeceratul. Adresa e 127.0.0.1, ca serverul.
 rem Fara camera: colectarea s-a incheiat pe 15.11.2026 si nu se reporneste (lacatul outputs\live\fara_repornire). Geamanul ruleaza
 rem pe profilul de referinta, o ipoteza, nu o masuratoare (dispeceratul o scrie in subsol: "Trafic: profil de referinta (ipoteza).").
 rem La pornire se sterge outputs\live\interventie.json: nicio interventie "Ce urmeaza" ramasa de la o proba nu ajunge in demonstratie.
+rem Daca geamanul nu ruleaza, se sterge si outputs\live\command.json: demonstratia porneste mereu pe "Planul observat", nu in modul
+rem ramas de la o proba (geamanul citeste comanda si daca e dinaintea pornirii lui).
 rem Se porneste doar ce lipseste: dispeceratul, daca nu raspunde; geamanul, daca lacatul lui (outputs\live\geaman.lock) e liber.
 rem Proba fara Chrome:  scripts\M4_demonstratie.bat proba   (iese cu codul 1 daca dispeceratul nu raspunde in 90 s).
 rem Oprirea: in fila "Geaman", apoi in fila "Dispecerat", Ctrl+C (fara text selectat); apoi se inchide fereastra.
@@ -21,6 +23,7 @@ if not exist "%RAD%\.venv\Scripts\python.exe" echo Lipseste .venv in %RAD%: rula
 if not exist "%RAD%\.venv\Scripts\python.exe" exit /b 2
 "%RAD%\.venv\Scripts\python.exe" -c "import sys; from romana.bridge.live_twin import ia_lacatul; sys.exit(0 if ia_lacatul() else 3)"
 set "LACAT=%ERRORLEVEL%"
+if not "%LACAT%"=="3" if exist "%RAD%\outputs\live\command.json" del /q "%RAD%\outputs\live\command.json"
 curl -s -o nul -m 3 %ADRESA%
 if errorlevel 1 goto porneste
 if "%LACAT%"=="3" goto raspunde
