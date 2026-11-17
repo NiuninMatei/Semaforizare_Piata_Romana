@@ -182,6 +182,20 @@ class TestScara(Temporar):
             self.assertEqual(text[-2], "--dump-dom")
             self.assertEqual(captura[-1], text[-1])                            # aceeași pagină, cu același ceas, în amândouă
 
+    def test_fara_retea(self):
+        """Fiecare comandă Chrome a capturilor și a testelor paginii pornește fără proxy și cu orice nume de gazdă nerezolvat: nicio cerere a
+        paginii nu pleacă din calculator. Steagurile se numără față de comenzi (câte un "--headless=new" pe comandă), în ambele fișiere."""
+        steaguri = ("--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND")
+        for fisier, minim in ((Path(capturi.__file__), 1), (Path(__file__).resolve().parent / "test_dispecerat.py", 2)):
+            text = fisier.read_text(encoding="utf-8")
+            comenzi = text.count('"--headless=new"')
+            self.assertGreaterEqual(comenzi, minim, fisier.name)
+            for s in steaguri:
+                self.assertEqual(text.count(f'"{s}"'), comenzi, (fisier.name, s))     # fiecare, ca un singur argument
+        for cmd in self.comenzi(text=self.d / "x.txt", ceas=CEAS):                    # și chiar în comenzile lui randeaza, în amândouă trecerile
+            for s in steaguri:
+                self.assertEqual(cmd.count(s), 1, (s, cmd))
+
     def test_textul_nu_are_randuri_dublate(self):
         """Pe Windows, ieșirea lui Chrome are CR LF, iar scrierea ar mai pune un CR: cine citește pe rânduri ar vedea un rând gol după fiecare."""
         CR, LF = chr(13), chr(10)
@@ -250,10 +264,70 @@ class TestMain(Temporar):
         self.assertEqual((rezumat["ceas"], erori), (CEAS_TEXT, ""))
 
 
+class TestPaginaArhiva(unittest.TestCase):
+    def test_imaginea_din_fisier(self):
+        """Pagina de acum arată fotografia de arhivă de la /static/…; într-o captură (pagină file://), adresa ar duce la rădăcina discului,
+        deci capturi.pagina o înlocuiește cu fișierul local. Paginile M1 și M2 au în continuare fluxul înlocuit de fotografie."""
+        uri = capturi.ARHIVA.as_uri()
+        self.assertTrue(uri.startswith("file:///"), uri)
+        self.assertTrue(uri.endswith("/static/imagini/camera_arhiva.jpg"), uri)
+        self.assertTrue(capturi.ARHIVA.is_file())
+        p = capturi.pagina(sursa(), "")
+        self.assertEqual(p.count(f'src="{uri}"'), 1)
+        self.assertNotIn('src="/static/imagini/', p)
+        for versiune in ("m1", "m2"):
+            v = capturi.pagina(sursa(versiune), "")
+            self.assertNotIn('"/api/video"', v)
+            self.assertNotIn("camera_arhiva", v)
+
+
+class TestFigura(Temporar):
+    """Figura 8.2: pagina de acum, fără fotografia camerei; pe M1 și M2, figura de până acum."""
+    # ramura pentru M1 și M2, șirul de la c4fb3c2
+    VECHI = ('r.style.cssText+=";background:#d9dcd8;display:flex;align-items:center;justify-content:center;min-height:300px"; '
+             'r.insertAdjacentHTML("afterbegin",\'<span style="position:absolute;color:#4a5560">imaginea camerei: nu apare în figură</span>\');')
+
+    def test_figura_pe_pagina_noua(self):
+        f = capturi.FIGURA
+        self.assertTrue(f.startswith('const c=document.getElementById("cadru"); if(c){ c.style.visibility="hidden"; const r=c.parentElement; '))
+        inceput = f.index('if(r.classList.contains("cam-vedere"))')
+        sfarsit = f.index(" else { ", inceput)
+        noua = f[inceput:sfarsit]
+        self.assertNotIn("min-height", noua)                                   # locul camerei își păstrează mărimea și așezarea
+        self.assertNotIn("r.style", noua)
+        self.assertIn('<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#d9dcd8;'
+                      'color:#4a5560">imaginea camerei: nu apare în figură</span>', noua)
+        self.assertIn(self.VECHI, f[sfarsit:])                                 # M1 și M2, ca până acum
+        self.assertEqual(f.count("imaginea camerei: nu apare în figură"), 2)
+
+    def figura(self, *argumente) -> list:
+        chemari = []
+        with mock.patch.object(capturi, "randeaza", lambda *a, **k: chemari.append((a, k)) or False), \
+                contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as e:
+            capturi.main([*argumente, "--figura", str(self.d / "f.jpg"), "--out", str(self.d / "out")])
+        self.assertIn("Captura figurii n-a reușit", str(e.exception))
+        return chemari
+
+    def test_figura_din_main(self):
+        """Pe pagina de acum: starea m4_1_pornire + FIGURA, la 1536 × 730, cu ceasul dat ori cu clipa pornirii; pe M2, ramura de până acum."""
+        ((a, k),) = self.figura("--versiune", "curent", "--ceas", CEAS_TEXT)
+        self.assertEqual((a[1], a[2].name, a[3], a[4], k), (capturi.DEMO_BAZA + capturi.FIGURA, "figura.png", 1536, 730, {"ceas": CEAS}))
+        inainte = time.time()
+        ((a, k),) = self.figura("--versiune", "curent")
+        self.assertEqual(k["ceas"], int(k["ceas"]))
+        self.assertTrue(int(inainte) <= k["ceas"] <= time.time())
+        ((a, k),) = self.figura("--versiune", "m2")
+        self.assertEqual((a[1], a[3], a[4], k), (capturi.FIGURA, 1366, 1500, {}))
+        with self.assertRaises(SystemExit) as e:                               # pe M1 și M2, figura rămâne fără ceas
+            capturi.main(["--versiune", "m2", "--figura", str(self.d / "f.jpg"), "--ceas", CEAS_TEXT, "--out", str(self.d / "out")])
+        self.assertIn("doar cu --prezentare", str(e.exception))
+
+
 class TestDemonstratie(Temporar):
-    """--demonstratie, fără Chrome: pașii demonstrației de la M4 (DEMONSTRATIE), câte o stare pe pas, la 1536 × 730."""
-    NUME = ["m4_1_pornire", "m4_2_ce_urmeaza", "m4_3_amana", "m4_4_schimba", "m4_5_alege_altul", "m4_6_manual_confirmare",
-            "m4_7_revenire", "m4_8_detalii"]
+    """--demonstratie, fără Chrome: pașii demonstrației de la M4 (DEMONSTRATIE), câte o stare pe pas, la 1536 × 730, pe ecranul așezat
+    din nou (17.11): camera în starea „arhivă”, în afară de pasul 7 (ascunsă); niciun pas nu deschide playerul camerei."""
+    NUME = ["m4_1_pornire", "m4_2_amana", "m4_3_schimba", "m4_4_manual_confirmare", "m4_5_manual_directie", "m4_6_revenire",
+            "m4_7_camera_ascunsa", "m4_8_detalii"]
     ruleaza = TestMain.ruleaza
 
     def test_starile_demonstratiei(self):
@@ -284,8 +358,8 @@ class TestDemonstratie(Temporar):
         self.assertIn('includes("/api/interventie")', capturi.SIMULARI)
 
     def test_amana_si_schimba_arata_efectul(self):
-        """m4_3 și m4_4 nu se mai opresc după clic: urmează stările geamănului de după citirea intervenției (EFECT), în ordine."""
-        for nume, tip in (("m4_3_amana", "amana"), ("m4_4_schimba", "schimba")):
+        """m4_2 și m4_3 nu se opresc după clic: urmează stările geamănului de după citirea intervenției (EFECT), în ordine."""
+        for nume, tip in (("m4_2_amana", "amana"), ("m4_3_schimba", "schimba")):
             cod = capturi.DEMONSTRATIE[nume][len(capturi.DEMO_BAZA):]
             self.assertEqual(cod, capturi.efect(tip))
             clic = cod.index(f'$("cu-{tip}").click();')
@@ -300,6 +374,45 @@ class TestDemonstratie(Temporar):
         # ecoul poartă timestamp-ul din răspunsul la clic: altfel pagina nu-și recunoaște intervenția
         self.assertIn("timestamp:__ultimTs", capturi.EFECT_JS)
         self.assertIn('v[k].stare=="aplicata"?{aplicat_la:__ultimTs+(v[k].aplicat_t-v[k].citit_t)}:{}', capturi.EFECT_JS)
+
+    def test_pasii_cu_clic(self):
+        """Ce apasă fiecare pas, după starea de bază: comanda manuală direct din butonul ei, camera ascunsă, „Detalii” din butonul lor."""
+        d, baza = capturi.DEMONSTRATIE, capturi.DEMO_BAZA
+        self.assertEqual(d["m4_1_pornire"], baza)
+        self.assertEqual(d["m4_4_manual_confirmare"][len(baza):], '$("b-alege").click(); ')
+        self.assertTrue(d["m4_6_revenire"][len(baza):].endswith('await actualizeaza(); $("revino").click(); '))
+        self.assertIn('mod:"manual",mod_program:null', d["m4_6_revenire"])
+        self.assertEqual(d["m4_7_camera_ascunsa"][len(baza):], '$("cam-ascunde").click(); ')
+        self.assertEqual(d["m4_8_detalii"][len(baza):], '$("b-detalii").click(); ')
+        for cod in d.values():                                               # nimic din lista de moduri și din <details>, ieșite din pagină
+            self.assertNotIn("data-mod", cod)
+            self.assertNotIn(".open=", cod)
+
+    def test_niciun_pas_nu_deschide_camera(self):
+        """Playerul camerei nu se fotografiază niciodată: niciun pas nu atinge „În direct” ori un iframe, iar pagina capturii dă playerului
+        about:blank, pus înaintea oricărui cod de stare (și după adresa adevărată, declarată de pagină)."""
+        for nume, cod in capturi.DEMONSTRATIE.items():
+            for interzis in ("cam-comuta", "CAM_ADRESA", ".cam-bara", "iframe"):
+                self.assertNotIn(interzis, cod, (nume, interzis))
+        p = capturi.pagina(sursa(), "__STAREA_DE_PROBA;")
+        self.assertEqual(p.count('CAM_ADRESA="about:blank"'), 1)
+        final = p[p.rindex("<script>(async()=>{ "):]
+        self.assertTrue(final.startswith('<script>(async()=>{ CAM_ADRESA="about:blank"; await document.fonts.ready;'), final[:120])
+        self.assertLess(p.index("let CAM_ADRESA="), p.index('CAM_ADRESA="about:blank"'))
+        self.assertLess(p.index('CAM_ADRESA="about:blank"'), p.index("__STAREA_DE_PROBA;"))
+        for versiune in ("m1", "m2"):                                         # paginile vechi n-au playerul: scriptul de stare rămâne cum era
+            self.assertNotIn("CAM_ADRESA", capturi.pagina(sursa(versiune), ""))
+
+    def test_pasul_5_e_comanda_aplicata(self):
+        """Comanda manuală, o direcție: chiar starea „aplicată” a prezentării, verificată pe controlerul real (TestStarilePrezentarii)."""
+        self.assertEqual(capturi.DEMONSTRATIE["m4_5_manual_directie"][len(capturi.DEMO_BAZA):], capturi.PREZENTARE["comanda_aplicata"])
+        # numele lui PASI_M3 (__P, __t, __muta, __ts) și ale lui DEMO_BAZA (__U, __D) nu se ciocnesc în același script
+        for nume in ("__P", "__t", "__muta", "__ts"):
+            self.assertNotIn(f"const {nume}=", capturi.DEMO_BAZA)
+            self.assertNotIn(f"let {nume}=", capturi.DEMO_BAZA)
+        for nume in ("__U", "__D"):
+            self.assertNotIn(f"const {nume}=", capturi.PREZENTARE["comanda_aplicata"])
+            self.assertNotIn(f"let {nume}=", capturi.PREZENTARE["comanda_aplicata"])
 
 
 # ceasul calculatorului din ecou: în capturi.EFECT e None, îl pune pagina simulată (EFECT_JS)
@@ -411,7 +524,7 @@ class TestInChrome(Temporar):
 
 @unittest.skipUnless(Path(capturi.CHROME).exists(), "Chrome nu e instalat aici")
 class TestEfectulInChrome(Temporar):
-    """m4_3 și m4_4, la 1536 × 730, cu ceasul fixat: textul scris de pagină după starea de după aplicare, nu „Cerere primită”."""
+    """m4_2, m4_3 și m4_5, la 1536 × 730, cu ceasul fixat: textul scris de pagină după starea de după aplicare, nu „Cerere primită”."""
     def text(self, nume: str) -> str:
         png, text = self.d / f"{nume}.png", self.d / f"{nume}.txt"
         self.assertTrue(capturi.randeaza(sursa(), capturi.DEMONSTRATIE[nume], png, 1536, 730, text=text, ceas=CEAS))
@@ -423,7 +536,7 @@ class TestEfectulInChrome(Temporar):
             self.assertNotIn(vechi, t)
 
     def test_amana(self):
-        t = self.text("m4_3_amana")
+        t = self.text("m4_2_amana")
         self.comun(t)
         self.assertIn("Se aplică „Amână”: verdele următor vine cu 15\u00a0s mai târziu.", t)
         self.assertIn("în ≈55\u00a0s.", t)                                   # anunțul mutat: 41 s, apoi 15 s mai târziu, cu 1 s trecută
@@ -433,12 +546,20 @@ class TestEfectulInChrome(Temporar):
         self.assertIn("Schimbă acum", t)
 
     def test_schimba(self):
-        t = self.text("m4_4_schimba")
+        t = self.text("m4_3_schimba")
         self.comun(t)
         self.assertIn("Aplicat la 08:30:11: „Schimbă acum”, cu 30\u00a0s mai devreme decât în plan.", t)   # ora clicului (ceasul fixat) + 11 s simulate, la viteza 1
         self.assertNotIn("Se aplică", t)
         self.assertIn("în ≈60\u00a0s.", t)                                   # anunțul de după: verdele următor, al Magheru–Catargiu
         self.assertIn("Amână cu 15\u00a0s", t)
+
+    def test_manual_directie(self):
+        """Comanda manuală, o direcție: verdele Daciei aplicat, la ora ceasului fixat, iar în panou, drumul înapoi la „Planul observat”."""
+        t = self.text("m4_5_manual_directie")
+        self.comun(t)
+        self.assertIn("Aplicat la 08:30:", t)
+        self.assertIn("Verde pe Bd. Dacia, est și vest.", t)
+        self.assertIn("Reveniți la „Planul observat”", t)
 
 
 if __name__ == "__main__":

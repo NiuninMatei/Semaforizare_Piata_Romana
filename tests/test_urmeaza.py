@@ -1014,7 +1014,7 @@ class TestInAfaraPlanului(unittest.TestCase):
 
 
 class TestCartonasul(unittest.TestCase):
-    """Textul de pe ecran al planului de referință spune duratele pe care le ține controlerul, nu pe cele din configurație."""
+    """Textul din confirmarea planului de referință spune duratele pe care le ține controlerul, nu pe cele din configurație (cartonașul modului nu mai e pe ecran)."""
 
     def test_textul_planului_de_referinta_e_cel_al_controlerului(self):
         from pathlib import Path
@@ -1022,7 +1022,6 @@ class TestCartonasul(unittest.TestCase):
         a, b, c = REFERINTA_PE_GEAMANUL_CORECTAT["verde_s"]
         js = chr(92) + "u00a0"
         self.assertIn(f"verde {a}{js}s Magheru–Catargiu, {b}{js}s Dacia, {c}{js}s pietoni", html)          # textul din confirmare (MODURI.fix.text)
-        self.assertIn(f"verde {a}&nbsp;s Magheru–Catargiu, {b}&nbsp;s Dacia, {c}&nbsp;s pietoni", html)   # cartonașul
 
 
 if __name__ == "__main__":

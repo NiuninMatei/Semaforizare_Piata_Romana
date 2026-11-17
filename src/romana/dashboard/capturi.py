@@ -10,6 +10,9 @@ Cu --prezentare, ceasul paginii e fixat la clipa pornirii (ori la --ceas "AAAA-L
 mari. A doua versiune se rulează cu ceasul celei dintâi, scris în stari.json:
          python -m romana.dashboard.capturi --versiune m2 --prezentare --ceas "2026-11-10 16:00:00"
 Demonstrația de la M4, pas cu pas, la 1536 × 730:  python -m romana.dashboard.capturi --versiune curent --demonstratie
+Figura 8.2 (pagina de acum, la 1536 × 730, fără fotografia camerei; ceasul, ca la --demonstratie):
+         python -m romana.dashboard.capturi --versiune curent --figura docs/imagini/dispecerat_m4.jpg --ceas "2026-11-22 08:10:00"
+Nicio captură nu iese în rețea: Chrome pornește fără proxy și cu numele de gazdă nerezolvate, iar playerul camerei primește about:blank.
 """
 from __future__ import annotations
 
@@ -29,6 +32,7 @@ RADACINA = Path(__file__).resolve().parents[3]
 STATIC = Path(__file__).resolve().parent / "static"
 VERSIUNI = {"m1": STATIC / "m1" / "index.html", "m2": STATIC / "m2" / "index.html", "curent": STATIC / "index.html"}
 FOTOGRAFIE = RADACINA / "docs" / "imagini" / "camera_piata_romana.jpg"
+ARHIVA = STATIC / "imagini" / "camera_arhiva.jpg"     # copia identică a fotografiei, arătată de pagina de acum în cartonașul camerei
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 RE_FONTURI = re.compile(r'<link rel="preconnect"[^>]*>\s*<link href="https://fonts\.googleapis\.com[^>]*>|<link href="/static/fonturi/fonturi\.css"[^>]*>')
 
@@ -116,7 +120,7 @@ DEMO_BAZA = ('areTrafic=false; pune($("debite"),`<tr><td colspan="3" class="sub"
              'amanare:"ok",schimbare:"ok",daca_amana_s:sec+15,daca_schimba_s:Math.max(1,sec-30)},primeste:true,interventie:null,respinsa:null}); '
              'const __D=(o,u)=>Object.assign(JSON.parse(JSON.stringify(__SIM_PASI)),{sursa:"profil de referință (camera indisponibilă)"},o||{},{urmeaza:u}); '
              '__st(null,__D({},__U(1,41))); await actualizeaza(); await new Promise(r=>setTimeout(r,1100)); ')
-# „Amână” și „Schimbă acum”, cu efectul lor (m4_3, m4_4): stările scrise de geamăn, pe „Planul observat” (72/48/3), când intervenția vine pe starea
+# „Amână” și „Schimbă acum”, cu efectul lor (m4_2, m4_3): stările scrise de geamăn, pe „Planul observat” (72/48/3), când intervenția vine pe starea
 # cu timp_sim EFECT_T (verde de 36 s pe Magheru–Catargiu: Dacia, în 41 s, ca în DEMO_BAZA) și ajunge la geamăn înaintea deciziei acelei secunde.
 # Fiecare pereche e (simularea: timp_sim, faza, etapa, verde_s și pașii din pasi.py; cheia `urmeaza`, din canal.py), cu valorile ieșite din bucla
 # geamănului rejucată pe controlerul real; tests/test_capturi_prezentare.py (TestEfectulInterventiilor) le reface câmp cu câmp. În ecou, ceasul
@@ -172,30 +176,37 @@ def _stare_efect(sim: dict, urm: dict, cu_ceas: bool) -> str:
 
 
 def efect(tip: str) -> str:
-    """Codul stării m4_3 ori m4_4, după DEMO_BAZA: starea de la EFECT_T, clicul (intervenția ajunge la geamăn înaintea deciziei secundei
+    """Codul stării m4_2 ori m4_3, după DEMO_BAZA: starea de la EFECT_T, clicul (intervenția ajunge la geamăn înaintea deciziei secundei
     EFECT_T), apoi stările geamănului de după citirea intervenției;
     la sfârșit, 1 100 ms, ca butoanele reapărute să se armeze (CU_ARMARE_MS)."""
     return (EFECT_JS + _stare_efect(*EFECT["inainte"], False) + f'$("cu-{tip}").click(); await new Promise(r=>setTimeout(r,60)); ' +
             "".join(_stare_efect(s, u, True) for s, u in EFECT[tip]) + 'await new Promise(r=>setTimeout(r,1100)); ')
 
 
+# Pașii demonstrației, pe ecranul așezat din nou (17.11): în toți, camera e în starea „arhivă” (fotografia publicată), în afară de pasul 7,
+# unde e ascunsă. Niciun pas nu apasă „În direct”: playerul camerei nu se fotografiază niciodată. Pasul 5 e chiar comanda urmărită a prezentării
+# (PREZENTARE["comanda_aplicata"]), după starea de bază.
 DEMONSTRATIE = {
     "m4_1_pornire": DEMO_BAZA,
-    "m4_2_ce_urmeaza": DEMO_BAZA + '__st(null,__D({timp_sim:527,verde_s:36},__U(1,14))); await actualizeaza(); ',
-    "m4_3_amana": DEMO_BAZA + efect("amana"),
-    "m4_4_schimba": DEMO_BAZA + efect("schimba"),
-    "m4_5_alege_altul": DEMO_BAZA + '$("b-alege").click(); ',
-    "m4_6_manual_confirmare": DEMO_BAZA + '$("b-alege").click(); document.querySelector("[data-mod=manual]").click(); ',
-    "m4_7_revenire": DEMO_BAZA + '__st(null,__pasi({mod:"manual",mod_program:null,sursa:"profil de referință (camera indisponibilă)",'
+    "m4_2_amana": DEMO_BAZA + efect("amana"),
+    "m4_3_schimba": DEMO_BAZA + efect("schimba"),
+    "m4_4_manual_confirmare": DEMO_BAZA + '$("b-alege").click(); ',
+    "m4_5_manual_directie": DEMO_BAZA + PASI_M3 + DEGAJARE + GALBEN + APLICAT,
+    "m4_6_revenire": DEMO_BAZA + '__st(null,__pasi({mod:"manual",mod_program:null,sursa:"profil de referință (camera indisponibilă)",'
                      'urmeaza:{anunt:null,primeste:false,interventie:null,respinsa:null}})); await actualizeaza(); $("revino").click(); ',
-    "m4_8_detalii": DEMO_BAZA + '$("detalii").open=true; ',
+    "m4_7_camera_ascunsa": DEMO_BAZA + '$("cam-ascunde").click(); ',
+    "m4_8_detalii": DEMO_BAZA + '$("b-detalii").click(); ',
 }
 # numele stării → lățimea ferestrei, dacă nu e cea implicită
 ECRANE = {"telefon_normal": (375, "normal"), "telefon_confirmare": (375, "confirmare"), "tableta_normal": (768, "normal")}
-# figura din documentație (§ 8): fără imaginea camerei și fără indicatorii ei, care aici ar fi inventați (pagina de acum n-are imaginea; m1 și m2 o au)
+# figura din documentație (§ 8): pagina de acum arată fotografia de arhivă; figura o ascunde, ca figurile din `docs/` să nu conțină imagini ale
+# camerei. Pe pagina de acum (#cadru într-un .cam-vedere), eticheta acoperă locul imaginii, fără să-i schimbe mărimea ori felul de așezare; pe m1 și
+# m2 (fără .cam-vedere), ca până acum: fără imaginea camerei și fără indicatorii ei, care aici ar fi inventați.
 FIGURA = ('const c=document.getElementById("cadru"); if(c){ c.style.visibility="hidden"; const r=c.parentElement; '
+          'if(r.classList.contains("cam-vedere")) r.insertAdjacentHTML("beforeend",\'<span style="position:absolute;inset:0;display:flex;'
+          'align-items:center;justify-content:center;background:#d9dcd8;color:#4a5560">imaginea camerei: nu apare în figură</span>\'); else { '
           'r.style.cssText+=";background:#d9dcd8;display:flex;align-items:center;justify-content:center;min-height:300px"; '
-          'r.insertAdjacentHTML("afterbegin",\'<span style="position:absolute;color:#4a5560">imaginea camerei: nu apare în figură</span>\'); }')
+          'r.insertAdjacentHTML("afterbegin",\'<span style="position:absolute;color:#4a5560">imaginea camerei: nu apare în figură</span>\'); } }')
 
 
 # Ceasul paginii, fixat (doar cu --prezentare): Date.now() și new Date() fără argumente dau mereu clipa %CEAS% (ms de la 1970), aceeași pentru toate
@@ -233,8 +244,12 @@ def pagina(sursa: str, cod_stare: str, ceas: float | None = None) -> str:
         raise SystemExit("Pagina nu mai are punctul de injectare `const NUME=`: actualizați capturi.py.")
     p = sursa.replace("<script>\nconst NUME=", simulari + "<script>\nconst NUME=", 1)
     p = RE_FONTURI.sub(f'<link href="{fonturi}" rel="stylesheet">', p)
-    p = p.replace('"/api/video"', json.dumps(foto))
-    final = ("<script>(async()=>{ await document.fonts.ready; await actualizeaza(); " + cod_stare +
+    # pagina de acum: fotografia de arhivă din fișierul ei (într-o pagină file://, adresa /static/… ar duce la rădăcina discului)
+    p = p.replace('src="/static/imagini/camera_arhiva.jpg"', f'src="{ARHIVA.as_uri()}"')
+    p = p.replace('"/api/video"', json.dumps(foto))                   # m1 și m2: fluxul camerei, înlocuit de fotografie
+    # pagina de acum: orice clic pe „În direct” dintr-o captură ori dintr-un test încarcă about:blank, nu playerul din rețea
+    camera = 'CAM_ADRESA="about:blank"; ' if "let CAM_ADRESA=" in sursa else ""
+    final = ("<script>(async()=>{ " + camera + "await document.fonts.ready; await actualizeaza(); " + cod_stare +
              ' await new Promise(r=>setTimeout(r,300)); document.title="gata"; })();</script>')
     return p.replace("</body>", final + "</body>", 1)
 
@@ -257,9 +272,11 @@ def randeaza(sursa: str, cod_stare: str, cale: Path, latime: int = 1366, inaltim
         cod_stare += TEXT_VIZIBIL
     rama = f"<!doctype html><meta charset='utf-8'><style>body{{margin:0}}iframe{{border:0;display:block}}</style><iframe width='{latime}' height='{inaltime}' srcdoc=\"{html.escape(pagina(sursa, cod_stare, ceas), quote=True)}\"></iframe>"
     temp.write_text(rama, encoding="utf-8")
-    # fără cererile de fundal ale lui Chrome (actualizări de componente și altele): captura nu iese în rețea și nu se lungește din cauza lor
+    # fără cererile de fundal ale lui Chrome (actualizări de componente și altele): captura nu iese în rețea și nu se lungește din cauza lor;
+    # în plus, fără proxy și cu orice nume de gazdă nerezolvat, ca nicio cerere a paginii să nu plece din calculator (file: și data: merg)
     cmd = [CHROME, "--headless=new", "--disable-gpu", f"--user-data-dir={profil or cale.parent / 'profil'}", "--hide-scrollbars", "--no-first-run",
            "--no-default-browser-check", "--disable-background-networking", "--disable-component-update", "--allow-file-access-from-files",
+           "--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND",
            "--virtual-time-budget=6000", f"--window-size={max(latime, 500)},{inaltime}"]
     if scara != 1:
         cmd.append(f"--force-device-scale-factor={scara}")
@@ -283,11 +300,12 @@ def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--versiune", choices=sorted(VERSIUNI), default="m1")
     ap.add_argument("--out", default=None, help="implicit outputs/evaluare/<versiune>; cu --prezentare, outputs/prezentare/surse_m4/capturi_<versiune>")
-    ap.add_argument("--inaltime", type=int, default=1500, help="nu se folosește cu --demonstratie, care are mereu 730")
-    ap.add_argument("--figura", default=None, help="doar figura din documentație, în acest fișier JPEG, și nimic altceva")
+    ap.add_argument("--inaltime", type=int, default=1500, help="nu se folosește cu --demonstratie ori cu --figura pe pagina de acum, care au mereu 730")
+    ap.add_argument("--figura", default=None, help="doar figura din documentație, în acest fișier JPEG, și nimic altceva; cu --versiune curent, "
+                                                   "starea m4_1_pornire la 1536 × 730, fără fotografia camerei")
     ap.add_argument("--prezentare", action="store_true", help="doar stările prezentării (PREZENTARE), fără ecranele mici")
     ap.add_argument("--demonstratie", action="store_true", help="doar pașii demonstrației de la M4 (DEMONSTRATIE), la 1536 × 730, cu textul fiecărei stări")
-    ap.add_argument("--ceas", default=None, help="cu --prezentare ori --demonstratie: ceasul paginii, „AAAA-LL-ZZ HH:MM:SS”; implicit, clipa pornirii. A doua versiune "
+    ap.add_argument("--ceas", default=None, help="cu --prezentare, --demonstratie ori --figura pe pagina de acum: ceasul paginii, „AAAA-LL-ZZ HH:MM:SS”; implicit, clipa pornirii. A doua versiune "
                                                  "se rulează cu ceasul celei dintâi (cheia „ceas” din stari.json)")
     ap.add_argument("--scara", type=int, choices=(1, 2, 3), default=1, help="cu --prezentare ori --demonstratie: capturi de atâtea ori mai mari, cu același așezat al paginii")
     a = ap.parse_args(argv)
@@ -296,9 +314,11 @@ def main(argv=None) -> None:
     if a.demonstratie and a.versiune != "curent":
         raise SystemExit("--demonstratie merge doar cu --versiune curent: paginile M1 și M2 n-au „Ce urmează”.")
     ceas = None
-    if not (a.prezentare or a.demonstratie) and (a.ceas is not None or a.scara != 1):
-        raise SystemExit("--ceas și --scara merg doar cu --prezentare ori --demonstratie: stările evaluării rămân cum au fost.")
-    if a.prezentare or a.demonstratie:
+    figura_noua = bool(a.figura) and a.versiune == "curent"     # figura 8.2: pagina de acum, la 1536 × 730, cu ceasul fixat
+    if not (a.prezentare or a.demonstratie) and (a.scara != 1 or (a.ceas is not None and not figura_noua)):
+        raise SystemExit("--ceas și --scara merg doar cu --prezentare ori --demonstratie (--ceas, și cu --figura pe pagina de acum): "
+                         "stările evaluării rămân cum au fost.")
+    if a.prezentare or a.demonstratie or figura_noua:
         if a.prezentare and a.versiune == "m1":
             raise SystemExit("Pagina M1 nu urmărește comenzile: --prezentare merge cu --versiune curent sau m2.")
         acum = time.time()
@@ -312,7 +332,11 @@ def main(argv=None) -> None:
     sursa = VERSIUNI[a.versiune].read_text(encoding="utf-8")
     if a.figura:
         png = dosar / "figura.png"
-        if not randeaza(sursa, FIGURA, png, 1366, a.inaltime):
+        if figura_noua:                  # starea m4_1_pornire, fără fotografie, cum o vede operatorul pe laptop
+            ok = randeaza(sursa, DEMO_BAZA + FIGURA, png, 1536, 730, ceas=ceas)
+        else:                            # m1 și m2, ca până acum
+            ok = randeaza(sursa, FIGURA, png, 1366, a.inaltime)
+        if not ok:
             raise SystemExit("Captura figurii n-a reușit.")
         imagine = cv2.imread(str(png))
         randuri = (imagine.astype(int) - imagine[-1, -1].astype(int)).any(axis=2).any(axis=1).nonzero()[0]     # taie fundalul gol de jos
