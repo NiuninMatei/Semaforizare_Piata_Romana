@@ -1,0 +1,29 @@
+{
+  "_despre": "Excepțiile verificatorului de trimiteri (python -m romana.verifica_trimiteri), fiecare cu motivul ei. O excepție se folosește doar când calea nu se găsește în depozit; una care nu mai e de folosit apare în raport la „excepții de prisos”.",
+  "locale": [
+    {"prefix": "outputs/", "motiv": "rezultatele de lucru și jurnalele rămân pe calculatorul pe care s-au făcut; dosarul e neurmărit"},
+    {"prefix": "data/trajectories_brute", "motiv": "traiectoriile brute cuprind și pietonii: rămân doar locale (§ 4.5)"},
+    {"prefix": ".claude/stare", "motiv": "starea de lucru a asistentului e locală și neversionată din 14.11.2026"},
+    {"prefix": ".venv", "motiv": "mediul virtual se creează la instalare (§ 11.2)"}
+  ],
+  "externe": [
+    {"nume": "routeSampler.py", "motiv": "unealtă a lui Eclipse SUMO, din instalarea SUMO"},
+    {"nume": "randomTrips.py", "motiv": "unealtă a lui Eclipse SUMO, din instalarea SUMO"},
+    {"nume": "osmWebWizard.py", "motiv": "unealtă a lui Eclipse SUMO, din instalarea SUMO"},
+    {"nume": "netconvert", "motiv": "unealtă a lui Eclipse SUMO, din instalarea SUMO"},
+    {"nume": "byte_tracker.py", "motiv": "fișier al bibliotecii Ultralytics (§ 14.2), nu al proiectului"},
+    {"nume": "bytetrack.yaml", "motiv": "fișier al bibliotecii Ultralytics (§ 14.2), nu al proiectului"},
+    {"nume": "robots.txt", "motiv": "fișierul unui site din afară (§ 14.1), nu al proiectului"}
+  ],
+  "exceptii": [
+    {"cale": "docs/prezentari/Prezentare_M4.pdf", "fel": "după bornă", "motiv": "prezentarea bornei M4 se publică după borna din 22.11.2026"}
+  ],
+  "nu_sunt_commituri": [],
+  "strat": {
+    "_despre": "Măsura straturilor (condiția F3): rândurile care mai poartă urmele unei corecturi. Se numără fără deosebire de litere mari și mici, ca subșir. Ținta formei finale: niciun rând cu un cuvânt greu în afara secțiunilor scutite și „retras” doar în secțiunile scutite și în tabelul unic; celelalte cuvinte se citesc de mână, după listă.",
+    "cuvinte": ["Corectur", "Completare", "Actualizare", "Notă din", "între timp", "ulterior", "inițial", "greșit", "eronat", "retras", "nu mai e valabil", "la data"],
+    "grele": ["Corectur", "Completare", "Actualizare", "Notă din"],
+    "scutite": ["12", "Anexa B"],
+    "retras_ingaduit_titluri": ["Ce e dovedit"]
+  }
+}
