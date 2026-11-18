@@ -19,7 +19,7 @@ Webcam România – https://webcamromania.ro, care și-a dat pe 27.10.2026 acord
 > măsurat din cameră, și geamănul corectat sunt în § 6.5. Geamănul corectat nu e validat: § 6.5 spune ce se potrivește cu camera și ce nu.
 > Noile reguli sunt în § 9.11. Celelalte capitole descriu proiectul așa cum era la data scrierii lor și se corectează pe rând.
 >
-> *Completare din 6.11:* măsurile geamănului corectat s-au înghețat pe 3.11, la commitul `ab181e3`, înainte de a privi datele din 3.11.
+> *Completare din 6.11:* măsurile geamănului corectat s-au înghețat pe 3.11, la commit-ul `ab181e3`, înainte de a privi datele din 3.11.
 > Poarta, adică verificarea lui oră cu oră față de cameră, trecea atunci pe 8 din cele 12 ore comparate la îngheț, din 25 și 26.10 și
 > din 1 și 2.11. Pe primele zile prelucrate după îngheț n-a mai trecut pe nicio oră: nici pe cele 5 din 3.11, nici pe cele 4 din 4.11,
 > mai ales fiindcă, la orele încărcate, geamănul duce pe Dacia vest cam jumătate din traficul măsurat de cameră. Validarea din 4.11
@@ -137,7 +137,7 @@ trimitere la locul unde sunt prezentate în detaliu.
 | semnificativ | Statistic semnificativ: testul dă p sub 0,05, deci diferența e greu de pus pe seama întâmplării, adică a variației de la un seed la altul. „Nesemnificativ”, „la egalitate” sau „echivalent statistic” înseamnă că diferența nu se poate deosebi de întâmplare. | § 9.1 |
 | validare, test, confirmare | Validarea înseamnă datele pe care se fac alegerile, iar testul, date nefolosite la alegere, pe care se raportează rezultatele. Ziua de validare, luni 26.10, a servit la alegerea candidaților și a pragurilor. Pe ziua de test, miercuri 28.10, nefolosită la alegere, s-a decis câștigătorul, după o regulă fixată dinainte. Pe ziua de confirmare, joi 29.10, s-a verificat doar că acesta nu e semnificativ mai slab decât strategia în vigoare. Rezultatul acestor zile, obținut pe geamănul cu coliziuni, s-a retras pe 2.11 (§ 6.5). Pentru runda din § 9.11, rolurile s-au scris dinainte, pe 1.11: antrenarea pe 25 și 26.10 și 1–3.11, validarea pe 4.11, testul pe 5 și 6.11 și generalizarea pe 7.11. Validarea a ieșit doar descriptivă, fiindcă geamănul nu s-a potrivit cu camera pe nicio oră: niciun candidat nu a trecut, deci testul nu s-a mai deschis. | § 9.9, § 9.10, § 9.11 |
 | participanți disciplinați, indisciplinați | Disciplinații respectă regulile, după modelele obișnuite din SUMO. Indisciplinații reprezintă ipoteza proiectului despre traficul din București, cu parametri aleși, nu măsurați: autoturismele și camioanele trec pe roșu în primele 2 s, intră pe galben târziu, blochează intersecția după 1 s de așteptare și schimbă banda agresiv, iar celelalte vehicule au valori proprii; pietonii traversează pe roșu în primele 5 s și uneori ignoră vehiculele. Cele două variante se numesc în text „comportamente”. | § 9.4, § 10 |
-| geamănul corectat | Varianta geamănului din 2.11, fără teleportări în masă. Are fișiere proprii, cu sufixul `_v2`, și e folosită de măsura nouă, `cor_`. Nu e validat: pe unele măsuri se apropie de cameră, pe altele nu. Măsurile lui s-au înghețat pe 3.11, la commitul `ab181e3`. Poarta, adică verificarea lui oră cu oră față de cameră, trecea atunci pe 8 din cele 12 ore comparate la îngheț, din 25 și 26.10 și din 1 și 2.11; pe 3 și 4.11, primele zile prelucrate după îngheț, n-a mai trecut pe nicio oră, mai ales fiindcă, la orele încărcate, geamănul duce pe Dacia vest cam jumătate din traficul măsurat de cameră. Pe 5 și 6.11 a trecut pe câte o oră, iar pe 7.11, sâmbăta, pe toate cele 5 ore, dar pe Dacia vest, care nu e un rând al porții, geamănul rămâne sub cameră în orele încărcate. | § 6.5, § 9.11 |
+| geamănul corectat | Varianta geamănului din 2.11, fără teleportări în masă. Are fișiere proprii, cu sufixul `_v2`, și e folosită de măsura nouă, `cor_`. Nu e validat: pe unele măsuri se apropie de cameră, pe altele nu. Măsurile lui s-au înghețat pe 3.11, la commit-ul `ab181e3`. Poarta, adică verificarea lui oră cu oră față de cameră, trecea atunci pe 8 din cele 12 ore comparate la îngheț, din 25 și 26.10 și din 1 și 2.11; pe 3 și 4.11, primele zile prelucrate după îngheț, n-a mai trecut pe nicio oră, mai ales fiindcă, la orele încărcate, geamănul duce pe Dacia vest cam jumătate din traficul măsurat de cameră. Pe 5 și 6.11 a trecut pe câte o oră, iar pe 7.11, sâmbăta, pe toate cele 5 ore, dar pe Dacia vest, care nu e un rând al porții, geamănul rămâne sub cameră în orele încărcate. | § 6.5, § 9.11 |
 | planul observat | Planul fix dedus din cameră pentru vârful din luni, 26.10: 72/48/3, cu ciclul de 138 s. Semaforul real își schimbă ciclul în cursul zilei, deci planul doar îl aproximează: pe 2–7.11, medianele ciclului pe ore au mers de la ≈122 la ≈154 s. Din 2.11, planul observat este strategia implicită a geamănului în timp real și una dintre cele două referințe ale regulii din § 9.11. | § 6.5, § 9.11, § 11.5 |
 | semaforul rejucat | Programul semaforului, cu etapa N–S refăcută din valurile de vehicule din jurnalul camerei, acolo unde există; restul e presupus. Sub 80% acoperire nu i se spune semaforul real. | § 6.5 |
 | cerere efectivă de pietoni | Numărul de pietoni din geamăn, ales ca vehiculele să treacă printre ei ca în cameră. Nu e numărul real de oameni: un pieton simulat oprește mașinile cam cât un grup întreg. | § 6.5 |
@@ -306,7 +306,7 @@ trebuie să funcționeze:
 
 - **Siguranța.** Agentul nu poate aduce semaforul într-o stare periculoasă.
 - **Confidențialitatea.** Nu se păstrează înregistrări video pe termen lung, iar din imaginile camerei este publicat doar un
-  cadru estompat (§ 4.5). Pe laptop rămân doar previzualizarea estompată, suprascrisă continuu, și, temporar, capturi
+  cadru estompat (§ 4.5). Pe laptop rămân doar previzualizarea estompată, suprascrisă continuu cât a mers colectarea, și, temporar, capturi
   și clipuri scurte folosite la calibrare și la numărătoarea de referință, șterse după folosire. Imaginile citite de asistentul Claude au
   fost trimise spre analiză la Anthropic (§ 4.5).
 - **Reproductibilitatea.** Rețeaua, cererea de trafic și rezultatele se pot reface din scripturi.
@@ -1070,8 +1070,8 @@ median trece de 0,22 s. Motivul: pe 26.10, pe Magheru, se numărau 380–420 de 
 0,22 s, 292 la un pas între 0,22 și 0,26 s și doar 146 la unul și mai lung, deci numărătoarea scădea mult înainte să apară pașii
 lungi. După această regulă se scot 23 de sferturi pe 25.10 și 17 pe 26.10, printre ele cele șase dintre 12:00 și 13:30, în care
 cade al doilea clip al numărătorii de referință. Pe 1–4.11 se scoate unul singur, sfertul de la 08:00 din 2.11.
-Calculele grele rulează de acum la prioritate scăzută cât timp camera colectează, astfel încât sistemul să dea
-întâietate colectării.
+De la 30.10 până la încheierea colectării, pe 15.11.2026, calculele grele au rulat la prioritate scăzută, astfel
+încât sistemul să dea întâietate colectării.
 
 **Veghea fluxului de cadre (29.10).** Modulul `calitate` găsește o problemă abia după încheierea zilei. Autorul a cerut
 însă ca orice semn de felul „imaginii înghețate” să fie văzut și analizat pe loc. De aceea, modulul
@@ -1176,7 +1176,7 @@ notat la 04:34 o singură citire de 4,0 cadre/s, cât asistentul lucra în GitHu
 moment, nu ca medie a minutului. Dimineața, între 06:35 și 08:30, cu agenți ai asistentului lucrând în fundal și cu
 editare de fișiere, dar fără calcule grele, rata a stat la ≈6 cadre/s și n-a coborât sub 5,8. De la 03:21 până la
 oprirea de la 08:30, veghea n-a mai notat nicio pauză, nicio reconectare și niciun minut fără traiectorii noi. Din 1.11,
-09:07, veghea rulează din nou lângă colectare, iar de la 14:59 și lângă paznicul descris mai jos; după fiecare alertă, ea a
+09:07, veghea a rulat din nou lângă colectare, iar de la 14:59 și lângă paznicul descris mai jos; după fiecare alertă, ea a
 fost pornită din nou. Rândurile ei de minut stau la baza fișei senzorului și a verigii „Veghea” din starea senzorului, amândouă descrise la
 sfârșitul subcapitolului.
 
@@ -1588,7 +1588,7 @@ descrisă mai jos.
 
 **Cererea măsurii noi (2.11.2026, înghețată pe 3.11).** Măsura nouă, `cor_`, are fișierul ei, `config/demand_v2.json`, scris de
 `python -m romana.bridge.cerere_v2` din `config/demand.json`, care a rămas neatins, și din factorii din `config/factori_v2.json`. Valorile
-s-au înghețat pe 3.11, la commitul `ab181e3`, înainte de a privi datele din 3.11 (§ 9.11). Cererea nouă se deosebește de cea veche în mai
+s-au înghețat pe 3.11, la commit-ul `ab181e3`, înainte de a privi datele din 3.11 (§ 9.11). Cererea nouă se deosebește de cea veche în mai
 multe puncte, descrise mai jos. Intrările vin din zonele noi (§ 4.3), iar pietonii sunt numărați pe persoane.
 
 Factorii de corecție pot fi diferiți ziua și pe întuneric; valorile lor sunt în § 4.3. Eticheta unui sfert de oră se ia după înălțimea Soarelui la începutul lui,
@@ -1735,8 +1735,8 @@ orele din care se construiesc scenariile:
 Comanda construiește câte un scenariu pentru fiecare fereastră, plus două variante de sensibilitate, adică aceleași
 ore cu alt volum de trafic: vârful ×1,2, cu 20% mai multe vehicule, și ora liniștită ×0,8, cu 20% mai puține.
 
-**Scenariile măsurii vechi.** Din 2.11, măsura veche se mai calculează noaptea doar pentru istoric și nu mai decide nimic;
-scenariile măsurii noi, `cor_zi_*`, pentru 25 și 26.10 și 1–7.11, se fac cu `scenarii_zi --masura cor`, iar orele lor sunt în
+**Scenariile măsurii vechi.** Din 2.11, măsura veche s-a calculat noaptea doar pentru istoric și n-a mai decis nimic; de la încheierea colectării, pe 15.11.2026, nu se mai calculează.
+Scenariile măsurii noi, `cor_zi_*`, pentru 25 și 26.10 și 1–7.11, se fac cu `scenarii_zi --masura cor`, iar orele lor sunt în
 câmpul `ferestre` din `sumo/demand/cor_zi_<zi>_rezumat.json` (pentru 25 și 26.10 și 1–2.11, și în tabelul din § 6.5). Scenariile din tabel, `zi_*`, folosesc zonele și regulile de numărare din 26.10.2026 (§ 4.3, § 4.4),
 datele renumărate cu ele și cererea calibrată (§ 5.1), adică intrările numărate, înmulțite cu factorii de corecție.
 Volumul calibrat obținut astfel este altă măsură decât debitul echilibrat după care se aleg ferestrele: la vârful de
@@ -1748,7 +1748,7 @@ de după ea sunt numărate cu zonele de trecere corectate chiar pe 28.10. Coloan
 - *Pietoni/h*: pietonii pe oră din scenariu;
 - *Marginea de jos* și *Marginea de sus*: pentru comparație, aceleași ferestre în cele două calibrări anterioare ale
   cererii (§ 5.1). Scenariile lor se găsesc în istoricul git, adică în versiunile salvate ale proiectului (§ 11.8):
-  marginea de jos la commitul `c766bcb`, marginea de sus la commitul `b04122f`.
+  marginea de jos la commit-ul `c766bcb`, marginea de sus la commit-ul `b04122f`.
 
 | Scenariu | Fereastra | Vehicule prin piață (veh/h) | Fond (veh/h) | Pietoni/h | Marginea de jos (veh/h) | Marginea de sus (veh/h) |
 |---|---|---|---|---|---|---|
@@ -2120,7 +2120,7 @@ Ele rămân doar pentru reproducerea § 9.9, a analizei cu capacitatea calibrat�
 folosesc numele.
 
 Rezultatele din § 9.1–9.8, afară de rândul lui E15 din § 9.5, sunt istorice. Cele mai multe s-au obținut cu tipurile de
-vehicule care aveau parametrii impliciți ai SUMO, din commitul `59d757e`, adică dintr-o versiune salvată a codului (Anexa A).
+vehicule care aveau parametrii impliciți ai SUMO, din commit-ul `59d757e`, adică dintr-o versiune salvată a codului (Anexa A).
 Pe capacitatea calibrată au rulat validarea E14 (§ 9.5), analiza din § 9.6 care o folosește, evaluarea pe ziua de luni din
 § 9.9 și testul final, pe miercuri 28.10, cu confirmarea, pe joi 29.10, din § 9.10, la care trimite și § 9.7. Acestea s-au
 retras pe 2.11: cu `tau` = 0,8 s și pasul de 1 s, geamănul avea coliziuni și teleportări în masă (§ 6.5).
@@ -2883,7 +2883,7 @@ explicației, iar confirmarea se deschide imediat sub cartonașele modurilor. La
 rezumat al stării senzorului se văd deodată, iar la confirmarea întoarcerii pagina se mișcă doar ≈25 px. La proba de după
 schimbare, banda a anunțat ≈18 s, iar verdele a venit în 18 s. Cât e deschisă confirmarea unei faze cu risc, celelalte butoane
 ale comenzii manuale nu se pot apăsa cu mausul, ca un al doilea clic, dat din greșeală, să nu trimită o comandă neconfirmată.
-Șase teste au ținut această așezare la 1536 × 730 și la 1536 × 700 (`tests/test_dispecerat.py`, commitul `ab7b09f`); la borna
+Șase teste au ținut această așezare la 1536 × 730 și la 1536 × 700 (`tests/test_dispecerat.py`, commit-ul `ab7b09f`); la borna
 M4 ele cer, pe ecranul nou, ca direcțiile, panoul comenzilor și faza de acum să se vadă deodată.
 După orice „Da” din confirmare, butoanele comenzii manuale nu răspund la maus timp de 0,7 s. Confirmarea se închide, butoanele
 urcă în locul ei, iar fără această pauză al doilea clic al unui dublu clic ar cădea pe un buton de direcție și l-ar trimite pe
@@ -3748,7 +3748,7 @@ schimbările de dinaintea testului, este următorul:
       perechile din 28.10, adică pe toate combinațiile de scenariu și seed, cu ambele comportamente. Candidatul trebuie
       însă să îndeplinească două condiții. (a) Să fie semnificativ mai bun decât programul realist: testul Wilcoxon
       bilateral dă p < 0,05, iar diferența medie în ore pe pereche e negativă, adică pierderea totală e mai mică. Așa
-      este scrisă regula în versiunea codului salvată înaintea testului (commitul `53f6263`). (b) Să nu fie
+      este scrisă regula în versiunea codului salvată înaintea testului (commit-ul `53f6263`). (b) Să nu fie
       semnificativ mai slab în niciun comportament luat separat. Un candidat care îndeplinește ambele condiții este
       eligibil. Dacă primii doi candidați eligibili, cei cu pierderea totală cea mai mică, nu se deosebesc
       semnificativ, câștigă cel mai simplu de pus în practică. Dacă niciun candidat nu e eligibil, rămâne programul
@@ -4328,7 +4328,7 @@ lui se numește `stare_lant_cor_<zi>.json`.)*
 nu mai este detectat, iar pietonii sunt numărați pe zone, deci unii de două ori. De aceea există două măsuri:
 
 * **Măsura veche** folosește neschimbate fișierele `config/camera.json`, `config/demand.json` și `vtypes*`, împreună cu codul
-  care numără și simulează, așa cum erau la commitul cu care pornește prelucrarea din 2.11, la 00:15. O schimbare de cod e
+  care numără și simulează, așa cum erau la commit-ul cu care pornește prelucrarea din 2.11, la 00:15. O schimbare de cod e
   permisă doar dacă dă aceleași rezultate, octet cu octet, pe zilele vechi. Așa, zilele noi rămân comparabile cu testele din 28
   și 29.10. Prelucrarea de noapte folosește această măsură.
 * **Măsura nouă**, cu prefixul `cor_`, are zona din aval pe Lascăr Catargiu, pietonii numărați pe persoane și factorii de
@@ -4408,7 +4408,7 @@ simulări a zilei de validare, iar zilele de validare și de test nu au fost pri
   strategiilor până la `--desigileaza`. Lista candidaților stă în `config/candidati_v2.json`, iar jurnalele în `outputs/lant_cor/<zi>/`.
 * Geamănul, așa cum a ieșit din prima corectură, nu era bun: făcea vehiculele să treacă prin pietoni (§ 6.5). S-a reparat înainte să fie
   publicat, iar parametrii vehiculelor au revenit la cei din `vtypes.add.xml`.
-* Factorul pietonilor, 3,0, se înlocuiește cu o cerere efectivă (§ 6.5), fixată la commitul măsurii noi. Rezultatele se dau și cu pietonii
+* Factorul pietonilor, 3,0, se înlocuiește cu o cerere efectivă (§ 6.5), fixată la commit-ul măsurii noi. Rezultatele se dau și cu pietonii
   cântăriți altfel. Virajul Magheru → Dacia est se ia din numărul lui, nu din proporții.
 * Fișierele `test_<zi>_*` ale măsurii vechi nu mai intră în `docs/rezultate/`, ca să nu fie confundate cu rezultatele valabile.
 
@@ -4434,7 +4434,7 @@ simulări a zilei de validare, iar zilele de validare și de test nu au fost pri
   a vehiculelor de pe Magheru, 6%; virajul Magheru → Dacia est cu factorul 1,08 și 1,40; ponderea pietonilor, 3 și 8.
 * Cererea, scenariile și validarea au fost verificate adversarial înainte de îngheț, de alți agenți Claude decât cei care au făcut
   calculele. Constatările care au rezistat au schimbat textele, excluderile și trei reguli din cod, nu și valorile cererii.
-* Măsurile s-au înghețat la commitul care adaugă acest paragraf, „Borna M2: înghețul măsurii noi”, înainte de a privi datele din 3.11.
+* Măsurile s-au înghețat la commit-ul care adaugă acest paragraf, „Borna M2: înghețul măsurii noi”, înainte de a privi datele din 3.11.
   Pragurile sunt în `docs/rezultate/praguri_geaman.json`, iar comparația cu camera pe zilele de antrenare, în
   `docs/rezultate/validare_geaman.csv`.
 
@@ -4870,7 +4870,7 @@ fie el profesor, student, inginer de trafic sau pur și simplu curios.
 Pașii urmează ordinea firească: pregătirea calculatorului și instalarea (§ 11.1, § 11.2), o verificare rapidă, de circa
 zece minute (§ 11.3), rularea completă (§ 11.4) și demonstrația în timp real (§ 11.5). Harta fișierelor, problemele
 frecvente și reproducerea exactă a rezultatelor (§ 11.6–11.8) se consultă la nevoie. Comenzile din tabele sunt scrise
-pentru fereastra de comandă Windows (`cmd.exe`).
+pentru fereastra de comandă Windows (`cmd.exe`), care se deschide scriind `cmd` în meniul Start.
 
 ### 11.1 Cerințe
 
@@ -4898,6 +4898,9 @@ mediul virtual `.venv` și instalează în el dependențele, adică bibliotecile
 ține aceste biblioteci separat de restul calculatorului. Toate celelalte scripturi din `scripts\` activează automat
 acest mediu.
 
+Biblioteca `scipy` nu este în `requirements.txt`, deși o cer statisticile din § 11.8, testele lor și optimizarea din
+`routeSampler` (§ 11.7). După instalare, rulați deci și `.venv\Scripts\python -m pip install scipy`.
+
 ### 11.3 Verificarea rapidă (fără cameră, ~10 minute)
 
 Pentru a vedea proiectul la lucru nu este nevoie de cameră. Depozitul proiectului de pe GitHub conține deja
@@ -4906,18 +4909,19 @@ fără a colecta date noi. Jurnalul de traiectorii păstrează drumurile vehicul
 
 | Pasul | Comanda | Ce trebuie să apară |
 |---|---|---|
-| Teste automate | `set PYTHONPATH=src` apoi `.venv\Scripts\python -m unittest discover tests` | mesajul `OK` la sfârșitul celor peste 1 000 de teste. Unele au nevoie de o unealtă în plus și, fără ea, sunt sărite: cele ale sondării folosesc Node.js și Chrome sau Edge, cele ale paginii dispeceratului, Chrome, iar cele ale pașilor din geamăn, SUMO. Testele verifică numărarea pe origine și destinație (O–D), pietonii, sensul de mers, renumărarea, statisticile pe perechi, validarea și comparația cu fișierele publicate, scenariile cu participanți indisciplinați, numărătoarea de referință, calibrarea camerei, recunoașterea prelucrării încetinite (`calitate`), veghea fluxului de cadre (`veghe`), paznicul colectării (`paznic`), fișa senzorului (`fisa_senzor`), starea senzorului (`senzor`), serverul și pagina dispeceratului (`dashboard`), cu ecranul simplu și pragurile lui, de cel mult 90 de cuvinte și 7 locuri de privit la prima vedere, camera din pagină (fotografia de arhivă, playerul și oblonul), umplerea ferestrei, „Detalii” pe lățime și un mod pornit din afara paginii, pașii schimbării de fază (`pasi`), anunțul „Ce urmează” și cele două intervenții (`urmeaza`), canalul lor (`canal`), serverul care le primește (`server_interventie`), geamănul care le citește, și în bucla cu SUMO (`live_twin_canal`, `live_twin_urmeaza`, `live_twin_bucla_interventii`), capturile prezentării și ale demonstrației bornei M4 (`capturi`), lacătul care ține geamănul într-un singur exemplar, programul real al semaforului (`program_real`), comparația geamănului cu camera și poarta (`valideaza_geaman`), lanțurile de noapte (`lant_zilnic`, `lant_cor`), verdele continuu pe treceri (`treceri`), golurile și intervalele excluse din `scenarii_zi` |
+| Teste automate | `set PYTHONPATH=src` apoi `.venv\Scripts\python -m unittest discover tests`; în PowerShell, prima comandă devine `$env:PYTHONPATH="src"` | mesajul `OK` la sfârșitul celor peste 1 000 de teste. Unele au nevoie de o unealtă în plus și, fără ea, sunt sărite: cele ale sondării folosesc Node.js și Chrome sau Edge, cele ale paginii dispeceratului, Chrome, iar cele ale pașilor din geamăn, SUMO. Testele verifică numărarea pe origine și destinație (O–D), pietonii, sensul de mers, renumărarea, statisticile pe perechi, validarea și comparația cu fișierele publicate, scenariile cu participanți indisciplinați, numărătoarea de referință, calibrarea camerei, recunoașterea prelucrării încetinite (`calitate`), veghea fluxului de cadre (`veghe`), paznicul colectării (`paznic`), fișa senzorului (`fisa_senzor`), starea senzorului (`senzor`), serverul și pagina dispeceratului (`dashboard`), cu ecranul simplu și pragurile lui, de cel mult 90 de cuvinte și 7 locuri de privit la prima vedere, camera din pagină (fotografia de arhivă, playerul și oblonul), umplerea ferestrei, „Detalii” pe lățime și un mod pornit din afara paginii, pașii schimbării de fază (`pasi`), anunțul „Ce urmează” și cele două intervenții (`urmeaza`), canalul lor (`canal`), serverul care le primește (`server_interventie`), geamănul care le citește, și în bucla cu SUMO (`live_twin_canal`, `live_twin_urmeaza`, `live_twin_bucla_interventii`), capturile prezentării și ale demonstrației bornei M4 (`capturi`), lacătul care ține geamănul într-un singur exemplar, programul real al semaforului (`program_real`), comparația geamănului cu camera și poarta (`valideaza_geaman`), lanțurile de noapte (`lant_zilnic`, `lant_cor`), verdele continuu pe treceri (`treceri`), golurile și intervalele excluse din `scenarii_zi` |
 | Simulare vizuală | `scripts\8_simulare_gui.bat` | fereastra grafică a simulatorului, SUMO-GUI, cu ora de vârf din 21.10.2026; semaforul pieței este condus de agentul IA |
 | Comparație vizuală | `scripts\8_simulare_gui.bat sumo\scenarios\zi_2026-10-21_varf.sumocfg --strategie fix_referinta` | aceeași oră, cu semaforul pe planul fix |
 | Comparația în geamăn | `scripts\9_demo_comparatie.bat` (~4 min) | vârful din 26.10, simulat cu planul de referință, cu planul observat, cu Presiune maximă, un algoritm clasic fără învățare, și cu agentul IA; rezultatele apar pe categorii de participanți. Arată cum se compară strategiile, nu care e mai bună: pe o singură oră și pe câteva seed-uri, diferențele dintre planurile apropiate nu spun nimic. Pentru altă oră se adaugă `--scenariu` |
 | Evaluare scurtă | `.venv\Scripts\python -m romana.control.evaluate --seeds 1 --procese 4 --scenarii sumo\scenarios\zi_2026-10-21_varf.sumocfg` | tabelul din `docs\rezultate\rezultate.md`, refăcut. **Atenție:** comanda rescrie fișierele publicate `rezultate.md`, `rezultate_brute.csv` și graficul; versiunea publicată se readuce cu `git checkout -- docs/rezultate` (§ 11.8) |
 
 Comanda `set PYTHONPATH=src` îi arată lui Python unde se află codul proiectului. Ea este valabilă doar în fereastra în
-care a fost dată, așa că evaluarea scurtă se pornește din aceeași fereastră.
+care a fost dată, așa că evaluarea scurtă se pornește din aceeași fereastră. În PowerShell, `set` nu schimbă variabila
+de mediu, iar testele nu găsesc codul (`No module named 'romana'`); de aceea, acolo se folosește forma dată în tabel.
 
 Simularea vizuală, comparația vizuală și evaluarea scurtă folosesc scenariul `zi_2026-10-21_varf`, al măsurii vechi,
 care rulează pe geamănul cu defectul din § 6.5, cu intervalul `tau` = 0,8 s. Ele arată cum lucrează programele, nu un
-rezultat valabil, iar evaluarea scurtă nu reface cifrele publicate, obținute pe scenariile din commitul `c766bcb`
+rezultat valabil, iar evaluarea scurtă nu reface cifrele publicate, obținute pe scenariile din commit-ul `c766bcb`
 (§ 11.8). Geamănul corectat apare în comparația din `scripts\9_demo_comparatie.bat`, iar în fereastra grafică, cu
 `scripts\8_simulare_gui.bat sumo\scenarios\cor_zi_2026-10-26_varf.sumocfg`.
 
@@ -4935,7 +4939,7 @@ același număr, iar sondarea, `7_sondare.bat`, apare ca pasul 7b.
 | 2b | `2b_calibrare_zone.bat` | redesenează zonele de numărare dacă operatorul mută camera | ~5 min |
 | 2c | `2c_renumarare.bat --zi AAAA-LL-ZZ` | renumără o zi din jurnalul local de traiectorii, de exemplu după ce zonele au fost redesenate. Pe o copie a depozitului fără `data\trajectories_brute` se renumără doar vehiculele din jurnalul publicat; folosiți atunci `--out` cu alt director, ca pietonii din `data\counts` să nu se piardă | ~5 min |
 | 3b | `3b_scenarii_zi.bat --zi AAAA-LL-ZZ` | găsește ora de vârf și ora cea mai liniștită a zilei. Adaugă dimineața, prânzul și seara, dacă sunt acoperite complet de date și nu se suprapun cu vârful. Apoi construiește scenariile SUMO, plus două variante de sensibilitate: vârful ×1,2 și liniștitul ×0,8 | ~5 min |
-| 3c | `3c_lant_zilnic.bat --bucla --ora 00:15 --pana-la "AAAA-LL-ZZ HH:MM"` | prelucrează singur, în fiecare noapte, ziua precedentă, cu măsura veche; din 2.11, ea se calculează doar pentru istoric și nu mai decide nimic (§ 9.11). Rezultatele rămân în `outputs/validare/`, iar jurnalele pașilor în `outputs/lant/`. Măsura nouă, pe care se iau deciziile din § 9.11, se prelucrează după ea, implicit la 03:30, cu `python -m romana.lant_cor --bucla --pana-la "AAAA-LL-ZZ HH:MM"`, pornit după `scripts\_mediu.bat`, cu aceleași roluri ale zilelor; jurnalele ei rămân în `outputs/lant_cor/` | noapte de noapte |
+| 3c | `3c_lant_zilnic.bat --bucla --ora 00:15 --pana-la "AAAA-LL-ZZ HH:MM"` | prelucrează singur, în fiecare noapte, ziua precedentă, cu măsura veche; din 2.11, ea s-a calculat doar pentru istoric și n-a mai decis nimic (§ 9.11). De la încheierea colectării, pe 15.11.2026, lanțurile proiectului nu mai rulează de la sine. Rezultatele rămân în `outputs/validare/`, iar jurnalele pașilor în `outputs/lant/`. Măsura nouă, pe care se iau deciziile din § 9.11, se prelucrează după ea, implicit la 03:30, cu `python -m romana.lant_cor --bucla --pana-la "AAAA-LL-ZZ HH:MM"`, pornit după `scripts\_mediu.bat`, cu aceleași roluri ale zilelor; jurnalele ei rămân în `outputs/lant_cor/` | noapte de noapte |
 | 3 | `3_genereaza_cerere.bat --nume X --de-la "..." --pana-la "..."` | construiește un singur scenariu, pe un interval de timp ales de utilizator | ~1 min |
 | 4 | `4_antreneaza_ai.bat --nume X --pasi 500000 --medii 8 --scenarii <fișierele .sumocfg, enumerate>` | antrenează un agent PPO, adică un program de inteligență artificială care învață în simulare, prin încercări, să conducă semaforul (§ 7.3). Alte opțiuni: `--continua`, `--lr`, `--bc-plan`, `--coridor`. Fără un `--nume` nou se suprascrie `models\ppo_romana.zip`. Fișierele de scenariu se enumeră unul câte unul: caracterul `*` nu este înlocuit cu lista fișierelor nici de `cmd.exe`, nici de `train` | 1–3 h pe laptopul de test |
 | 5 | `5_evalueaza.bat --scenarii <fișierele zi_* / referinta_*>` | compară strategiile între ele. Opțiunile `--seeds` și `--seed-start` stabilesc câte seed-uri se folosesc și care este primul dintre ele; un seed este valoarea care pornește generatorul de numere aleatoare al simulării. Alte opțiuni: `--planuri 46,48,12`, `--adauga`. Scenariile se dau cale cu cale, ca în § 11.3, pentru că `cmd.exe` nu înlocuiește `*` cu lista fișierelor. Fără `--scenarii`, scriptul se oprește cu `FileNotFoundError` înainte de orice simulare, la scenariile `capacitate_*` și `indisciplinat_*`, care nu au fișierul `od_estimat.json`. Scriptul rescrie fișierele publicate `rezultate_brute.csv`, `rezultate.md` și `comparatie_strategii.png` din `docs\rezultate\`; refacerea lor este descrisă în § 11.8 | ~1 h |
@@ -5154,7 +5158,7 @@ Anexa A:
 
 Aducerea din istoric nu șterge fișierele apărute după acel commit: ele rămân cele curente, de exemplu
 `indisciplinat_zi_2026-10-25_pranz`. De aceea, scenariile se dau explicit, unul câte unul, fără tipare cu `*`. O
-variantă care nu atinge fișierele din directorul de lucru este arhiva commitului:
+variantă care nu atinge fișierele din directorul de lucru este arhiva commit-ului:
 `git archive -o outputs\c766bcb.tar c766bcb sumo`, dezarhivată cu `mkdir outputs\c766bcb` și
 `tar -xf outputs\c766bcb.tar -C outputs\c766bcb`. Scenariile se dau atunci prin cale:
 `--scenarii outputs\c766bcb\sumo\scenarios\<scenariu>.sumocfg`.
@@ -5489,7 +5493,7 @@ Ultima coloană spune ce s-a făcut în fiecare caz.
 | O16 | Fluidizarea cere un ansamblu de planuri și agenți, pe cazuri de trafic, nu un singur agent; cel mai bun câștigă (28.10) | regula „cel mai bun câștigă”, cazurile după debit, cu pragurile 2 400 / 4 100 veh/h, și variantele noi din geamănul în timp real, toate fixate înainte de testul pe ziua de 28.10 (§ 9.9); pragurile se reverifică pe fiecare zi nouă |
 | P7 | Pragurile programului din geamănul în timp real, 1 300 / 2 000 veh/h, veneau din zilele subnumărate, iar planurile fixe rulau în geamăn cu duratele rotunjite la 5 s | pragurile au fost luate din ziua de validare: 2 400 / 4 100 veh/h; planurile fixe sunt urmărite secundă cu secundă (§ 9.9) |
 | O17 | Plăcuțele de înmatriculare ale tuturor vehiculelor să fie estompate, pentru o imagine uniformă; trecerea de pe Mendeleev stătea peste locul taxiurilor; zonele trecerii de pe Dacia est nu erau legate între ele (28.10) | plăcuțele au fost estompate la toate vehiculele; trecerea de pe Mendeleev a fost mutată pe zebra marcată în OSM; zona de peste intrarea Dacia est a fost prelungită, după traiectoriile pietonilor, până la cea de peste ieșire; numărătorile se refac din jurnal, fără o colectare nouă (§ 4.4) |
-| O18 | Era chiar o imagine înghețată pe 28.10, 03:40–04:30, sau doar același cadru fără vehicule? De ce aflu abia a doua zi? (29.10) | doi verificatori AI independenți au cercetat direct pozițiile vehiculelor, traversările și rata de cadre: imaginea era vie, dar calculatorul prelucrase de 4–5 ori mai puține cadre. Descrierea a fost corectată în § 4.6 și § 9.10, iar `calitate` caută acum rata de cadre. Calculele grele rulează la prioritate scăzută cât timp camera colectează, iar anomaliile îi sunt spuse autorului imediat, cu gradul de certitudine |
+| O18 | Era chiar o imagine înghețată pe 28.10, 03:40–04:30, sau doar același cadru fără vehicule? De ce aflu abia a doua zi? (29.10) | doi verificatori AI independenți au cercetat direct pozițiile vehiculelor, traversările și rata de cadre: imaginea era vie, dar calculatorul prelucrase de 4–5 ori mai puține cadre. Descrierea a fost corectată în § 4.6 și § 9.10, iar `calitate` caută acum rata de cadre. Calculele grele au rulat apoi la prioritate scăzută cât timp camera a colectat, iar anomaliile i-au fost spuse autorului imediat, cu gradul de certitudine |
 | P8 | Geamănul calibrat din 27.10 trecea traficul prin coliziuni și teleportări: intervalul `tau` = 0,8 s era sub pasul de simulare de 1 s, iar avertismentele erau oprite (2.11) | în geamănul corectat, `tau` e din nou 1,0 s; avertismentele rămân oprite, dar ciocnirile, și cele din intersecții, se numără la fiecare rulare; rezultatele obținute pe geamănul calibrat, inclusiv −7%, s-au retras pe 2.11 (§ 6.5) |
 | P9 | Prima corectură potrivea debitele cu camera lăsând vehiculele să treacă prin pietoni (2.11) | parametrul care o făcea s-a scos; geamănul corectat se compară cu camera pe același ceas: pe unele măsuri se apropie de ea, pe altele nu (§ 6.5) |
 | P10 | În orele încărcate, geamănul corectat duce pe Dacia vest cam jumătate din traficul măsurat de cameră (3–4.11) | cauza a fost căutată pe 4.11, doar citind fișiere și cu probe separate; reparațiile țineau de o rundă nouă, după M3, anulată pe 14.11.2026, iar runda de atunci s-a încheiat fără un program nou (§ 9.11) |
@@ -5527,7 +5531,7 @@ se află în `docs/prezentari/`.
 | Bornă | Data | Prezentarea |
 |---|---|---|
 | M1 | 01.11.2026 | proiectul cap-coadă și demonstrația dispeceratului (`docs/prezentari/Prezentare_M1.pdf`) |
-| M2 | 08.11.2026 | camera publică, ca senzor IoT: colectarea merge pe laptop din 1.11, 09:04, zi și noapte, fără nicio cădere neprevăzută, și s-a oprit doar de două ori, anunțat; fișa senzorului, cu cifrele colectării refăcute din jurnale (§ 4.6); programul real al semaforului, măsurat din cameră pe 2–5.11 după criterii publicate înaintea rulărilor care dau verdictele (§ 6.5); numărătoarea pe întuneric; dispeceratul evaluat și reparat cu evaluatori AI; geamănul corectat și retragerea rezultatului de −7%; regula fixată dinainte și validarea din 4.11, la care niciun candidat nu a trecut, deci rămâne planul observat, 72/48/3; pagina publică a sondării, cu ecranul din M1 și cel de acum, pe care o poate încerca oricine (`docs/prezentari/Prezentare_M2.pdf`) |
+| M2 | 08.11.2026 | camera publică, ca senzor IoT: colectarea mergea pe laptop din 1.11, 09:04, zi și noapte, fără nicio cădere neprevăzută, și se oprise doar de două ori, anunțat; fișa senzorului, cu cifrele colectării refăcute din jurnale (§ 4.6); programul real al semaforului, măsurat din cameră pe 2–5.11 după criterii publicate înaintea rulărilor care dau verdictele (§ 6.5); numărătoarea pe întuneric; dispeceratul evaluat și reparat cu evaluatori AI; geamănul corectat și retragerea rezultatului de −7%; regula fixată dinainte și validarea din 4.11, la care niciun candidat nu a trecut, deci rămâne planul observat, 72/48/3; pagina publică a sondării, cu ecranul din M1 și cel de acum, pe care o poate încerca oricine (`docs/prezentari/Prezentare_M2.pdf`) |
 | M3 | 15.11.2026 | ecranul spune ce face comanda și ce face senzorul: o fază cerută de mână, urmărită pas cu pas până la verdele ei, cu termenul calculat din pașii semaforului (§ 8); starea senzorului în locul imaginii camerei, cu cinci verigi, de la cameră la prelucrarea de noapte, fiecare cu regula ei (§ 4.6, § 8); fișa senzorului de la bornă, până pe 14.11, 00:00: cadre în 98,7% din minute, trei căderi ale sursei camerei și nicio cădere neprevăzută a colectării (§ 4.6); ciclul semaforului, măsurat și pe sâmbăta de 7.11, cu mediana de 133,4 s (§ 6.5); demonstrația pe viu, cu dispeceratul deschis fără imaginea camerei (`docs/prezentari/Prezentare_M3.pdf`) |
 | M4 | 22.11.2026 | se prezintă pe 22.11.2026, online: ecranul simplu al dispeceratului, răspunsul la C1, așezat pe toată fereastra, cu 89 de cuvinte și 7 locuri de privit la prima vedere, față de 655 și 10 la M3, și cu o fotografie de arhivă a camerei, care se poate ascunde (§ 8); anunțul „Ce urmează” și cele două intervenții, „Amână cu 15 s” și „Schimbă acum”, doar în simulare (§ 7.2, § 8); fișa de închidere a senzorului (§ 4.6); demonstrația fără cameră, pe profilul de referință, pornită cu `scripts\M4_demonstratie.bat` (§ 11.5); prezentarea, pregătită cu pagina „Drumul de până acum” (C2) |
 
@@ -5585,7 +5589,7 @@ se află în `docs/prezentari/`.
   doar citirea ecranului, au reușit 3 din 3 pe ambele variante, iar la fiecare dintre cele două în care omul preia comanda sau
   o dă înapoi, 2 din 3 (§ 8).
 
-**Schimbările de la M2 la M3.** Prezentarea bornei M2 e publicată la commitul `d3a2d0f`; lucrul de după ea, până la
+**Schimbările de la M2 la M3.** Prezentarea bornei M2 e publicată la commit-ul `d3a2d0f`; lucrul de după ea, până la
 prezentarea bornei M3, ținută pe 15.11.2026, e în commit-urile „Borna M3: …”. Pe scurt:
 
 * **Ziua de 7.11 și regula finală (8.11):** sâmbăta de 7.11, ziua de generalizare, s-a prelucrat pe 8.11, la 03:30–03:43, doar
@@ -5599,20 +5603,20 @@ prezentarea bornei M3, ținută pe 15.11.2026, e în commit-urile „Borna M3: �
 * **Datele:** jurnalul de traiectorii al zilei de 7.11 e ultimul publicat; de la 8.11 se publică doar numărătorile (§ 5.4).
   Colectarea s-a oprit anunțat a treia oară pe 8.11, la 11:12–11:28, pentru actualizările Windows, iar paznicul a găsit jurnalul
   zilei întreg și a pornit-o la loc (§ 4.6).
-* **Veghea (8.11):** își citește contoarele de sistem fără să mai deschidă o fereastră de consolă pe ecranul laptopului (commitul
+* **Veghea (8.11):** își citește contoarele de sistem fără să mai deschidă o fereastră de consolă pe ecranul laptopului (commit-ul
   `926cb5a`).
 * **Dispeceratul de la M2 (8.11):** copia lui, neschimbată, stă în `src/romana/dashboard/static/m2`; pagina sondării, capturile și
   evaluarea ecranului M2 o citesc de acolo, deci nu se mai schimbă odată cu dispeceratul (§ 8).
 * **Geamănul în timp real (8.11):** rulează într-un singur exemplar: o a doua lansare iese cu codul 3, înainte să pornească SUMO
-  (commitul `c927f9c`).
+  (commit-ul `c927f9c`).
 * **Comanda urmărită pas cu pas (8.11):** o funcție calculează din controler pasul schimbării de fază, adică verdele,
   degajarea pietonilor, galbenul sau roșul, și în câte secunde ajunge verdele cerut; pe geamănul corectat, cazul cel mai lung are
-  60 s simulate (`src/romana/control/pasi.py`, commitul `8c4ed88`). Seara, geamănul a început să publice acești pași, iar
+  60 s simulate (`src/romana/control/pasi.py`, commit-ul `8c4ed88`). Seara, geamănul a început să publice acești pași, iar
   dispeceratul îi arată în banda de sus până la verdele cerut, cu un termen calculat din geamăn și cu urmărirea păstrată după o
-  reîncărcare a paginii (commitul `8b5c40d`, § 8). O verificare adversarială a găsit 26 de constatări, toate reparate.
+  reîncărcare a paginii (commit-ul `8b5c40d`, § 8). O verificare adversarială a găsit 26 de constatări, toate reparate.
 * **Starea senzorului (9.11):** panoul din locul imaginii ascunse arăta cum merg camera, numărătorile, veghea, paznicul și
   prelucrarea de noapte, fiecare cu regula ei; adresa cu `?imagine=0` deschidea pagina direct așa, iar
-  `scripts\M3_demonstratie.bat` pornește doar ce lipsește din demonstrație (commitul `c715ae2`, § 4.6, § 11.5). O verificare
+  `scripts\M3_demonstratie.bat` pornește doar ce lipsește din demonstrație (commit-ul `c715ae2`, § 4.6, § 11.5). O verificare
   adversarială a confirmat 45 de constatări, reparate în patru runde, fiecare verificată din nou; atunci treceau 105 teste ale panoului
   și 111 ale dispeceratului.
 * **Căderile sursei (9 și 10.11):** serverul de flux al camerei n-a mai dat fluxul pe 9.11, ≈19:10–19:24, și pe 10.11,
@@ -5621,23 +5625,23 @@ prezentarea bornei M3, ținută pe 15.11.2026, e în commit-urile „Borna M3: �
   aleasă pentru scenarii nu le atinge (§ 4.6).
 * **Istoricul de pe GitHub (9.11):** la cererea autorului, GitHub a anunțat că a șters referința `refs/pull/1/head` și
   commit-urile vechi pe care le mai ținea (§ 12.5).
-* **Fișa senzorului (10.11):** la o tăietură fix la miezul nopții, nu mai scrie rândul gol al zilei care abia începe (commitul
+* **Fișa senzorului (10.11):** la o tăietură fix la miezul nopții, nu mai scrie rândul gol al zilei care abia începe (commit-ul
   `c6a3982`). Tot atunci, fișa a început să vadă căderile sursei: le socotește din alertele vegherii, de la ultimul cadru
   până la primul rând al vegherii de după repornirea ei, ca minute fără cadre, iar panoul le pomenește la ultima fișă
-  (commiturile `69af5ba` și `112cabc`, § 4.6).
+  (commit-urile `69af5ba` și `112cabc`, § 4.6).
 * **A patra oprire anunțată (10.11):** colectarea s-a oprit curat la 12:30, pentru o repornire a laptopului, iar paznicul,
   pornit de mână, a găsit jurnalul zilei întreg și a pornit-o la loc la 13:08 (§ 4.6).
 * **Asistentul (10.11):** modelul de lucru al asistentului Claude este, din 10.11, Claude Fable 5.2, ales de autor; până
   atunci a fost Claude Opus 5.5 (§ 13).
 * **Licențele (10.11):** arhiva stărilor de lucru ale asistentului, `.claude/stare_arhiva.md`, e și ea sub CC BY 4.0, ca
-  restul textelor (commitul `c1c690e`, § 14.1). Din 14.11.2026, arhiva nu mai face parte din depozit și stă doar local,
+  restul textelor (commit-ul `c1c690e`, § 14.1). Din 14.11.2026, arhiva nu mai face parte din depozit și stă doar local,
   neversionată.
 * **Capturile prezentării (10.11):** unealta de capturi fotografiază și stările comenzii urmărite pas cu pas, cu pașii
-  controlerului real, și panoul senzorului, cu starea lui reală de la ora capturii, toate cu același ceas (commiturile
+  controlerului real, și panoul senzorului, cu starea lui reală de la ora capturii, toate cu același ceas (commit-urile
   `8f8dcaf` și `d41c500`, § 8).
 * **Proba demonstrației și așezarea pe laptop (11.11):** la proba cap-coadă a demonstrației, cinci faze cerute pe rând au
   venit toate la cel mult o secundă de cât anunțase banda. Măsurată apoi la mărimea ferestrei de pe laptop, pagina a primit
-  butoanele direcțiilor și confirmarea pe primul ecran, lângă starea senzorului (commitul `ab7b09f`, § 8).
+  butoanele direcțiilor și confirmarea pe primul ecran, lângă starea senzorului (commit-ul `ab7b09f`, § 8).
 * **Proba cu partajarea ecranului (11.11):** cu fereastra browserului partajată într-o întâlnire video de probă, colectarea a
   rămas peste pragul de 3,5 cadre/s la toate cele 564 de citiri, făcute la 2 s, iar cele cinci verigi ale senzorului au fost
   „în regulă” la toate cele 113 citiri ale lor, făcute la 10 s (§ 8).
@@ -5655,7 +5659,7 @@ prezentarea bornei M3, ținută pe 15.11.2026, e în commit-urile „Borna M3: �
 * **A cincea oprire anunțată (12.11):** colectarea s-a oprit curat la 11:38, pentru o repornire a laptopului, iar
   paznicul, pornit de mână, a găsit jurnalul zilei întreg și a pornit-o la loc la 12:07 (§ 4.6).
 * **Paza dublului clic (12.11):** după orice „Da” din confirmarea comenzii, butoanele comenzii manuale nu răspund la maus
-  timp de 0,7 s, ca al doilea clic al unui dublu clic să nu trimită, fără confirmare, direcția ajunsă sub cursor (commitul
+  timp de 0,7 s, ca al doilea clic al unui dublu clic să nu trimită, fără confirmare, direcția ajunsă sub cursor (commit-ul
   `6b3e2e6`, § 8). După această schimbare, toată suita, de 1 021 de teste, a trecut.
 * **A treia cădere a sursei (13.11):** la 00:08:51, fluxul camerei n-a mai sosit, ca pe 10.11, iar cadrele au curs din nou
   de la 00:12:47; colectarea s-a reconectat singură, iar paznicul n-a repornit nimic. Veghea, oprită de alerta „fără
@@ -5670,7 +5674,7 @@ prezentarea bornei M3, ținută pe 15.11.2026, e în commit-urile „Borna M3: �
   iar conținutul celorlalte fișiere a rămas același, la fiecare pas. Documentul acesta și README citează de acum codurile
   noi; prezentările PDF deja ținute păstrează codurile de la data lor.
 
-**Schimbările de la M3 la M4.** Prezentarea bornei M3 e publicată la commitul `83136be`; lucrul pentru borna M4, început
+**Schimbările de la M3 la M4.** Prezentarea bornei M3 e publicată la commit-ul `83136be`; lucrul pentru borna M4, început
 pe o ramură separată încă din 12.11 și continuat după M3, până la prezentarea din 22.11.2026, e în commit-urile „Borna M4: …”.
 Ramura se publică întreagă în dimineața bornei. Pe scurt:
 
@@ -5680,15 +5684,15 @@ Ramura se publică întreagă în dimineața bornei. Pe scurt:
   pentru M4, care are o pagină „Drumul de până acum”. Borna M5, prezentarea cap-coadă, s-a mutat în ianuarie 2027; data ei se anunță la M4. Pentru ea, profesorul a cerut
   proiectul în forma lui finală, matură, bună de evaluat de la un capăt la celălalt (C3).
 * **„Ce urmează”, prototipul (12.11):** încă dinaintea bornei M3, modulul care spune ce verde urmează și în câte secunde,
-  rejucând planul pe o copie a controlerului, cu martorul care îl compară cu controlerul adevărat (commitul `a050b8b`),
+  rejucând planul pe o copie a controlerului, cu martorul care îl compară cu controlerul adevărat (commit-ul `a050b8b`),
   testele pe controlerele reale (`872f6f3`), anunțul publicat de geamăn (`22c1faf`), operatorul care apasă la întâmplare,
   și pe celelalte planuri (`7238640`), reparațiile de după verificare (`b075441`), verificarea față de secunda reală
   (`84a59eb`), datele anunțului potrivite cu ce poate rejuca planul (`f79df8d`) și faza de pietoni adevărată în afara
   planului (`be2543d`) (§ 8).
-* **Canalul intervențiilor (12.11):** modulul care judecă „Amână cu 15 s” și „Schimbă acum” (commitul `732c3b5`), geamănul
+* **Canalul intervențiilor (12.11):** modulul care judecă „Amână cu 15 s” și „Schimbă acum” (commit-ul `732c3b5`), geamănul
   care le citește și le publică ecoul (`1c7daec`), serverul care le primește (`46c96d9`) și testele de după verificare
   (`6247788`) (§ 5.5, § 8).
-* **„Ce urmează” pe ecran (13–14.11):** anunțul și cele două intervenții în pagină (commitul `42bf59c`), testele lor
+* **„Ce urmează” pe ecran (13–14.11):** anunțul și cele două intervenții în pagină (commit-ul `42bf59c`), testele lor
   (`a08cd5e`), reparațiile de după verificare (`e25dc35`) și bucla adevărată a geamănului, cu SUMO, în care secunda anunțată
   e cea reală (`13a7e51`, `f4b47dc`) (§ 8).
 * **Ecranul simplu (15.11):** treapta 1, „scăderea” (commit-urile `f495eac` și `56f62af`), și treapta 2, „un singur loc”
@@ -5718,7 +5722,7 @@ Ramura se publică întreagă în dimineața bornei. Pe scurt:
   oprite: …” trecând des pe două rânduri, iar în grafic, numele suprapuse a două schimbări de mod; rândul a devenit „Cea
   mai lungă coadă: …”, iar graficul a primit două rânduri pentru nume. A treia, pe pagina de după aceste îndreptări, a
   văzut rândul pe două rânduri doar la egalitățile între străzi, iar numele din grafic, întregi și nesuprapuse (§ 8).
-* **Setul de numărători, închis (15.11):** numărătorile zilei de 14.11, ultima zi a setului, sunt publicate (commitul
+* **Setul de numărători, închis (15.11):** numărătorile zilei de 14.11, ultima zi a setului, sunt publicate (commit-ul
   `0d2386c`); colectarea s-a încheiat pe 15.11, la 09:08, printr-o oprire anunțată (§ 4.6).
 * **Fișa de închidere (16.11):** calculată până la încheierea colectării, pe 15.11, la 09:08:47, și publicată în
   `docs/rezultate`, ea arată ≈336 de ore de colectare, cadre în 98,8% din minute, nicio cădere neprevăzută a colectării și
@@ -6154,7 +6158,7 @@ Seed-ul este valoarea care pornește generatorul de numere aleatoare al simulăr
   a fost produs și cu codul din acel commit, deci se reface numai cu acel cod, nu cu cel actual.
 - Liniuța: fișierul nu a fost produs prin rularea unor scenarii.
 - „măsura nouă, `cor_`”: scenariile `cor_zi_*` și `indisciplinat_cor_zi_*`, construite cu cererea și excluderile
-  înghețate la commitul `ab181e3` din 3.11, pe rețeaua și tipurile de vehicule ale geamănului corectat,
+  înghețate la commit-ul `ab181e3` din 3.11, pe rețeaua și tipurile de vehicule ale geamănului corectat,
   `romana_v2.net.xml` și `vtypes*_v2.add.xml` (§ 6.5, § 9.11).
 
 **Coloana „Se reproduce cu”** dă modulul care reface fișierul.
@@ -6220,7 +6224,7 @@ corectură.
 | `program_real_2026-10-26.csv`, `program_real_2026-11-01.csv`, `program_real_2026-11-02.csv`, `program_real_2026-11-03.csv`, `program_real_2026-11-04.csv`, `program_real_2026-11-05.csv`, `program_real_2026-11-06.csv`, `program_real_2026-11-07.csv` | Programul real al semaforului, măsurat din jurnalul public al vehiculelor (§ 6.5): ciclul pe intervale și pe fiecare 20 de minute, cât curge fiecare intrare, debitul de vârf. | – (din jurnalul public al vehiculelor) | `romana.vision.program_real --zi <zi> --pe-zi --interval … --out …`; pentru 2–7.11, comanda exactă e în `program_real_criterii.json` |
 | `program_real_criterii.json`, `program_real_verdict_2026-11-02_04.json`, `program_real_verdict_2026-11-05.json`, `program_real_verdict_2026-11-06.json`, `program_real_verdict_2026-11-07.json` | Criteriile după care se citește programul real pe zilele noi, comise și publicate pe 5.11, după zilele 2–4.11, dar înaintea rulărilor care dau verdictele: când e de încredere o măsurătoare de 20 de minute și când e măsurată o zi, plus trei verificări, dintre care una e o probă de control pentru ciclul de 91 s. Verdictele, pe 2, 3, 4, 5, 6 și 7.11: toate cele șase zile sunt măsurate și trec toate verificările, cu mediana zilei de ≈133–137 s. Zilele 2–4.11 s-au judecat pe 5.11, iar ziua de 5.11, separat, pe 6.11, după ce prelucrarea ei de noapte s-a încheiat cu codul 0. Zilele de 6 și 7.11, care nu sunt în lista criteriilor, s-au judecat la fel, pe 7 și pe 8.11, cu aceleași criterii, neschimbate (§ 6.5). Zilele de 26.10 și 1.11 apar doar ca reper (§ 6.5). | – (din jurnalul public al vehiculelor) | comanda din criterii reface fișierele zilelor; verdictul se reface aplicând criteriile pe ele, iar proba de control, după codul esențial scris în fișierul verdictului |
 | `geaman_camera_2026-10-26.csv` | Vehicule pe ciclu și debit de vârf, pe fiecare intrare, în cameră și în prima corectură a geamănului, cea cu al doilea defect (§ 6.5). Rămâne doar ca istoric. | arborele curent | `romana.control.compara_camera` |
-| `validare_geaman.csv`, `poarta_geaman.json`, `praguri_geaman.json` | Comparația geamănului corectat cu camera la îngheț (§ 6.5, § 9.11): pe 12 ore din zilele de antrenare, câte un rând pe măsură, cu camera, geamănul pe seed-uri, abaterea, pragul și verdictul, pentru geamănul de bază și pentru cei doi gemeni greșiți dinadins; verdictul porții pe fiecare oră; pragurile calculate, mediana pe ore, fixate pentru zilele noi. Fiecare rând poartă commitul, factorii și data rulării. | măsura nouă, `cor_` | `romana.control.valideaza_geaman` (comanda din § 11.8) |
+| `validare_geaman.csv`, `poarta_geaman.json`, `praguri_geaman.json` | Comparația geamănului corectat cu camera la îngheț (§ 6.5, § 9.11): pe 12 ore din zilele de antrenare, câte un rând pe măsură, cu camera, geamănul pe seed-uri, abaterea, pragul și verdictul, pentru geamănul de bază și pentru cei doi gemeni greșiți dinadins; verdictul porții pe fiecare oră; pragurile calculate, mediana pe ore, fixate pentru zilele noi. Fiecare rând poartă commit-ul, factorii și data rulării. | măsura nouă, `cor_` | `romana.control.valideaza_geaman` (comanda din § 11.8) |
 | `grila_inghet_normal.csv`, `grila_inghet_indisciplinat.csv` | Grila de după îngheț, pe zilele de antrenare (25.10, 26.10, 1.11, 2.11), cu ambele comportamente și seed-urile 1–3: semaforul rejucat, planul observat 72/48/3, planurile 60/40/3, 45/30/3, 90/50/3, 36/28/12, 12/14/12 și programul actuated; câte un rând pe simulare, cu pierderea totală și pe tipuri de participanți, teleportările, ciocnirile și vehiculele nesosite (§ 6.5, § 9.11). | măsura nouă, `cor_` | `romana.control.validare <strategii> --scenarii "cor_zi_<zi>_*" --seeds 1,2,3 --fara-alegere --fara-fix` |
 | `grila_inghet_ciclu.csv` | Planurile 36/24/3 și 52/35/3, cu același raport al verdelui ca planul observat, pe cele 14 scenarii ale zilelor de antrenare care trec poarta, cu ambele comportamente și seed-urile 1–3, în același format ca grila (§ 9.11). | măsura nouă, `cor_` | `romana.control.validare PLAN_36_24_3 PLAN_52_35_3 --scenarii <cele 28 de scenarii> --seeds 1,2,3 --fara-alegere --fara-fix` |
 | `grila_inghet_e15.csv` | Agentul E15 pe aceleași 14 scenarii, cu ambele comportamente și seed-urile 1–3, în același format ca grila (§ 9.5, § 9.11). | măsura nouă, `cor_` | `romana.control.validare models/ppo_e15.zip --scenarii <cele 28 de scenarii> --seeds 1,2,3 --fara-alegere --fara-fix` |

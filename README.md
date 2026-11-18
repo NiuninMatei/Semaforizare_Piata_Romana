@@ -315,7 +315,7 @@ Alte rezultate, pe scurt:
   dădea −14,1%, iar la vârf până la −28,0% (§ 9.4).
 - Agentul oficial dădea −4,6% cu zonele inițiale ale camerei și +5,2% pe datele renumărate. Agentul care comanda
   piața împreună cu 4 intersecții vecine a dat +35,4%. Rezultatul e din 22.10, cu zonele inițiale, iar datele brute
-  sunt în commitul `6c69dae` (§ 9.5).
+  sunt în commit-ul `6c69dae` (§ 9.5).
 - La vârf, pe geamănul cu capacitatea implicită, 50–78% din timpul vehiculelor oprite sau neintroduse în rețea venea
   din coada de pe Bd. Dacia vest, care nici nu încăpea în rețea. Cu capacitatea calibrată din § 6.4, această coadă
   dispărea, iar timpul total de oprire scădea de ≈12 ori la aceeași cerere (§ 9.6, `romana.control.localizare`).
@@ -348,9 +348,12 @@ cd Semaforizare_Piata_Romana
 scripts\0_instalare.bat
 ```
 
+După instalare, rulați și `.venv\Scripts\python -m pip install scipy`: biblioteca nu este în `requirements.txt`, dar o cer
+statisticile din § 11.8, testele lor și optimizarea din `routeSampler` (§ 11.2, § 11.7).
+
 | Ce doriți să faceți | Comanda |
 |---|---|
-| Refacerea mediului pe Python 3.12, doar dacă `pip` a afișat erori. Scriptul scrie „Instalare terminata.” chiar și atunci. Erorile apar de regulă pe Python 3.14+, pe care îl poate alege `0_instalare.bat`: scriptul creează `.venv` cu `py -3`, adică cu cel mai nou Python 3 al lansatorului, sau cu `python` din PATH | `py -3.12 -m venv --clear .venv`, apoi `.venv\Scripts\python -m pip install -r requirements.txt` |
+| Refacerea mediului pe Python 3.12, doar dacă `pip` a afișat erori. Scriptul scrie „Instalare terminata.” chiar și atunci. Erorile apar de regulă pe Python 3.14+, pe care îl poate alege `0_instalare.bat`: scriptul creează `.venv` cu `py -3`, adică cu cel mai nou Python 3 al lansatorului, sau cu `python` din PATH | `py -3.12 -m venv --clear .venv`, apoi `.venv\Scripts\python -m pip install -r requirements.txt` și `.venv\Scripts\python -m pip install scipy` |
 | O demonstrație în geamăn: vârful din 26.10, cu planul de referință, planul observat, Presiune maximă și agentul IA, pe seed-urile 1–5. Arată cum se compară strategiile, nu care e mai bună: pe o singură oră și pe câteva seed-uri, diferențele dintre planurile apropiate nu spun nimic. Durează câteva minute și scrie doar în `outputs/demo` | `scripts\9_demo_comparatie.bat` |
 | Agentul E3 la vârful din 22.10, cu participanți indisciplinați; în rezultatul demonstrației, E3 apare în coloana „Agent IA (PPO)”, iar procentele afișate sunt față de planul observat. Scenariul din versiunea curentă are cererea calibrată din 26.10 (≈2 560 veh/h, § 5.4) și, din 28.10, capacitatea calibrată din § 6.4, retrasă pe 2.11 fiindcă produce ciocniri și teleportări (§ 6.5), deci nu mai reproduce § 9.8. Acolo, cu tipurile de vehicule vechi, E3 dă −16,1% față de planul fix pe seed-urile 1–5; ca raport al mediilor, socotit din pierderile totale pe care demonstrația le afișează pentru agent și pentru planul de referință, diferența este de ≈ −20%. Tipurile vechi se aduc cu `git checkout 59d757e -- sumo/demand/vtypes.add.xml sumo/demand/vtypes_indisciplinat.add.xml`, iar revenirea se face cu `git checkout HEAD -- sumo/demand`. Cifra din § 9.4, −28,0% pe 10 seed-uri, e la marginea de jos; pe seed-urile 1–5, ca raport al mediilor, ea este de ≈ −27%. Se reproduce după `git checkout c766bcb -- sumo/scenarios sumo/demand config/demand.json`, iar revenirea se face cu `git checkout HEAD -- sumo config/demand.json` | `scripts\9_demo_comparatie.bat --scenariu sumo\scenarios\indisciplinat_zi_2026-10-22_varf.sumocfg --model models\ppo_romana_zn3.zip` |
 | Simularea vizuală în SUMO-GUI, interfața grafică a simulatorului: vârful din 21.10 cu agentul oficial, apoi cu planul fix. Scenariul e pe geamănul vechi, cu intervalul de 0,8 s, retras pe 2.11 fiindcă la pasul de 1 s produce ciocniri și teleportări (§ 6.5) | `scripts\8_simulare_gui.bat`, apoi `scripts\8_simulare_gui.bat sumo\scenarios\zi_2026-10-21_varf.sumocfg --strategie fix_referinta` |
@@ -366,7 +369,7 @@ scripts\0_instalare.bat
 
 Fluxul vine de la o cameră care nu aparține proiectului: se folosește doar în scop academic, fără redistribuirea
 imaginilor. Pe disc, sistemul scrie doar previzualizarea estompată, suprascrisă continuu (§ 4.5, § 14.1). Pașii
-compleți sunt în § 11.4; pentru `routeSampler` instalați și `scipy` (§ 11.7). Proiectul a fost testat doar pe Windows.
+compleți sunt în § 11.4. Proiectul a fost testat doar pe Windows.
 
 ## Structura depozitului
 
@@ -409,7 +412,7 @@ Borna M4 se prezintă pe 22.11.2026, cu ecranul simplu al dispeceratului și anu
 | Baza de comparație este ipotetică | Duratele planului de referință sunt o ipoteză, infirmată de cameră: ciclul real are ≈125–155 s, nu ≈91 s (§ 6.5); de aceea, din 2.11, candidații trebuie să bată și planul observat, și semaforul rejucat (§ 9.11). Majoritatea intersecțiilor din BTMS, sistemul de management al traficului din București, funcționează adaptiv (§ 1, § 10). Față de actuated, câștigul depinde de calibrare: în zilele lucrătoare, −3,2% la marginea de sus, practic zero la marginea de jos (+0,4%, p = 0,62) și −18,4% cu participanți indisciplinați. Duminică, la marginea de jos, actuated a fost mai bun |
 | Puține date | Câteva zile. Intervalul de la miercuri 21.10, ora 11:45, până joi 22.10, ora 11:00, și încă ≈1,6 h din seara demonstrației în direct (18:41–19:11 și 20:48–21:54) au fost înregistrate cu urmărire sacadată, deci sunt subnumărate (§ 4.6). Duminică 25.10 (de la 01:14), luni 26.10 (de la 09:11), miercuri 28.10 (00:10–24:00) și joi 29.10 (00:00–24:00) au fost înregistrate continuu. Din marți 27.10 există doar noaptea (00:00–06:04), iar din vineri 30.10, intervalul 00:00–08:30, publicat fără scenarii. Din 1.11, ora 09:04, până pe 15.11, ora 09:08, colectarea a mers pe laptop zi și noapte, iar procesul ei n-a căzut niciodată neprevăzut; înainte de încheiere, s-a oprit doar de cinci ori, anunțat: pe 1.11, 64 de minute, pe 5.11, 15 minute, pe 8.11, 16 minute, pentru actualizările Windows, pe 10.11, 38 de minute, și pe 12.11, 29 de minute, pentru reporniri ale laptopului, iar de fiecare dată paznicul a pornit-o la loc. A șasea oprire, tot anunțată, a fost încheierea ei, după borna M3. Setul de numărători publicat se încheie cu ziua de 14.11. Pe 9.11, ≈19:10–19:24, pe 10.11, ≈00:26–01:13, și pe 13.11, ≈00:09–00:13, a lipsit doar fluxul camerei, iar colectarea s-a reconectat singură (§ 4.6). Testele pe zile noi: duminica (§ 9.3), lunea, miercurea și joia (§ 9.9, § 9.10, rezultate retrase), iar pe măsura nouă, ziua de antrenare 3.11, ziua de validare 4.11 și zilele de test, 5 și 6.11, judecate după îngheț, au ieșit doar descriptive; pe sâmbăta de 7.11, ziua de generalizare, poarta a trecut pe toate cele 5 ore, dar ziua s-a prelucrat fără strategii, fiindcă niciun candidat nu trecuse de validare, iar pe Dacia vest geamănul a rămas sub cameră (§ 9.11). Cazul lejer de zi (1 200–2 400 veh/h) nu intră în scenariile zilelor de test, iar noaptea din 28.10 a căzut pe o încetinire a prelucrării (§ 4.6) |
 | Indisciplina este o ipoteză | Ipoteza se aplică tuturor participanților. Autoturismele și camioanele trec pe roșu în primele 2 s și, după 1 s de așteptare, intră în intersecție chiar dacă o blochează; autobuzele, motocicletele și bicicletele au valori proprii. Pietonii traversează pe roșu în primele 5 s și uneori ignoră vehiculele. Parametrii sunt aleși, nu măsurați, iar cifra de −16% depinde de ei |
-| Geamănul în timp real | Simulează participanți disciplinați. Varianta implicită din 2.11, planul observat, nu comută. Folosește numărările brute ale camerei, nu cererea măsurii noi (§ 5.5). La variantele care comută, de exemplu programul realist, comutarea în timp real nu a fost evaluată: cifrele lor sunt compuse din rulările componentelor, după cazul de trafic al scenariului |
+| Geamănul în timp real | Simulează participanți disciplinați. Varianta implicită din 2.11, planul observat, nu comută. Cât a mers colectarea, până pe 15.11.2026, geamănul a folosit numărările brute ale camerei, nu cererea măsurii noi; de atunci rulează pe profilul de referință, o ipoteză (§ 5.5). La variantele care comută, de exemplu programul realist, comutarea în timp real nu a fost evaluată: cifrele lor sunt compuse din rulările componentelor, după cazul de trafic al scenariului |
 | Reproductibilitate parțială | Statisticile din § 9 se refac din `docs/rezultate/` cu `romana.control.analiza`; validările și testele, cu `romana.control.validare`; scenariile `indisciplinat_*`, cu `romana.bridge.indisciplinat`; factorii de corecție și modelul camerei, din `docs/rezultate/referinta/` (§ 11.8). Simulările sunt deterministe: cu aceleași fișiere și același seed dau același rezultat. Fișierele mai vechi cer însă versiunea scenariilor din istoricul git (`c766bcb`, `b04122f`). Pentru cele marcate „tipurile vechi” se aduc doar tipurile de vehicule din `59d757e`; pentru cele din 21–22.10 și pentru codul de atunci, vezi Anexa A. În plus, câteva validări conțin candidați sau puncte intermediare ale antrenării care nu sunt publicate |
 | Transferul în realitate | Agenții văd coada și vehiculele de pe fiecare bandă de intrare, precum și pietonii care așteaptă, valori exacte în simulare. Pe stradă ar fi nevoie de detectoare pe fiecare bandă, de detecția pietonilor, de integrarea cu BTMS și de validare împreună cu operatorul (§ 10) |
 
@@ -431,7 +434,7 @@ Microsoft încorporate în PDF-urile din `docs/` și mărcile comerciale mențio
 
 **Imaginile camerei** nu sunt licențiate de proiect. Drepturile asupra lor aparțin operatorului camerei, care nu este
 identificat public; Webcam România declară că nu deține drepturi asupra fluxurilor. Capturile publicate anterior au fost
-eliminate din tot istoricul pe 26.10.2026, iar commiturile au primit identificatori noi
+eliminate din tot istoricul pe 26.10.2026, iar commit-urile au primit identificatori noi
 (`docs/corespondenta_commituri.txt`). Pe 27.10.2026, Webcam România și-a dat acordul scris pentru analiza automată a
 fluxului în scop academic și necomercial, cu sursa indicată („Webcam România – https://webcamromania.ro”), și pentru
 publicarea a 1–2 capturi cu persoanele estompate (§ 14.1). Pe baza acestui acord, `docs/imagini/` conține două imagini
@@ -476,7 +479,7 @@ Asistența generativă (§ 13): până la 18.10.2026, modulul AI Google din Chro
 din 20.10.2026, **Claude** (Anthropic), prin Claude Code, pe calculatorul autorului: cu modelul Claude Opus 5.5 până pe
 10.11.2026 și cu modelul Claude Fable 5.2 de atunci; instanțe separate, cu Claude Opus 5.5, citesc și verifică, iar pentru
 borna M4 au scris și o parte din cod și din texte. Claude a scris aproape tot codul și documentația și a rulat
-colectarea datelor, antrenarea și evaluarea. Commiturile lui, adică versiunile salvate de el în istoric, poartă linia
+colectarea datelor, antrenarea și evaluarea. Commit-urile lui, adică versiunile salvate de el în istoric, poartă linia
 `Co-Authored-By: Claude …`.
 
 **Starea proiectului (16.11.2026).** Primele trei borne, M1, M2 și M3, comune disciplinelor *Interfețe om-calculator* și
@@ -527,6 +530,6 @@ calibrată cu factori de corecție pentru intrările de pe fiecare braț al pie�
 din ea (§ 5.1). `data/counts` și scenariile din `sumo/scenarios` au fost refăcute cu cererea calibrată (§ 5.4), iar
 strategiile au fost reevaluate pe ele pe seed-urile 1–5, fără reantrenarea agenților (§ 9.8). Cifrele din tabelul de
 rezultate provin din calibrările anterioare: datele din 21, 22 și 25.10.2026, numărate cu zonele desenate de autor pe
-23–24.10. Scenariile lor sunt în commiturile `c766bcb` și `b04122f`. Rezultatul coridorului, adică al agentului
+23–24.10. Scenariile lor sunt în commit-urile `c766bcb` și `b04122f`. Rezultatul coridorului, adică al agentului
 care comanda piața împreună cu cele 4 intersecții vecine, este din 22.10, cu zonele inițiale. Analiza localizării
 întârzierilor la vârf (§ 9.6) a fost refăcută pe cererea calibrată.
