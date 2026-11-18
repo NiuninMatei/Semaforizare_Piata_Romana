@@ -168,6 +168,9 @@ body:not(:has(#confirm.vizibil)) .banda.cu-vizibil.cu-tace #rezultat{color:var(-
   /* în stările înalte ale comenzii, o fâșie de imagine mai joasă de ≈60 px nu se arată: cartonașul camerei păstrează doar bara (la mijloc) */
   @container cam (max-height:112px){ #camera .cam-vedere{display:none} #camera .cam-bara{border-top:0} }
   @container cam (max-height:146px){ #camera:is([data-stare=deschide],[data-stare=direct],[data-stare=esec]) .cam-vedere{display:none} #camera:is([data-stare=deschide],[data-stare=direct],[data-stare=esec]) .cam-bara{border-top:0} }
+  /* și mai scund (confirmarea unei faze cu risc, cu lista deschisă): în „deschide”, „direct” și „esec”, textul barei iese din vedere (rămâne pentru
+     cititorul de ecran), ca legătura spre sursă și cele două butoane să încapă întregi în cartonaș; fotografia nu se vede aici, deci nu rămâne fără sursă */
+  @container cam (max-height:88px){ #camera:is([data-stare=deschide],[data-stare=direct],[data-stare=esec]) #cam-text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} }
   /* „Detalii” pe aceleași coloane ca rândul de sus (subgrid, aceeași rigolă): graficul sub schemă (1–4), cifrele sub cameră (5–7), traficul sub comandă (8–12);
      ordinea din DOM (cifre, grafic, trafic) rămâne cea de citire */
   #detalii:not([hidden]){grid-column:1/13;grid-row:2;grid-template-columns:subgrid;min-height:0}
@@ -179,15 +182,24 @@ body:not(:has(#confirm.vizibil)) .banda.cu-vizibil.cu-tace #rezultat{color:var(-
   #detalii>section:first-child>*{flex:none}
   /* rândul „Detaliilor” nu sare după textele care se schimbă pe secundă: propoziția de sub titlu își ține locul de patru rânduri (cea mai lungă formă
      din „Planul observat” și din comanda manuală, afară de pasul roșu de după o fază cu risc, care are cinci), iar cartonașul cere rândului o
-     înălțime fixă, 324px cu marginile, nu pe a conținutului: un rând în plus (pasul roșu de mai sus, două străzi la egalitate în „Cele mai multe
-     vehicule oprite”) se ia din „Ultimele comenzi”, nu din rândul de sus; cartonașul traficului și graficul cer în continuare cât le trebuie */
+     înălțime fixă, 324px cu marginile, nu pe a conținutului: un rând în plus (pasul roșu de mai sus) se ia din „Ultimele comenzi”, nu din rândul de sus;
+     cartonașul traficului și graficul cer în continuare cât le trebuie */
   #detalii>section:first-child{contain:size;contain-intrinsic-block-size:306px}
-  #detalii #faza-det{min-height:5.8em}
+  /* rândurile cifrelor, puțin mai strânse (1,3), plătesc locul de două rânduri al celei mai lungi cozi: o egalitate de două–patru străzi nu mai mută
+     nimic de sub ea; #sursa, gol cu date vechi, își ține și el rândul. Propoziția: patru rânduri, ca înainte */
+  #detalii #faza-det,#detalii #cozi,#detalii #max-coada,#detalii #sursa{line-height:1.3}
+  #detalii #faza-det{min-height:5.2em}
+  #detalii #max-coada{min-height:2.6em}
+  #detalii #sursa{min-height:1.3em}
   #detalii #istoric{flex:1 1 0;min-height:0;overflow:clip;display:flex;flex-flow:column wrap;align-content:flex-start}
   #detalii #istoric:has(#istoric-parte:not([hidden])){min-height:2.9em}   /* titlul și cea mai nouă comandă au mereu loc (în starea obișnuită, chiar pe două rânduri: 69px); în stările rare spuse mai sus, titlul și un rând, fără bară */
   #detalii #istoric-parte:not([hidden]),#detalii #istoric-lista{display:contents}
   #detalii #istoric b,#detalii #istoric li{flex:none;width:100%}
   #detalii>#p-ist{grid-column:1/5}
+  /* cu date vechi (alerta sus, rândul „Detaliilor” mai scund): chenarul punctat de 1px (umplutura rămâne a „Detaliilor”) și rezumatul de sub grafic
+     cu rândurile mai strânse; graficul încape fără bară, iar în stările vii nu se schimbă nimic */
+  #detalii>#p-ist.vechi{border-width:1px}
+  #detalii>#p-ist.vechi #grafic-rez{line-height:1.3}
   #detalii>#p-deb{grid-column:8/13}
   /* traficul, în cartonașul lui (cel mai lat, dar la fel de scund ca celelalte): titlul și primele două note pe toată lățimea; dedesubt, tabelul intrărilor
      în stânga, iar pietonii, nota valorilor și sursa în dreapta; literă mai mică, ca în celelalte note ale paginii; ordinea din DOM rămâne */
@@ -210,6 +222,10 @@ body:not(:has(#confirm.vizibil)) .banda.cu-vizibil.cu-tace #rezultat{color:var(-
   /* în schema mică, etichetele își iau înapoi mărimea de dinainte (CSS bate atributul de prezentare); literele din cercuri au font-weight */
   main:has(#detalii:not([hidden])) #svg-schema text[font-size="10"]:not([font-weight]){font-size:14.8px}
   main:has(#detalii:not([hidden])) #svg-schema text[font-size="9.6"]{font-size:14.2px}
+  /* cu „Detalii”, fotografia stă în coloanele 5–7, într-un loc mai scund de 230px (mai lat ori mai îngust decât 16:9, după fereastră): prinsă sus-dreapta,
+     ora din colțul ei rămâne întreagă, iar tăietura cade jos ori în stânga (fără regula aceasta, locul scund ar muta-o pe fâșia de la mijloc spre jos,
+     cu ora tăiată) */
+  main:has(#detalii:not([hidden])) #cadru{object-position:100% 0}
   /* Ajutorul deschis: pagina se derulează, iar grila are înălțimea ferestrei */
   body:has(#ajutor:not([hidden])){height:auto}
   body:has(#ajutor:not([hidden])) main{flex:none;height:100vh}
@@ -468,17 +484,27 @@ function grafic(ist,viu){
   for(let k=0;k<=2;k++){ const y=Y(m*k/2); x.strokeStyle="#c9cec7"; x.beginPath();x.moveTo(38,y);x.lineTo(w,y);x.stroke(); x.fillStyle="#5d6873"; x.fillText(Math.round(m*k/2),8,y) }
   x.textBaseline="alphabetic";
   [[600,"−10 min","left"],[300,"−5 min","center"],[0,viu?"acum":"ultima valoare","right"]].forEach(([d,t,al])=>{ x.textAlign=al; x.fillStyle="#5d6873"; x.fillText(t,X(acum-d),hh-5) }); x.textAlign="left";
-  // schimbările de mod din ultimele 10 minute: câte o linie punctată; numele lor stau pe cele două rânduri păstrate deasupra graficului, așezate
-  // de la cea mai nouă spre cea mai veche, fiecare pe primul rând unde nu atinge alt nume (cel puțin 4 px), nu iese din desen și nu trece peste
-  // cifrele axei: întâi de partea obișnuită a liniei (în dreapta ei; în stânga, aproape de marginea din dreapta), apoi de cealaltă. Linia unui
-  // nume pornește din rândul lui; fiecare nume își curăță locul înainte să fie scris, deci nicio linie nu trece peste el; un nume care nu încape
-  // nicăieri nu se scrie, iar linia lui pornește de la marginea de sus a graficului (descrierea de mai jos le numește pe toate)
-  const RAND=[24,10], puse=[], vz=schimbari.filter(z=>acum-z.t<=600).map(z=>({px:X(z.t),t:MODURI[z.mod]?.nume||"mod necunoscut"}));
-  vz.slice().reverse().forEach(e=>{ const q=x.measureText(e.t), dr=e.px>w-110;
-    for(const parte of [dr,!dr]){ for(let k=0;k<RAND.length&&e.k===undefined;k++){ const s=parte?e.px-4-q.width:e.px+4, a=s-q.actualBoundingBoxLeft, b=s+q.actualBoundingBoxRight;
-        if(a>=38&&b<=w&&!puse.some(p=>p.k==k&&a<p.b+4&&b>p.a-4)) Object.assign(e,{k,a,b,parte,sus:q.actualBoundingBoxAscent,jos:q.actualBoundingBoxDescent}) }
-      if(e.k!==undefined) break }
-    if(e.k!==undefined) puse.push(e) });
+  // schimbările de mod din ultimele 10 minute: câte o linie punctată; numele lor stau pe cele două rânduri păstrate deasupra graficului. Locurile unui
+  // nume, în ordinea de până acum: de partea obișnuită a liniei (în dreapta ei; în stânga, aproape de marginea din dreapta), apoi de cealaltă; pe
+  // fiecare parte, întâi rândul de lângă grafic. Un loc e bun dacă nu iese din desen și nu trece peste cifrele axei, iar pe același rând rămân cel
+  // puțin 4 px până la alt nume. Cu cel mult 4 schimbări se încearcă toate așezările și se alege, în ordine: cea cu cel mai nou nume scris; cu cele
+  // mai multe nume scrise; cu cele mai puține linii întrerupte (linia unui nume de pe rândul de sus care trece prin numele altei schimbări, de pe
+  // rândul de jos); apoi ordinea de până acum, de la cel mai nou. Cu mai multe schimbări, fiecare nume ia, de la cel mai nou, primul loc bun.
+  // Linia unui nume pornește din rândul lui; fiecare nume își curăță locul înainte să fie scris, deci nicio linie nu trece peste el; un nume care nu
+  // încape nicăieri nu se scrie, iar linia lui pornește de la marginea de sus a graficului (descrierea de mai jos le numește pe toate)
+  const RAND=[24,10], puse=[], vz=schimbari.filter(z=>acum-z.t<=600).map(z=>({px:X(z.t),t:MODURI[z.mod]?.nume||"mod necunoscut"})), noi=vz.slice().reverse();
+  noi.forEach(e=>{ const q=x.measureText(e.t), dr=e.px>w-110; e.loc=[];
+    for(const parte of [dr,!dr]) for(let k=0;k<RAND.length;k++){ const s=parte?e.px-4-q.width:e.px+4, a=s-q.actualBoundingBoxLeft, b=s+q.actualBoundingBoxRight;
+      if(a>=38&&b<=w) e.loc.push({k,a,b,parte,sus:q.actualBoundingBoxAscent,jos:q.actualBoundingBoxDescent}) } });
+  const atinge=(p,o)=>p.k==o.k&&p.a<o.b+4&&p.b>o.a-4;
+  if(noi.length<=4){ let bun=null; const al=[];   // al[i]: locul ales pentru al i-lea nume, de la cel mai nou (e.loc.length: nescris)
+    const maiBun=(s,t)=>{ const j=s.findIndex((v,i)=>v!==t[i]); return j>=0&&s[j]<t[j] };
+    const incearca=i=>{ if(i==noi.length){ const P=noi.map((e,h)=>e.loc[al[h]]&&Object.assign({px:e.px},e.loc[al[h]])); let rupte=0;
+        for(const u of P) for(const l of P) if(u&&l&&RAND[l.k]>RAND[u.k]&&u.px>=l.a-2&&u.px<=l.b+2) rupte++;
+        const s=[P[0]?0:1,-P.filter(Boolean).length,rupte,...al]; if(!bun||maiBun(s,bun.s)) bun={s,al:al.slice()}; return }
+      for(let j=0;j<=noi[i].loc.length;j++){ const p=noi[i].loc[j]; if(p&&noi.some((e,h)=>h<i&&e.loc[al[h]]&&atinge(p,e.loc[al[h]]))) continue; al[i]=j; incearca(i+1) } };
+    incearca(0); noi.forEach((e,i)=>{ const p=e.loc[bun.al[i]]; if(p){ Object.assign(e,p); puse.push(e) } }) }
+  else noi.forEach(e=>{ const p=e.loc.find(p=>!puse.some(o=>atinge(p,o))); if(p){ Object.assign(e,p); puse.push(e) } });
   vz.forEach(e=>{ x.strokeStyle="#5d6873"; x.setLineDash([3,3]); x.beginPath();x.moveTo(e.px,e.k===undefined?Y(m):RAND[e.k]);x.lineTo(e.px,hh-22);x.stroke(); x.setLineDash([]) });
   puse.forEach(e=>x.clearRect(e.a-2,RAND[e.k]-e.sus-1,e.b-e.a+4,e.sus+e.jos+2));   // întâi toate locurile, apoi toate numele
   puse.forEach(e=>{ x.fillStyle="#1f2a33"; x.textAlign=e.parte?"right":"left"; x.fillText(e.t,e.px+(e.parte?-4:4),RAND[e.k]); x.textAlign="left" });
@@ -814,7 +840,12 @@ function camDirect(){
 }
 $("cam-comuta").onclick=e=>{ if(e.detail>1) return; if(camStare=="arhiva"||camStare=="esec") camDirect(); else camPune("arhiva") };
 $("cam-ascunde").onclick=e=>{ if(e.detail>1) return; camPune("ascunsa"); $("cam-comuta").focus() };
-$("b-detalii").onclick=e=>{ if(e.detail>1) return; const d=$("detalii"); d.hidden=!d.hidden; $("b-detalii").setAttribute("aria-expanded",String(!d.hidden));
+// „Detalii” deschise rămân deschise după o reîncărcare a aceleiași file: starea stă în intrarea de istoric a filei (history.state), nu în adresă și nu
+// în memoria browserului, și se citește doar la o reîncărcare: o filă nouă, ca și una duplicată ori redeschisă (care primește intrarea de istoric,
+// dar nu e o reîncărcare), pornește cu ele închise. Camera, comenzile și oblonul nu se țin. Fără history (ori dacă aruncă), ca înainte.
+const tineDetalii=v=>{ try{ history.replaceState(Object.assign({},history.state,{detalii:v}),"") }catch(e){} };
+try{ if(performance.getEntriesByType("navigation")[0].type==="reload"&&history.state&&history.state.detalii===true){ $("detalii").hidden=false; $("b-detalii").setAttribute("aria-expanded","true") } }catch(e){}   // fără scrollIntoView: la o reîncărcare, browserul reface singur derularea
+$("b-detalii").onclick=e=>{ if(e.detail>1) return; const d=$("detalii"); d.hidden=!d.hidden; $("b-detalii").setAttribute("aria-expanded",String(!d.hidden)); tineDetalii(!d.hidden);
   if(!d.hidden){ const s=sim||simUltim; grafic(s?s.istoric_coada:null,!!sim&&legatura);   // graficul, desenat la lățimea lui de acum
     if(matchMedia("(max-width:1199.98px)").matches) d.scrollIntoView({block:"start"}) } };   // pe îngust, panoul e departe de buton
 
