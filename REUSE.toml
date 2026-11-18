@@ -50,7 +50,7 @@ precedence = "closest"
 SPDX-FileCopyrightText = "2026 Niunin Matei-Gabriel"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
 
-# Fonturile Barlow și Barlow Semi Condensed, incluse ca paginile să nu ceară nimic din afară
+# Fonturile Barlow și Barlow Semi Condensed, incluse ca paginile să nu ceară fonturi din afară
 [[annotations]]
 path = ["src/romana/dashboard/static/fonturi/*.woff2", "docs/sondare/fonturi/*.woff2"]
 precedence = "override"
@@ -84,7 +84,7 @@ SPDX-FileCopyrightText = ["OpenStreetMap contributors", "2026 Niunin Matei-Gabri
 SPDX-License-Identifier = "ODbL-1.0"
 
 # Imaginile camerei: două imagini din același cadru (28.10.2026, 09:30), publicate cu acordul scris al Webcam România
-# din 27.10.2026, cu persoanele, plăcuțele tuturor vehiculelor și reclama suprapusă de cameră estompate, și copia lor din pagina dispeceratului.
+# din 27.10.2026, cu persoanele, plăcuțele tuturor vehiculelor și reclama suprapusă de cameră estompate, și copia primei, din pagina dispeceratului.
 # Drepturile aparțin operatorului camerei; nu intră sub CC BY 4.0 (docs/DOCUMENTATIE.md, § 14.1).
 [[annotations]]
 path = ["docs/imagini/camera_*.jpg", "src/romana/dashboard/static/imagini/camera_*.jpg"]
