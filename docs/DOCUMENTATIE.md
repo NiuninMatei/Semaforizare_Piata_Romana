@@ -3095,6 +3095,154 @@ Validarea a fost deci doar descriptivă, iar niciun candidat n-a trecut de ea. R
 nou: în geamăn rămâne planul observat, 72/48/3 (`docs/rezultate/cor_decizie_2026-11-04.json`). Asta nu arată că planul
 observat e cel mai bun, ci doar că geamănul nu a putut judeca.
 
+### Ce e dovedit, ce e retras, ce e ipoteză
+
+**Pe scurt.** Tabelul de mai jos adună într-un singur loc rezultatele proiectului și spune, pentru fiecare, cât de
+tare stă în picioare. Un rezultat are una dintre patru stări:
+
+- **dovedit**: se poate reface din fișierele ori din testele publicate și ține;
+- **retras**: a fost arătat la un moment dat, dar nu mai e valabil; motivul se vede în coloana „Pe ce”;
+- **ipoteză**: o presupunere a modelului ori o concluzie pe care datele nu o pot încă susține;
+- **măsurat, fără comparație**: o măsură care descrie ceva, dar nu arată că o variantă e mai bună decât alta.
+
+Coloana „Pe ce” spune pe ce stă rezultatul: camera; geamănul vechi (până pe 2.11, cu planul de referință 36/28/12 ca
+bază); geamănul calibrat (cu capacitatea calibrată pe 27.10, § 6.4); geamănul corectat (după 2.11, § 6.5); testele; ori, pe rând, altceva (rețeaua, scenariile, oameni ori evaluatori AI).
+Coloana „Unde în text” trimite la locul unde rezultatul e povestit pe larg. Fișierele stau în `docs/rezultate/`, dacă
+nu e scrisă altă cale. „Fără fișier public” înseamnă că cifra vine dintr-un jurnal local și nu se poate reface din
+depozit; un astfel de rând nu e niciodată „dovedit”.
+
+**Pentru specialiști.** Fiecare cifră din coloana „Cifra” are un rând în `docs/rezultate/legaturi_tu.csv`, care spune
+din ce fișier și cum se reface. Numerele TU rămân aceleași și când textul se mută.
+
+**A. Programul real al semaforului și planurile**
+
+| TU | Ce spune | Cifra | Starea | Pe ce | Unde în text | Fișierul |
+|---|---|---|---|---|---|---|
+| TU-01 | Lungimea ciclului real al semaforului, măsurată ciclu cu ciclu (26.10 și 1.11) | ≈125–155 s | dovedit | camera | § 6.5 | `program_real_2026-10-26.csv`, `program_real_2026-11-01.csv` |
+| TU-02 | Mediana zilei a ciclului real, pe 2–7.11, după criterii publicate înainte de verdict | mediana ≈133–137 s (2–6.11); p10 123,6–125,5 s și p90 147,0–149,4 s (2–5.11); 7.11: mediana 133,4 s | dovedit | camera; criteriile, fixate în commit-ul b660226 (5.11, 20:55), înaintea tuturor verdictelor | § 6.5 | `program_real_criterii.json`, `program_real_verdict_2026-11-02_04.json`, `…_05.json`, `…_06.json`, `…_07.json` |
+| TU-03 | Un ciclu de ≈91 s nu apare în date (proba de control) | 0 rânduri de încredere între 85 și 97 s, în toate cele 6 zile | dovedit | camera | § 6.5 | `program_real_verdict_2026-11-02_04.json` … `_07.json` (proba C0) |
+| TU-04 | Planul de referință 36/28/12, cu ciclul de ≈91 s, ar fi programul real | 36/28/12; ≈91 s | retras | camera: infirmat de TU-02 și TU-03 | § 6.3, § 7.4, Legendă | ca la TU-02 și TU-03 |
+| TU-05 | Planul observat aproximează semaforul real (ipoteza) | 72/48/3; ciclul ≈138 s (vârful din 26.10, 15:00–16:00: 138,5 s) | ipoteză | camera: dedus din vârful din 26.10 | § 6.5 | `program_real_2026-10-26.csv`; `src/romana/bridge/live_twin.py` (`PLAN_OBSERVAT`) |
+| TU-06 | Planul de referință, așa cum îl rulează geamănul (controlerul cu pietoni) | 41/28/16 s; ciclul 100 s | măsurat, fără comparație | testele | § 8, § 12.3 | `tests/test_urmeaza.py` (`REFERINTA_PE_GEAMANUL_CORECTAT`) |
+| TU-07 | Planurile scurte nu duc vârful: 12/14/12 trece pe Magheru cel mult ≈1 300 veh/h, față de ≈2 600 numărate | ≤ ≈1 300 față de 2 618, 2 652 și 2 387 veh/h | dovedit | camera și o socoteală de capacitate | § 6.5 | `data/counts/numaratori_2026-11-04.csv`, `…-11-05.csv`, `…-10-28.csv` (intrările de pe Magheru) |
+| TU-08 | Proba din 30.10: semaforul simulat ține planul 12/14/12 | ciclul 53 s | măsurat, fără comparație | geamănul vechi; planul e retras | § 5.5 | fără fișier public |
+| TU-09 | Fluidizarea optimă a intersecției (obiectivul R5) | – | ipoteză | obiectiv deschis | § 2 | – |
+| TU-10 | Faza de pietoni de 12 s, față de cea mai lungă trecere, de 12,8 m | ≈11 s de mers la 1,2 m/s | măsurat, fără comparație / ipoteză | rețeaua (geometria); că 12 s ajung: ipoteză | § 10 | `sumo/net/romana.net.xml` |
+
+**B. Geamănul**
+
+| TU | Ce spune | Cifra | Starea | Pe ce | Unde în text | Fișierul |
+|---|---|---|---|---|---|---|
+| TU-11 | Evaluările din 28.10 aveau teleportări în masă (temeiul retragerii din 2.11) | ≈15 000 pe oră; ≈3 pe vehicul | măsurat, fără comparație | geamănul calibrat; fără fișier public (de publicat) | § 6.5 | fără fișier public |
+| TU-12 | Capacitatea calibrată (tau 0,8 s) duce tot traficul | 15 vehicule neintroduse din ≈5 700 (vârful de luni) și 45 din ≈6 800 (vârful ×1,2) | retras | geamănul calibrat; retras pe 2.11 | § 6.4 | `capacitate_baleiaj.csv` |
+| TU-13 | Cu parametrii impliciți, geamănul vechi se blochează la vârful de luni | 2 121 de vehicule neintroduse la vârful de luni și 3 135 la vârful ×1,2; pe intrări trec doar 35–44% din vehiculele care trec cu tau 0,8 s | măsurat, fără comparație | geamănul vechi | § 6.4, § 10 | `capacitate_baleiaj.csv` |
+| TU-14 | Prima corectură (jmIgnoreJunctionFoeProb 0,5) potrivea Magheru cu camera | 1 621 de coliziuni vehicul–pieton pe oră | retras | geamănul corectat, prima variantă: un artefact | § 6.5 | fără fișier public |
+| TU-15 | „Geamănul reproduce camera” (mesajele commit-urilor din 2.11) | – | retras | geamănul corectat | § 6.5 | – |
+| TU-16 | Poarta la îngheț, pe orele de antrenare | 8 din 12 ore; pe Magheru, Catargiu și Dacia est, abaterea debitelor de cel mult 6,3% | măsurat, fără comparație | geamănul corectat; setările s-au ales pe aceleași ore | § 6.5, § 9.11 | `poarta_geaman.json`, `praguri_geaman.json`, `validare_geaman.csv` |
+| TU-17 | Geamănul corectat nu e validat față de cameră (zilele noi) | ore care trec: 0 din 5 (3.11), 0 din 4 (4.11), 1 din 5 (5.11), 1 din 4 (6.11), 5 din 5 (7.11) | dovedit | geamănul corectat; rezultat negativ | § 9.11, § 10 | `poarta_cor_2026-11-03.json` … `_07.json`, `geaman_cor_2026-11-03.csv` … `_07.csv` |
+| TU-18 | Pe Dacia vest, geamănul duce mai puțin decât camera | zile lucrătoare: cel mult ≈590 față de 766–1 063 veh/h; vârful din 26.10: 587 față de 766 (−23%); sâmbătă, 7.11: −28% la vârf, −26% la prânz | dovedit | geamănul corectat; un defect al lui | § 6.5, § 9.6, § 9.11 | `validare_geaman.csv`, `geaman_camera_2026-10-26.csv`, `geaman_cor_2026-11-07.csv` |
+| TU-19 | Comparația cu camera nu poate confirma pietonii din geamăn | geamănul fără pietoni diferă de cel cu pietoni pe cel mult 4 rânduri | dovedit | geamănul corectat; rezultat negativ | § 6.5 | `validare_geaman.csv` |
+| TU-20 | Cât acoperă valurile măsurate semaforul rejucat | 78–95% la orele încărcate, 0–44% la cele liniștite | măsurat, fără comparație | camera | § 6.5 | `validare_geaman.csv` |
+| TU-21 | Diagnoza din 4.11: pe Dacia vest, geamănul descarcă prea încet după linia de oprire | ≈0,4 vehicule pe secundă de verde; 17–21 față de 33–37 pe ciclu | ipoteză | geamănul corectat; fără fișier public | § 9.11 | fără fișier public |
+| TU-22 | Lascăr Catargiu în geamănul live, cu debitele brute ale colectării | de 2–3 ori (25–26.10, 1.11) și de 4–7 ori (2–4.11) sub real | măsurat, fără comparație | geamănul live, cu cameră; azi fără obiect | § 5.5 | fără fișier public |
+| TU-23 | Profilul de referință, traficul dispeceratului de acum | 2 060 veh/h | ipoteză | geamănul vechi; neverificat pe geamănul corectat | § 5.3 | `config/demand_v2.json` (`profil_referinta`) |
+| TU-24 | Simulările sunt deterministe: aceeași strategie, același scenariu și același seed dau același rezultat | 4 fișiere refăcute, identice | măsurat, fără comparație | testele; reproducerea descrisă în Anexa A, nerefăcută aici | § 11.8, Anexa A | fișierele refăcute din Anexa A |
+
+**C. Ce s-a ales: rezultatul de azi**
+
+| TU | Ce spune | Cifra | Starea | Pe ce | Unde în text | Fișierul |
+|---|---|---|---|---|---|---|
+| TU-25 | Runda zilelor noi: niciun candidat nu trece, iar în geamăn rămâne planul observat, ceea ce nu-l face cel mai bun; regula finală din 8.11 s-a oprit cu codul 1 | poarta: 0 din 4 ore pe 4.11, deci niciun candidat nu trece; rămâne 72/48/3 | dovedit | geamănul corectat; un fapt de procedură | § 9.11, § 10 | `cor_decizie_2026-11-04.json`, `stare_lant_cor_2026-11-03.json` … `_07.json` |
+| TU-26 | Grila de după îngheț: planurile scurte pierd mult mai mult decât semaforul rejucat | pierderea lui 12/14/12: de 7,5 ori (normal) și de 5,7 ori (indisciplinat); a lui 36/28/12: de 1,7 ori și de 1,2 ori | ipoteză | geamănul corectat, nevalidat; concluzia de calitate e TU-07 | § 6.5, § 9.11 | `grila_inghet_normal.csv`, `grila_inghet_indisciplinat.csv` |
+| TU-27 | Grila: planurile cu ciclul de ≈93–138 s diferă între ele cu câteva procente | 45/30/3, 52/35/3 și 60/40/3: −7,9%, −6,4% și −5,6% față de planul observat, pe zilele de antrenare | ipoteză | geamănul corectat; doar pentru alcătuirea listei | § 9.11 | `grila_inghet_normal.csv`, `grila_inghet_indisciplinat.csv`, `grila_inghet_ciclu.csv` |
+| TU-28 | Câștigul planurilor vine cam pe jumătate dintr-un singur scenariu ipotetic (vârful ×1,2 din 26.10) | 47,1%, 53,8% și 52,5% din câștig; la vârful observat, planul observat e primul din 11 (700,4 h) | măsurat, fără comparație | geamănul corectat | § 9.11 | `grila_inghet_normal.csv`, `grila_inghet_indisciplinat.csv`, `grila_inghet_ciclu.csv`, `grila_inghet_e15.csv` |
+| TU-29 | E15 față de planul observat, pe zilele de antrenare | +1,7% (+5,7% / −5,0%); neeligibil pe 4.11 | măsurat, fără comparație | geamănul corectat; fără valoare de dovadă, fiindcă poarta n-a trecut | § 9.5, § 9.11 | `grila_inghet_e15.csv`, `grila_inghet_normal.csv`, `grila_inghet_indisciplinat.csv`, `cor_decizie_2026-11-04.json` |
+
+**D. Comparațiile vechi (retrase)**
+
+| TU | Ce spune | Cifra | Starea | Pe ce | Unde în text | Fișierul |
+|---|---|---|---|---|---|---|
+| TU-30 | Testul din 28–29.10: planul 12/14/12 față de programul realist (rezultatul arătat la M1) | 28.10: −6,9% (p Wilcoxon 0,0013; 57 526 h); 29.10: −7,0% (p = 6,9·10⁻⁸; 80 612 față de 86 691 h) | retras | geamănul calibrat; retras pe 2.11 | § 9.10 | `decizie_2026-10-28.json`, `confirmare_2026-10-29.json`, `test_28_*.csv`, `test_29_*.csv` |
+| TU-31 | În același test, câștigul e al pietonilor | pietoni −12,0% (28.10) și −15,4% (29.10); vehicule +0,9…+1,7% și +0,4…+0,6% | retras | geamănul calibrat | § 9.10 | `test_28_*.csv`, `test_29_*.csv` |
+| TU-32 | Sensibilitatea la faza de pietoni de 18 s | −7,9% (mai bun în 92 din 120 de perechi) | retras | geamănul calibrat | § 9.10, § 10 | `sens_pietoni_28_normal.csv`, `sens_pietoni_28_indisciplinat.csv` |
+| TU-33 | Măsura pe persoană dă același câștigător | 28.10: −6,0 / −5,6 / −5,2%; 29.10: −5,1 / −4,1 / −3,1% (20, 40 și 70 de călători pe autobuz) | retras | geamănul calibrat | § 9.10 | `decizie_2026-10-28_persoane_{20,40,70}.json`, `decizie_2026-10-29_persoane_{20,40,70}.json` |
+| TU-34 | Fără seară, câștigul scade | −5,7% pe zilele reunite (220 de perechi); 28.10 fără seară: p = 0,086; seara dă 31% din câștig (3 245 din 10 354 h) | retras | geamănul calibrat | § 9.10, § 9.11 | `test_28_*.csv`, `test_29_*.csv` |
+| TU-35 | E13 în testul final | +3,4% pe 29.10; p = 0,82 | retras | geamănul calibrat | § 9.10, Legendă | `test_29_*.csv` |
+| TU-36 | TOD_DEBIT față de 12/14/12, pe 28.10 | totalurile diferă cu 0,28%; p Wilcoxon 0,90 (nesemnificativ) | retras | geamănul calibrat | § 9.10, Legendă | `decizie_2026-10-28.json` (`primii_doi`) |
+| TU-37 | E3, practic egal cu planul de referință pe 28–29.10 | – | retras | geamănul calibrat | § 9.10, Legendă | `test_28_*.csv`, `test_29_*.csv` |
+| TU-38 | Grila pe geamănul calibrat: câștigă ciclurile scurte | 12/14/12: −9,3% (mai bun în 53 din 60 de perechi); 24 de modele: 23 de planuri și FIX | retras | geamănul calibrat | § 9.9, § 11.8 | `grila_calibrat.csv` |
+| TU-39 | Pe 26.10, cu capacitatea calibrată, toți agenții bat actuated; E13 e cel mai constant | E13: −9,5% / −9,7% pe seed-urile 1–5 (27 și 28 din 30); −9,2% / −7,9% pe 10 seed-uri (53 din 60 fiecare) | retras | geamănul calibrat | § 9.9 | `validare_calibrat.csv`, `calibrat_normal.csv`, `calibrat_indisciplinat.csv` |
+| TU-40 | 46/48/12 e mai slab decât planul de referință | +8…+10% (+10,1% / +7,9%) | retras | geamănul calibrat | § 9.9 | `grila_calibrat.csv` |
+| TU-41 | Agenții câștigă cu verzi scurte | mediana verdelui 11 s; ciclul 30–45 s | retras | geamănul calibrat | § 9.9, § 10 | `durate_verde_agenti.csv` |
+| TU-42 | Pietonii dau 63–73% din orele pierdute (o probă) | 63–73% | ipoteză | geamănul calibrat; probă nepublicată | § 9.9 | fără fișier public |
+| TU-43 | Cu capacitatea calibrată, coada de pe Dacia vest dispare | 2 230 → 184 de vehicule-oră | retras | geamănul calibrat | § 9.6 | `localizare_varf_capacitate.csv` |
+| TU-44 | Coada de pe Dacia vest dă cea mai mare parte din întârzierea de vârf | 50–78% (78,2 / 66,0 / 64,0 / 50,1%) | retras | geamănul vechi | § 9.6 | `localizare_varf_calibrat.csv` |
+| TU-45 | Programul pe tipuri de trafic bate planul de referință | −6,9% la marginea de sus (p = 0,0003; 79 din 100); −1,5% la marginea de jos; −3,2% față de actuated; duminică −5,2% / −4,5% | retras | geamănul vechi; baza, planul infirmat | § 9.2, § 9.3 | `rezultate_brute_marginea_de_sus.csv`, `rezultate_brute.csv` |
+| TU-46 | Cu participanți indisciplinați, agenții și programul realist bat planul fix | E3 / E9: −14,1% / −9,9%, până la −28%; programul realist −16,0% (42 din 50), −18,4% față de actuated; duminică −4,4% | retras | geamănul vechi; baza, planul infirmat; indisciplina însăși e o ipoteză | § 9.4 | `robustete_indisciplinat*.csv`, `validare_indisciplinat*.csv` |
+| TU-47 | Pe cererea calibrată, programul realist nu mai bate semnificativ planul fix | −6,2% (p 0,46 / 0,10; 36 din 50); −11,7% față de actuated | retras | geamănul vechi | § 9.8 | de numit |
+| TU-48 | Un singur agent AI nu întrece la vârf un plan fix bine reglat | – | retras | geamănul vechi | § 9.2 | – |
+| TU-49 | Reantrenarea (E2, E4, E5, E8, E10, E11, E12, E14) nu întrece agenții aleși | între +19,8% și −6,9% la validare | retras | geamănul vechi; E14, cel calibrat | § 9.5 | `validare_*.csv`, `validare_e14.csv` |
+| TU-50 | Agenții aleși pe tipuri de trafic; E7 echivalent cu 46/48/12 | E3 la trafic moderat, E9 la lejer, 46/48/12 la greu; E7: −9,3% la validare, −7,0% la test, p = 0,32 | retras | geamănul vechi | § 9.1, § 9.5 | `validare_greu_e7.csv`, `validare_lejer_e9.csv`, `validare_moderat_e8.csv`, `validare_e2_e3.csv` |
+| TU-51 | Agentul oficial față de planul fix | −4,6% (300 de simulări), apoi +5,2% pe datele corectate | retras | geamănul vechi | § 9.5, § 12.1 | `rezultate_v1_si_experimente.csv` |
+| TU-52 | Coridorul: un agent pe cinci intersecții | +35,4% față de planul fix | retras | geamănul vechi | § 2, § 9.5 | `rezultate_v1_si_experimente.csv` |
+| TU-53 | Calibrările doar_intrari și medie încadrează cererea reală | ≈1 640–1 980 și ≈2 400–3 000 veh/h | retras | camera, măsura veche | § 5.1 | fără fișier public |
+| TU-54 | Max-Pressure cu toate cele 5 faze blochează piața | 107 vehicule nefinalizate la planul fix (seed 1); 97 la Max-Pressure cu 3 faze (media pe 5 seed-uri); cu 5 faze, 1 226: fără fișier | măsurat, fără comparație | rețeaua fidelă | § 7.4 | `scenarii_referinta/rezultate_brute.csv` |
+| TU-55 | Agentul exploata recompensa (Borna 8) | cozi de 4–8 vehicule; așteptarea ≈450 s; ≈400 de vehicule rămase | măsurat, fără comparație | geamănul vechi | § 7.1 | fără fișier public |
+| TU-56 | Lecția de metodă: diferențele de 1–2 puncte își schimbă semnul între validare și test | – | măsurat, fără comparație | geamănul vechi; lecție de metodă, nerefăcută din fișiere | § 9.5 | `validare_*.csv`, `rezultate_brute_marginea_de_sus.csv` |
+
+**E. Datele camerei și senzorul**
+
+| TU | Ce spune | Cifra | Starea | Pe ce | Unde în text | Fișierul |
+|---|---|---|---|---|---|---|
+| TU-57 | Urmărirea sacadată din 21–22.10 a lăsat goluri mari în traiectorii; cererea măsurată atunci a ieșit cam la jumătate | goluri peste 1 s: 11,1–22,1% ziua pe 22.10, față de 0–5,5% (25.10) și 1,4–6,0% (26.10) | dovedit | camera; cererea înjumătățită (≈2 500 față de ≈5 000 veh/h) e doar în text | § 4.6, § 5.1, § 9.7 | `calitate_inregistrare.csv` |
+| TU-58 | Factorii de corecție ai măsurii vechi (26.10) | Magheru 1,09; Dacia est 0,88; Dacia vest 1,12; Catargiu 2,52 (cu IC90) | măsurat, fără comparație | camera; două clipuri de prânz | § 4.3 | `referinta/factori.json` |
+| TU-59 | Factorii măsurii noi, înghețați pe 3.11 | Magheru 1,19 ziua și 1,39 pe întuneric; Catargiu 1,16 și 1,56; Dacia est 0,99; Dacia vest 1,26 (IC90 1,06–1,42) | măsurat, fără comparație | camera | § 4.3 | `config/factori_v2.json`, `referinta_v2/factori_toate.json` |
+| TU-60 | Factorul Daciei vest variază de la un clip la altul | 1,03–1,58 | măsurat, fără comparație | camera | § 6.5, § 10 | `referinta_v2/factori_toate.json` (`pe_clipuri`) |
+| TU-61 | Zona nouă de pe Catargiu, față de numărătoarea de referință | 72% (79 / 91 / 67%); ≈2/3 după apus | măsurat, fără comparație | camera | § 4.3 | `referinta_v2/` (de numit fișierul) |
+| TU-62 | La 1600 px, camera prinde pe Catargiu | 44,4% și 37,6% | măsurat, fără comparație | camera | § 4.3 | `referinta/factori.json` |
+| TU-63 | La 2560 px camera prinde mai mult, dar laptopul o prelucrează prea încet | 83% / 60% și 101% / 91%; ≈2,3 față de ≈4,4 cadre/s | măsurat, fără comparație | camera; fără fișier public (doar traiectorii) | § 4.3 | fără fișier public |
+| TU-64 | Ieșirile spre brațele îndepărtate nu se pot deosebi de vehiculele pierdute | ieșiri pe intrare: 1,6 cu zonele vechi; ≈1,4 pe 21–26.10 (1,33–1,48); 1,17–1,33 pe 28–29.10 și 1–14.11 | dovedit | camera; auditul din 25.10; 1,6 (23–24.10) doar din text, fără fișier public | § 4.3, § 5.1 | `data/counts/numaratori_*.csv` |
+| TU-65 | Doar o parte din vehicule sunt urmărite cap-coadă | ≈25–45% (41% pe 28.10, 45% pe 29.10) | măsurat, fără comparație | camera; fără fișier public | § 4.3 | fără fișier public |
+| TU-66 | Jurnalul publicat reproduce renumărarea zilei de 22.10 | 13 414 față de 13 413 intrări; 3 270 de viraje | măsurat, fără comparație | camera; 13 413 și 3 270 refăcute din fișier, 13 414 doar din jurnalul citat | § 4.3 | `data/counts/numaratori_2026-10-22.csv` |
+| TU-67 | Pragul de 5 s ajunge, la pietoni, la 95–110% din referință | 95–110% | retras | camera; pe 2.11 s-a văzut că nu se generalizează | § 4.4 | – |
+| TU-68 | Detectorul pierde pietonii aflați în mulțime | ×1,86 (IC90 1,38–2,32); ≈×3 la prânz, pe ploaie | măsurat, fără comparație | camera; ≈×3 fără fișier | § 4.4, § 6.5 | `referinta_v2/pietoni_02_11.json` |
+| TU-69 | Pe zonele vechi se numără mai puțini pietoni (26.10) | ≈4% | măsurat, fără comparație | camera; cifra corecturii nu are fișier public | § 5.4, § 9.9 | `data/counts/numaratori_2026-10-26.csv` |
+| TU-70 | Rata de prelucrare a camerei; încetinirea din 28.10 | 0,9 → ≈5–6 cadre/s; 03:46–04:28 la ≈1,4 cadre/s | măsurat, fără comparație | camera | § 4.1, § 4.6 | `veghe_reluare.csv` (parțial) |
+| TU-71 | Microînghețările imaginii | ≈0,1–0,2% din timp; ≈0,4% cu totul | măsurat, fără comparație | camera; fără fișier public | § 4.6 | fără fișier public |
+| TU-72 | Pe reluarea jurnalelor din 21–29.10, veghea nu dă semne false și prinde episoadele cunoscute | pașii lungi pe 29.10: mediana 3,7%, percentila 99 de 8,8%, maximul 13,2% | măsurat, fără comparație | camera | § 4.6 | `veghe_reluare.csv` |
+| TU-73 | Fișa de închidere a senzorului (1–15.11) | ≈336 h; colectarea pornită 99,20% din timp; cadre în 98,8% din minute; mediana 6,00 cadre/s; 5 opriri anunțate, 0 căderi neprevăzute; 26 din 26 de lanțuri; 852 121 de vehicule (842 070 în setul publicat); 348 414 numărări de pietoni | măsurat, fără comparație | camera | § 4.6, § 12.3 | `fisa_senzor_2026-11-15_0908.json` |
+| TU-74 | Minutele cu rată mică, numărate și scoase din calcul | 18 + 8 minute; 12 sferturi atinse, cu 9 575 de vehicule; mediana tot 6,00 cadre/s fără ele; 842 546 și 832 495 de vehicule fără sferturile semnalate | măsurat, fără comparație | camera | § 4.6 | `fisa_senzor_2026-11-15_0908.json` |
+| TU-75 | Căderile sursei camerei | 3 căderi, în total 1 h 20 min 52 s; cea mai lungă, 52 min 33 s | măsurat, fără comparație | camera | § 4.6 | `fisa_senzor_2026-11-15_0908.json` (`caderi_sursa`) |
+| TU-76 | Fișele intermediare ale senzorului (M2 și M3), înlocuite de TU-73 | M2: colectarea pornită 98,8% din timp, 5,98 cadre/s, 284 152 de vehicule, 6 din 6 lanțuri; M3: pornită 99,1% din timp, 6,00 cadre/s, 785 873 de vehicule, ≈303 h, 22 din 22 de lanțuri | măsurat, fără comparație | camera | § 4.6 | `fisa_senzor_2026-11-06_0000.json`, `fisa_senzor_2026-11-14_0000.json` |
+
+**F. Cererea și ipotezele modelului**
+
+| TU | Ce spune | Cifra | Starea | Pe ce | Unde în text | Fișierul |
+|---|---|---|---|---|---|---|
+| TU-77 | Cererea de pietoni din geamăn | 0,25 agenți pe persoană numărată; ×3,27 pe piață; ×2,5 la măsura veche | ipoteză | geamănul; parametri aleși | § 4.4, § 6.5, § 10 | `config/demand_v2.json`, `config/demand.json` |
+| TU-78 | Traficul propriu al intersecțiilor vecine | 15% | ipoteză | geamănul | § 4.1, § 10 | `config/demand_v2.json` |
+| TU-79 | Virajele de pe Magheru | spre Dacia est 1,25 (măsurat); spre Căderea Bastiliei 1,94 (ipoteză) | măsurat, fără comparație / ipoteză | camera | § 5.1, § 6.5 | `config/demand_v2.json` |
+| TU-80 | Cotele fixe ale unor viraje | Catargiu → Dacia vest 0,04; Dacia est → Catargiu 0,40 | măsurat, fără comparație | camera; numărate de adnotatori | § 5.1 | `config/demand_v2.json` |
+| TU-81 | Prânzul de luni: numărătoarea de referință față de scenariu | ≈6 200 față de 3 381 veh/h; diferența, nelămurită | măsurat, fără comparație | camera | § 5.4 | de numit |
+| TU-82 | Compoziția traficului, la intrări | 21.10: autoturisme 92,2%, autobuze 4,6%, camioane 2,9%, biciclete și motociclete 0,3%; duminică, 25.10: autoturisme 94,9%, autobuze 3,1% | măsurat, fără comparație | camera | § 5.4 | `data/counts/numaratori_2026-10-21.csv`, `…-10-25.csv` |
+| TU-83 | Fidelitatea virajelor în scenarii | GEH < 5 la 89–100% din viraje (≈94%) | măsurat, fără comparație | scenariile | § 5.4 | `sumo/demand/<scenariu>/mismatch_*.xml` |
+| TU-84 | Pe întuneric, detecția se schimbă când Soarele e la ≈4° sub orizont | ≈4° ± ≈1° (6 seri, 4 dimineți) | măsurat, fără comparație | camera; fără fișier public | § 5.1 | fără fișier public |
+| TU-85 | Prioritatea inversă la cele 4 treceri de pe ieșiri | fără ea: pierderea +32–42%, Dacia est −14–18% | măsurat, fără comparație | geamănul corectat; fără fișier public | § 6.5 | fără fișier public |
+| TU-86 | Viteza antrenării în paralel | ≈55–70 față de ≈18 pași/s | măsurat, fără comparație | calculul; fără fișier public | § 7.3 | fără fișier public |
+
+**G. Ecranul și probele**
+
+| TU | Ce spune | Cifra | Starea | Pe ce | Unde în text | Fișierul |
+|---|---|---|---|---|---|---|
+| TU-87 | Ecranul dispeceratului, înainte și după, la prima vedere | față de ecranul arătat la M3: 655 → 89 de cuvinte, 10 → 7 locuri de privit, 2 → 1 text care se schimbă pe secundă (la 1536 × 700: 626 → 89, 9 → 7); față de starea implicită a paginii M3: 262 → 89, 11 → 7; acum, fără derulare | măsurat, fără comparație | testele, în Chrome; o numărare, nu o probă cu oameni | § 8, § 12.2 | `masura_ecran_m4.json` |
+| TU-88 | „Urmează” spune secunda exactă a verdelui următor | 0 s abatere | dovedit | testele | § 8 | `tests/test_urmeaza.py` |
+| TU-89 | Intervențiile omului nu încalcă regulile semaforului; efectul lor asupra traficului nu e evaluat | – | dovedit / ipoteză | testele; efectul asupra cozilor: ipoteză | § 7.2, § 8, § 10 | `tests/test_canal.py`, `tests/test_server_interventie.py`, `tests/test_live_twin_canal.py` și celelalte teste ale intervențiilor |
+| TU-90 | Probele pe viu ale demonstrației M4 (16.11 și 18.11) | cei opt pași merg, fără derulare, la 1536 × 730 și la 1536 × 700 | măsurat, fără comparație | Chrome; fără fișier public; 16.11 pe ecranul de luni, 18.11 de trei ori pe ecranul reașezat | § 8, § 12.3 | fără fișier public |
+| TU-91 | Evaluarea cu evaluatori AI | probleme de severitate ≥ 3: 9 → 8 la M1 (una infirmată), 1 în prima rundă M2, 1 în a doua | măsurat, fără comparație | evaluatori AI: modele de limbaj, nu oameni | § 8 | `evaluare_m1/probleme.csv`, `evaluare_m2/probleme_runda1.csv`, `evaluare_m2/probleme_runda2.csv` |
+| TU-92 | Sondarea cu oameni (n = 3) | au văzut cine comandă: 3 din 3; au văzut schimbarea: 2 din 3; preferința: M2 2, M1 1, la fel 0 | măsurat, fără comparație | trei oameni; formativ | § 8, § 12.3 | `sondare_m2.csv` |
+| TU-93 | Probele ecranului M3 (11–12.11) | faza vine la cel mult 1 s după anunț; cu ecranul partajat, colectarea ține cel puțin 3,81 cadre/s (564 de citiri); 3 h 23 min, 942 de citiri, mediana 5,99 cadre/s | măsurat, fără comparație | camera, Chrome; fără fișier public | § 8, § 12.3 | fără fișier public |
+| TU-94 | Proba pe sistemul adevărat (2.11 și 5.11, ecranul M2) | 2,2 s și 2,1 s; 3 s; 16,5 s; ≈11 s și ≈9 s estimate; revenirea în 2 s | măsurat, fără comparație | camera; fără fișier public | § 8 | fără fișier public |
+
 ### 9.1 Cum se evaluează
 
 Fiecare strategie comandă semaforul în aceleași ore de trafic simulate, de mai multe ori. La final se adună timpul
