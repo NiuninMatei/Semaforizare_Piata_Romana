@@ -183,17 +183,85 @@ def efect(tip: str) -> str:
             "".join(_stare_efect(s, u, True) for s, u in EFECT[tip]) + 'await new Promise(r=>setTimeout(r,1100)); ')
 
 
-# Pașii demonstrației, pe ecranul așezat din nou (17.11): în toți, camera e în starea „arhivă” (fotografia publicată), în afară de pasul 7,
-# unde e ascunsă. Niciun pas nu apasă „În direct”: playerul camerei nu se fotografiază niciodată. Pasul 5 e chiar comanda urmărită a prezentării
-# (PREZENTARE["comanda_aplicata"]), după starea de bază.
+# Comanda manuală din Dacia spre Magheru și Lascăr Catargiu (m4_5), ca pe viu: după „Schimbă acum” (m4_3), verdele Daciei ține ≈48 s; pe starea
+# de la 600 (verde de 1 s) omul apasă „Comandă manuală” (m4_4) și, fără zăbavă, „Da”: serverul scrie în command.json comanda manuală cu faza
+# arătată în confirmare, Dacia (1), iar geamănul o citește la decizia MANUAL_T. Pe starea de după, omul apasă direcția fără „● acum”, „Verde pe
+# Magheru și Lascăr Catargiu” (0), citită la decizia DIRECTIE_T; comanda manuală cere faza la fiecare 5 s, deci schimbarea pornește la 610, după
+# verdele minim al Daciei (10 s), cu degajarea pietonilor (6 s), galbenul (3 s) și roșul (2 s): verdele cerut vine la 621. Captura se oprește la
+# 622, cu 1 s de verde, ca la APLICAT. Fiecare pereche e (simularea: timp_sim, faza, etapa, verde_s și pașii din pasi.py; cheia `urmeaza`), cu
+# valorile ieșite din citirea codului (live_twin, canal.py, faze.SemaforCuPietoni, pasi.py); tests/test_capturi_prezentare.py
+# (TestComandaManualaDinDacia) le reface câmp cu câmp, pe rândurile adevărate ale buclei geamănului, cu command.json scris la secundele date.
+# În comanda manuală nu conduce un plan fix: anunțul lipsește și nu se primesc intervenții, iar ecoul aplicat al lui „Schimbă acum” rămâne în
+# stare 30 de secunde simulate de la aplicare (canal.ECOU_APLICAT_S: până la 628), la fel ca în ultima stare din m4_3.
+MANUAL_T = 600
+DIRECTIE_T = 601
+_IN_MANUAL = {"anunt": None, "primeste": False, "interventie": EFECT["schimba"][-1][1]["interventie"], "respinsa": None}
+MANUAL = {
+    # preluarea citită: Dacia rămâne pe verde, în comandă manuală (pagina: „Aplicat la …: Comandă manuală.”)
+    "preluare": [({"timp_sim": 601, "faza": 1, "etapa": "green", "verde_s": 2, **_PASI_PE_VERDE, "faza_tinta": 1, "verde_min_s": 10,
+                   "citire_peste_s": 4, "pana_la_faza_s": [20, 0, 14, 20, 20]}, _IN_MANUAL)],
+    # direcția citită (602), degajarea pietonilor (611), galbenul (616), verdele cerut (621) și o secundă după el (622)
+    "directie": [({"timp_sim": 602, "faza": 1, "etapa": "green", "verde_s": 3, **_PASI_PE_VERDE, "faza_tinta": 1, "verde_min_s": 10,
+                   "citire_peste_s": 3, "pana_la_faza_s": [19, 0, 13, 19, 19]}, _IN_MANUAL),
+                 ({"timp_sim": 611, "faza": 1, "etapa": "green", "verde_s": 12, **_PASI_PE_VERDE, "pas": "degajare", "pas_ramas_s": 5,
+                   "faza_tinta": 0, "pana_la_tinta_s": 10, "verde_min_s": 35, "citire_peste_s": 4, "pana_la_faza_s": [10, 60, 54, 60, 60]},
+                  _IN_MANUAL),
+                 ({"timp_sim": 616, "faza": 1, "etapa": "yellow", "verde_s": 17, **_PASI_PE_VERDE, "pas": "galben", "pas_ramas_s": 3,
+                   "faza_tinta": 0, "pana_la_tinta_s": 5, "verde_min_s": 35, "citire_peste_s": 4, "pana_la_faza_s": [5, 55, 49, 55, 55]},
+                  _IN_MANUAL),
+                 ({"timp_sim": 621, "faza": 0, "etapa": "green", "verde_s": 0, **_PASI_PE_VERDE, "faza_tinta": 0, "verde_min_s": 35,
+                   "citire_peste_s": 4, "pana_la_faza_s": [0, 50, 44, 50, 50]}, _IN_MANUAL),
+                 ({"timp_sim": 622, "faza": 0, "etapa": "green", "verde_s": 1, **_PASI_PE_VERDE, "faza_tinta": 0, "verde_min_s": 35,
+                   "citire_peste_s": 3, "pana_la_faza_s": [0, 49, 43, 49, 49]}, _IN_MANUAL)],
+}
+# __ecouS: ecoul lui „Schimbă acum” din ultima stare arătată, cu ceasul pus de __C, copiat întocmai în stările comenzii manuale (în MANUAL,
+# ceasul lui e None, ca în EFECT); __M: o stare a geamănului în comanda manuală, cu `comanda_citita_ts` = timestamp-ul din răspunsul la clic,
+# după care pagina își recunoaște comanda
+MANUAL_JS = ('const __ecouS=JSON.parse(JSON.stringify(window.__stare.simulare.urmeaza.interventie)); '
+             'const __M=(s,u,ts)=>{ const v=JSON.parse(JSON.stringify(u)); if(v.interventie) v.interventie=JSON.parse(JSON.stringify(__ecouS)); '
+             'return __D(Object.assign({faza_nume:__FAZE[s.faza],mod:"manual",mod_program:null,comanda_citita_ts:ts},s),v) }; ')
+# clicul pe direcția cerută, după numărul fazei (data-faza): DIRECTIE_FAZA, aceeași în comanda rejucată pe controler
+# (tests/test_capturi_prezentare.py, TestComandaManualaDinDacia) și în comanda trimisă de pagină (tests/test_dispecerat.py, TestDemonstratiaM4)
+DIRECTIE_FAZA = 0
+DIRECTIE_CLIC = f'[...document.querySelectorAll("[data-faza]")].find(b=>b.dataset.faza=="{DIRECTIE_FAZA}").click(); '
+
+
+def _stare_manual(sim: dict, urm: dict, ts: str) -> str:
+    d = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"))
+    return f'__st(null,__M({d(sim)},{d(urm)},{ts})); await actualizeaza(); '
+
+
+def comanda_manuala() -> str:
+    """Codul pasului m4_5, după m4_4 (confirmarea preluării, deschisă pe starea de la 600): „Da”, starea de după citirea preluării, clicul pe
+    „Verde pe Magheru și Lascăr Catargiu” (direcția fără „● acum”), apoi stările geamănului până la verdele cerut și o secundă după el."""
+    return (MANUAL_JS + '$("da").click(); await new Promise(r=>setTimeout(r,20)); const __tsP=__ultimTs; ' +
+            "".join(_stare_manual(s, u, "__tsP") for s, u in MANUAL["preluare"]) +
+            DIRECTIE_CLIC + 'await new Promise(r=>setTimeout(r,20)); const __tsD=__ultimTs; ' +
+            "".join(_stare_manual(s, u, "__tsD") for s, u in MANUAL["directie"]))
+
+
+# Pașii demonstrației, pe ecranul așezat din nou (17.11), înlănțuiți ca pe viu: pașii 3–6 pornesc fiecare din cel dinainte. În toți, camera e
+# în starea „arhivă” (fotografia publicată), în afară de pasul 7, unde e ascunsă. Niciun pas nu apasă „În direct”: playerul camerei nu se
+# fotografiază niciodată. Ce se vede:
+#   1. pornirea: „Planul observat”, verdele Daciei în ≈41 s, cu „Amână” și „Schimbă acum”;
+#   2. „Amână cu 15 s”: verdele Daciei, cu 15 s mai târziu; în locul butonului folosit, „Nu se mai poate amâna”;
+#   3. „Schimbă acum”: verdele Daciei a venit, „Aplicat la …: „Schimbă acum”, cu 30 s mai devreme decât în plan.”;
+#   4. din pasul 3, „Comandă manuală”: confirmarea „Rămâne faza de acum” (Dacia), cu schema pe Dacia;
+#   5. din pasul 4, „Da”, apoi se apasă direcția fără „● acum”, „Verde pe Magheru și Lascăr Catargiu”: pașii schimbării, până la
+#      „Aplicat la …: Verde pe Magheru și Lascăr Catargiu.”, cu „Reveniți la „Planul observat”” în panou;
+#   6. din pasul 5, „Reveniți la „Planul observat””: confirmarea predării, sub rândul „Aplicat la …” al direcției;
+#   7. camera ascunsă (oblonul), din starea de bază;
+#   8. „Detalii” deschise, din starea de bază.
+_M4_3 = DEMO_BAZA + efect("schimba")
+_M4_4 = _M4_3 + '$("b-alege").click(); '
+_M4_5 = _M4_4 + comanda_manuala()
 DEMONSTRATIE = {
     "m4_1_pornire": DEMO_BAZA,
     "m4_2_amana": DEMO_BAZA + efect("amana"),
-    "m4_3_schimba": DEMO_BAZA + efect("schimba"),
-    "m4_4_manual_confirmare": DEMO_BAZA + '$("b-alege").click(); ',
-    "m4_5_manual_directie": DEMO_BAZA + PASI_M3 + DEGAJARE + GALBEN + APLICAT,
-    "m4_6_revenire": DEMO_BAZA + '__st(null,__pasi({mod:"manual",mod_program:null,sursa:"profil de referință (camera indisponibilă)",'
-                     'urmeaza:{anunt:null,primeste:false,interventie:null,respinsa:null}})); await actualizeaza(); $("revino").click(); ',
+    "m4_3_schimba": _M4_3,
+    "m4_4_manual_confirmare": _M4_4,
+    "m4_5_manual_directie": _M4_5,
+    "m4_6_revenire": _M4_5 + '$("revino").click(); ',
     "m4_7_camera_ascunsa": DEMO_BAZA + '$("cam-ascunde").click(); ',
     "m4_8_detalii": DEMO_BAZA + '$("b-detalii").click(); ',
 }
@@ -218,6 +286,14 @@ CEAS_FIX = ("<script>{ const __T0=%CEAS%, __D=Date; "
             "const F=function(...a){ if(!new.target) return new __D(__T0).toString(); return a.length?new __D(...a):new __D(__T0) }; "
             "F.prototype=__D.prototype; F.now=()=>__T0; F.parse=__D.parse; F.UTC=__D.UTC; window.Date=F; }</script>")
 FORMAT_CEAS = "%Y-%m-%d %H:%M:%S"
+# Focusul ca după un clic de maus (doar cu --prezentare, --demonstratie ori --figura, pe pagina de acum): capturile apasă butoanele cu .click()
+# din script, fără maus, iar Chrome arată atunci focusul mutat de pagină (pe „Arată”, pe rândul rezultatului) ca la tastatură (:focus-visible),
+# cu chenar. Omul apasă cu mausul, iar după un clic de maus aceste elemente n-au chenar: fotografia se face cu focusul scos. Excepția e
+# confirmarea (#confirm): pagina îi dă focusul la deschidere, iar chenarul ei e pe :focus (.confirm:focus), deci omul îl vede și după un clic
+# de maus; ea își păstrează focusul și chenarul, ca pe viu (hotărârile din 18.11, § 4.2). Pagina nu ascultă pierderea focusului (nici
+# focusout, blur ori :focus-within), iar textul ei nu depinde de focus: starea capturată rămâne aceeași. Focusul se scoate după starea
+# pregătită și după cele 300 ms de așezare, înaintea fotografiei.
+FARA_FOCUS = 'document.activeElement&&document.activeElement.id!=="confirm"&&document.activeElement.blur(); '
 
 
 def fazele() -> list[str]:
@@ -232,9 +308,10 @@ def citeste_ceasul(text: str) -> float:
         raise SystemExit(f"--ceas se dă ca „AAAA-LL-ZZ HH:MM:SS” (ora locală), nu „{text}”.") from None
 
 
-def pagina(sursa: str, cod_stare: str, ceas: float | None = None) -> str:
+def pagina(sursa: str, cod_stare: str, ceas: float | None = None, fara_focus: bool = False) -> str:
     """Pagina reală, cu cererile simulate, fonturile locale, fotografia în locul fluxului și starea pregătită după încărcare.
-    Cu `ceas` (secunde de la 1970), ceasul paginii e fixat la acea clipă (CEAS_FIX); fără el, pagina are ceasul lui Chrome, ca până acum."""
+    Cu `ceas` (secunde de la 1970), ceasul paginii e fixat la acea clipă (CEAS_FIX); fără el, pagina are ceasul lui Chrome, ca până acum.
+    Cu `fara_focus`, după starea pregătită focusul rămâne doar pe confirmare, dacă ea îl are (FARA_FOCUS); fără el, scriptul stării rămâne cum era."""
     fonturi = (STATIC / "fonturi" / "fonturi.css").as_uri()
     foto = "data:image/jpeg;base64," + base64.b64encode(FOTOGRAFIE.read_bytes()).decode("ascii")
     simulari = SIMULARI.replace("%FAZE%", json.dumps(fazele(), ensure_ascii=False))
@@ -250,7 +327,7 @@ def pagina(sursa: str, cod_stare: str, ceas: float | None = None) -> str:
     # pagina de acum: orice clic pe „În direct” dintr-o captură ori dintr-un test încarcă about:blank, nu playerul din rețea
     camera = 'CAM_ADRESA="about:blank"; ' if "let CAM_ADRESA=" in sursa else ""
     final = ("<script>(async()=>{ " + camera + "await document.fonts.ready; await actualizeaza(); " + cod_stare +
-             ' await new Promise(r=>setTimeout(r,300)); document.title="gata"; })();</script>')
+             ' await new Promise(r=>setTimeout(r,300)); ' + (FARA_FOCUS if fara_focus else "") + 'document.title="gata"; })();</script>')
     return p.replace("</body>", final + "</body>", 1)
 
 
@@ -260,17 +337,18 @@ TEXT_VIZIBIL = (' try{ const e=parent.document.createElement("pre"); e.id="__tex
 
 
 def randeaza(sursa: str, cod_stare: str, cale: Path, latime: int = 1366, inaltime: int = 1500, profil: Path | None = None,
-             text: Path | None = None, ceas: float | None = None, scara: int = 1) -> bool:
+             text: Path | None = None, ceas: float | None = None, scara: int = 1, fara_focus: bool = False) -> bool:
     """O captură PNG cu Chrome fără fereastră, la prioritate scăzută, ca să nu încurce colectarea. Pagina stă într-o ramă de lățimea cerută:
     fereastra fără cadru are cel puțin 500 px, deci sub această lățime pagina s-ar așeza la 500 px, iar captura ar tăia-o.
     Cu `text`, o a doua trecere scrie acolo textul vizibil al aceleiași stări: verificarea frazelor nu poate citi textul din imagini.
     Cu `ceas`, pagina are ceasul fixat (vezi `pagina`), același în amândouă trecerile. `scara` 2 ori 3: captura iese de atâtea ori mai mare,
-    cu același așezat al paginii (Chrome desenează fiecare pixel al paginii pe 2×2 ori 3×3 pixeli ai imaginii)."""
+    cu același așezat al paginii (Chrome desenează fiecare pixel al paginii pe 2×2 ori 3×3 pixeli ai imaginii). Cu `fara_focus`, fotografia
+    (și textul) se fac cu focusul ca după un clic de maus: niciun element în focus, în afara confirmării deschise, cu chenarul ei (FARA_FOCUS)."""
     cale = cale.resolve()            # Chrome se blochează cu un dosar de profil dat relativ
     temp = cale.with_suffix(".html")
     if text is not None:
         cod_stare += TEXT_VIZIBIL
-    rama = f"<!doctype html><meta charset='utf-8'><style>body{{margin:0}}iframe{{border:0;display:block}}</style><iframe width='{latime}' height='{inaltime}' srcdoc=\"{html.escape(pagina(sursa, cod_stare, ceas), quote=True)}\"></iframe>"
+    rama = f"<!doctype html><meta charset='utf-8'><style>body{{margin:0}}iframe{{border:0;display:block}}</style><iframe width='{latime}' height='{inaltime}' srcdoc=\"{html.escape(pagina(sursa, cod_stare, ceas, fara_focus), quote=True)}\"></iframe>"
     temp.write_text(rama, encoding="utf-8")
     # fără cererile de fundal ale lui Chrome (actualizări de componente și altele): captura nu iese în rețea și nu se lungește din cauza lor;
     # în plus, fără proxy și cu orice nume de gazdă nerezolvat, ca nicio cerere a paginii să nu plece din calculator (file: și data: merg)
@@ -333,7 +411,7 @@ def main(argv=None) -> None:
     if a.figura:
         png = dosar / "figura.png"
         if figura_noua:                  # starea m4_1_pornire, fără fotografie, cum o vede operatorul pe laptop
-            ok = randeaza(sursa, DEMO_BAZA + FIGURA, png, 1536, 730, ceas=ceas)
+            ok = randeaza(sursa, DEMO_BAZA + FIGURA, png, 1536, 730, ceas=ceas, fara_focus=True)
         else:                            # m1 și m2, ca până acum
             ok = randeaza(sursa, FIGURA, png, 1366, a.inaltime)
         if not ok:
@@ -355,7 +433,8 @@ def main(argv=None) -> None:
         png = dosar / f"{nume}.png"
         png.unlink(missing_ok=True)
         if a.prezentare or a.demonstratie:
-            ok = randeaza(sursa, cod, png, latime, inaltime, text=dosar / f"{nume}.txt", ceas=ceas, scara=a.scara)
+            ok = randeaza(sursa, cod, png, latime, inaltime, text=dosar / f"{nume}.txt", ceas=ceas, scara=a.scara,
+                          fara_focus=a.versiune == "curent")     # paginile vechi (m2), fotografiate ca până acum
         else:
             ok = randeaza(sursa, cod, png, latime, inaltime)
         if ok:                                   # evaluatorii primesc JPEG, mai mic; PNG-ul nu mai trebuie

@@ -3,26 +3,32 @@
 Dacă duratele semaforului se schimbă (verdele minim, degajarea, galbenul, cadența), capturile ar arăta secunde care nu mai sunt
 adevărate. Testul rejoacă aceeași comandă pe controler, în ordinea buclei din live_twin, și caută valorile lui în codul stărilor.
 
-Tot aici, drumul --prezentare: ceasul fixat al paginii și scara capturii.
+Tot aici, drumul --prezentare: ceasul fixat al paginii și scara capturii; pașii demonstrației de la M4 (capturi.DEMONSTRATIE), înlănțuiți ca
+pe viu, cu stările lui „Amână”, „Schimbă acum” și ale comenzii manuale din Dacia, legate de controlerul real și de bucla geamănului.
 Stările evaluării din § 8 (STARI, ECRANE) trebuie să rămână cum au fost.
 """
 import contextlib
 import io
 import json
+import re
 import shutil
 import struct
 import tempfile
 import time
 import types
 import unittest
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 from unittest import mock
 
+from romana.bridge import live_twin as L
 from romana.control import canal as C
 from romana.control import pasi
 from romana.dashboard import capturi
-from test_canal import bucla, interv
+from test_canal import CEAS0, PLAN_CYCLE, PLAN_REFERINTA, bucla, interv
+from test_canal import semafor_corectat as semafor_martor        # cu TraCI-ul fals care ține minte stările (tests/test_urmeaza.py)
+from test_live_twin_canal import _scrie_json, randurile_buclei
 from test_pasi import manual, semafor_corectat
 
 CEAS = datetime(2026, 6, 10, 8, 30).timestamp()        # miercuri, 10.06.2026, 08:30:00, ora locală
@@ -239,7 +245,7 @@ class TestMain(Temporar):
         chemari, rezumat, erori = self.ruleaza("--versiune", "curent", "--prezentare", "--scara", "2", "--ceas", CEAS_TEXT)
         self.assertEqual([a[2].stem for a, _ in chemari], list(capturi.PREZENTARE))
         for (a, k), cod in zip(chemari, capturi.PREZENTARE.values()):
-            self.assertEqual(k, {"text": self.d / "out" / f"{a[2].stem}.txt", "ceas": CEAS, "scara": 2})
+            self.assertEqual(k, {"text": self.d / "out" / f"{a[2].stem}.txt", "ceas": CEAS, "scara": 2, "fara_focus": True})
             self.assertEqual(a[1], cod)                                        # codul stării, așa cum e
         self.assertEqual(rezumat, {"versiune": "curent", "stari": ", ".join(capturi.PREZENTARE), "ceas": CEAS_TEXT, "scara": 2})
         self.assertEqual(erori, "")
@@ -260,6 +266,7 @@ class TestMain(Temporar):
     def test_pagina_de_la_m2_are_acelasi_ceas(self):
         chemari, rezumat, erori = self.ruleaza("--versiune", "m2", "--prezentare", "--ceas", CEAS_TEXT)
         self.assertEqual({k["ceas"] for _, k in chemari}, {CEAS})
+        self.assertEqual({k["fara_focus"] for _, k in chemari}, {False})       # pagina veche, fotografiată ca până acum
         self.assertEqual([a[1] for a, _ in chemari], list(capturi.PREZENTARE.values()))
         self.assertEqual((rezumat["ceas"], erori), (CEAS_TEXT, ""))
 
@@ -279,6 +286,75 @@ class TestPaginaArhiva(unittest.TestCase):
             v = capturi.pagina(sursa(versiune), "")
             self.assertNotIn('"/api/video"', v)
             self.assertNotIn("camera_arhiva", v)
+
+
+class TestFaraFocusSursa(unittest.TestCase):
+    """Fără Chrome: scoaterea focusului (FARA_FOCUS) stă în scriptul de încheiere al paginii capturate, după starea pregătită și după cele
+    300 ms de așezare, o singură dată, și doar cu `fara_focus`; fără el, pagina e cea de până acum, pe toate versiunile. Confirmarea
+    (#confirm) își păstrează focusul (18.11, § 4.2): chenarul ei e pe :focus, deci omul îl vede și după un clic de maus."""
+
+    def test_doar_cu_fara_focus(self):
+        self.assertEqual(capturi.FARA_FOCUS, 'document.activeElement&&document.activeElement.id!=="confirm"&&document.activeElement.blur(); ')
+        for versiune in capturi.VERSIUNI:
+            s = sursa(versiune)
+            fara, cu = capturi.pagina(s, "__STAREA_DE_PROBA;", CEAS), capturi.pagina(s, "__STAREA_DE_PROBA;", CEAS, fara_focus=True)
+            self.assertNotIn(".blur()", fara)
+            self.assertEqual(cu.count(capturi.FARA_FOCUS), 1)
+            self.assertEqual(cu.replace(capturi.FARA_FOCUS, ""), fara)
+            final = cu[cu.rindex("<script>(async()=>{ "):]
+            self.assertLess(final.index("__STAREA_DE_PROBA;"), final.index("setTimeout(r,300)"))
+            self.assertLess(final.index("setTimeout(r,300)"), final.index(capturi.FARA_FOCUS))
+            self.assertLess(final.index(capturi.FARA_FOCUS), final.index('document.title="gata"'))
+
+    def test_pagina_nu_asculta_pierderea_focusului(self):
+        """Scoaterea focusului e sigură cât pagina nu reacționează la ea: niciun ascultător de pierdere a focusului și nicio regulă care
+        depinde de el, în afara chenarelor (:focus, :focus-visible)."""
+        s = sursa()
+        for interzis in ("focusout", "focusin", "onblur", '"blur"', ":focus-within"):
+            self.assertNotIn(interzis, s)
+
+
+@unittest.skipUnless(Path(capturi.CHROME).exists(), "Chrome nu e instalat aici")
+class TestFaraChenarInCapturi(Temporar):
+    """În clipa fotografiei (la capătul bugetului de timp al lui Chrome, când se face și captura), focusul e ca după un clic de maus: în pașii
+    cu confirmarea deschisă (4 și 6), confirmarea e în focus și e singurul element cu chenar (`.confirm:focus`, ca pe viu); în ceilalți pași
+    și pe figura 8.2, niciun element nu e în focus și niciunul nu are chenar (`outline`). Martorul: fără `fara_focus`, pașii 5 și 7 au
+    focusul pe rândul rezultatului și pe „Arată”, cu chenar, iar textul pașilor rămâne același cu și fără scoaterea focusului."""
+    # o dată la 100 ms, în pagină: elementul în focus, câte elemente sunt :focus și :focus-visible, cele care au chenar (orice `outline`)
+    PROBA = (' setInterval(()=>{ const a=document.activeElement, c=[...document.querySelectorAll("body *")].filter(e=>{ const s=getComputedStyle(e); '
+             'return s.outlineStyle!="none"&&parseFloat(s.outlineWidth)>0&&e.getClientRects().length>0 }).map(e=>e.id||e.tagName); '
+             'let p=document.getElementById("__focus"); if(!p){ p=document.createElement("p"); p.id="__focus"; document.body.append(p) } '
+             'p.textContent="__focus "+JSON.stringify({activ:a&&a!==document.body?(a.id||a.tagName):null,focus:document.querySelectorAll(":focus").length,'
+             'vizibil:document.querySelectorAll(":focus-visible").length,contur:c})+" __sfarsit" },100); ')
+    RE = re.compile(r"__focus ([{].*?[}]) __sfarsit")
+
+    def masura(self, nume: str, cod: str, fara_focus: bool) -> tuple[dict, str]:
+        png, text = self.d / f"{nume}_{int(fara_focus)}.png", self.d / f"{nume}_{int(fara_focus)}.txt"
+        self.assertTrue(capturi.randeaza(sursa(), cod + self.PROBA, png, 1536, 730, text=text, ceas=CEAS, fara_focus=fara_focus))
+        t = text.read_text(encoding="utf-8")
+        gasit = self.RE.findall(t)
+        self.assertEqual(len(gasit), 1, (nume, t[-300:]))
+        return json.loads(gasit[0]), self.RE.sub("", t)
+
+    # pașii cu confirmarea deschisă: ea păstrează focusul și chenarul
+    CU_CONFIRMARE = ("m4_4_manual_confirmare", "m4_6_revenire")
+
+    def test_chenar_doar_pe_confirmare_in_clipa_fotografiei(self):
+        stari = dict(capturi.DEMONSTRATIE, figura=capturi.DEMO_BAZA + capturi.FIGURA)
+        texte = {}
+        for nume, cod in stari.items():
+            with self.subTest(stare=nume):
+                m, texte[nume] = self.masura(nume, cod, True)
+                if nume in self.CU_CONFIRMARE:
+                    self.assertEqual((m["activ"], m["focus"], m["contur"]), ("confirm", 1, ["confirm"]), m)
+                else:
+                    self.assertEqual(m, {"activ": None, "focus": 0, "vizibil": 0, "contur": []})
+        martor = {"m4_5_manual_directie": "rezultat", "m4_7_camera_ascunsa": "cam-comuta"}
+        for nume, tinta in martor.items():
+            with self.subTest(martor=nume):
+                m, t = self.masura(nume, stari[nume], False)
+                self.assertEqual((m["activ"], m["focus"], m["vizibil"], m["contur"]), (tinta, 1, 1, [tinta]))
+                self.assertEqual(t, texte[nume])                                # aceeași stare, același text, cu și fără focus
 
 
 class TestFigura(Temporar):
@@ -311,7 +387,8 @@ class TestFigura(Temporar):
     def test_figura_din_main(self):
         """Pe pagina de acum: starea m4_1_pornire + FIGURA, la 1536 × 730, cu ceasul dat ori cu clipa pornirii; pe M2, ramura de până acum."""
         ((a, k),) = self.figura("--versiune", "curent", "--ceas", CEAS_TEXT)
-        self.assertEqual((a[1], a[2].name, a[3], a[4], k), (capturi.DEMO_BAZA + capturi.FIGURA, "figura.png", 1536, 730, {"ceas": CEAS}))
+        self.assertEqual((a[1], a[2].name, a[3], a[4], k), (capturi.DEMO_BAZA + capturi.FIGURA, "figura.png", 1536, 730,
+                                                            {"ceas": CEAS, "fara_focus": True}))
         inainte = time.time()
         ((a, k),) = self.figura("--versiune", "curent")
         self.assertEqual(k["ceas"], int(k["ceas"]))
@@ -325,7 +402,8 @@ class TestFigura(Temporar):
 
 class TestDemonstratie(Temporar):
     """--demonstratie, fără Chrome: pașii demonstrației de la M4 (DEMONSTRATIE), câte o stare pe pas, la 1536 × 730, pe ecranul așezat
-    din nou (17.11): camera în starea „arhivă”, în afară de pasul 7 (ascunsă); niciun pas nu deschide playerul camerei."""
+    din nou (17.11): camera în starea „arhivă”, în afară de pasul 7 (ascunsă); niciun pas nu deschide playerul camerei. Pașii 3–6 se
+    înlănțuie ca pe viu: fiecare pornește din cel dinainte."""
     NUME = ["m4_1_pornire", "m4_2_amana", "m4_3_schimba", "m4_4_manual_confirmare", "m4_5_manual_directie", "m4_6_revenire",
             "m4_7_camera_ascunsa", "m4_8_detalii"]
     ruleaza = TestMain.ruleaza
@@ -342,7 +420,7 @@ class TestDemonstratie(Temporar):
         for (a, k), cod in zip(chemari, capturi.DEMONSTRATIE.values()):
             self.assertEqual((a[3], a[4]), (1536, 730))
             self.assertEqual(a[1], cod)                                        # codul stării, așa cum e
-            self.assertEqual(k, {"text": self.d / "out" / f"{a[2].stem}.txt", "ceas": CEAS, "scara": 1})
+            self.assertEqual(k, {"text": self.d / "out" / f"{a[2].stem}.txt", "ceas": CEAS, "scara": 1, "fara_focus": True})
         self.assertEqual(set(rezumat), {"versiune", "stari", "ceas", "scara"})
         self.assertEqual(rezumat, {"versiune": "curent", "stari": ", ".join(self.NUME), "ceas": CEAS_TEXT, "scara": 1})
         self.assertEqual(erori, "")
@@ -376,17 +454,31 @@ class TestDemonstratie(Temporar):
         self.assertIn('v[k].stare=="aplicata"?{aplicat_la:__ultimTs+(v[k].aplicat_t-v[k].citit_t)}:{}', capturi.EFECT_JS)
 
     def test_pasii_cu_clic(self):
-        """Ce apasă fiecare pas, după starea de bază: comanda manuală direct din butonul ei, camera ascunsă, „Detalii” din butonul lor."""
+        """Ce apasă fiecare pas: pașii 3–6 pornesc din cel dinainte, ca pe viu („Comandă manuală” pe verdele Daciei adus de „Schimbă acum”,
+        apoi „Da” și direcția, apoi „Reveniți…”); camera ascunsă și „Detalii”, din starea de bază."""
         d, baza = capturi.DEMONSTRATIE, capturi.DEMO_BAZA
         self.assertEqual(d["m4_1_pornire"], baza)
-        self.assertEqual(d["m4_4_manual_confirmare"][len(baza):], '$("b-alege").click(); ')
-        self.assertTrue(d["m4_6_revenire"][len(baza):].endswith('await actualizeaza(); $("revino").click(); '))
-        self.assertIn('mod:"manual",mod_program:null', d["m4_6_revenire"])
+        self.assertEqual(d["m4_3_schimba"], baza + capturi.efect("schimba"))
+        self.assertEqual(d["m4_4_manual_confirmare"], d["m4_3_schimba"] + '$("b-alege").click(); ')
+        self.assertEqual(d["m4_5_manual_directie"], d["m4_4_manual_confirmare"] + capturi.comanda_manuala())
+        self.assertEqual(d["m4_6_revenire"], d["m4_5_manual_directie"] + '$("revino").click(); ')
         self.assertEqual(d["m4_7_camera_ascunsa"][len(baza):], '$("cam-ascunde").click(); ')
         self.assertEqual(d["m4_8_detalii"][len(baza):], '$("b-detalii").click(); ')
         for cod in d.values():                                               # nimic din lista de moduri și din <details>, ieșite din pagină
             self.assertNotIn("data-mod", cod)
             self.assertNotIn(".open=", cod)
+
+    def test_numele_nu_se_ciocnesc(self):
+        """Fiecare pas e un singur script: un nume declarat de două ori (DEMO_BAZA, EFECT_JS, MANUAL_JS, PASI_M3) ar fi o eroare de sintaxă,
+        iar pasul n-ar mai pregăti nimic."""
+        declarat = re.compile("(?:const|let) (__[A-Za-z0-9_]+)=")              # în codul stărilor: „const __X=”, fără alt spațiu
+        for nume, cod in capturi.DEMONSTRATIE.items():
+            dubluri = {k: n for k, n in Counter(declarat.findall(cod)).items() if n > 1}
+            self.assertEqual(dubluri, {}, nume)
+        for nume in ("__ecouS", "__M", "__tsP", "__tsD"):                   # numele comenzii manuale, o singură dată, doar în pașii 5 și 6
+            for pas, cod in capturi.DEMONSTRATIE.items():
+                self.assertEqual(cod.count(f"const {nume}="), 1 if pas in ("m4_5_manual_directie", "m4_6_revenire") else 0, (pas, nume))
+        self.assertNotIn("__muta", capturi.DEMONSTRATIE["m4_6_revenire"])     # pasul 6 nu mai pornește din comanda prezentării (PASI_M3)
 
     def test_niciun_pas_nu_deschide_camera(self):
         """Playerul camerei nu se fotografiază niciodată: niciun pas nu atinge „În direct” ori un iframe, iar pagina capturii dă playerului
@@ -403,16 +495,27 @@ class TestDemonstratie(Temporar):
         for versiune in ("m1", "m2"):                                         # paginile vechi n-au playerul: scriptul de stare rămâne cum era
             self.assertNotIn("CAM_ADRESA", capturi.pagina(sursa(versiune), ""))
 
-    def test_pasul_5_e_comanda_aplicata(self):
-        """Comanda manuală, o direcție: chiar starea „aplicată” a prezentării, verificată pe controlerul real (TestStarilePrezentarii)."""
-        self.assertEqual(capturi.DEMONSTRATIE["m4_5_manual_directie"][len(capturi.DEMO_BAZA):], capturi.PREZENTARE["comanda_aplicata"])
-        # numele lui PASI_M3 (__P, __t, __muta, __ts) și ale lui DEMO_BAZA (__U, __D) nu se ciocnesc în același script
-        for nume in ("__P", "__t", "__muta", "__ts"):
-            self.assertNotIn(f"const {nume}=", capturi.DEMO_BAZA)
-            self.assertNotIn(f"let {nume}=", capturi.DEMO_BAZA)
-        for nume in ("__U", "__D"):
-            self.assertNotIn(f"const {nume}=", capturi.PREZENTARE["comanda_aplicata"])
-            self.assertNotIn(f"let {nume}=", capturi.PREZENTARE["comanda_aplicata"])
+    def test_pasul_5_e_comanda_manuala_din_dacia(self):
+        """Pasul 5, după confirmarea pasului 4: „Da”, starea de după citirea preluării, clicul pe direcția 0 („Verde pe Magheru și Lascăr
+        Catargiu”, cea fără „● acum”), apoi stările geamănului până la verde (MANUAL, verificate pe bucla adevărată în
+        TestComandaManualaDinDacia)."""
+        cod = capturi.comanda_manuala()
+        self.assertTrue(cod.startswith(capturi.MANUAL_JS + '$("da").click();'))
+        self.assertEqual(cod.count(capturi.DIRECTIE_CLIC), 1)
+        self.assertEqual(capturi.DIRECTIE_FAZA, 0)                             # „Verde pe Magheru și Lascăr Catargiu”
+        self.assertIn('b.dataset.faza=="0"', capturi.DIRECTIE_CLIC)
+        self.assertEqual(cod.count(".click();"), 2)                            # doar „Da” și direcția
+        da, clic = cod.index('$("da").click();'), cod.index(capturi.DIRECTIE_CLIC)
+        inainte, dupa = cod[da:clic], cod[clic:]
+        for bucata, grup, ts in ((inainte, "preluare", "__tsP"), (dupa, "directie", "__tsD")):
+            n = len(capturi.MANUAL[grup])
+            self.assertEqual(bucata.count("await actualizeaza();"), n, grup)   # fiecare stare de după clic e citită de pagină
+            self.assertEqual(bucata.count(f",{ts})); await actualizeaza(); "), n, grup)   # cu ecoul comenzii date chiar de acest clic
+            self.assertLess(bucata.index(f"const {ts}=__ultimTs;"), bucata.index("__st(null,__M("), grup)
+        pozitii = [cod.index(f'"timp_sim":{s["timp_sim"]},') for g in ("preluare", "directie") for s, _ in capturi.MANUAL[g]]
+        self.assertEqual(pozitii, sorted(pozitii))
+        self.assertIn('mod:"manual",mod_program:null,comanda_citita_ts:ts', capturi.MANUAL_JS)
+        self.assertIn("window.__stare.simulare.urmeaza.interventie", capturi.MANUAL_JS)   # ecoul lui „Schimbă acum”, din ultima stare arătată
 
 
 # ceasul calculatorului din ecou: în capturi.EFECT e None, îl pune pagina simulată (EFECT_JS)
@@ -482,6 +585,118 @@ class TestEfectulInterventiilor(unittest.TestCase):
         self.assertGreater(s["verde_s"], 0)
 
 
+# m4_5: comanda manuală din Dacia, pe rândurile adevărate ale buclei geamănului. Serverul scrie command.json la clic (cu `timestamp`, ceasul
+# calculatorului); aici, cu 0,3 s înaintea deciziei care îl citește.
+TS_PRELUARE = CEAS0 + capturi.MANUAL_T - 0.3          # „Da” la preluare: comanda manuală cu faza arătată în confirmare
+TS_DIRECTIE = CEAS0 + capturi.DIRECTIE_T - 0.3        # clicul pe „Verde pe Magheru și Lascăr Catargiu”
+SECUNDE_MANUAL = 640                                  # și după ieșirea din stare a ecoului lui „Schimbă acum”
+FARA_SIM = ("mod", "mod_program", "faza_nume", "comanda_citita_ts", "urmeaza")
+
+
+def bucla_cu_comenzi(dosar: Path, secunde: int, comenzi: dict, interventii: dict) -> dict:
+    """Rândurile adevărate ale buclei geamănului (live_twin.main, scoase și rulate cu `exec`, ca `bucla_adevarata` din
+    tests/test_live_twin_canal.py, T29), pe controlerul real: comanda se citește din `command.json`, intervenția din `interventie.json`,
+    scrise în `dosar` la secundele date. Întoarce, pe `timp_sim`, starea scrisă: câmpurile pe care pagina le citește în capturi (modul,
+    faza, etapa, verdele, pașii din pasi.py și `comanda_citita_ts`, prin `live_twin.stare_pasi`) și cheia `urmeaza`. Ceasul e cel fals al
+    hamului: decizia secundei t și starea cu `timp_sim` t au `CEAS0 + t`."""
+    cod = {k: compile(v, f"<live_twin.main: {k}>", "eval" if k == "stare" else "exec") for k, v in randurile_buclei().items()}
+    ceas = types.SimpleNamespace(acum=CEAS0 - 5)
+    ceas.time = lambda: ceas.acum
+    ctrl = semafor_martor()
+    ns = dict(vars(L))
+    ns.update(LIVE=dosar, time=ceas, traci=None, ctrl=ctrl, cmd=None, debit=3000.0, rl=None, rl_pranz=None, rl_lejer=None,
+              rl_e13=None, rl_e15=None, plan_cycle=list(PLAN_CYCLE), plan_green=dict(zip(PLAN_CYCLE, PLAN_REFERINTA)), t=0)
+    exec(cod["canal"], ns)                       # canal = Canal(time.time()), la ceasul CEAS0 − 5
+    stari = {}
+    for t in range(secunde):
+        if t in comenzi:
+            _scrie_json(dosar / "command.json", comenzi[t])
+        if t in interventii:
+            _scrie_json(dosar / "interventie.json", interventii[t])
+        ceas.acum = CEAS0 + t
+        exec(cod["comanda"], ns)
+        exec(cod["decizie"], ns)
+        ctrl.tick()
+        ns["t"] += 1
+        ceas.acum = CEAS0 + t + 1
+        stari[t + 1] = {"timp_sim": t + 1, "mod": ns["mode"], "mod_program": ns["sub"], "faza": ctrl.faza_afisata(),
+                        "faza_nume": ctrl.nume_scurta if ctrl.scurta else ctrl.names[ctrl.current], "etapa": ctrl.stage,
+                        "verde_s": ctrl.green_time, **L.stare_pasi(ctrl, t + 1, ns["cmd"]), "urmeaza": eval(cod["stare"], ns)}
+    return stari
+
+
+class TestComandaManualaDinDacia(unittest.TestCase):
+    """Stările din capturi.MANUAL (m4_5) sunt cele pe care geamănul le scrie când, după „Schimbă acum” de la EFECT_T, „Da” la preluare scrie
+    în command.json comanda manuală cu faza arătată în confirmare (Dacia), citită la decizia MANUAL_T, iar clicul pe „Verde pe Magheru și
+    Lascăr Catargiu” scrie comanda manuală cu faza 0, citită la decizia DIRECTIE_T. Adevărul sunt rândurile buclei, rulate pe controlerul
+    real. Fiecare câmp se compară, cu eticheta stării: o valoare scrisă din citirea codului, care nu iese din calcul, face testul să cadă și
+    se vede care e."""
+
+    @classmethod
+    def setUpClass(cls):
+        d = Path(tempfile.mkdtemp())
+        cls.addClassCleanup(shutil.rmtree, d, True)
+        # aceleași comenzi pe care le trimite pagina la pasul 5 (TestDemonstratiaM4.test_pasii_se_inlantuie): la preluare, faza arătată în
+        # confirmare (`fazaDePreluat` = `faza_tinta` a stării de la 600, Dacia), apoi direcția (DIRECTIE_FAZA)
+        comenzi = {capturi.MANUAL_T: {"mod": "manual", "faza": capturi.EFECT["schimba"][-1][0]["faza_tinta"], "timestamp": TS_PRELUARE},
+                   capturi.DIRECTIE_T: {"mod": "manual", "faza": capturi.DIRECTIE_FAZA, "timestamp": TS_DIRECTIE}}
+        cls.stari = bucla_cu_comenzi(d, SECUNDE_MANUAL, comenzi, {capturi.EFECT_T: interv("schimba", capturi.EFECT_T)})
+
+    def sim(self, t: int) -> dict:
+        return {k: v for k, v in self.stari[t].items() if k not in FARA_SIM}
+
+    def test_starea_de_la_care_porneste(self):
+        """Pasul 5 pornește din ultima stare a pasului 3 (EFECT["schimba"], la 600): bucla adevărată o scrie la fel ca hamul `bucla`
+        (TestEfectulInterventiilor), pe „Planul observat”; confirmarea preluării spune atunci „Rămâne faza de acum”, adică Dacia."""
+        s, u = capturi.EFECT["schimba"][-1]
+        self.assertEqual(s["timp_sim"], capturi.MANUAL_T)
+        self.assertEqual(self.sim(capturi.MANUAL_T), s)
+        r = self.stari[capturi.MANUAL_T]
+        self.assertEqual((r["mod"], r["mod_program"], r["comanda_citita_ts"]), ("program", "plan_observat", None))
+        self.assertEqual((r["urmeaza"]["anunt"], r["urmeaza"]["primeste"], r["urmeaza"]["respinsa"]), (u["anunt"], u["primeste"], None))
+        e = r["urmeaza"]["interventie"]
+        self.assertEqual({k: v for k, v in e.items() if k not in CEAS_ECOU}, {k: v for k, v in u["interventie"].items() if k not in CEAS_ECOU})
+        self.assertEqual((s["pas"], s["faza"], s["faza_tinta"]), ("verde", 1, 1))
+        self.assertEqual(capturi.DIRECTIE_T, capturi.MANUAL_T + 1)              # direcția, apăsată pe prima stare de după preluare
+
+    def test_starile_comenzii_manuale(self):
+        ecou = self.stari[capturi.MANUAL_T]["urmeaza"]["interventie"]
+        for grup, ts, citita in (("preluare", TS_PRELUARE, capturi.MANUAL_T), ("directie", TS_DIRECTIE, capturi.DIRECTIE_T)):
+            self.assertTrue(capturi.MANUAL[grup], grup)
+            self.assertEqual(capturi.MANUAL[grup][0][0]["timp_sim"], citita + 1, grup)          # prima stare scrisă după citire
+            for s, u in capturi.MANUAL[grup]:
+                t = s["timp_sim"]
+                r = self.stari[t]
+                self.assertEqual(s, self.sim(t), (grup, t))
+                self.assertEqual((r["mod"], r["mod_program"], r["comanda_citita_ts"]), ("manual", None, ts), (grup, t))
+                self.assertEqual(capturi.fazele()[s["faza"]], r["faza_nume"], (grup, t))       # faza_nume (__FAZE), ca în geamăn
+                self.assertEqual(set(u), set(C.CHEI_STARE), (grup, t))
+                for k in ("anunt", "primeste", "respinsa"):
+                    self.assertEqual(u[k], r["urmeaza"][k], (grup, t, k))
+                # ecoul lui „Schimbă acum”: același cu cel din ultima stare a pasului 3, cu ceas cu tot (MANUAL_JS îl copiază de acolo)
+                self.assertEqual(u["interventie"], capturi.EFECT["schimba"][-1][1]["interventie"], (grup, t))
+                self.assertEqual(r["urmeaza"]["interventie"], ecou, (grup, t))
+
+    def test_ce_se_vede(self):
+        """Ce spune pagina din aceste stări: preluarea e aplicată din prima stare (Dacia pe verde, în comandă manuală); direcția cerută e alta
+        decât faza de acum (deci nu „… e deja activă.”), iar verdele ei vine la penultima stare, primul verde pe Magheru și Lascăr Catargiu
+        de după citire, la secunda anunțată din prima stare de după citire; ultima stare are 1 s de verde."""
+        ((s0, _),) = capturi.MANUAL["preluare"]
+        self.assertEqual((s0["faza"], s0["pas"]), (1, "verde"))
+        directie = [s for s, _ in capturi.MANUAL["directie"]]
+        self.assertEqual([s["pas"] for s in directie], ["verde", "degajare", "galben", "verde", "verde"])
+        self.assertEqual([s["faza"] for s in directie], [1, 1, 1, 0, 0])
+        verzi = [t for t in range(capturi.DIRECTIE_T + 1, SECUNDE_MANUAL + 1) if self.stari[t]["faza"] == 0 and self.stari[t]["pas"] == "verde"]
+        self.assertEqual(verzi[0], directie[-2]["timp_sim"])                  # „Aplicat la …: Verde pe Magheru și Lascăr Catargiu.”
+        self.assertEqual((directie[-1]["timp_sim"], directie[-1]["verde_s"]), (verzi[0] + 1, 1))
+        self.assertEqual(directie[0]["timp_sim"] + directie[0]["pana_la_faza_s"][0], verzi[0])
+        # până la ultima stare a capturii, ecoul lui „Schimbă acum” e încă în stare (iese la aplicat_t + ECOU_APLICAT_S)
+        iese = capturi.EFECT["schimba"][-1][1]["interventie"]["aplicat_t"] + C.ECOU_APLICAT_S
+        self.assertLess(directie[-1]["timp_sim"], iese)
+        self.assertIsNotNone(self.stari[iese - 1]["urmeaza"]["interventie"])
+        self.assertIsNone(self.stari[iese]["urmeaza"]["interventie"])
+
+
 def marime_png(f: Path) -> tuple[int, int]:
     return struct.unpack(">II", f.read_bytes()[16:24])
 
@@ -524,7 +739,7 @@ class TestInChrome(Temporar):
 
 @unittest.skipUnless(Path(capturi.CHROME).exists(), "Chrome nu e instalat aici")
 class TestEfectulInChrome(Temporar):
-    """m4_2, m4_3 și m4_5, la 1536 × 730, cu ceasul fixat: textul scris de pagină după starea de după aplicare, nu „Cerere primită”."""
+    """m4_2–m4_6, la 1536 × 730, cu ceasul fixat: textul scris de pagină după starea de după aplicare, nu „Cerere primită”."""
     def text(self, nume: str) -> str:
         png, text = self.d / f"{nume}.png", self.d / f"{nume}.txt"
         self.assertTrue(capturi.randeaza(sursa(), capturi.DEMONSTRATIE[nume], png, 1536, 730, text=text, ceas=CEAS))
@@ -553,13 +768,30 @@ class TestEfectulInChrome(Temporar):
         self.assertIn("în ≈60\u00a0s.", t)                                   # anunțul de după: verdele următor, al Magheru–Catargiu
         self.assertIn("Amână cu 15\u00a0s", t)
 
+    def test_manual_confirmare(self):
+        """Din pasul 3: confirmarea preluării, pe verdele Daciei, iar rândul „Aplicat la …” al lui „Schimbă acum” rămâne."""
+        t = self.text("m4_4_manual_confirmare")
+        self.comun(t)
+        self.assertIn("Preluați comanda manuală de la „Planul observat”? Rămâne faza de acum, până alegeți alta.", t)
+        self.assertIn("Aplicat la 08:30:11: „Schimbă acum”", t)
+
     def test_manual_directie(self):
-        """Comanda manuală, o direcție: verdele Daciei aplicat, la ora ceasului fixat, iar în panou, drumul înapoi la „Planul observat”."""
+        """Din pasul 4: „Da”, apoi direcția fără „● acum”: verdele pe Magheru și Lascăr Catargiu, aplicat la ora ceasului fixat, nu „… e deja
+        activă.”; în panou, drumul înapoi la „Planul observat”."""
         t = self.text("m4_5_manual_directie")
         self.comun(t)
-        self.assertIn("Aplicat la 08:30:", t)
-        self.assertIn("Verde pe Bd. Dacia, est și vest.", t)
+        self.assertIn("Aplicat la 08:30:00: Verde pe Magheru și Lascăr Catargiu.", t)
+        for nu in ("e deja activă", "Verde pe Bd. Dacia, est și vest.", "Conducerea a trecut"):
+            self.assertNotIn(nu, t)
         self.assertIn("Reveniți la „Planul observat”", t)
+
+    def test_revenire(self):
+        """Din pasul 5: confirmarea predării, sub rândul „Aplicat la …” al direcției; comanda a fost dată de aici, deci nu „Conducerea a trecut”."""
+        t = self.text("m4_6_revenire")
+        self.comun(t)
+        self.assertIn("Predați conducerea de la „Comandă manuală” către „Planul observat”", t)
+        self.assertIn("Aplicat la 08:30:00: Verde pe Magheru și Lascăr Catargiu.", t)
+        self.assertNotIn("Conducerea a trecut", t)
 
 
 if __name__ == "__main__":

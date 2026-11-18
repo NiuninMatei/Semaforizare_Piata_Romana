@@ -34,6 +34,8 @@ __st(__CAM,nou(s=>{s.etapa="red";s.verde_s=14;s.faza_tinta=1})); await actualize
 __st(__CAM,nou(s=>{s.faza=2})); await actualizeaza(); rez.pietoni=instantaneu();
 __st(__CAM,nou(s=>{s.model_ai=false})); await actualizeaza(); rez.fara_ai=instantaneu();
 __st(__CAM,__SIM); await actualizeaza();
+// B13: eticheta schemei, pentru cititorul de ecran, acordă numărul: „1 vehicul oprit”, „20 de vehicule oprite”
+__st(__CAM,nou(s=>{s.coada_brate.magheru=1;s.coada_brate.dacia_vest=20})); await actualizeaza(); rez.eticheta_cozi=$("svg-schema").getAttribute("aria-label"); __st(__CAM,__SIM); await actualizeaza();
 __st(Object.assign({},__CAM,{_varsta_s:40}),__SIM); await actualizeaza(); rez.camera_40=instantaneu();
 __st(Object.assign({},__CAM,{_varsta_s:200}),__SIM); await actualizeaza(); rez.camera_200=instantaneu();
 __st(__CAM,Object.assign({},__SIM,{_varsta_s:50})); await actualizeaza(); rez.geaman_50=instantaneu();
@@ -194,7 +196,7 @@ __st(__CAM,cuPasi({timp_sim:2600,verde_s:9,comanda_citita_ts:__ultimTs})); await
 await clic(1); const tB1=__ultimTs;
 __st(__CAM,cuPasi({timp_sim:2601,verde_s:10,citire_peste_s:4,pana_la_faza_s:[0,49,43,49,49],comanda_citita_ts:tB1})); await actualizeaza();
 cerere.la-=15000;   // 15 s pe ceasul paginii de la clic, iar verdele cerut vine abia peste ≈49 s
-__st(__CAM,null); await actualizeaza(); rez.o_stare_lipsa={lipsa:urm()};
+__st(__CAM,null); await actualizeaza(); rez.o_stare_lipsa={lipsa:urm(),butoane:{vizibile:mods().filter(b=>!b.hidden).map(b=>b.id),dezactivate:mods().filter(b=>b.disabled).map(b=>b.id)}};   // B1: fără stare, butonul rămâne cel al ultimului mod știut
 __st(__CAM,cuPasi({timp_sim:2603,verde_s:12,citire_peste_s:2,pana_la_faza_s:[0,47,41,47,47],comanda_citita_ts:tB1})); await actualizeaza(); rez.o_stare_lipsa.dupa=urm();
 // controlul: simularea chiar s-a oprit (ultima ei stare e veche de 12 s), deci urmărirea se încheie
 __st(__CAM,Object.assign(cuPasi({timp_sim:2603,verde_s:12,comanda_citita_ts:tB1}),{_varsta_s:12})); await actualizeaza(); rez.o_stare_lipsa.oprita=urm();
@@ -338,7 +340,7 @@ const cuPasi=o=>nou(s=>{ Object.assign(s,{mod:"manual",mod_program:null,pas:"ver
   pana_la_faza_s:[0,50,44,50,50],durate_s:{galben:3,rosu:2,degajare:6},comanda_citita_ts:1000},o); s.etapa={verde:"green",degajare:"green",galben:"yellow",rosu:"red"}[s.pas] });
 await actualizeaza(); await asteapta(50); rez.ecran=[innerWidth,innerHeight];
 // comanda urmărită pas cu pas, cu pagina sus: banda crește o dată, la clic, apoi nu mai sare
-const m=[], masura=et=>{ window.scrollTo(0,0); m.push([et,banda.offsetHeight,Math.round(r(document.querySelector("main")).top),text("rezultat")]) };
+const m=[], aria=[], masura=et=>{ window.scrollTo(0,0); m.push([et,banda.offsetHeight,Math.round(r(document.querySelector("main")).top),text("rezultat")]); aria.push([et,$("rezultat").getAttribute("aria-busy")]) };   // A5: și starea „ocupată” a zonei
 __st(__CAM,cuPasi({timp_sim:500,verde_s:20})); await actualizeaza(); cerere=null;
 masura("inainte");   // deja în comanda manuală, chiar înaintea clicului: creșterea de la clic e doar a clicului
 document.querySelector('[data-faza="1"]').click(); masura("se_trimite"); await asteapta(20); masura("primita"); const ts=__ultimTs;
@@ -347,7 +349,7 @@ for(const [o,e] of [[{timp_sim:501,verde_s:21,citire_peste_s:4,pana_la_faza_s:[0
   [{timp_sim:526,verde_s:46,pas:"galben",pas_ramas_s:2,faza_tinta:1,pana_la_tinta_s:4,pana_la_faza_s:[60,4,60,60,60]},"galben"],
   [{timp_sim:529,verde_s:46,pas:"rosu",pas_ramas_s:1,faza_tinta:1,pana_la_tinta_s:1,pana_la_faza_s:[60,1,60,60,60]},"rosu"],
   [{timp_sim:531,faza:1,verde_s:0,verde_min_s:10,pana_la_faza_s:[25,0,19,25,25]},"aplicat"]]){ __st(__CAM,cuPasi(Object.assign({comanda_citita_ts:ts},o))); await actualizeaza(); masura(e) }
-rez.pasi=m;
+rez.pasi=m; rez.aria=aria;
 // după o reîncărcare, sub program: istoricul arată comenzile, iar „Reveniți la „Planul observat”” stă ascuns (nu mai există „modul de dinainte”)
 const reincarca=async(o,comenzi)=>{ cerere=null; istoric.length=0; refacut=false; modAnterior=null; modVazut=null; const t=Date.now()/1000;
   __st(__CAM,nou(s=>Object.assign(s,o)),{comenzi:comenzi.map(([mod,varsta])=>Object.assign({mod,timestamp:t-varsta},mod=="manual"?{faza:0}:{})),ora_server:t}); await actualizeaza();
@@ -730,7 +732,7 @@ class TestPagina(unittest.TestCase):
         self.assertIn("Magheru verde", s["eticheta"])
         self.assertEqual(s["opacitate"], ["1", "1", "1"])
         self.assertEqual(s["contur"], "dashed")                      # conturul punctat al schemei vechi (titlul ei, cu eticheta „date vechi”, e ascuns)
-        self.assertTrue(s["coada_max"].startswith("La ultima valoare primită"), s["coada_max"])
+        self.assertEqual(s["coada_max"], "La ultima valoare primită, cea mai lungă coadă: Dacia vest (21).")
 
     def test_camera_care_se_reconecteaza_nu_e_la_zi(self):
         """O măsurătoare proaspătă, dar cu camera în reconectare: tabelul din „Detalii” are chenarul „valori nesigure” și nota spune de ce."""
@@ -853,11 +855,23 @@ class TestPagina(unittest.TestCase):
 
     def test_schema_raspunde_unde_asteapta_cele_mai_multe(self):
         n = self.r["normal"]
-        self.assertIn("Cele mai multe vehicule oprite: Dacia vest (21)", n["coada_max"])
+        self.assertEqual(n["coada_max"], "Cea mai lungă coadă: Dacia vest (21).")      # 18.11, § 6.2: textul scurt, pe un rând
         self.assertIn("pe toate străzile", n["grafic"])
         self.assertIn("schema", n["grafic"])
         self.assertIn("intră în piață", self.r["text_detalii"])          # capul tabelului traficului măsurat, în „Detalii”
         self.assertIn("ies din piață", self.r["text_detalii"])
+
+    def test_eticheta_schemei_acorda_numarul(self):
+        """(B13) Eticheta schemei, citită de cititorul de ecran: „1 vehicul oprit” la o coadă de 1, „20 de vehicule oprite” la 20."""
+        e = self.r["eticheta_cozi"]
+        self.assertIn("Magheru verde, 1 vehicul oprit", e)
+        self.assertIn("20 de vehicule oprite", e)
+        self.assertNotIn("1 vehicule", e)
+
+    def test_sursa_camerei_in_detalii(self):
+        """(B11) „Detalii” numesc sursa măsurătorilor și a cui sunt drepturile imaginii."""
+        self.assertIn("Măsurătorile: camera Webcam România – https://webcamromania.ro; drepturile imaginii aparțin operatorului camerei.",
+                      self.r["text_detalii"])
 
     def test_ajutorul_se_deschide_cu_tasta(self):
         self.assertFalse(self.r["ajutor_inainte"])        # închis la pornire
@@ -915,6 +929,13 @@ class TestPagina(unittest.TestCase):
         self.assertIn("Se schimbă spre: Verde pe Bd. Dacia", o["dupa"]["rezultat"])
         self.assertIn("Nu știm dacă „Verde pe Bd. Dacia, est și vest” s-a aplicat: simularea nu trimite date.", o["oprita"]["rezultat"])
         self.assertFalse(o["oprita"]["urmarita"])
+
+    def test_fara_stare_butonul_ramane_al_ultimului_mod(self):
+        """(B1) În comanda manuală, o stare fără simulare nu aduce „Comandă manuală” în locul lui „Reveniți…”: rămâne butonul
+        ultimului mod știut, dezactivat cât lipsesc datele."""
+        b = self.r["o_stare_lipsa"]["butoane"]
+        self.assertEqual(b["vizibile"], ["revino"], b)
+        self.assertIn("revino", b["dezactivate"], b)
 
     def test_in_alternanta_clicul_pe_faza_verde_se_trimite(self):
         a = self.r["alternanta"]
@@ -1078,6 +1099,16 @@ class TestAsezare(unittest.TestCase):
         self.assertGreater(pasi["se_trimite"][0], inainte[0])                     # panoul a crescut o dată, la clic
         self.assertEqual(pasi["se_trimite"][1], inainte[1])                       # panoul e în `main`, nelipit: `main` nu se mută nici la clic
 
+    def test_dupa_primul_se_schimba_zona_e_ocupata(self):
+        """(A5) Primul „Se schimbă spre” al comenzii se rostește (zona de stare nu e „ocupată”); pașii de după el, la fiecare stare nouă,
+        au `aria-busy="true"`, deci cititorul de ecran nu-i mai rostește în fiecare secundă; „Aplicat” scoate atributul și se rostește."""
+        aria = dict(self.r["aria"])
+        self.assertEqual(list(aria), ["inainte", "se_trimite", "primita", "citit", "decizie", "degajare", "galben", "rosu", "aplicat"])
+        for et in ("inainte", "se_trimite", "primita", "citit", "aplicat"):
+            self.assertIsNone(aria[et], (et, aria))
+        for et in ("decizie", "degajare", "galben", "rosu"):
+            self.assertEqual(aria[et], "true", (et, aria))
+
     def test_revino_ascuns_sub_program_dupa_reincarcare(self):
         v = self.r["revino"]
         self.assertEqual(len(v), 5)
@@ -1178,7 +1209,9 @@ class TestLaptopMic(unittest.TestCase):
                 with self.subTest(ecran=ecran, mod=mod):
                     self.assertEqual(len({(x["h"], x["sus"]) for x in r[mod]}), 1, r[mod])   # pe tot ciclul: aceeași înălțime, același loc
 
-    def test_textul_rar_pe_cel_mult_doua_randuri(self):
+    def test_textul_rar_incape_in_locul_lui(self):
+        """Textul rar din panou încape în locul lui #rezultat: cel mult două rânduri la fereastra demonstrației (1536 px) și cel mult trei
+        sub ea, unde comanda e mai îngustă și locul lui e de trei rânduri."""
         for ecran, r in self.r.items():
             with self.subTest(ecran=ecran):
                 x = r["rar"]
@@ -2404,6 +2437,28 @@ class TestCeUrmeazaMausAdevarat(unittest.TestCase):
         ws.clic(sx, sy, 2)                                           # după ecou și o secundă: dublu clic adevărat pe „Schimbă acum”
         time.sleep(0.15)
         o["dublu_schimba"] = {"dupa": ws.js("__H.scurt()"), "evenimente": ws.js("__clk.filter(e=>e.tip=='click'||e.tip=='dblclick')")}
+        # A2: un clic adevărat pe „Amână” îi dă focusul; apoi „Amână” dispare (verdele maxim), iar focusul trece pe anunț, fără chenar
+        ws.js("__H.pune({timp_sim:504,verde_s:13},__H.URM(1,52))")
+        ax, ay = ws.js("__H.mijloc(document.getElementById('cu-amana'))")
+        ws.clic(ax, ay)
+        time.sleep(0.1)
+        o["focus_maus"] = {"inainte": ws.js("document.activeElement.id")}
+        ws.js("__H.pune({timp_sim:505,verde_s:14},__H.URM(1,51,{amanare:'verde_maxim',daca_amana_s:null}))")
+        time.sleep(0.1)
+        o["focus_maus"].update(ws.js("({focus:document.activeElement.id,contur:getComputedStyle(document.getElementById('cu-anunt')).outlineStyle,"
+                                     "amana_ascuns:document.getElementById('cu-amana').getClientRects().length===0})"))
+        # F2: un clic adevărat pe „Amână” (în secunda de armare, deci nu trimite nimic) îi dă focusul; apoi grupul „Ce urmează” dispare
+        # (cuStinge): focusul trece pe rândul rezultatului, fără chenar
+        ws.js("__H.pune({timp_sim:506,verde_s:15},__H.URM_NU)")
+        ws.js("__H.pune({timp_sim:507,verde_s:16},__H.URM(1,50))")
+        ax, ay = ws.js("__H.mijloc(document.getElementById('cu-amana'))")
+        ws.clic(ax, ay)
+        time.sleep(0.1)
+        o["stins"] = {"inainte": ws.js("document.activeElement.id")}
+        ws.js("__H.pune({timp_sim:508,verde_s:17},__H.URM_NU)")
+        time.sleep(0.1)
+        o["stins"].update(ws.js("(()=>{ const a=document.activeElement; return {focus:a.id,fv:a.matches(':focus-visible'),contur:getComputedStyle(a).outlineStyle,"
+                                "grup:document.getElementById('banda').classList.contains('cu-vizibil')} })()"))
         return o
 
     @classmethod
@@ -2435,6 +2490,162 @@ class TestCeUrmeazaMausAdevarat(unittest.TestCase):
                 self.assertEqual([(e["tip"], e["adevarat"], e["tinta"]) for e in s["evenimente"]], [("click", True, "cu-schimba"), ("click", True, "cu-schimba"), ("dblclick", True, "cu-schimba")])
                 self.assertEqual(s["dupa"]["trimise"], [["tip", "amana"], ["tip", "schimba"]])
 
+    def test_focusul_mutat_dupa_un_clic_de_maus_fara_chenar(self):
+        """(A2) După un clic adevărat de maus pe „Amână”, butonul dispare (verdele maxim): focusul trece pe anunț, dar anunțul nu
+        desenează chenarul albastru (`:focus-visible`, nu `:focus`)."""
+        for ecran, r in self.r.items():
+            with self.subTest(ecran=ecran):
+                f = r["focus_maus"]
+                self.assertEqual(f["inainte"], "cu-amana", f)
+                self.assertTrue(f["amana_ascuns"], f)
+                self.assertEqual(f["focus"], "cu-anunt", f)
+                self.assertEqual(f["contur"], "none", f)
+
+    def test_dupa_grupul_stins_cu_mausul_rezultatul_fara_chenar(self):
+        """(F2) După un clic adevărat de maus pe „Amână”, grupul „Ce urmează” dispare (cuStinge): focusul trece pe #rezultat, fără
+        :focus-visible și fără chenar."""
+        for ecran, r in self.r.items():
+            with self.subTest(ecran=ecran):
+                f = r["stins"]
+                self.assertEqual((f["inainte"], f["focus"], f["fv"], f["contur"], f["grup"]), ("cu-amana", "rezultat", False, "none", False), f)
+
+
+# Chenarul focusului (hotărârile din 18.11, § 2). La tastatură, fără maus (clicuri și focus din script, ca în celelalte scenarii): focusul
+# mutat de pagină pe rândul rezultatului și pe mesajul de blocare e :focus-visible și poartă chenarul paginii, nu pe cel al browserului, iar
+# chenarul nu e tăiat de niciun părinte. `contur(id)`: focusul, :focus-visible, chenarul calculat, părinții care l-ar tăia.
+FOCUS_TASTATURA = r"""
+const contur=id=>{ const e=$(id), s=getComputedStyle(e), r=R(e), m=parseFloat(s.outlineWidth)+parseFloat(s.outlineOffset), taiat=[];
+  for(let p=e.parentElement;p&&p!==document.documentElement;p=p.parentElement){ const q=getComputedStyle(p);
+    if(q.overflowX!="visible"||q.overflowY!="visible"||q.clipPath!="none"||/paint|strict|content/.test(q.contain)){ const b=R(p);
+      if(r.left-m<b.left+parseFloat(q.borderLeftWidth)||r.right+m>b.right-parseFloat(q.borderRightWidth)||r.top-m<b.top+parseFloat(q.borderTopWidth)||r.bottom+m>b.bottom-parseFloat(q.borderBottomWidth))
+        taiat.push(p.id||p.className||p.tagName) } }
+  return {focus:focus(),fv:e.matches(":focus-visible"),stil:s.outlineStyle,latime:s.outlineWidth,culoare:s.outlineColor,departe:s.outlineOffset,taiat,
+    in_ecran:r.left-m>=0&&r.top-m>=0&&r.right+m<=innerWidth&&r.bottom+m<=innerHeight} };
+rez.albastru=(()=>{ const i=document.createElement("i"); i.style.color="var(--albastru)"; document.body.appendChild(i); const c=getComputedStyle(i).color; i.remove(); return c })();
+$("b-alege").click(); await asteapta(60); rez.confirm=focus();
+$("da").click(); await asteapta(80); rez.rezultat=contur("rezultat");
+$("b-alege").focus(); rez.inainte_blocat=focus();
+__st(null,null); await actualizeaza(); await asteapta(40); rez.blocat=Object.assign(contur("blocat"),{text:$("blocat").textContent});
+// legătura camerei („Deschide pe webcamromania.ro”), cu playerul de probă (o adresă data:, nimic din rețea): focusul mutat pe ea din script, fără maus
+CAM_ADRESA="data:text/html,<p>player</p>"; $("cam-comuta").click(); await asteapta(500); rez.cam_stare=$("camera").dataset.stare;
+$("cam-legatura").focus(); await asteapta(20); rez.legatura=contur("cam-legatura");
+"""
+# cu mausul (protocolul de depanare): elementul în focus, :focus-visible și chenarul lui
+FOCUS_JS = ("(()=>{ const a=document.activeElement, s=getComputedStyle(a); return {focus:a.id||a.tagName,fv:a.matches(':focus-visible'),"
+            "stil:s.outlineStyle,latime:s.outlineWidth,text:a.id=='cam-comuta'?a.textContent:null,rezultat:document.getElementById('rezultat').textContent,"
+            "confirm:document.getElementById('confirm').classList.contains('vizibil'),camera:document.getElementById('camera').dataset.stare} })()")
+
+
+@unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
+class TestChenarulFocusului(unittest.TestCase):
+    """Focusul mutat de pagină, la 1536×730: cu mausul adevărat (evenimente `isTrusted`, prin protocolul de depanare), niciun chenar; la
+    tastatură (fără maus), chenarul paginii (3px, plin, albastru), și pe `#rezultat`, și pe `#blocat`."""
+
+    ECRAN = (1536, 730)
+
+    @staticmethod
+    def gesturi(ws) -> dict:
+        import time
+        o = {}
+        x, y = ws.js("__H.mijloc(document.getElementById('cam-ascunde'))")
+        ws.clic(x, y)                                                # „Ascunde”: focusul trece pe „Arată”
+        time.sleep(0.15)
+        o["ascunde"] = ws.js(FOCUS_JS)
+        x, y = ws.js("__H.mijloc(document.getElementById('b-alege'))")
+        ws.clic(x, y)                                                # „Comandă manuală”: confirmarea preluării
+        time.sleep(0.9)                                              # cât ține paza confirmării (CU_PAZA_MS), plus o margine
+        o["deschisa"] = ws.js(FOCUS_JS)
+        x, y = ws.js("__H.mijloc(document.getElementById('nu'))")
+        ws.clic(x, y)                                                # „Renunț”: focusul se întoarce la butonul care a deschis-o
+        time.sleep(0.15)
+        o["renunt"] = ws.js(FOCUS_JS)
+        x, y = ws.js("__H.mijloc(document.getElementById('b-alege'))")
+        ws.clic(x, y)
+        time.sleep(0.9)
+        x, y = ws.js("__H.mijloc(document.getElementById('da'))")
+        ws.clic(x, y)                                                # „Da, preiau comanda”: focusul pe rândul rezultatului
+        time.sleep(0.2)
+        o["da"] = ws.js(FOCUS_JS)
+        time.sleep(0.8)                                              # paza comenzii manuale după „Da” (700 ms) a trecut
+        x, y = ws.js("__H.mijloc(document.getElementById('b-alege'))")
+        ws.clic(x, y)
+        time.sleep(0.9)
+        o["deschisa_iar"] = ws.js(FOCUS_JS)
+        # între timp preia alt mod, din afara ecranului: pagina închide confirmarea, iar butonul care a deschis-o nu se mai vede („Comandă
+        # manuală” apare doar sub „Planul observat”), deci focusul trece pe rândul rezultatului
+        ws.js("(async()=>{ __st(__CAM,Object.assign(JSON.parse(JSON.stringify(__SIM_PASI)),{mod:'fix',mod_program:null})); await actualizeaza() })()")
+        time.sleep(0.15)
+        o["inchisa_de_pagina"] = ws.js(FOCUS_JS)
+        # o legătură (cea din subsol) apăsată cu mausul: primește focusul, fără chenar; deschiderea ei e oprită în pagină (nicio cerere, nicio filă)
+        ws.js("document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('a')) e.preventDefault() },true)")
+        x, y = ws.js("__H.mijloc(document.querySelector('footer a'))")
+        ws.clic(x, y)
+        time.sleep(0.15)
+        o["legatura"] = ws.js("(()=>{ const a=document.activeElement, s=getComputedStyle(a); return {focus:a.tagName,in_subsol:!!a.closest('footer'),"
+                              "fv:a.matches(':focus-visible'),stil:s.outlineStyle,pagina:location.protocol,"
+                              "clic:__clk.filter(e=>e.tip=='click').slice(-1).map(e=>[e.adevarat,e.tinta])} })()")
+        return o
+
+    @classmethod
+    def setUpClass(cls):
+        cls.d = Path(tempfile.mkdtemp())
+        cls.addClassCleanup(shutil.rmtree, cls.d, True)      # și când Chrome nu pornește
+        (cls.d / "maus").mkdir()
+        (cls.d / "taste").mkdir()
+        cls.maus = ruleaza_cu_maus(cls.d / "maus", pagina_cu(CU_MAUS), cls.ECRAN, cls.gesturi)
+        cls.taste = ruleaza_pagina(cls.d / "taste", pagina_cu(FOCUS_TASTATURA), ecran=cls.ECRAN)
+
+    def fara_chenar(self, f: dict, tinta: str) -> None:
+        self.assertEqual((f["focus"], f["fv"], f["stil"]), (tinta, False, "none"), f)
+
+    def test_ascunde_cu_mausul_arata_fara_chenar(self):
+        """(c1) După un clic de maus pe „Ascunde”, focusul e pe „Arată” (#cam-comuta), fără :focus-visible și fără chenar."""
+        f = self.maus["ascunde"]
+        self.fara_chenar(f, "cam-comuta")
+        self.assertEqual((f["camera"], f["text"]), ("ascunsa", "Arată"), f)
+
+    def test_dupa_comanda_cu_mausul_rezultatul_fara_chenar(self):
+        """(c2) Cu mausul: „Comandă manuală” și „Da, preiau comanda” duc focusul pe #rezultat, fără :focus-visible și fără chenar."""
+        self.assertEqual((self.maus["deschisa"]["focus"], self.maus["deschisa"]["fv"], self.maus["deschisa"]["confirm"]), ("confirm", False, True))
+        f = self.maus["da"]
+        self.fara_chenar(f, "rezultat")
+        self.assertFalse(f["confirm"], f)
+
+    def test_dupa_inchiderea_confirmarii_cu_mausul_fara_chenar(self):
+        """(c2) „Renunț” dat cu mausul închide confirmarea și întoarce focusul la butonul care a deschis-o (inchide()), fără chenar; când
+        butonul acela nu se mai vede (alt mod a preluat între timp și pagina a închis confirmarea), focusul trece pe #rezultat, tot fără chenar."""
+        f = self.maus["renunt"]
+        self.fara_chenar(f, "b-alege")
+        self.assertEqual((f["confirm"], f["rezultat"]), (False, CU_RENUNTAT), f)
+        self.assertTrue(self.maus["deschisa_iar"]["confirm"], self.maus["deschisa_iar"])
+        f = self.maus["inchisa_de_pagina"]
+        self.fara_chenar(f, "rezultat")
+        self.assertFalse(f["confirm"], f)
+        self.assertTrue(f["rezultat"].startswith("Între timp a preluat „Plan de referință”"), f)
+
+    def test_legatura_cu_mausul_fara_chenar(self):
+        """(18.11, § 4.3) O legătură apăsată cu mausul primește focusul, dar nu e :focus-visible și n-are chenar: regula nouă
+        (`a:focus-visible`) nu schimbă nimic la maus."""
+        f = self.maus["legatura"]
+        self.assertEqual((f["focus"], f["in_subsol"], f["fv"], f["stil"], f["pagina"]), ("A", True, False, "none", "file:"), f)
+        self.assertEqual(f["clic"], [[True, "A"]], f)
+
+    def test_la_tastatura_chenarul_paginii(self):
+        """(c3) Fără maus, focusul mutat pe #rezultat (după „Da”), pe #blocat (butonul în focus devine dezactivat) și pe legătura camerei
+        (18.11, § 4.3) e :focus-visible și are chenarul paginii: 3px, plin, culoarea lui --albastru, la 2px; niciun părinte nu-l taie și
+        încape în fereastră."""
+        r = self.taste
+        self.assertEqual((r["confirm"], r["inainte_blocat"]), ("confirm", "b-alege"))
+        self.assertTrue(r["blocat"]["text"].startswith("Comenzile sunt blocate"), r["blocat"])
+        self.assertEqual(r["cam_stare"], "direct", r)
+        for tinta in ("rezultat", "blocat", "cam-legatura"):
+            with self.subTest(tinta=tinta):
+                f = r["legatura"] if tinta == "cam-legatura" else r[tinta]
+                self.assertEqual((f["focus"], f["fv"], f["stil"], f["latime"], f["culoare"], f["departe"]),
+                                 (tinta, True, "solid", "3px", r["albastru"], "2px"), f)
+                self.assertEqual(f["taiat"], [], f)
+                self.assertTrue(f["in_ecran"], f)
+
 
 class TestCeUrmeazaSursa(unittest.TestCase):
     """Pe fișiere, fără Chrome."""
@@ -2463,11 +2674,36 @@ class TestCeUrmeazaSursa(unittest.TestCase):
         """(K5) Cele trei locuri din care codul comenzii de la M3 cheamă „Ce urmează” prind orice eroare a lui."""
         sursa = C.VERSIUNI["curent"].read_text(encoding="utf-8")
         self.assertIn('try{ cuDeseneaza(s) }catch(e){ try{ $("banda").classList.remove("cu-vizibil","cu-fara-butoane","cu-tace") }catch(_){} }', sursa)
-        self.assertIn('$("rezultat").className=cls||""; try{ cuPaza() }catch(e){} }', sursa)
+        self.assertIn('r.className=cls||""; try{ cuPaza() }catch(e){} }', sursa)
         self.assertIn('$("da").onclick=()=>{ if(!$("confirm").classList.contains("vizibil")) return; try{ cuAscunde() }catch(e){} const m=$("manual"); m.style.pointerEvents="none"; setTimeout(()=>{ m.style.pointerEvents="" },700); return trimite(modCerut,fazaCeruta) };', sursa)
         for nume in ("cuDeseneaza(", "cuPaza(", "cuAscunde("):           # în afara blocului „Ce urmează”, doar aceste trei chemări
             afara = sursa[:sursa.index("const cuNume=")] + sursa[sursa.index("function notaIstoric("):sursa.index('$("cu-loc-amana").dataset.lat')]
             self.assertEqual(afara.count(nume), 1, nume)
+
+    def test_chenarul_anuntului_doar_la_tastatura(self):
+        """(A2) Chenarul albastru al anunțului „Urmează” se desenează doar la tastatură (`:focus-visible`)."""
+        sursa = C.VERSIUNI["curent"].read_text(encoding="utf-8")
+        self.assertIn("#cu-anunt:focus-visible{", sursa)
+        self.assertNotIn("#cu-anunt:focus{", sursa)
+
+    def test_chenarul_rezultatului_si_al_blocarii_doar_la_tastatura(self):
+        """(18.11, § 2) #rezultat și #blocat, unde pagina mută focusul, au la tastatură chenarul paginii, ca butoanele și anunțul, și niciun
+        chenar al lor pe `:focus` (care s-ar vedea și după un clic de maus)."""
+        sursa = C.VERSIUNI["curent"].read_text(encoding="utf-8")
+        self.assertIn("#rezultat:focus-visible,#blocat:focus-visible{outline:3px solid var(--albastru);outline-offset:2px}", sursa)
+        for tinta in ("#rezultat", "#blocat"):
+            self.assertNotIn(tinta + ":focus{", sursa)
+
+    def test_pasii_de_dupa_primul_se_schimba_nu_se_rostesc(self):
+        """(A5) `rezultat()` primește al treilea argument, `mers`, doar la cele două texte „Se schimbă spre”, și doar când textul de acum
+        începe deja cu „Se schimbă spre:”."""
+        sursa = C.VERSIUNI["curent"].read_text(encoding="utf-8")
+        self.assertIn('r.setAttribute("aria-busy","true")', sursa)
+        # atributul se pune ori se scoate ÎNAINTE de scriere: un pas de mijloc nu se rostește, iar textul final se scrie cu zona deja liberă (P1)
+        self.assertIn('if(mers) r.setAttribute("aria-busy","true"); else r.removeAttribute("aria-busy"); if(!(mers&&r.textContent===text)) r.textContent=text;', sursa)
+        self.assertEqual(sursa.count("const seSchimbaDeja="), 1)
+        self.assertEqual(sursa.count(',"",seSchimbaDeja())'), 2)
+        self.assertEqual(sursa.count("seSchimbaDeja()"), 2)
 
 
 # ---------------------------------------------------------------- Ecranul simplu (borna M4, treapta 2: „un singur loc”)
@@ -2535,7 +2771,7 @@ __st(__CAM,SIMP()); await actualizeaza(); rez.alerte.dupa=nrAlerte();
 const setul=()=>({hidden:$("sursa-trafic").hidden,text:$("sursa-trafic").textContent,nota:$("set-nota").textContent,vede:arata($("sursa-trafic"))});
 __st(__CAM,SIMP(),{set_date:null}); await actualizeaza(); await asteapta(20); rez.set_lipsa=setul();
 __st(__CAM,SIMP()); await actualizeaza(); await asteapta(20); rez.set_inapoi=setul();
-// prima vedere și cu camera ascunsă: aceeași stare ca la pornire, cu „Ascunde” apăsat; apoi „Arată” o aduce înapoi
+// prima vedere și cu camera ascunsă: aceeași stare ca la pornire, cu „Ascunde” apăsat; apoi „Arată” aduce înapoi fotografia de arhivă
 await pune_({},undefined,50); window.scrollTo(0,0); $("cam-ascunde").click(); await asteapta(100);
 rez.ascunsa=Object.assign(ia(),{sh:de.scrollHeight,vh:innerHeight,sw:de.scrollWidth,cw:de.clientWidth,y:scrollY,camera:$("camera").dataset.stare,
   iframe:document.querySelectorAll("iframe").length,straine:straine()});
@@ -2732,7 +2968,10 @@ class TestEcranSimplu(unittest.TestCase):
                     self.assertIn(bucata, a["text"])
                 for urma in ("Starea senzorului", "Ascunde imaginea", "Camera măsoară", "cel mai bun", "playerul operatorului", "strânge camera"):
                     self.assertNotIn(urma, a["text"])
-                self.assertIn("„Ascunde” acoperă imaginea, iar „Arată” o aduce înapoi.", a["text"])      # oblonul: imaginea se acoperă, nimic nu se mută
+                self.assertIn("„Ascunde” acoperă imaginea, iar „Arată” aduce înapoi fotografia de arhivă.", a["text"])   # oblonul: imaginea se acoperă, nimic nu se mută (B6)
+                self.assertIn("rezultatele lor sunt în comparațiile din documentație", a["text"])     # B12
+                self.assertNotIn("au rămas doar în comparațiile", a["text"])
+                self.assertIn("imaginea camerei: Webcam România – https://webcamromania.ro; drepturile aparțin operatorului camerei;", a["text"])   # B11
 
     def test_panoul_comenzilor(self):
         """Panoul comenzilor e primul copil al lui `main`, în dreapta schemei (schema e coloana lată, D1), nelipit; are, în ordine, faza de
@@ -2818,11 +3057,12 @@ class TestEcranSimpluSursa(unittest.TestCase):
 
     def test_comanda_manuala_un_buton(self):
         """Din ecran se aleg doar „Planul observat” și „Comandă manuală” (D3): un singur buton, „Comandă manuală”, fără lista cartonașelor;
-        subsolul are doar sursa traficului și OSM."""
+        subsolul are doar sursa traficului și OSM; legăturile spre OSM și spre codul sursă se deschid în altă filă (B5)."""
         self.assertIn('<button type="button" id="b-alege">Comandă manuală</button>', self.idx)
         self.assertNotIn('id="alege"', self.idx)
         self.assertEqual(self.idx.count("data-mod="), 0)
-        self.assertIn('<footer><span id="sursa-trafic" hidden></span> <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></footer>', self.idx)
+        self.assertIn('<footer><span id="sursa-trafic" hidden></span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>', self.idx)
+        self.assertIn('<a href="https://github.com/NiuninMatei/Semaforizare_Piata_Romana" target="_blank" rel="noopener">codul sursă</a>', self.idx)   # B5: dispeceratul rămâne în filă
         paza = [r for r in self.idx.splitlines() if "cu.h){ const L=[" in r]
         self.assertEqual(len(paza), 1, paza)
         self.assertIn('$("b-alege")', paza[0])                              # paza J10 la dublu clic ține și „Comandă manuală”
@@ -2873,8 +3113,9 @@ CAMERA = CAM_UNELTE + r"""
   o.martor=[...__iframe_src]; o.straine=straine(); rez.camera=o }
 """
 
-# Un mod ales din afara ecranului (ai, fix, max_pressure), un mod necunoscut ori lipsă, și tastele 3, 4, 5, care nu mai aleg nimic.
-MOD_AFARA = r"""
+# Un mod ales din afara ecranului (ai, fix, max_pressure), un mod necunoscut ori lipsă, și tastele 3, 4, 5, care nu mai aleg nimic; apoi
+# dublul clic (`detail` 2, ca la CAMERA) pe „Reveniți…” și pe „Comandă manuală” (K4).
+MOD_AFARA = CAM_UNELTE + r"""
 { const o={moduri:{}}; const vizibile=()=>["b-alege","revino"].filter(id=>arata($(id))), deschisa=()=>$("confirm").classList.contains("vizibil");
   for(const m of ["ai","fix","max_pressure"]){ await pune_({mod:m},undefined,60);
     const x={nume:MODURI[m].nume,cine:$("cine-acum").textContent,alege_ascuns:$("b-alege").hidden,vizibile:vizibile()};
@@ -2888,15 +3129,31 @@ MOD_AFARA = r"""
   for(const m of ["program","ai"]){ await pune_({mod:m},undefined,60); const n=__posts.length, ni=__intv.length, pasi=[];
     for(const k of ["3","4","5"]){ tasta(k); await asteapta(60); pasi.push({tasta:k,deschisa:deschisa()}); if(deschisa()) $("nu").click() }
     o.taste[m]={pasi,trimise:__posts.slice(n),interventii:__intv.length-ni} }
+  // K4: al doilea clic al unui dublu clic, singur, nu deschide confirmarea; după primul, n-o închide și n-o schimbă
+  const caz=async(pune,id)=>{ await pune(); await asteapta(60); clicD(id,2); await asteapta(20); const x={doar_al_doilea:deschisa()};
+    clicD(id,1); await asteapta(20); x.primul=deschisa(); const t=$("confirm-text").textContent; clicD(id,2); await asteapta(20);
+    Object.assign(x,{dupa_al_doilea:deschisa(),acelasi_text:$("confirm-text").textContent===t,text:t}); if(deschisa()) $("nu").click(); await asteapta(20); return x };
+  o.dublu={revino:await caz(async()=>{ __st(__CAM,SIMM({timp_sim:900,verde_s:10})); await actualizeaza() },"revino"),alege:await caz(()=>pune_({},undefined,0),"b-alege")};
   await pune_({},undefined,60); rez.afara=o }
 """
 
-# „Detalii” pe lățime: închise, deschise, închise din nou, cu camera arătată și ascunsă (cu oblonul, aceeași geometrie).
+# „Detalii” pe lățime: închise, deschise, închise din nou, cu camera arătată și ascunsă (cu oblonul, aceeași geometrie); apoi starea de după
+# pașii demonstrației, cu cinci comenzi refăcute în „Ultimele comenzi” și camera veche (A3), și „Detalii” cu camera „În direct” (B7).
 DETALII_LAT = CAM_UNELTE + r"""
 { const o={}; const sec=document.querySelector(".col.harta>.schema");
+  // locul de sub conținut al unui cartonaș: de la capătul de jos al celui mai de jos copil (cu marginea lui) la capătul zonei de conținut. Rândul
+  // „Detaliilor” are înălțimea celui mai înalt cartonaș, deci la acela locul e ≈0 oricât spațiu ar mai fi în fereastră
+  const rezerva=e=>{ const s=getComputedStyle(e), jos=R(e).top+e.clientTop+e.clientHeight-parseFloat(s.paddingBottom)+e.scrollTop;
+    const m=Math.max(...[...e.children].filter(c=>c.getClientRects().length).map(c=>R(c).bottom+parseFloat(getComputedStyle(c).marginBottom)));
+    return isFinite(m)?z(jos-m):null };
+  // rezerva cartonașului traficului (R1): cu câți pixeli de conținut în plus (încercați pe rând, ca padding sub conținut) nu apare încă nicio bară,
+  // nici în cartonaș, nici în pagină; apoi cartonașul revine cum era
+  const rezervaDeb=()=>{ const p=$("p-deb"), pb=parseFloat(getComputedStyle(p).paddingBottom); let h=0;
+    for(;h<120;h++){ p.style.paddingBottom=(pb+h+1)+"px"; if(p.scrollHeight>p.clientHeight+1||document.documentElement.scrollHeight>innerHeight) break }
+    p.style.paddingBottom=""; return h };
   const lat=()=>{ const d=$("detalii"), cs=getComputedStyle(sec);
     return {deschis:!d.hidden,expanded:$("b-detalii").getAttribute("aria-expanded"),
-      sectiuni:[...d.querySelectorAll(":scope>section")].map(e=>Object.assign(loc(e),{id:e.id||e.getAttribute("aria-labelledby"),w:z(R(e).width),h:z(R(e).height),sh:e.scrollHeight,ch:e.clientHeight,copii:[...e.children].map(c=>[c.tagName,c.id,z(R(c).height)])})),
+      sectiuni:[...d.querySelectorAll(":scope>section")].map(e=>Object.assign(loc(e),{id:e.id||e.getAttribute("aria-labelledby"),w:z(R(e).width),h:z(R(e).height),sh:e.scrollHeight,ch:e.clientHeight,rez:rezerva(e),copii:[...e.children].map(c=>[c.tagName,c.id,z(R(c).height)])})),
       detalii:d.hidden?null:loc(d),col:loc(col),banda:loc(banda),camera:loc($("camera")),
       schema:Object.assign(loc(sec),{pr:parseFloat(cs.paddingRight),bdr:parseFloat(cs.borderRightWidth)}),
       footer:loc(document.querySelector("footer")),b_detalii:loc($("b-detalii")),detalii_in_col:col.contains($("b-detalii")),
@@ -2905,8 +3162,155 @@ DETALII_LAT = CAM_UNELTE + r"""
   o.inchis=lat(); $("b-detalii").click(); await asteapta(150); o.deschis=lat(); $("b-detalii").click(); await asteapta(100); o.inchis_iar=lat();
   $("cam-ascunde").click(); await asteapta(100);
   o.ascunsa_inchis=lat(); $("b-detalii").click(); await asteapta(150); o.ascunsa_deschis=lat(); $("b-detalii").click(); await asteapta(100); o.ascunsa_inchis_iar=lat();
-  $("cam-comuta").click(); await asteapta(50); o.camera_la_sfarsit=camSt(); rez.lat=o }
+  $("cam-comuta").click(); await asteapta(50); o.camera_la_sfarsit=camSt();
+  // „Ultimele comenzi” (T1): un rând e întreg doar dacă stă în întregime în zona care se VEDE din cartonaș, adică în cutia listei tăiată de zona
+  // de conținut a secțiunii ei; tăiat, dacă se vede doar în parte; ascuns, dacă nu se vede deloc. `linii`: pe câte rânduri de text stă fiecare
+  // comandă; `asteptat`: numele comenzilor, de la cea mai nouă (ordinea în care trebuie să apară)
+  const linii=e=>{ const q=document.createRange(); q.selectNodeContents(e); const j=[...q.getClientRects()].filter(x=>x.width>0).map(x=>x.bottom).sort((a,b)=>a-b);
+    let n=0, u=-1e9; for(const v of j) if(v>u+4){ n++; u=v } return n };
+  const randuri=()=>{ const s=$("istoric").closest("section"), cs=getComputedStyle(s), sr=R(s), ci=R($("istoric"));
+    const c={st:Math.max(ci.left,sr.left+s.clientLeft+parseFloat(cs.paddingLeft)),dr:Math.min(ci.right,sr.left+s.clientLeft+s.clientWidth-parseFloat(cs.paddingRight)),
+      sus:Math.max(ci.top,sr.top+s.clientTop+parseFloat(cs.paddingTop)),jos:Math.min(ci.bottom,sr.top+s.clientTop+s.clientHeight-parseFloat(cs.paddingBottom))};
+    const fel=r=>r.width<=0||r.height<=0||r.left>=c.dr-1||r.right<=c.st+1||r.top>=c.jos-1||r.bottom<=c.sus+1?"ascuns"
+      :r.left>=c.st-1&&r.right<=c.dr+1&&r.top>=c.sus-1&&r.bottom<=c.jos+1?"intreg":"taiat";
+    const li=[...document.querySelectorAll("#istoric-lista li")];
+    return {titlu:fel(R(document.querySelector("#istoric-parte>b"))),lista:li.map(e=>fel(R(e))),linii:li.map(linii),texte:li.map(e=>e.textContent),
+      zona:{st:z(c.st),dr:z(c.dr),sus:z(c.sus),jos:z(c.jos)},cutii:li.map(e=>loc(e))} };
+  const asteptat=l=>[...l].sort((a,b)=>b.timestamp-a.timestamp).map(k=>numeComanda(k.mod,k.mod=="manual"?k.faza:undefined));
+  // A3: la sfârșitul demonstrației: cinci comenzi în jurnal, camera veche, planul observat; banda în urmărire (`.urmarire`, de la „Da” din pasul 5,
+  // fără reîncărcare), cu rândul direcției aplicate (T1); „Detalii” deschise. Fără `.urmarire` (după o reîncărcare), rândul de jos are mai mult loc
+  cerere=null; istoric.length=0; refacut=false; modAnterior=null; modVazut=null;
+  let cinci;
+  { const t=Date.now()/1000; cinci=[["manual",900],["program",840],["manual",300],["manual",240],["program",60]].map(([mod,v])=>Object.assign({mod,timestamp:t-v},mod=="manual"?{faza:0}:{}));
+    __st(Object.assign(JSON.parse(JSON.stringify(__CAM)),{_varsta_s:600000}),SIMP(),{comenzi:cinci,ora_server:t}); await actualizeaza(); await asteapta(60) }
+  $("banda").classList.add("urmarire"); rezultat("Aplicat la 08:10:40: Verde pe Magheru și Lascăr Catargiu.","bun");
+  window.scrollTo(0,0); $("b-detalii").click(); await asteapta(150);
+  o.dupa_pasi=Object.assign(lat(),{istoric:document.querySelectorAll("#istoric-lista li").length,urmarire:banda.classList.contains("urmarire"),rezultat:$("rezultat").textContent,
+    randuri:randuri(),asteptat:asteptat(cinci),rezerva_deb:rezervaDeb()});
+  $("b-detalii").click(); await asteapta(100); $("banda").classList.remove("urmarire"); rezultat("");
+  // T1: aceeași stare, cu cinci comenzi manuale cu nume lungi (direcții care se rup pe două rânduri, ca în fotografiile D5 „lungi”)
+  cerere=null; istoric.length=0; refacut=false; modAnterior=null; modVazut=null;
+  let lungi;
+  { const t=Date.now()/1000; lungi=[[900,3],[840,4],[300,3],[240,4],[60,2]].map(([v,f])=>({mod:"manual",faza:f,timestamp:t-v}));
+    __st(Object.assign(JSON.parse(JSON.stringify(__CAM)),{_varsta_s:600000}),SIMP(),{comenzi:lungi,ora_server:t}); await actualizeaza(); await asteapta(60) }
+  $("banda").classList.add("urmarire"); rezultat("Aplicat la 08:10:40: Verde pe Magheru și Lascăr Catargiu.","bun");
+  window.scrollTo(0,0); $("b-detalii").click(); await asteapta(150);
+  o.dupa_pasi_lungi=Object.assign(lat(),{istoric:document.querySelectorAll("#istoric-lista li").length,urmarire:banda.classList.contains("urmarire"),randuri:randuri(),asteptat:asteptat(lungi)});
+  $("b-detalii").click(); await asteapta(100); $("banda").classList.remove("urmarire"); rezultat("");
+  // B7: „Detalii” deschise și camera „În direct” (player de probă): legătura pe rândul ei, „Oprește” și „Ascunde” împreună, în dreapta
+  CAM_ADRESA=PLAYER_PROBA; window.scrollTo(0,0); $("b-detalii").click(); await asteapta(150); $("cam-comuta").click(); await asteapta(500);
+  o.direct_detalii={stare:camSt(),comuta:cutieDe($("cam-comuta")),ascunde:cutieDe($("cam-ascunde")),legatura:cutieDe($("cam-legatura")),text:cutieDe($("cam-text"))};
+  camPune("arhiva"); await asteapta(20); $("b-detalii").click(); await asteapta(100);
+  o.martor=[...__iframe_src]; rez.lat=o }
 """
+
+# Propoziția de sub titlul cartonașului „Semaforul, în cifre” (#faza-det), în formele ei (hotărârile din 18.11, § 5.1), cu „Detalii” deschise,
+# în starea cea mai înaltă a „Planului observat” (cinci comenzi în jurnal, banda în urmărire, cu rândul direcției aplicate) și în comanda
+# manuală: pentru fiecare formă, rândurile ei, cutiile din afara cartonașului, cutiile de sub propoziție, barele, derularea, „Ultimele comenzi”.
+# `rare`: pasul roșu de după o fază cu risc, singura formă cu cinci rânduri (își ține tot locul de afară; în cartonaș, un rând din istoric)
+FRAZA_LOC = CAM_UNELTE + r"""
+{ const o={};
+  const Q=e=>{ if(!e||!arata(e)) return null; const b=R(e); return [z(b.left),z(b.top),z(b.width),z(b.height)] };
+  const nl=e=>{ if(!e||!e.textContent) return 0; const q=document.createRange(); q.selectNodeContents(e); const j=[...q.getClientRects()].filter(x=>x.width>0).map(x=>x.bottom).sort((a,b)=>a-b);
+    let n=0, u=-1e9; for(const v of j) if(v>u+4){ n++; u=v } return n };
+  const sec=()=>[...$("detalii").querySelectorAll(":scope>section")];
+  const zona=s=>{ const cs=getComputedStyle(s), sr=R(s); return {st:sr.left+s.clientLeft+parseFloat(cs.paddingLeft),dr:sr.left+s.clientLeft+s.clientWidth-parseFloat(cs.paddingRight),
+    sus:sr.top+s.clientTop+parseFloat(cs.paddingTop),jos:sr.top+s.clientTop+s.clientHeight-parseFloat(cs.paddingBottom)} };
+  const fel=(e,s)=>{ if(!e||!arata(e)) return "lipsa"; const c=zona(s), r=R(e);
+    return r.width<=0||r.height<=0||r.left>=c.dr-1||r.right<=c.st+1||r.top>=c.jos-1||r.bottom<=c.sus+1?"ascuns":r.left>=c.st-1&&r.right<=c.dr+1&&r.top>=c.sus-1&&r.bottom<=c.jos+1?"intreg":"taiat" };
+  const masura=()=>{ const s=sec(), li=[...document.querySelectorAll("#istoric-lista li")];
+    return {fd:$("faza-det").textContent,n:nl($("faza-det")),deschis:!$("detalii").hidden,
+      afara:{schema:Q(document.querySelector(".col.harta>.schema")),banda:Q(banda),camera:Q($("camera")),vedere:Q($("cam-vedere")),b_detalii:Q($("b-detalii")),
+        detalii:Q($("detalii")),cifre:Q(s[0]),grafic:Q(s[1]),trafic:Q(s[2])},
+      sub:{faza_det:Q($("faza-det")),cozi:Q($("cozi")),max_coada:Q($("max-coada")),sursa:Q($("sursa")),titlu:Q(document.querySelector("#istoric-parte>b"))},
+      sh:document.documentElement.scrollHeight,vh:innerHeight,bare:s.map(e=>e.scrollHeight>e.clientHeight+1),
+      titlu:fel(document.querySelector("#istoric-parte>b"),s[0]),li:li.map(e=>fel(e,s[0]))} };
+  const t0=Date.now()/1000;
+  const CINCI=[["manual",900],["program",840],["manual",300],["manual",240],["program",60]].map(([mod,v])=>Object.assign({mod,timestamp:t0-v},mod=="manual"?{faza:0}:{}));
+  const CAMS=Object.assign(JSON.parse(JSON.stringify(__CAM)),{_varsta_s:600000});
+  const stare=(mod,x)=>{ if(mod=="manual") return SIMM(Object.assign({timp_sim:500},x));
+    const s=__pasi(Object.assign({mod:"program",mod_program:"plan_observat",timp_sim:500},debit,x)); if(VAR=="cu") s.urmeaza=URM(1,41); return s };
+  const aplica=async(mod,x)=>{ __st(CAMS,stare(mod,x),{comenzi:CINCI,ora_server:t0}); await actualizeaza(); await asteapta(30);
+    if(!banda.classList.contains("urmarire")) banda.classList.add("urmarire");
+    if(!$("rezultat").textContent.startsWith("Aplicat")) rezultat("Aplicat la 08:10:40: Verde pe Magheru și Lascăr Catargiu.","bun");
+    await asteapta(10) };
+  // forma: [faza, faza-țintă, pas, „încă N s”, verde_s, vehicule, pietoni]
+  const F=([f,t,pas,inca,v,nv,np])=>({faza:f,faza_nume:__FAZE[f],faza_tinta:t,pas,pas_ramas_s:inca,verde_s:v,vehicule_in_retea:nv,pietoni_in_retea:np});
+  const FORME={
+    program:[[0,0,"verde",null,9,1,0],[1,1,"verde",null,100,123,8],[2,2,"verde",null,40,1500,150],[0,1,"degajare",5,40,1500,150],[1,2,"degajare",null,40,1,0],
+      [0,1,"galben",3,40,123,8],[1,2,"galben",null,40,1500,150],[1,2,"rosu",2,40,1500,150],[2,0,"rosu",null,40,1,0]],
+    manual:[[0,0,"verde",null,9,1,0],[3,3,"verde",null,61,123,8],[4,4,"verde",null,100,1500,150],[1,2,"degajare",5,40,1500,150],[2,0,"galben",null,40,1,0],
+      [4,3,"rosu",2,40,1,0]]};
+  const RARE={program:[0,3,"rosu",2,40,1500,150],manual:[4,0,"rosu",2,40,1500,150]};
+  for(const mod of ["program","manual"]){
+    cerere=null; istoric.length=0; refacut=false; modAnterior=null; modVazut=null; banda.classList.remove("urmarire"); rezultat("");
+    await aplica(mod,F(FORME[mod][0])); window.scrollTo(0,0); if($("detalii").hidden) $("b-detalii").click(); await asteapta(150);
+    const L=[]; for(const f of FORME[mod]){ await aplica(mod,F(f)); L.push(masura()) }
+    await aplica(mod,F(RARE[mod])); const rara=masura();
+    await aplica(mod,F(FORME[mod][0])); o[mod]={forme:L,rara,inapoi:masura()};
+    $("b-detalii").click(); await asteapta(100) }
+  banda.classList.remove("urmarire"); rezultat(""); rez.fraza=o }
+"""
+
+
+# Rândul celei mai lungi cozi (#max-coada; hotărârile din 18.11, § 6.2), cu „Detalii” deschise, în starea cea mai înaltă a „Planului observat”
+# (cinci comenzi în jurnal, banda în urmărire): fiecare dintre cele patru străzi singură, cu 1, 9, 12, 99, 123 și 999 de vehicule oprite; două
+# egalități (una lungă, una scurtă), nicio coadă, date vechi. Pentru fiecare: textul, rândurile lui și cutiile lui, ale lui #sursa și ale
+# titlului „Ultimele comenzi”.
+COADA_LOC = CAM_UNELTE + r"""
+{ const o={singure:[],alte:{}};
+  const Q=e=>{ if(!e||!arata(e)) return null; const b=R(e); return [z(b.left),z(b.top),z(b.width),z(b.height)] };
+  const nl=e=>{ if(!e||!e.textContent) return 0; const q=document.createRange(); q.selectNodeContents(e); const j=[...q.getClientRects()].filter(x=>x.width>0).map(x=>x.bottom).sort((a,b)=>a-b);
+    let n=0, u=-1e9; for(const v of j) if(v>u+4){ n++; u=v } return n };
+  const t0=Date.now()/1000;
+  const CINCI=[["manual",900],["program",840],["manual",300],["manual",240],["program",60]].map(([mod,v])=>Object.assign({mod,timestamp:t0-v},mod=="manual"?{faza:0}:{}));
+  const CAMS=Object.assign(JSON.parse(JSON.stringify(__CAM)),{_varsta_s:600000});
+  const baza={faza:0,faza_nume:__FAZE[0],faza_tinta:0,pas:"verde",pas_ramas_s:null,verde_s:9,vehicule_in_retea:123,pietoni_in_retea:8};
+  const stare=(x,veche)=>{ const s=__pasi(Object.assign({mod:"program",mod_program:"plan_observat",timp_sim:500},debit,baza,x)); if(VAR=="cu") s.urmeaza=URM(1,41);
+    if(veche) s._varsta_s=50; return s };
+  const aplica=async(x,veche)=>{ __st(CAMS,stare(x,veche),{comenzi:CINCI,ora_server:t0}); await actualizeaza(); await asteapta(30);
+    if(!banda.classList.contains("urmarire")) banda.classList.add("urmarire");
+    if(!$("rezultat").textContent.startsWith("Aplicat")) rezultat("Aplicat la 08:10:40: Verde pe Magheru și Lascăr Catargiu.","bun");
+    await asteapta(10) };
+  const masura=()=>({text:$("max-coada").textContent,n:nl($("max-coada")),deschis:!$("detalii").hidden,
+    max_coada:Q($("max-coada")),sursa:Q($("sursa")),titlu:Q(document.querySelector("#istoric-parte>b"))});
+  const cozi=x=>({coada_brate:Object.assign({magheru:0,catargiu:0,dacia_est:0,dacia_vest:0,pietoni:4},x)});
+  cerere=null; istoric.length=0; refacut=false; modAnterior=null; modVazut=null; banda.classList.remove("urmarire"); rezultat("");
+  await aplica({}); window.scrollTo(0,0); if($("detalii").hidden) $("b-detalii").click(); await asteapta(150);
+  for(const s of ["catargiu","dacia_est","magheru","dacia_vest"]) for(const n of [1,9,12,99,123,999]){ await aplica(cozi({[s]:n})); o.singure.push(Object.assign({strada:NUME[s],nr:n},masura())) }
+  await aplica(cozi({catargiu:12,dacia_vest:12})); o.alte.egal_lung=masura();
+  await aplica(cozi({magheru:12,dacia_vest:12})); o.alte.egal_scurt=masura();
+  await aplica(cozi({})); o.alte.zero=masura();
+  await aplica(cozi({catargiu:999}),true); o.alte.vechi=masura();
+  $("b-detalii").click(); await asteapta(100); banda.classList.remove("urmarire"); rezultat(""); rez.coada=o }
+"""
+
+# Etichetele schimbărilor de mod din grafic (hotărârile din 18.11, § 6.3): apelurile desenului (fillText, cu cutia măsurată a textului;
+# moveTo / lineTo, cu culoarea și linia punctată; clearRect), prinse în ordinea lor, pentru stări cu schimbări la 20, 46 și 106 s una de alta,
+# trei în două minute, una de acum 5 s (lângă marginea din dreapta), una de acum 595 s (lângă marginea din stânga), patru dese și nume lungi.
+# Istoricul cozii acoperă 10 minute (`ACUM` = capătul lui); schimbările se dau direct listei paginii, iar graficul se desenează o dată pe stare.
+GRAFIC_ETICHETE = CAM_UNELTE + r"""
+{ const o={}; const jurnal=[]; const P=CanvasRenderingContext2D.prototype, ft=P.fillText, mt=P.moveTo, lt=P.lineTo, cr=P.clearRect;
+  P.fillText=function(t,X,Y,...a){ if(this.canvas.id=="grafic"){ const q=this.measureText(t);
+    jurnal.push({tip:"text",t:String(t),x:z(X),y:z(Y),al:this.textAlign,bl:this.textBaseline,st:z(X-q.actualBoundingBoxLeft),dr:z(X+q.actualBoundingBoxRight),
+      sus:z(Y-q.actualBoundingBoxAscent),jos:z(Y+q.actualBoundingBoxDescent)}) } return ft.call(this,t,X,Y,...a) };
+  P.moveTo=function(X,Y){ if(this.canvas.id=="grafic") jurnal.push({tip:"m",x:z(X),y:z(Y),c:this.strokeStyle,d:this.getLineDash().length}); return mt.call(this,X,Y) };
+  P.lineTo=function(X,Y){ if(this.canvas.id=="grafic") jurnal.push({tip:"l",x:z(X),y:z(Y),c:this.strokeStyle,d:this.getLineDash().length}); return lt.call(this,X,Y) };
+  P.clearRect=function(X,Y,W,H){ if(this.canvas.id=="grafic") jurnal.push({tip:"c",x:z(X),y:z(Y),w:z(W),h:z(H)}); return cr.call(this,X,Y,W,H) };
+  window.scrollTo(0,0); if($("detalii").hidden) $("b-detalii").click(); await asteapta(150);
+  const ACUM=1000, ist=Array.from({length:121},(_,i)=>[ACUM-600+i*5,10+Math.round(8*Math.sin(i/4))]);
+  const STARI={unu:[[100,"manual"]],d20:[[120,"manual"],[100,"program"]],d46:[[146,"manual"],[100,"program"]],d106:[[206,"manual"],[100,"program"]],
+    trei_2min:[[150,"manual"],[90,"program"],[30,"manual"]],acum5:[[50,"manual"],[5,"program"]],acum5_d20:[[25,"manual"],[5,"program"]],
+    v595:[[595,"manual"],[300,"program"]],v595_d20:[[595,"manual"],[575,"program"]],dese:[[65,"manual"],[45,"program"],[25,"manual"],[5,"program"]],
+    lungi:[[140,"max_pressure"],[120,"fix"],[100,"ai"],[80,"xyz"]]};
+  for(const [k,L] of Object.entries(STARI)){ schimbari.length=0; L.forEach(([v,mod])=>schimbari.push({t:ACUM-v,mod})); jurnal.length=0; grafic(ist,true);
+    const c=$("grafic"), w=c.clientWidth, s=c.closest("section");
+    o[k]={w,hh:c.height/(window.devicePixelRatio||1),css_h:z(R(c).height),jurnal:jurnal.slice(),
+      sch:L.map(([v,mod])=>({v,nume:MODURI[mod]?.nume||"mod necunoscut",px:z(38+(w-44)*(1-v/600))})),aria:c.getAttribute("aria-label"),
+      sh_sec:s.scrollHeight,ch_sec:s.clientHeight,sh:document.documentElement.scrollHeight,vh:innerHeight} }
+  P.fillText=ft; P.moveTo=mt; P.lineTo=lt; P.clearRect=cr; schimbari.length=0; $("b-detalii").click(); await asteapta(100); rez.grafic=o }
+"""
+
 
 # Golurile de fundal: probe la 8 px, cu `elementFromPoint`; o probă e „fundal” dacă primul strămoș (cu ea cu tot) cu
 # `background-color` neprozirent e `body` ori `html`. `bloc_30`: există undeva un bloc de K × K probe de fundal, K = ⌈30 / 8⌉, adică un gol cu
@@ -2943,8 +3347,9 @@ UMPLERE = CAM_UNELTE + GOLURI_JS + r"""
 { const o={}, st={}, de=document.documentElement;
   const masoara=async(nume,derulare)=>{ window.scrollTo(0,0); await asteapta(60); const x={sh:de.scrollHeight,vh:innerHeight,sw:de.scrollWidth,cw:de.clientWidth,camera:camSt(),sus:goluri()};
     if(derulare){ window.scrollTo(0,de.scrollHeight); await asteapta(40); x.jos=goluri(); window.scrollTo(0,0); await asteapta(20) } o[nume]=x };
-  const curata=async()=>{ if($("confirm").classList.contains("vizibil")) $("nu").click(); window.__netOK=true; await pune_({},undefined,60) };
-  const manual=async()=>{ __st(__CAM,SIMM({timp_sim:900,verde_s:10})); await actualizeaza(); await asteapta(60) };
+  // comanda manuală e mereu urmarea unei comenzi date de aici, deci banda are `.urmarire` (A1); la ieșire, pagina o pierde, ca la o reîncărcare
+  const curata=async()=>{ if($("confirm").classList.contains("vizibil")) $("nu").click(); window.__netOK=true; $("banda").classList.remove("urmarire"); await pune_({},undefined,60) };
+  const manual=async()=>{ __st(__CAM,SIMM({timp_sim:900,verde_s:10})); await actualizeaza(); $("banda").classList.add("urmarire"); await asteapta(60) };
   const locuri=()=>{ const p=$("cam-player"); return {banda:Object.assign(loc(banda),{w:z(R(banda).width)}),col:Object.assign(loc(col),{w:z(R(col).width)}),
     camera:loc($("camera")),vedere:cutieDe($("cam-vedere")),cadru:cutieDe($("cadru")),player:p?cutieDe(p):null,stare:camSt(),obj:getComputedStyle($("cadru")).objectPosition} };
   const schema=()=>{ const svg=$("svg-schema"), s=svg.closest("section"), cs=getComputedStyle(s), sj=s.querySelector(".schema-jos"), k=svg.getScreenCTM().a;
@@ -2958,6 +3363,14 @@ UMPLERE = CAM_UNELTE + GOLURI_JS + r"""
   $("b-alege").click(); await asteapta(60); await masoara("confirmare_manual"); st.confirmare_manual={locuri:locuri()}; $("nu").click(); await asteapta(40);
   await manual(); await masoara("manual"); st.manual={locuri:locuri()};
   $("revino").click(); await asteapta(60); await masoara("revenire"); st.revenire={locuri:locuri()}; await curata();
+  // A4: confirmarea unei faze cu risc, cu lista deschisă (a doua excepție declarată de la „fără derulare”): întâi cum o lasă focusul, apoi măsura;
+  // dintr-o comandă manuală a ei, ca perechea „revenire” / „ascunsa_revenire” să pornească din aceeași stare (T3)
+  await manual();
+  { const lista=$("faze-risc").closest("details"); lista.open=true; document.querySelector('#faze-risc [data-faza="4"]').click(); await asteapta(60);
+    st.confirmare_risc={y:z(scrollY),vh:innerHeight,deschisa:$("confirm").classList.contains("vizibil"),risc:$("confirm").classList.contains("risc"),focus:focus(),
+      confirm:loc($("confirm")),da:loc($("da")),nu:loc($("nu")),bara:cutieDe(document.querySelector(".cam-bara")),camera:loc($("camera"))};
+    await masoara("confirmare_risc",true); $("nu").click(); lista.open=false; await asteapta(40) }
+  await curata();
   await pune_({mod:"ai"},undefined,60); await masoara("mod_afara"); st.mod_afara={locuri:locuri()}; await curata();
   opresteLoad(); CAM_TERMEN_MS=60000; $("cam-comuta").click(); await masoara("cam_deschide"); st.cam_deschide={locuri:locuri()};
   camPune("arhiva"); lasaLoad(); CAM_TERMEN_MS=15000;
@@ -3018,6 +3431,23 @@ class TestCameraSursa(unittest.TestCase):
     def setUp(self):
         self.idx = C.VERSIUNI["curent"].read_text(encoding="utf-8")
         self.rad = Path(__file__).resolve().parents[1]
+
+    def test_fara_cautari_dns_anticipate(self):
+        """(B4) Pagina nu caută dinainte adresele legăturilor (Webcam România, OSM, GitHub) cât nu se apasă nimic."""
+        self.assertIn('<meta http-equiv="x-dns-prefetch-control" content="off">', self.idx)
+
+    def test_bara_camerei_nu_iese_din_cartonas(self):
+        """(A4, T2) Când locul camerei e mai scund decât bara ei, bara se lipește sus, nu iese deasupra cartonașului (`safe center`).
+        Testul din Chrome (`test_confirmarea_cu_risc_derulata_dar_intreaga`) nu deosebește `safe center` de `center`: rândul camerei e
+        acolo destul de înalt pentru bară."""
+        self.assertIn("contain:size;container:cam/size;justify-content:safe center}", self.idx)
+
+    def test_textele_barei_camerei(self):
+        """(B3, B10; T5) Textele barei în „direct” și în „esec”, cuvânt cu cuvânt, ca în documentație (§ 8, § 11.7). TestCamera le ia
+        din pagină (CAM_TEXT), deci trece cu orice text."""
+        self.assertIn('direct:"Playerul Webcam România – https://webcamromania.ro. Dacă nu pornește, apăsați ▶; dacă nu apare, folosiți legătura."', self.idx)
+        self.assertIn('esec:"Imaginea în direct nu se deschide acum. Imagine de arhivă, 28.10.2026 · Webcam România – https://webcamromania.ro."', self.idx)
+        self.assertNotIn("Simularea merge mai departe", self.idx)
 
     def test_arhiva_e_fotografia_publicata(self):
         import hashlib
@@ -3259,12 +3689,28 @@ class TestModDinAfara(unittest.TestCase):
                 self.assertEqual(x["trimise"], [])
                 self.assertEqual(x["interventii"], 0)
 
+    def test_k4_dublu_clic(self):
+        """(K4) Al doilea clic al unui dublu clic (`detail` 2) pe „Reveniți la „Planul observat”” nu face nimic: singur, nu deschide
+        confirmarea; după primul clic, n-o închide și n-o redeschide. „Comandă manuală” (paza J10), martorul aceluiași tipar."""
+        inceput = {"revino": "Predați conducerea de la „Comandă manuală” către „Planul observat”",
+                   "alege": "Preluați comanda manuală de la „Planul observat”?"}
+        self.assertEqual(sorted(self.r["dublu"]), ["alege", "revino"])
+        for k, x in self.r["dublu"].items():
+            with self.subTest(buton=k):
+                self.assertFalse(x["doar_al_doilea"], x)
+                self.assertTrue(x["primul"], x)
+                self.assertTrue(x["dupa_al_doilea"], x)
+                self.assertTrue(x["acelasi_text"], x)
+                self.assertTrue(x["text"].startswith(inceput[k]), x["text"])
+
 
 @unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
 class TestDetaliiPeLatime(unittest.TestCase):
     """„Detalii” pe lățime (D4), la 1536 × 730, 1536 × 700 și 1280 × 720: trei cartonașe pe un rând, fiecare exact sub cartonașul de deasupra
     lui (graficul sub schemă, „Semaforul, în cifre” sub cameră, traficul sub comandă), cu aceeași înălțime și aceeași rigolă; ordinea din DOM
-    rămâne cea de citire; cu camera ascunsă, aceeași geometrie; subsolul rămâne în dreapta cartonașului schemei, iar butoanele comenzii nu se mută."""
+    rămâne cea de citire; cu camera ascunsă, aceeași geometrie; subsolul rămâne în dreapta cartonașului schemei, iar butoanele comenzii nu se mută;
+    după pașii demonstrației, cu cinci comenzi în jurnal, „Detalii” încap (A3), cu rezervă în cartonașul traficului, și cu cinci comenzi cu nume
+    lungi (T1); cu camera „În direct”, butoanele barei ei stau împreună (B7)."""
 
     ECRANE = ((1536, 730), (1536, 700), (1280, 720))
 
@@ -3334,11 +3780,311 @@ class TestDetaliiPeLatime(unittest.TestCase):
                 self.assertAlmostEqual(a["sus"], b["sus"], delta=1)
                 self.assertAlmostEqual(a["st"], b["st"], delta=1)
 
+    def test_dupa_pasii_demonstratiei(self):
+        """(A3) „Detalii” deschise după pașii demonstrației, cu cinci comenzi refăcute în „Ultimele comenzi”, camera veche și banda în
+        urmărire, cu rândul direcției aplicate (starea cea mai înaltă de pe viu, T1): la 1536 × 730 și × 700, pagina nu se derulează, iar
+        niciun cartonaș nu are bară de derulare; „Ultimele comenzi” arată, de la cea mai nouă, câte rânduri întregi încap (întregi în zona care se
+        vede din cartonaș, T1), cel puțin două (§ 5.5 din 18.11: propoziția de deasupra își ține locul de patru rânduri); cartonașul traficului
+        păstrează o rezervă de cel puțin 8 px sub conținut (R1: un rând în plus nu-i aduce bara)."""
+        for ecran in ((1536, 730), (1536, 700)):
+            with self.subTest(ecran=ecran):
+                x = self.r[ecran]["dupa_pasi"]
+                self.assertTrue(x["deschis"], x)
+                self.assertEqual(x["istoric"], 5, x)
+                self.assertTrue(x["urmarire"], x)
+                # „Ultimele comenzi” ia locul rămas în cartonaș: titlul și, de la cea mai nouă, doar rânduri întregi (niciunul tăiat pe jumătate)
+                rd = x["randuri"]
+                self.assertEqual(rd["titlu"], "intreg", rd)
+                self.assertNotIn("taiat", rd["lista"], rd)
+                vazute = rd["lista"].count("intreg")
+                self.assertGreaterEqual(vazute, 2, rd)
+                self.assertEqual(rd["lista"], ["intreg"] * vazute + ["ascuns"] * (5 - vazute), rd)
+                for text, nume in zip(rd["texte"], x["asteptat"]):          # de la cea mai nouă comandă
+                    self.assertIn(nume, text, rd)
+                self.assertTrue(x["rezultat"].startswith("Aplicat la "), x)
+                self.assertLessEqual(x["sh"], x["vh"], x)
+                for q in x["sectiuni"]:
+                    self.assertLessEqual(q["sh"], q["ch"] + 1, q)
+                self.assertGreaterEqual(x["rezerva_deb"], 8, ({q["id"]: q for q in x["sectiuni"]}["p-deb"], x["banda"]))
+
+    def test_nume_lungi_pe_doua_randuri(self):
+        """(T1) După pașii demonstrației, cu cinci comenzi manuale cu nume lungi (cele din fotografiile D5 „lungi”: la 1536 px, toate se rup pe
+        două rânduri, în afara celei mai noi), la 1536 × 730 și × 700: titlul întreg și cea mai nouă comandă întreagă (din 18.11, § 5.1,
+        propoziția de deasupra își ține locul de patru rânduri, deci aici încape de obicei doar ea), cele mai noi primele, niciun rând tăiat (o
+        comandă pe două rânduri de text e întreagă ori ascunsă), nicio bară în vreun cartonaș și pagina fără derulare. La 1280 × 720 nu se cere
+        nimic: barele de acolo sunt o limită cunoscută (hotărârile din 18.11, § 4.5)."""
+        for ecran in ((1536, 730), (1536, 700)):
+            with self.subTest(ecran=ecran):
+                x = self.r[ecran]["dupa_pasi_lungi"]
+                rd = x["randuri"]
+                self.assertEqual(x["istoric"], 5, x)
+                self.assertGreaterEqual(sum(n >= 2 for n in rd["linii"]), 4, rd)     # cazul cerut: comenzile se rup pe două rânduri
+                self.assertEqual(rd["titlu"], "intreg", rd)
+                self.assertNotIn("taiat", rd["lista"], rd)
+                vazute = rd["lista"].count("intreg")
+                self.assertGreaterEqual(vazute, 1, rd)                              # cea mai nouă comandă, întreagă
+                self.assertEqual(rd["lista"], ["intreg"] * vazute + ["ascuns"] * (5 - vazute), rd)
+                for text, nume in zip(rd["texte"], x["asteptat"]):          # de la cea mai nouă comandă
+                    self.assertIn(nume, text, rd)
+                self.assertLessEqual(x["sh"], x["vh"], x)
+                for q in x["sectiuni"]:
+                    self.assertLessEqual(q["sh"], q["ch"] + 1, q)
+
+    def test_legatura_camerei_pe_randul_ei(self):
+        """(B7) Cu „Detalii” deschise și camera „În direct”: legătura spre webcamromania.ro ia un rând întreg, deasupra, iar „Oprește” și
+        „Ascunde” stau pe același rând, „Ascunde” ultimul, la marginea din dreapta a barei; niciun player nu iese în rețea."""
+        for ecran, r in self.r.items():
+            with self.subTest(ecran=ecran):
+                x = r["direct_detalii"]
+                self.assertEqual(x["stare"], "direct", x)
+                c, a, leg = x["comuta"], x["ascunde"], x["legatura"]
+                self.assertNotIn(None, (c, a, leg, x["text"]), x)
+                self.assertLessEqual(abs(c["sus"] - a["sus"]), 1, x)            # „Oprește” și „Ascunde”, pe același rând
+                self.assertLessEqual(leg["jos"], c["sus"] + 1, x)               # legătura, pe rândul ei, deasupra lor
+                self.assertLessEqual(c["dr"], a["st"] + 1, x)                   # „Ascunde”, ultimul
+                self.assertAlmostEqual(a["dr"], x["text"]["dr"], delta=2, msg=x)  # la marginea din dreapta a barei
+                for s in r["martor"]:
+                    self.assertTrue(s.startswith(("data:", "about:")), s)
+
+
+@unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
+class TestFrazaPeLoc(unittest.TestCase):
+    """(§ 5.1, 18.11) Cu „Detalii” deschise, la 1536 × 730 și × 700, propoziția de sub titlul cartonașului „Semaforul, în cifre” își ține locul
+    de patru rânduri, oricare i-ar fi forma: cea mai scurtă (două rânduri), câte una pentru fiecare pas (verde, degajare, galben, roșu, cu și
+    fără „încă N s”), cea mai lungă din „Planul observat” (degajarea cu „încă 5 s” și 1 500 de vehicule) și cea mai lungă din comanda manuală
+    (roșul de după o fază cu risc, pe patru rânduri; verdele cu „mai sunt N s până la schimbarea automată”). Nimic din afara cartonașului nu se
+    mută și nu-și schimbă mărimea, la pixel, nici rândurile de sub propoziție; în „Planul observat”, pagina nu se derulează, niciun cartonaș n-are
+    bară, iar „Ultimele comenzi” arată titlul și cea mai nouă comandă, întregi. Forma rară, pe cinci rânduri (pasul roșu de după o fază cu risc),
+    ține și ea totul în afara cartonașului pe loc. În comanda manuală se cere doar ce nu se mișcă: cu „Detalii” deschise, panoul comenzii e mai
+    înalt, iar barele cartonașelor de acolo sunt o limită cunoscută, de dinaintea acestei îndreptări."""
+
+    ECRANE = ((1536, 730), (1536, 700))
+
+    @classmethod
+    def setUpClass(cls):
+        cls.d = Path(tempfile.mkdtemp())
+        cls.addClassCleanup(shutil.rmtree, cls.d, True)
+        cls.r = {}
+        for w, h in cls.ECRANE:
+            dosar = cls.d / f"{w}x{h}"
+            dosar.mkdir()
+            cls.r[(w, h)] = ruleaza_pagina(dosar, pagina_martor(FRAZA_LOC), buget_ms=60000, ecran=(w, h))["fraza"]
+
+    def test_formele_acopera_doua_pana_la_patru_randuri(self):
+        """Lista de forme e cea cerută: de la două rânduri la patru, iar forma rară are cinci (altfel testul de mai jos n-ar proba nimic)."""
+        for ecran, r in self.r.items():
+            for mod in ("program", "manual"):
+                with self.subTest(ecran=ecran, mod=mod):
+                    n = [x["n"] for x in r[mod]["forme"]]
+                    self.assertEqual(min(n), 2, n)
+                    self.assertEqual(max(n), 4, n)
+                    self.assertEqual(r[mod]["rara"]["n"], 5, r[mod]["rara"]["fd"])
+                    for x in r[mod]["forme"] + [r[mod]["rara"]]:
+                        self.assertTrue(x["deschis"], x)
+                    self.assertIn("Planul observat" if mod == "program" else "în comandă manuală", r[mod]["forme"][0]["fd"])
+
+    def test_nimic_din_afara_cartonasului_nu_se_muta(self):
+        for ecran, r in self.r.items():
+            for mod in ("program", "manual"):
+                with self.subTest(ecran=ecran, mod=mod):
+                    toate = r[mod]["forme"] + [r[mod]["rara"], r[mod]["inapoi"]]
+                    ref = toate[0]["afara"]
+                    self.assertNotIn(None, ref.values(), ref)
+                    for x in toate[1:]:
+                        self.assertEqual(x["afara"], ref, (x["n"], x["fd"]))
+
+    def test_randurile_de_sub_propozitie_raman_pe_loc(self):
+        for ecran, r in self.r.items():
+            for mod in ("program", "manual"):
+                with self.subTest(ecran=ecran, mod=mod):
+                    toate = r[mod]["forme"] + [r[mod]["inapoi"]]
+                    ref = toate[0]["sub"]
+                    for x in toate[1:]:
+                        self.assertEqual(x["sub"], ref, (x["n"], x["fd"]))
+
+    def test_fara_derulare_si_fara_bare_in_planul_observat(self):
+        for ecran, r in self.r.items():
+            with self.subTest(ecran=ecran):
+                for x in r["program"]["forme"] + [r["program"]["rara"]]:
+                    self.assertLessEqual(x["sh"], x["vh"], (x["n"], x["fd"]))
+                    self.assertEqual(x["bare"], [False, False, False], (x["n"], x["fd"]))
+                    self.assertEqual(x["titlu"], "intreg", (x["n"], x["fd"]))
+                    self.assertTrue(x["li"] and x["li"][0] == "intreg", (x["n"], x["li"]))
+                    self.assertNotIn("taiat", x["li"], (x["n"], x["li"]))
+                    vazute = x["li"].count("intreg")
+                    self.assertEqual(x["li"], ["intreg"] * vazute + ["ascuns"] * (len(x["li"]) - vazute), x["li"])
+                for x in r["manual"]["forme"] + [r["manual"]["rara"]]:
+                    self.assertLessEqual(x["sh"], x["vh"], (x["n"], x["fd"]))     # și în comanda manuală, pagina nu se derulează
+
+
+@unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
+class TestCoadaPeUnRand(unittest.TestCase):
+    """(§ 6.2, 18.11) Rândul celei mai lungi cozi, scurtat: „Cea mai lungă coadă: <strada> (<n>).”. Cu „Detalii” deschise, la 1536 × 730 și
+    × 700, în „Planul observat”: pentru fiecare dintre cele patru străzi singură, cu numere de una, două și trei cifre (până la 999), rândul are
+    un singur rând de text, iar el, #sursa și titlul „Ultimele comenzi” stau pe loc (aceleași cutii, la pixel). O egalitate scurtă rămâne pe un
+    rând; cea lungă („Lascăr Catargiu, Dacia vest”) poate cere două, singura stare în care rândurile de sub el coboară (se măsoară, nu se cere)."""
+
+    ECRANE = ((1536, 730), (1536, 700))
+
+    @classmethod
+    def setUpClass(cls):
+        cls.d = Path(tempfile.mkdtemp())
+        cls.addClassCleanup(shutil.rmtree, cls.d, True)
+        cls.r = {}
+        for w, h in cls.ECRANE:
+            dosar = cls.d / f"{w}x{h}"
+            dosar.mkdir()
+            cls.r[(w, h)] = ruleaza_pagina(dosar, pagina_martor(COADA_LOC), buget_ms=120000, ecran=(w, h))["coada"]
+
+    def test_textul_scurt(self):
+        for ecran, r in self.r.items():
+            with self.subTest(ecran=ecran):
+                self.assertEqual(len(r["singure"]), 24)
+                for x in r["singure"]:
+                    self.assertEqual(x["text"], f"Cea mai lungă coadă: {x['strada']} ({x['nr']}).")
+                a = r["alte"]
+                self.assertEqual(a["egal_lung"]["text"], "Cea mai lungă coadă: Lascăr Catargiu, Dacia vest (12).")
+                self.assertEqual(a["egal_scurt"]["text"], "Cea mai lungă coadă: Magheru, Dacia vest (12).")
+                self.assertEqual(a["zero"]["text"], "Niciun vehicul oprit la semafor.")
+                self.assertEqual(a["vechi"]["text"], "La ultima valoare primită, cea mai lungă coadă: Lascăr Catargiu (999).")
+
+    def test_un_singur_rand_pentru_orice_strada(self):
+        """Pentru fiecare stradă singură și fiecare număr (1, 9, 12, 99, 123, 999): un rând; #max-coada, #sursa și titlul listei au aceleași
+        cutii ca în prima stare, și la fel fără nicio coadă și cu egalitatea scurtă."""
+        for ecran, r in self.r.items():
+            with self.subTest(ecran=ecran):
+                toate = r["singure"] + [r["alte"]["zero"], r["alte"]["egal_scurt"]]
+                ref = toate[0]
+                self.assertNotIn(None, (ref["max_coada"], ref["sursa"], ref["titlu"]), ref)
+                for x in toate:
+                    self.assertTrue(x["deschis"], x)
+                    self.assertEqual(x["n"], 1, x["text"])
+                    self.assertEqual((x["max_coada"], x["sursa"], x["titlu"]), (ref["max_coada"], ref["sursa"], ref["titlu"]), x["text"])
+
+
+@unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
+class TestEticheteleGraficului(unittest.TestCase):
+    """(§ 6.3, 18.11) Numele schimbărilor de mod din grafic stau pe două rânduri păstrate deasupra graficului: desenul are aceeași înălțime în
+    toate stările (168 px, cu graficul propriu-zis tot de 116 px), etichetele nu se ating (cel puțin 4 px pe același rând), stau în desen,
+    deasupra liniei de sus a graficului, nu trec peste cifrele axelor, fiecare lângă linia ei, iar cea a celei mai noi schimbări e mereu
+    scrisă; o linie punctată nu trece peste un nume (locul lui e curățat după linii, înainte de text); descrierea le numește pe toate; cu o
+    singură schimbare, numele stă ca înainte, de partea obișnuită a liniei. La 1536 × 730, 1536 × 700 și 700 × 900."""
+
+    ECRANE = ((1536, 730), (1536, 700), (700, 900))
+    NUME = {"Planul observat", "Comandă manuală", "Agent IA", "Plan de referință", "Presiune maximă", "mod necunoscut"}
+    DOUA = ("d20", "d46", "d106", "acum5", "acum5_d20", "v595", "v595_d20")      # două schimbări: amândouă se scriu
+
+    @classmethod
+    def setUpClass(cls):
+        cls.d = Path(tempfile.mkdtemp())
+        cls.addClassCleanup(shutil.rmtree, cls.d, True)
+        cls.r = {}
+        for w, h in cls.ECRANE:
+            dosar = cls.d / f"{w}x{h}"
+            dosar.mkdir()
+            cls.r[(w, h)] = ruleaza_pagina(dosar, pagina_martor(GRAFIC_ETICHETE), buget_ms=60000, ecran=(w, h))["grafic"]
+
+    def stari(self):
+        """Toate stările, la toate mărimile: (ecranul, numele stării, rezultatul ei); fiecare test le ia pe rând, câte una într-un subTest."""
+        return [(ecran, nume, x) for ecran, r in self.r.items() for nume, x in r.items()]
+
+    def etichete(self, x):
+        return [j for j in x["jurnal"] if j["tip"] == "text" and j["t"] in self.NUME]
+
+    @staticmethod
+    def sus(x):
+        """Linia de sus a graficului: cifra cea mai de sus a axei (scrisă la mijlocul ei, pe linie)."""
+        return min(j["y"] for j in x["jurnal"] if j["tip"] == "text" and j["bl"] == "middle")
+
+    def test_inaltimea_aceeasi_si_graficul_neschimbat(self):
+        for ecran, nume, x in self.stari():
+            with self.subTest(ecran=ecran, stare=nume):
+                self.assertEqual(x["hh"], 168)
+                self.assertEqual(x["css_h"], 168)
+                axa = sorted(j["y"] for j in x["jurnal"] if j["tip"] == "text" and j["bl"] == "middle")
+                self.assertEqual(len(axa), 3, axa)
+                self.assertAlmostEqual(axa[-1] - axa[0], 116, delta=0.2)          # graficul propriu-zis: tot 116 px, ca la desenul de 150 px
+                self.assertLessEqual(x["sh_sec"], x["ch_sec"] + 1, (x["sh_sec"], x["ch_sec"]))   # cartonașul graficului, fără bară
+                if ecran[0] >= 1200:
+                    self.assertLessEqual(x["sh"], x["vh"])                           # pagina, fără derulare
+
+    def test_etichetele_nu_se_ating(self):
+        for ecran, nume, x in self.stari():
+            with self.subTest(ecran=ecran, stare=nume):
+                e = self.etichete(x)
+                for i, a in enumerate(e):
+                    for b in e[i + 1:]:
+                        gol_or = max(b["st"] - a["dr"], a["st"] - b["dr"])
+                        gol_vert = max(b["sus"] - a["jos"], a["sus"] - b["jos"])
+                        self.assertTrue(gol_or >= 3.85 or gol_vert >= 1, (a, b))
+
+    def test_in_desen_deasupra_graficului(self):
+        for ecran, nume, x in self.stari():
+            with self.subTest(ecran=ecran, stare=nume):
+                sus = self.sus(x)
+                curba = min(j["y"] for j in x["jurnal"] if j["tip"] in ("m", "l") and j["c"] == "#1d5fa8")
+                alte = [j for j in x["jurnal"] if j["tip"] == "text" and j["t"] not in self.NUME]      # cifrele axelor și orele de jos
+                e = self.etichete(x)
+                self.assertLessEqual(len({j["y"] for j in e}), 2, e)                 # cel mult două rânduri
+                for j in e:
+                    self.assertGreaterEqual(j["st"], -0.1, j)
+                    self.assertLessEqual(j["dr"], x["w"] + 0.1, j)
+                    self.assertGreaterEqual(j["sus"], 0, j)
+                    self.assertLessEqual(j["jos"], sus - 2, (j, sus))                 # deasupra liniei de sus a graficului
+                    self.assertLess(j["jos"], curba - 1, (j, curba))                  # nicio etichetă peste curbă
+                    for a in alte:
+                        peste = j["st"] < a["dr"] and a["st"] < j["dr"] and j["sus"] < a["jos"] and a["sus"] < j["jos"]
+                        self.assertFalse(peste, (j, a))                               # nici peste cifrele axelor
+
+    def test_fiecare_langa_linia_ei_si_cea_mai_noua_scrisa(self):
+        for ecran, nume, x in self.stari():
+            with self.subTest(ecran=ecran, stare=nume):
+                e = self.etichete(x)
+                self.assertLessEqual(len(e), len(x["sch"]))
+                for j in e:
+                    self.assertTrue(any(s["nume"] == j["t"] and abs(j["x"] - (s["px"] + (4 if j["al"] == "left" else -4))) <= 0.6 for s in x["sch"]), (j, x["sch"]))
+                noua = min(x["sch"], key=lambda s: s["v"])
+                self.assertTrue(any(j["t"] == noua["nume"] and abs(j["x"] - (noua["px"] + (4 if j["al"] == "left" else -4))) <= 0.6 for j in e), (noua, e))
+                if nume in self.DOUA:
+                    self.assertEqual(len(e), 2, e)                                    # și cazul de la proba pe viu (1 min 46 s): amândouă
+                self.assertEqual(x["aria"].count("Schimbări de mod: " + ", ".join(s["nume"] for s in x["sch"]) + "."), 1, x["aria"])
+
+    def test_nicio_linie_peste_un_nume(self):
+        """O linie punctată care trece prin rândul unui nume (al altei schimbări) e acoperită: după ea, locul numelui e curățat, apoi numele e
+        scris; liniile fără nume pornesc de la linia de sus a graficului."""
+        for ecran, nume, x in self.stari():
+            with self.subTest(ecran=ecran, stare=nume):
+                J, sus = x["jurnal"], self.sus(x)
+                e = [(i, j) for i, j in enumerate(J) if j["tip"] == "text" and j["t"] in self.NUME]
+                for i, m in enumerate(J):
+                    if m["tip"] != "m" or not m["d"] or m["c"] != "#5d6873":
+                        continue
+                    self.assertTrue(any(abs(m["y"] - j["y"]) < 0.01 for _, j in e) or abs(m["y"] - sus) < 0.01, m)   # din rândul numelui ori de sus
+                    for k, j in e:
+                        if j["st"] - 1 <= m["x"] <= j["dr"] + 1 and m["y"] < j["jos"]:
+                            acopera = [c for ci, c in enumerate(J[:k]) if ci > i and c["tip"] == "c" and c["x"] <= j["st"] and c["x"] + c["w"] >= j["dr"]
+                                       and c["y"] <= j["sus"] and c["y"] + c["h"] >= j["jos"]]
+                            self.assertTrue(acopera, (m, j))
+
+    def test_o_singura_schimbare_ca_inainte(self):
+        """Cu o singură schimbare: un nume, de partea obișnuită a liniei (în stânga ei doar aproape de marginea din dreapta), pe rândul de lângă
+        grafic."""
+        for ecran, r in self.r.items():
+            with self.subTest(ecran=ecran):
+                x = r["unu"]
+                e = self.etichete(x)
+                self.assertEqual(len(e), 1, e)
+                s = x["sch"][0]
+                self.assertEqual(e[0]["al"], "right" if s["px"] > x["w"] - 110 else "left", (e, s, x["w"]))
+                toate = [j["y"] for y in r.values() for j in self.etichete(y)]
+                self.assertEqual(e[0]["y"], max(toate))
+
 
 @unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
 class TestUmplereaFerestrei(unittest.TestCase):
     """Fereastra plină, în stările ecranului, la 1536 × 730, 1536 × 700 și 1280 × 720: niciun gol de fundal cu ambele laturi de cel puțin
-    30 px și nicio derulare (afară de „Detalii” cu confirmarea revenirii), și după „Amână” ori „Schimbă acum” aplicate; locurile schemei,
+    30 px și nicio derulare (afară de „Detalii” cu confirmarea revenirii și de confirmarea unei faze cu risc, cu lista deschisă: A4), și după
+    „Amână” ori „Schimbă acum” aplicate; locurile schemei,
     comenzii și camerei, aceleași cu camera ascunsă (oblonul); fotografia prinsă sus în repaus; mărimea literelor."""
 
     ECRANE = ((1536, 730), (1536, 700), (1280, 720))
@@ -3370,7 +4116,7 @@ class TestUmplereaFerestrei(unittest.TestCase):
                         continue
                     with self.subTest(ecran=ecran, stare=stare, parte=parte):
                         self.assertFalse(x[parte]["bloc_30"], x[parte])      # niciun gol, oricât de mic ca arie, cu ambele laturi ≥ 30 px
-                if stare != "detalii_revenire":                          # singura stare cu derulare îngăduită
+                if stare not in ("detalii_revenire", "confirmare_risc"):  # cele două stări cu derulare îngăduită (D4; A4, a doua excepție declarată)
                     with self.subTest(ecran=ecran, stare=stare, derulare=True):
                         self.assertLessEqual(x["sh"], x["vh"], x)
                         self.assertLessEqual(x["sw"], x["cw"], x)
@@ -3379,6 +4125,24 @@ class TestUmplereaFerestrei(unittest.TestCase):
                     self.assertTrue(a.startswith(("data:", "about:")), a)
                 self.assertEqual(r["straine"], [])
             self.assertIn("jos", r["goluri"]["detalii_revenire"])
+            self.assertIn("jos", r["goluri"]["confirmare_risc"])
+
+    def test_confirmarea_cu_risc_derulata_dar_intreaga(self):
+        """(A4) În comanda manuală, cu lista fazelor cu risc deschisă, confirmarea unei faze cu risc poate derula pagina, dar se vede
+        întreagă: confirmarea, „Da” și „Renunț” stau în fereastră, focusul e pe confirmare, iar bara camerei nu e tăiată sus
+        (`justify-content:safe center`); pagina nu se derulează în lățime."""
+        for ecran, r in self.r.items():
+            with self.subTest(ecran=ecran):
+                x = r["stari"]["confirmare_risc"]
+                self.assertTrue(x["deschisa"] and x["risc"], x)
+                self.assertEqual(x["focus"], "confirm", x)
+                for k in ("confirm", "da", "nu"):
+                    self.assertGreaterEqual(x[k]["sus"], -1, (k, x))
+                    self.assertLessEqual(x[k]["jos"], x["vh"] + 1, (k, x))
+                self.assertIsNotNone(x["bara"], x)
+                self.assertGreaterEqual(x["bara"]["sus"], x["camera"]["sus"] - 0.5, x)   # cu `center` simplu, bara ar ieși deasupra cartonașului
+                g = r["goluri"]["confirmare_risc"]
+                self.assertLessEqual(g["sw"], g["cw"], g)
 
     def test_fara_gol_dupa_amana_si_schimba(self):
         """„Amână” și „Schimbă acum”, aplicate (aceleași stări ca în capturi): fără gol de fundal și fără derulare."""
@@ -3480,7 +4244,7 @@ MASURA_DEMO = r"""
 await new Promise(r=>setTimeout(r,350)); const de=document.documentElement, R=e=>e.getBoundingClientRect();
 const inEcran=id=>{ const e=$(id); if(!e||!e.getClientRects().length) return null; const q=R(e); return q.top>=0&&q.bottom<=innerHeight };
 const rez={ecran:[innerWidth,innerHeight],sh:de.scrollHeight,vh:innerHeight,sw:de.scrollWidth,cw:de.clientWidth,y:scrollY,focus:document.activeElement.id,
-  camera:$("camera").dataset.stare,cam_iframe:document.querySelectorAll("iframe").length,confirm:$("confirm").classList.contains("vizibil"),
+  camera:$("camera").dataset.stare,cam_iframe:document.querySelectorAll("iframe").length,confirm:$("confirm").classList.contains("vizibil"),urmarire:$("banda").classList.contains("urmarire"),posts:window.__posts,
   confirm_text:$("confirm-text").textContent,rezultat:$("rezultat").textContent,anunt:$("cu-anunt").textContent,detalii:!$("detalii").hidden,debite:$("debite").textContent,
   alege:(q=>q?{sus:Math.round(q.top*10)/10,st:Math.round(q.left*10)/10}:null)($("b-alege").getClientRects().length?R($("b-alege")):null),
   in_ecran:Object.fromEntries(["faza","cu-anunt","cu-amana","rezultat","revino","b-alege","cam-comuta","b-detalii","cadru","cam-vedere","confirm","da","nu","manual"].map(i=>[i,inEcran(i)]))};
@@ -3492,7 +4256,7 @@ const pre=document.createElement("pre"); pre.id="rez"; pre.textContent=JSON.stri
 class TestDemonstratiaM4(unittest.TestCase):
     """Pașii demonstrației de la M4 (capturi.DEMONSTRATIE), la 1536 × 700: demonstrația, captura și testul sunt aceeași stare. Fără derulare
     în niciun pas (și cu „Detalii” deschise, D4), cu ce trebuie văzut la fiecare pas în ecran; niciun pas nu deschide playerul camerei; după
-    „Da” la preluare, focusul e pe rezultat."""
+    „Da” la preluare, focusul e pe rezultat; pașii 4–6 pornesc fiecare din cel de dinainte (A1)."""
 
     @classmethod
     def setUpClass(cls):
@@ -3542,9 +4306,11 @@ class TestDemonstratiaM4(unittest.TestCase):
             for i in ("confirm", "da", "nu"):
                 self.assertTrue(x["in_ecran"][i], (i, x))
             self.assertTrue(x["confirm_text"].startswith("Preluați comanda manuală de la „Planul observat”?"), x["confirm_text"])
-        with self.subTest(stare="m4_5_manual_directie"):   # verdele Daciei aplicat, cu „Reveniți la „Planul observat”” în panou
+            self.assertIn("Rămâne faza de acum", x["confirm_text"])
+            self.assertRegex(x["rezultat"], r"^Aplicat la \d\d:\d\d:\d\d: „Schimbă acum”")   # rândul pasului 3 rămâne sub confirmare
+        with self.subTest(stare="m4_5_manual_directie"):   # din Dacia, direcția fără „● acum”: verdele pe Magheru și Lascăr Catargiu aplicat, cu „Reveniți la „Planul observat”” în panou
             x = r["m4_5_manual_directie"]
-            self.assertRegex(x["rezultat"], r"^Aplicat la \d\d:\d\d:\d\d: Verde pe Bd\. Dacia, est și vest\.$")
+            self.assertRegex(x["rezultat"], r"^Aplicat la \d\d:\d\d:\d\d: Verde pe Magheru și Lascăr Catargiu\.$")
             self.assertTrue(x["in_ecran"]["revino"], x)
         with self.subTest(stare="m4_6_revenire"):
             x = r["m4_6_revenire"]
@@ -3574,6 +4340,24 @@ class TestDemonstratiaM4(unittest.TestCase):
         x = self.dupa_da
         self.assertEqual(x["focus"], "rezultat", x)
 
+    def test_pasii_se_inlantuie(self):
+        """(A1) Pașii 4–6 pornesc fiecare din cel de dinainte: la 4, sub confirmarea preluării, rămâne rândul lui „Schimbă acum”; la 5,
+        direcția aleasă nu e cea de acum (nu „e deja activă”) și se aplică; la 6, confirmarea predării stă sub rândul direcției, fără
+        „Conducerea a trecut”. Banda ține loc de două rânduri (`.urmarire`) de la prima comandă (5, 6), nu de la o intervenție (4)."""
+        r4, r5, r6 = self.r["m4_4_manual_confirmare"], self.r["m4_5_manual_directie"], self.r["m4_6_revenire"]
+        fara_ora = lambda t: re.sub(r"\d\d:\d\d:\d\d", "hh:mm:ss", t)   # ceasul paginii curge: ora diferă de la o rulare la alta
+        self.assertTrue(r4["rezultat"].startswith("Aplicat la "), r4["rezultat"])
+        self.assertNotIn("e deja activă", r5["rezultat"])
+        self.assertTrue(r5["rezultat"].startswith("Aplicat la "), r5["rezultat"])
+        self.assertNotIn("Conducerea a trecut", r6["rezultat"])
+        self.assertEqual(fara_ora(r6["rezultat"]), fara_ora(r5["rezultat"]))
+        self.assertEqual((r4["urmarire"], r5["urmarire"], r6["urmarire"]), (False, True, True), (r4, r5, r6))
+        # T4: comenzile trimise de pagină la pasul 5 sunt chiar cele rejucate pe controler în TestComandaManualaDinDacia (preluarea, cu faza
+        # arătată în confirmare, `faza_tinta` a stării de la 600; apoi direcția, C.DIRECTIE_FAZA); la pasul 6 nu pleacă nimic până la „Da”
+        s600 = C.EFECT["schimba"][-1][0]
+        self.assertEqual(r5["posts"][-2:], [{"mod": "manual", "faza": s600["faza_tinta"]}, {"mod": "manual", "faza": C.DIRECTIE_FAZA}], r5["posts"])
+        self.assertEqual(r6["posts"], r5["posts"])
+
 
 # Măsura „înainte și după” (documentația, § 8): aceleași funcții și aceeași listă ca TestEcranSimplu, pe pagina de la M3, pe trepte și pe pagina de acum.
 MASURA = r"""
@@ -3584,12 +4368,28 @@ const LOCURI=%LOCURI%, R=e=>e.getBoundingClientRect(), asteapta=ms=>new Promise(
 const U=s=>({anunt:{verde_urmator:1,pana_la_pornire_s:Math.max(1,s-10),pana_la_verde_s:s,amanat_s:0,devreme:false,amanare:"ok",schimbare:"ok",
   daca_amana_s:s+15,daca_schimba_s:Math.max(1,s-30)},primeste:true,interventie:null,respinsa:null});
 const S=(o,s)=>Object.assign(JSON.parse(JSON.stringify(__SIM_PASI)),{debit_echilibrat_veh_h:1854,varsta_debite_s:1,urmeaza:U(s)},o);
-__st(__CAM,S({},41)); await actualizeaza(); await asteapta(1100); window.scrollTo(0,0); await asteapta(20);
-rez.ecran=[innerWidth,innerHeight]; rez.sh=document.documentElement.scrollHeight; const a=ia(); rez.prima=a;
+%INAINTE%__st(__CAM,S({},41)); await actualizeaza(); await asteapta(1100); window.scrollTo(0,0); await asteapta(20);
+rez.ecran=[innerWidth,innerHeight]; rez.sh=document.documentElement.scrollHeight; const a=ia(); rez.prima=a; rez.antet=(document.getElementById("senzor-antet")||{}).textContent||null;
 await asteapta(1000); const b=ia(); rez.aceeasi_stare=dif(a.texte,b.texte);
 __st(__CAM,S({timp_sim:501,verde_s:10},40)); await actualizeaza(); await asteapta(50); rez.dupa_secunda=dif(b.texte,texte());
 }catch(e){ rez.__eroare=String(e&&e.stack||e) }
 const pre=document.createElement("pre"); pre.id="rez"; pre.textContent=JSON.stringify(rez); document.body.appendChild(pre);
+"""
+
+# Pagina de la M3, așa cum s-a arătat la bornă: cu imaginea camerei ascunsă și starea senzorului în locul ei. În adresă era ?imagine=0, care
+# într-o ramă nu ajunge la pagină: aici face același lucru butonul „Ascunde imaginea”, ca la capturile prezentării M3. Starea senzorului e
+# răspunsul lui /api/senzor de la acea oră, dat în dosar (inainte_senzor.json); pagina îl primește printr-un `fetch` care îl întoarce pe el.
+# Ceasul paginii pornește, înaintea citirii senzorului, de la clipa stării (ora serverului din răspuns, `ora_server`, altfel `calculat_la`) și curge
+# de acolo, ca la bornă: pagina de la M3 pune ziua în fața orelor care nu sunt „de azi” (`eAzi`, `laOra`), deci cu ceasul zilei rulării ar scrie,
+# de pildă, „Citită la 15.11, 08:10:00”, ce la bornă nu apărea. Date.now() și new Date() fără argumente sunt deplasate; o dată făcută din argumente
+# (new Date(ms), Date.parse, Date.UTC) rămâne aceeași. Ceasul curge, deci ceasul din antet se schimbă pe secundă, ca la bornă.
+MASURA_ARATAT = r"""{ const f=window.fetch; window.__senzor=%SENZOR%;
+  { const __D=Date, s=window.__senzor, __dt=(typeof s.ora_server=="number"&&s.ora_server>0?s.ora_server:s.calculat_la)*1000-__D.now();
+    const F=function(...a){ if(!new.target) return new __D(__D.now()+__dt).toString(); return a.length?new __D(...a):new __D(__D.now()+__dt) };
+    F.prototype=__D.prototype; F.now=()=>__D.now()+__dt; F.parse=__D.parse; F.UTC=__D.UTC; window.Date=F; }
+  window.fetch=async(u,o)=>String(u).includes("/api/senzor")?{ok:true,status:200,json:async()=>JSON.parse(JSON.stringify(window.__senzor))}:f(u,o);
+  if(!(typeof imagineOprita!="undefined"&&imagineOprita)) document.getElementById("b-imagine").click();
+  await citesteSenzorul(); document.activeElement.blur(); try{ localStorage.removeItem("dispecerat.imagine") }catch(e){} }
 """
 
 
@@ -3598,7 +4398,10 @@ const pre=document.createElement("pre"); pre.id="rez"; pre.textContent=JSON.stri
 class TestMasuraInainteSiDupa(unittest.TestCase):
     """Locurile de privit, cuvintele de la prima vedere și ce se schimbă pe secundă: pe ecranul de la M3 (`inainte`), pe cele două trepte din
     dosarul dat (`treapta2`, doar dacă fișierul există) și pe pagina de acum (`acum`); scrie masura.json în același dosar. Pentru pagina de
-    acum: un singur text care se schimbă pe secundă, cel mult 90 de cuvinte și cel mult 7 locuri de privit, la ambele mărimi."""
+    acum: un singur text care se schimbă pe secundă, cel mult 90 de cuvinte și cel mult 7 locuri de privit, la ambele mărimi. Dacă dosarul
+    are și inainte_senzor.json (starea senzorului de la ora bornei), ecranul de la M3 se măsoară și așa cum s-a arătat acolo, cu imaginea
+    camerei ascunsă și starea senzorului în locul ei (`inainte_aratat`), cu ceasul paginii pornit de la clipa stării (C1): la prima vedere,
+    ziua stării nu stă în fața niciunei ore, iar antetul panoului spune „Citită la” ora stării, fără dată."""
 
     CUVINTE_MAX = 90
     LOCURI_MAX = 7
@@ -3609,13 +4412,21 @@ class TestMasuraInainteSiDupa(unittest.TestCase):
         if (dosar / "treapta2.html").exists():
             pagini["treapta2"] = dosar / "treapta2.html"
         pagini["acum"] = C.VERSIUNI["curent"]
-        scenariu = MASURA.replace("%LOCURI%", json.dumps(LOCURI_DE_PRIVIT)).replace("%FUNCTII%", MASURA_FUNCTII)
-        out = {}
+        baza = MASURA.replace("%LOCURI%", json.dumps(LOCURI_DE_PRIVIT)).replace("%FUNCTII%", MASURA_FUNCTII)
+        scenariu = baza.replace("%INAINTE%", "")
+        scenarii = {nume: scenariu for nume in pagini}
+        senzor = dosar / "inainte_senzor.json"
+        if senzor.exists():
+            stare = json.dumps(json.loads(senzor.read_text(encoding="utf-8")), ensure_ascii=False).replace("<", chr(92) + "u003c")
+            pagini = {"inainte": pagini["inainte"], "inainte_aratat": pagini["inainte"], **{k: c for k, c in pagini.items() if k != "inainte"}}
+            scenarii["inainte_aratat"] = baza.replace("%INAINTE%", MASURA_ARATAT.replace("%SENZOR%", stare))
+        out, prime = {}, {}
         for nume, cale in pagini.items():
             for w, h in ((1536, 730), (1536, 700)):
                 d = Path(tempfile.mkdtemp())
                 self.addCleanup(shutil.rmtree, d, True)
-                r = ruleaza_pagina(d, C.pagina(cale.read_text(encoding="utf-8"), scenariu), buget_ms=30000, ecran=(w, h))
+                r = ruleaza_pagina(d, C.pagina(cale.read_text(encoding="utf-8"), scenarii[nume]), buget_ms=30000, ecran=(w, h))
+                prime[f"{nume}_{w}x{h}"] = r
                 out[f"{nume}_{w}x{h}"] = {"cuvinte": r["prima"]["cuvinte"], "locuri": r["prima"]["locuri"], "sh": r["sh"],
                                           "pe_secunda": sorted(set(r["aceeasi_stare"]) | set(r["dupa_secunda"]))}
         (dosar / "masura.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -3624,6 +4435,19 @@ class TestMasuraInainteSiDupa(unittest.TestCase):
             x = out[f"acum_{w}x{h}"]
             self.assertLessEqual(x["cuvinte"], self.CUVINTE_MAX, x)
             self.assertLessEqual(len(x["locuri"]), self.LOCURI_MAX, x)
+        if "inainte_aratat" in scenarii:
+            # (C1) pagina de la M3 cu ceasul de la clipa stării: ziua stării (de pildă „15.11”) nu apare la prima vedere, deci nici în fața vreunei
+            # ore („15.11, 08:10:00”), iar antetul panoului senzorului spune ora citirii fără dată
+            from datetime import datetime
+            s = json.loads(senzor.read_text(encoding="utf-8"))
+            clipa = datetime.fromtimestamp(s["ora_server"] if isinstance(s.get("ora_server"), (int, float)) and s["ora_server"] > 0 else s["calculat_la"])
+            zi, ora = f"{clipa.day}.{clipa.month:02d}", datetime.fromtimestamp(s["calculat_la"]).strftime("%H:%M:%S")
+            for w, h in ((1536, 730), (1536, 700)):
+                with self.subTest(ecran=(w, h)):
+                    r = prime[f"inainte_aratat_{w}x{h}"]
+                    text = " ".join(x["t"] for x in r["prima"]["texte"])
+                    self.assertIsNone(re.search(rf"(?<![\d.]){re.escape(zi)}(?!\d)", text), text)
+                    self.assertTrue((r["antet"] or "").startswith(f"Citită la {ora};"), r["antet"])
 
 
 class TestServer(unittest.TestCase):
@@ -3689,6 +4513,16 @@ class TestServer(unittest.TestCase):
                 r = self.c.get("/api/state")
                 self.assertEqual(r.status_code, 200)               # o listă sau null dădeau HTTP 500
                 self.assertIsNone(r.get_json()["comanda"])
+
+    def test_fotografia_de_arhiva_se_serveste(self):
+        """(B14) Fotografia de arhivă a camerei ajunge prin server, la adresa din pagină, întreagă și cu tipul ei."""
+        r = self.c.get("/static/imagini/camera_arhiva.jpg")
+        try:
+            self.assertEqual(r.status_code, 200)
+            self.assertEqual(r.mimetype, "image/jpeg")
+            self.assertEqual(len(r.data), 445706)
+        finally:
+            r.close()
 
     def test_setul_de_date_fara_cai(self):
         """Setul de date închis (config/set_date.json): în stare pleacă doar cele trei câmpuri, nu și nota; un fișier lipsă ori stricat dă None, un

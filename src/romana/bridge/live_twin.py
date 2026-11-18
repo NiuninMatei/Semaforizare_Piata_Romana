@@ -53,8 +53,9 @@ PRAG_LEJER, PRAG_GREU = 2400, 4100
 #   "plan_observat" – planul observat, 72/48/3, dedus din cameră la vârful zilei de luni 26.10 (§ 6.5), în geamănul corectat
 #   "plan_60_40", "plan_45_30" – planurile 60/40/3 și 45/30/3, candidați pe zilele noi (§ 9.11), în geamănul corectat
 #   "e15"          – agentul E15, antrenat pe geamănul înghețat (§ 9.5, § 9.11)
-# Un nume din afara listei oprește geamănul la pornire, ca să nu ruleze pe tăcute alt program. Butonul din dispecerat se
-# numește tot „Planul observat”; ce rulează de fapt scrie dedesubt, după `mod_program`.
+# Un nume din afara listei oprește geamănul la pornire, ca să nu ruleze pe tăcute alt program. Pe ecranul dispeceratului
+# apare tot „Planul observat”; ce rulează de fapt nu se mai scrie pe ecran (doar anunțul pentru cititorul de ecran, la o
+# schimbare), iar „Ce urmează” se arată doar pe `plan_observat`.
 VARIANTA_PROGRAM = "plan_observat"
 VARIANTE_PROGRAM = ("realist", "e13", "plan_scurt", "plan_observat", "plan_60_40", "plan_45_30", "e15", "tod_debit", "marginea_sus")
 PLAN_LUNG = (46, 48, 12)
