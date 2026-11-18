@@ -12,7 +12,15 @@ Citește `docs/DOCUMENTATIE.md` și `README.md` și caută, mecanic, fiecare tri
     ori, pentru numele scurte, după numele de bază; o extensie singură („`.npz`”) se citește ca prescurtare a căii de dinainte;
   - modulele `romana.x.y`: există fișierul; opțiunile `--x` scrise lângă un modul există în codul lui (`add_argument`);
   - codurile de commit dintre apostroafe inverse (singure, în `cod:cale` ori într-o comandă `git …`): există și sunt
-    strămoși ai ramurii de referință (implicit `main`; după publicare, `origin/main`).
+    strămoși ai ramurii de referință (implicit `main`; după publicare, `origin/main`); calea dintr-o comandă
+    `git checkout <cod> -- <cale>` ori `git show <cod>:<cale>` se caută în arborele acelui commit, nu în cel de acum;
+  - blocurile de cod îngrădite: în cele cu comenzi (`bat`, `cmd`, `powershell`, `sh`, `console` ori fără limbă), fiecare
+    rând care e o comandă (după prompt și după rândurile de continuare) se verifică la fel ca un cod dintre apostroafe
+    inverse: modulele, opțiunile, scripturile și căile; ieșirile de program, comentariile, blocurile fără comenzi
+    (`mermaid`, `text`, `json` …) și locurile cu `<…>` nu se judecă; numărătoarea lor stă despărțit, la „blocuri”.
+
+Numele scurte care se potrivesc cu mai multe fișiere apar în lista `ambigue` (de privit; nu schimbă codul de ieșire).
+Tabelele nu se verifică după număr: documentul nu-și numerotează tabelele (nicio „Tabelul N”).
 
 Excepțiile cunoscute (căile locale, uneltele din afară, prescurtările, fișierele care apar abia după o bornă) stau, fiecare
 cu motivul ei, în `config/verificare_trimiteri.json`. Tot de acolo vine măsura straturilor: rândurile cu cuvinte ca
@@ -20,7 +28,6 @@ cu motivul ei, în `config/verificare_trimiteri.json`. Tot de acolo vine măsura
 
 Doar citește: documentul, README, fișierele de cod și git (`ls-files`, `cat-file`, `merge-base --is-ancestor`). Scrie un
 singur raport JSON, implicit în `outputs/verificare/trimiteri.json` (dosar local, neurmărit), și un rezumat pe ecran.
-Blocurile de cod îngrădite (```) nu se citesc.
 
 Rulare:  python -m romana.verifica_trimiteri [--radacina DOSAR] [--ref main] [--config FIȘIER] [--json FIȘIER] [--cere-strat]
 Ieșirea: 0 = nicio trimitere ruptă; 1 = cel puțin una ruptă (ori, cu --cere-strat, ținta straturilor neatinsă);
@@ -63,6 +70,19 @@ COMMIT = re.compile(r"[0-9a-f]{7,40}")
 MODUL = re.compile(r"romana(?:\.[A-Za-z_]\w*)+")
 OPTIUNE = re.compile(r"--[A-Za-z][\w-]*")
 OPTIUNE_IN_COD = re.compile(r"[\"'](--[A-Za-z][\w-]*)[\"']")
+# blocurile îngrădite: limba de după gard, promptul, continuările, comentariile, comenzile legate, redirectările, locurile <…>
+GARD_DESCHIS = re.compile(r"^\s*(?:```|~~~)\s*([\w+-]*)")
+LIMBI_COMENZI = {"", "bat", "batch", "cmd", "doscon", "powershell", "ps", "ps1", "pwsh", "sh", "bash", "zsh", "shell",
+                 "console", "shell-session", "shellsession"}
+PROMPT = re.compile(r"^(?:PS(?:\s[^>]*)?>\s*|[A-Za-z]:\\[^>\s]*>\s*|\$\s+|>>\s+)")
+CONTINUARE = re.compile(r"\s(?:\^|`|\\)\s*$")
+COMENTARIU = re.compile(r"^(?:#|::|@?rem(?:\s|$))", re.I)
+SEPARATOR = re.compile(r"\s+(?:&&|\|\||&|\||;)\s+")
+REDIRECT = re.compile(r"\d?>>?")
+LOC_GOL = re.compile(r"<[^<>]+>")
+COMENZI = {"python", "python3", "py", "pip", "pip3", "git", "cd", "chdir", "set", "setx", "call", "start", "powershell",
+           "pwsh", "curl", "sumo", "sumo-gui", "netconvert", "gh", "copy", "xcopy", "move", "del", "mkdir", "md", "rmdir",
+           "rd", "dir", "type", "echo", "remove-item", "set-location", "get-childitem", "copy-item", "invoke-webrequest"}
 
 RADACINI = ("src/", "docs/", "config/", "data/", "sumo/", "scripts/", "tests/", "models/", "legacy/", "LICENSES/",
             "outputs/", ".claude/", ".github/")
@@ -76,6 +96,8 @@ RUPTE = ("secțiune", "capitol", "anexă", "figură", "rând § 12.2", "notă ne
          "notă definită de două ori", "legătură", "ancoră", "imagine", "cale", "modul", "atribut", "opțiune",
          "commit lipsă", "commit în afara ref")
 STARI_BUNE = ("da", "da (tipar)", "da (după nume)", "da (în commit)", "local", "extern", "excepție")
+# o cale dintr-o comandă `git checkout <cod> -- <cale>` cu un cod care nu există: e rupt codul, calea nu se poate judeca
+STARI_NEJUDECATE = ("necontrolată (commit lipsă)",)
 
 
 # ------------------------------------------------------------------------------------------------ depozitul (git)
@@ -165,6 +187,21 @@ def numere_lista(cap: str, coada: str) -> list[str]:
             continue  # „(§ 6.5, 2.11)”: a doua cifră e o dată, nu o secțiune
         tinte.append(n)
     return tinte
+
+
+def e_comanda(rand: str) -> bool:
+    """Un rând dintr-un bloc îngrădit e o comandă dacă începe cu un program cunoscut ori cu un fișier care se rulează."""
+    jetoane = rand.split()
+    if jetoane and jetoane[0] in ("&", "."):
+        jetoane = jetoane[1:]  # „& .venv/Scripts/python.exe …” în PowerShell
+    if not jetoane:
+        return False
+    p = jetoane[0].strip("\"'").lstrip("@").replace(chr(92), "/")
+    if p.lower() in COMENZI or p.lower().startswith("$env:"):
+        return True
+    nume = p.rsplit("/", 1)[-1].lower()
+    return nume in ("python", "python3", "python.exe", "py.exe") or nume.endswith(
+        (".bat", ".cmd", ".ps1", ".py", ".exe", ".sh"))
 
 
 def pare_cale(t: str) -> bool:
@@ -263,11 +300,17 @@ class Verificator:
         return any(fnmatch.fnmatchcase(b, t.rstrip("/")) for b in self.nume_baza) or \
             any(fnmatch.fnmatchcase(d.rsplit("/", 1)[-1], t.rstrip("/")) for d in self.dosare)
 
-    def _dupa_nume(self, c: str) -> bool:
+    def potriviri_dupa_nume(self, c: str) -> list[str]:
+        """Fișierele și dosarele urmărite care se termină cu numele (ori cu bucata de cale) dat."""
         c2 = c.rstrip("/")
         if "/" not in c2:
-            return c2 in self.nume_baza or any(d == c2 or d.endswith("/" + c2) for d in self.dosare)
-        return any(f.endswith("/" + c2) for f in self.fisiere) or any(d.endswith("/" + c2) for d in self.dosare)
+            gasite = self.nume_baza.get(c2, []) + [d for d in self.dosare if d == c2 or d.endswith("/" + c2)]
+        else:
+            gasite = [f for f in self.fisiere if f.endswith("/" + c2)] + [d for d in self.dosare if d.endswith("/" + c2)]
+        return sorted(set(gasite))
+
+    def _dupa_nume(self, c: str) -> bool:
+        return bool(self.potriviri_dupa_nume(c))
 
     # --- modulele și opțiunile
 
@@ -329,33 +372,181 @@ class Verificator:
         sectiune, titlu_sectiune = "început", ""
         in_gard = False
 
+        ambigue: list[dict] = []
+        legaturi_md: list[dict] = []
+        legende_aici: dict[str, int] = {}
+        blocuri: Counter = Counter({k: 0 for k in (  # ce s-a citit în blocurile îngrădite (fără trimiteri)
+            "blocuri", "blocuri fără comenzi", "rânduri", "comenzi", "rânduri continuate", "rânduri care nu sunt comenzi",
+            "locuri cu <…>")})
+        numarate_blocuri: Counter = Counter()  # trimiterile din blocurile îngrădite, despărțit de `numarate`
+        limba, bloc_randuri = "", []
+
         def problema(r, fel, trimitere, **x):
             probleme.append({"fisier": cale_rel, "r": r, "loc": sectiune, "fel": fel, "trimitere": trimitere, **x})
 
-        def verifica_commit(r, cod):
-            numarate["commit-uri"] += 1
+        def verifica_commit(r, cod, numar, bloc):
+            numar["commit-uri"] += 1
             info = commituri.setdefault(cod, {"randuri": [], "exista": None, "in_main": None, "in_HEAD": None})
             info["randuri"].append(r)
             if info["exista"] is None:
                 info["exista"] = self.depozit.tip(cod) == "commit"
                 info["in_main"] = info["exista"] and self.depozit.e_stramos(cod, self.ref)
                 info["in_HEAD"] = info["exista"] and self.depozit.e_stramos(cod, "HEAD")
+            semn = {"bloc": True} if bloc else {}
             if not info["exista"]:
-                problema(r, "commit lipsă", cod)
+                problema(r, "commit lipsă", cod, **semn)
             elif not info["in_main"]:
-                problema(r, "commit în afara ref", cod, ref=self.ref)
+                problema(r, "commit în afara ref", cod, ref=self.ref, **semn)
+            return info["exista"]
+
+        def judeca_cale(r, cale, numar, bloc, stare=None, cai_x=None, commit=None):
+            numar["căi"] += 1
+            s = stare or self.stare_cale(cale, baza)
+            semn = {"bloc": True} if bloc else {}
+            din_commit = {"commit": commit} if commit else {}
+            cai.append({"r": r, "loc": sectiune, "cale": cale, "stare": s, **(cai_x or {}), **din_commit, **semn})
+            if s not in STARI_BUNE and s not in STARI_NEJUDECATE:
+                problema(r, "cale", cale, stare=s, **din_commit, **semn)
+            elif s == "da (după nume)":
+                pot = self.potriviri_dupa_nume(cale)
+                if len(pot) > 1:  # numele scurt se potrivește cu mai multe fișiere: de privit, fără alt cod de ieșire
+                    ambigue.append({"fisier": cale_rel, "r": r, "loc": sectiune, "cale": cale, "potriviri": pot,
+                                    **semn})
+
+        def trateaza_cod(i, cod, numar, bloc, modul_rand=None, frate=None):
+            """O bucată de cod: dintre apostroafe inverse ori o comandă dintr-un bloc îngrădit (`bloc`). Întoarce
+            (modulul scris în ea, calea de ținut minte pentru o extensie singură, dacă bucata începe cu o opțiune)."""
+            jetoane = cod.split()
+            modul_aici = None
+            ultima = None
+            incepe_cu_optiune = bool(jetoane) and curata_jeton(jetoane[0]).startswith("--")
+            prim = curata_jeton(jetoane[0]) if jetoane else ""
+            comanda = bloc or (len(jetoane) > 1 and (prim in ("python", "python3", "py") or prim.endswith(
+                ("/python", "/python.exe", ".bat", ".py", ".ps1", ".sh")) or any(
+                MODUL.fullmatch(curata_jeton(x)) for x in jetoane)))
+            comanda_git = prim == "git"  # „git checkout 59d757e -- …”: codul din comandă e tot un commit citat
+            commit_git = None  # codul din comanda git: None = niciunul, "" = unul care nu există
+            dupa_liniuta = False
+            sari = False
+            for j, jet in enumerate(jetoane):
+                if bloc:
+                    if sari:  # ținta unei redirectări („> fișier”) e o ieșire a comenzii, nu se cere în depozit
+                        sari = False
+                        continue
+                    if LOC_GOL.search(jet):  # „romana.<modul>”, „<zi>”: un loc de completat, nu se judecă
+                        blocuri["locuri cu <…>"] += 1
+                        continue
+                    if REDIRECT.match(jet):
+                        sari = bool(REDIRECT.fullmatch(jet))
+                        continue
+                t = curata_jeton(jet)
+                if comanda_git and t == "--":
+                    dupa_liniuta = True
+                    continue
+                if comanda_git and j > 0 and not dupa_liniuta and COMMIT.fullmatch(t) and not t.isdigit() \
+                        and t not in self.nu_commit:
+                    commit_git = t if verifica_commit(i, t, numar, bloc) else ""
+                    continue
+                obiect = re.fullmatch(r"([0-9a-f]{7,40}):(\S+)", t)
+                if obiect:
+                    if obiect.group(1) not in self.nu_commit:
+                        verifica_commit(i, obiect.group(1), numar, bloc)  # și commit-ul din „cod:cale” e strămoș al ref
+                    judeca_cale(i, t, numar, bloc, stare="da (în commit)" if self.depozit.exista_obiect(t) else "nu")
+                    continue
+                if MODUL.fullmatch(t) and not _EXT_FINAL.search(t):
+                    numar["module"] += 1
+                    sursa, rest = self.sursa_modul(t)
+                    semn = {"bloc": True} if bloc else {}
+                    if sursa is None:
+                        problema(i, "modul", t, **semn)
+                        modul_aici = None
+                    else:
+                        modul_aici = sursa
+                        if rest and not re.search(r"(?m)^\s*(?:def|class)\s+" + re.escape(rest.split(".")[0]) +
+                                                  r"\b|^" + re.escape(rest.split(".")[0]) + r"\s*(?::[^=\n]*)?=",
+                                                  self.text_modul(sursa)):
+                            problema(i, "atribut", t, **semn)
+                    continue
+                cine = modul_aici or (modul_rand if incepe_cu_optiune else None)
+                if OPTIUNE.fullmatch(t.split("=")[0]) and cine:
+                    opt = t.split("=")[0]
+                    numar["opțiuni"] += 1
+                    if self.optiune_exista(cine, opt) == "nu":
+                        problema(i, "opțiune", opt, modul=cine, **({"bloc": True} if bloc else {}))
+                    continue
+                if re.fullmatch(r"\.[A-Za-z0-9]+", t) and t[1:].lower() in EXTENSII:
+                    # „`models/ppo_e15.zip`, `.npz` și `.json`”: extensia singură, legată de calea de dinainte
+                    # doar prin virgulă ori conjuncție, numește fișierul-frate; altfel e doar un fel de fișier
+                    if frate and len(jetoane) == 1 and _EXT_FINAL.search(frate):
+                        judeca_cale(i, re.sub(r"\.[A-Za-z0-9]+$", t, frate), numar, bloc, cai_x={"prescurtare": t})
+                        ultima = frate
+                    continue
+                if pare_cale(t):
+                    if comanda_git and dupa_liniuta and commit_git is not None and not TIPAR.search(t):
+                        # „git checkout <cod> -- <cale>”: calea se caută în arborele acelui commit
+                        if commit_git:
+                            judeca_cale(i, t, numar, bloc, commit=commit_git, stare="da (în commit)" if
+                                        self.depozit.exista_obiect(f"{commit_git}:{t.rstrip('/')}") else "nu")
+                        else:
+                            judeca_cale(i, t, numar, bloc, stare="necontrolată (commit lipsă)")
+                        ultima = t
+                        continue
+                    if comanda and j > 0 and "/" not in t.rstrip("/"):
+                        numar["argumente necontrolate"] += 1  # un nume dat unei comenzi: intrare ori ieșire a ei
+                        continue
+                    judeca_cale(i, t, numar, bloc)
+                    ultima = t
+            return modul_aici, ultima, incepe_cu_optiune
+
+        def trateaza_bloc(limba, rr):
+            """Un bloc îngrădit: fiecare comandă (după prompt și după continuări) se verifică la fel ca un cod
+            scris între apostroafe inverse; ieșirile, comentariile și blocurile fără comenzi doar se numără."""
+            blocuri["blocuri"] += 1
+            blocuri["rânduri"] += len(rr)
+            if limba not in LIMBI_COMENZI:
+                blocuri["blocuri fără comenzi"] += 1
+                blocuri["rânduri care nu sunt comenzi"] += len(rr)
+                return
+            # o sesiune cu prompt (PS, cmd ori sh): rândurile de început fără prompt sunt ieșirile comenzilor
+            cu_prompt = any(PROMPT.match(x.strip()) for _, x in rr)
+            k = 0
+            while k < len(rr):
+                r0, brut = rr[k][0], rr[k][1].strip()
+                text = PROMPT.sub("", brut)
+                iesire = cu_prompt and text == brut
+                while not iesire and CONTINUARE.search(text) and k + 1 < len(rr):
+                    k += 1
+                    blocuri["rânduri continuate"] += 1
+                    text = CONTINUARE.sub(" ", text) + " " + PROMPT.sub("", rr[k][1].strip())
+                k += 1
+                if iesire or not text or COMENTARIU.match(text) or not e_comanda(text):
+                    blocuri["rânduri care nu sunt comenzi"] += 1  # ieșiri de program, date, comentarii, rânduri goale
+                    continue
+                blocuri["comenzi"] += 1
+                for parte in SEPARATOR.split(text):
+                    if parte.strip():
+                        trateaza_cod(r0, parte.strip(), numarate_blocuri, True)
 
         for i, rand in enumerate(randuri, 1):
-            if GARD.match(rand):
-                in_gard = not in_gard
+            g = GARD_DESCHIS.match(rand)
+            if g:
+                if in_gard:
+                    trateaza_bloc(limba, bloc_randuri)
+                    in_gard = False
+                else:
+                    in_gard, limba, bloc_randuri = True, g.group(1).lower(), []
                 continue
             if in_gard:
+                bloc_randuri.append((i, rand))
                 continue
             m = TITLU.match(rand)
             if m:
                 sectiune = m.group(2) or ("Anexa " + m.group(3))
             if TITLU_ORICE.match(rand):
                 titlu_sectiune = rand  # și titlurile fără număr („### Ce e dovedit, …”), pentru locurile îngăduite
+            m = LEGENDA.match(rand)
+            if m:
+                legende_aici[m.group(1)] = i
             text = fara_cod(rand)
             # „§ x.y”
             for m in PARAGRAF.finditer(text):
@@ -405,10 +596,13 @@ class Verificator:
                 cale = unquote(cale)
                 fel = "imagine" if imagine else "legătură"
                 numarate["imagini" if imagine else "legături"] += 1
+                leg = {"r": i, "fel": fel, "tinta": tinta, "stare": "da"}
+                legaturi_md.append(leg)
                 if cale:
                     tinta_rel = posixpath.normpath(posixpath.join(baza, cale)) if baza else posixpath.normpath(cale)
                     if tinta_rel not in self.fisiere and tinta_rel not in self.dosare:
-                        problema(i, fel, tinta, stare="neurmărit" if (self.radacina / tinta_rel).exists() else "nu")
+                        leg["stare"] = "neurmărit" if (self.radacina / tinta_rel).exists() else "nu"
+                        problema(i, fel, tinta, stare=leg["stare"])
                         continue
                 else:
                     tinta_rel = cale_rel
@@ -420,6 +614,7 @@ class Verificator:
                             ancore[tinta_rel] = ancore_fisier(p.read_text(encoding="utf-8").splitlines()) \
                                 if p.exists() else set()
                         if unquote(ancora) not in ancore[tinta_rel]:
+                            leg["stare"] = "ancoră lipsă"
                             problema(i, "ancoră", tinta)
             # ce stă între apostroafe inverse: commit-uri, module, opțiuni, căi
             modul_rand = None
@@ -427,75 +622,13 @@ class Verificator:
             for mc in COD_IN_RAND.finditer(rand):
                 cod = mc.group(1).strip()
                 if COMMIT.fullmatch(cod) and not cod.isdigit() and cod not in self.nu_commit:
-                    verifica_commit(i, cod)
+                    verifica_commit(i, cod, numarate, False)
                     continue
-                jetoane = cod.split()
-                modul_aici = None
-                incepe_cu_optiune = bool(jetoane) and curata_jeton(jetoane[0]).startswith("--")
-                prim = curata_jeton(jetoane[0]) if jetoane else ""
-                comanda = len(jetoane) > 1 and (prim in ("python", "python3", "py") or prim.endswith(
-                    ("/python", "/python.exe", ".bat", ".py", ".ps1", ".sh")) or any(
-                    MODUL.fullmatch(curata_jeton(x)) for x in jetoane))
-                comanda_git = prim == "git"  # „git checkout 59d757e -- …”: codul din comandă e tot un commit citat
-                for j, jet in enumerate(jetoane):
-                    t = curata_jeton(jet)
-                    if comanda_git and j > 0 and COMMIT.fullmatch(t) and not t.isdigit() and t not in self.nu_commit:
-                        verifica_commit(i, t)
-                        continue
-                    obiect = re.fullmatch(r"([0-9a-f]{7,40}):(\S+)", t)
-                    if obiect:
-                        if obiect.group(1) not in self.nu_commit:
-                            verifica_commit(i, obiect.group(1))  # și commit-ul din „cod:cale” e strămoș al ref
-                        numarate["căi"] += 1
-                        s = "da (în commit)" if self.depozit.exista_obiect(t) else "nu"
-                        cai.append({"r": i, "loc": sectiune, "cale": t, "stare": s})
-                        if s == "nu":
-                            problema(i, "cale", t, stare=s)
-                        continue
-                    if MODUL.fullmatch(t) and not _EXT_FINAL.search(t):
-                        numarate["module"] += 1
-                        sursa, rest = self.sursa_modul(t)
-                        if sursa is None:
-                            problema(i, "modul", t)
-                            modul_aici = None
-                        else:
-                            modul_aici = sursa
-                            if rest and not re.search(r"(?m)^\s*(?:def|class)\s+" + re.escape(rest.split(".")[0]) +
-                                                      r"\b|^" + re.escape(rest.split(".")[0]) + r"\s*(?::[^=\n]*)?=",
-                                                      self.text_modul(sursa)):
-                                problema(i, "atribut", t)
-                        continue
-                    cine = modul_aici or (modul_rand if incepe_cu_optiune else None)
-                    if OPTIUNE.fullmatch(t.split("=")[0]) and cine:
-                        opt = t.split("=")[0]
-                        numarate["opțiuni"] += 1
-                        if self.optiune_exista(cine, opt) == "nu":
-                            problema(i, "opțiune", opt, modul=cine)
-                        continue
-                    if re.fullmatch(r"\.[A-Za-z0-9]+", t) and t[1:].lower() in EXTENSII:
-                        # „`models/ppo_e15.zip`, `.npz` și `.json`”: extensia singură, legată de calea de dinainte
-                        # doar prin virgulă ori conjuncție, numește fișierul-frate; altfel e doar un fel de fișier
-                        legat = ultima_cale and len(jetoane) == 1 and re.fullmatch(
-                            r"\s*(?:,|și|ori|sau|/)\s*", rand[ultima_cale[1]:mc.start()])
-                        if legat and _EXT_FINAL.search(ultima_cale[0]):
-                            cale = re.sub(r"\.[A-Za-z0-9]+$", t, ultima_cale[0])
-                            numarate["căi"] += 1
-                            s = self.stare_cale(cale, baza)
-                            cai.append({"r": i, "loc": sectiune, "cale": cale, "stare": s, "prescurtare": t})
-                            if s not in STARI_BUNE:
-                                problema(i, "cale", cale, stare=s)
-                            ultima_cale = (ultima_cale[0], mc.end())
-                        continue
-                    if pare_cale(t):
-                        if comanda and j > 0 and "/" not in t.rstrip("/"):
-                            numarate["argumente necontrolate"] += 1  # un nume dat unei comenzi: intrare ori ieșire a ei
-                            continue
-                        numarate["căi"] += 1
-                        s = self.stare_cale(t, baza)
-                        cai.append({"r": i, "loc": sectiune, "cale": t, "stare": s})
-                        ultima_cale = (t, mc.end())
-                        if s not in STARI_BUNE:
-                            problema(i, "cale", t, stare=s)
+                frate = ultima_cale[0] if ultima_cale and re.fullmatch(
+                    r"\s*(?:,|și|ori|sau|/)\s*", rand[ultima_cale[1]:mc.start()]) else None
+                modul_aici, ultima, incepe_cu_optiune = trateaza_cod(i, cod, numarate, False, modul_rand, frate)
+                if ultima:
+                    ultima_cale = (ultima, mc.end())
                 if modul_aici:
                     modul_rand = modul_aici
                 elif not incepe_cu_optiune:
@@ -511,6 +644,8 @@ class Verificator:
                     for w in gasite:
                         strat.append({"r": i, "loc": sectiune, "cuvant": w, "greu": w in grele,
                                       "retras_ingaduit": w == "retras" and ingaduit, "text": rand.strip()[:140]})
+        if in_gard:  # un bloc deschis până la capătul fișierului
+            trateaza_bloc(limba, bloc_randuri)
         rez = {
             "randuri": len(randuri),
             "numarate": dict(numarate),
@@ -521,7 +656,7 @@ class Verificator:
             "note_definite": len(note_definite),
             "cai_total": len(cai),
             "cai_pe_stare": dict(Counter(c["stare"] for c in cai)),
-            "cai_lipsa": [c for c in cai if c["stare"] not in STARI_BUNE],
+            "cai_lipsa": [c for c in cai if c["stare"] not in STARI_BUNE and c["stare"] not in STARI_NEJUDECATE],
             "commituri": commituri,
             "strat_randuri": len({s["r"] for s in strat}),
             "strat_randuri_toate": len({s["r"] for s in strat}) + strat_scutit,  # ca la critic: și cele scutite
@@ -533,6 +668,11 @@ class Verificator:
             "strat_pe_cuvant": dict(Counter(s["cuvant"] for s in strat)),
             "strat_pe_sectiune": dict(Counter(s["loc"] for s in strat)),
             "strat": strat,
+            "ambigue": ambigue,
+            "legaturi_md": legaturi_md,
+            "legende": legende_aici,
+            "blocuri": {**dict(blocuri), "numarate": dict(numarate_blocuri),
+                        "rupte": sum(1 for p in probleme if p.get("bloc"))},
             "probleme": probleme,
         }
         if cu_note:
@@ -580,8 +720,14 @@ class Verificator:
         probleme = [p for k in ("documentatie", "readme") if k in iesire for p in iesire[k]["probleme"]]
         iesire["rupte_pe_fel"] = dict(Counter(p["fel"] for p in probleme))
         iesire["rupte_total"] = len(probleme)
-        iesire["trimiteri_total"] = sum(v for k in ("documentatie", "readme") if k in iesire
-                                        for a, v in iesire[k]["numarate"].items() if a != "argumente necontrolate")
+        iesire["rupte_din_blocuri"] = sum(1 for p in probleme if p.get("bloc"))
+        iesire["trimiteri_din_blocuri"] = sum(v for k in ("documentatie", "readme") if k in iesire
+                                              for a, v in iesire[k]["blocuri"]["numarate"].items()
+                                              if a != "argumente necontrolate")
+        iesire["trimiteri_total"] = iesire["trimiteri_din_blocuri"] + sum(
+            v for k in ("documentatie", "readme") if k in iesire
+            for a, v in iesire[k]["numarate"].items() if a != "argumente necontrolate")
+        iesire["ambigue_total"] = sum(len(iesire[k]["ambigue"]) for k in ("documentatie", "readme") if k in iesire)
         iesire["exceptii_de_prisos"] = sorted(set(self.exceptii) - self.exceptii_folosite)
         d = iesire["documentatie"]
         iesire["strat_tinta"] = {
@@ -600,7 +746,8 @@ def citeste_config(cale: Path) -> dict:
 
 def rezumat_text(r: dict) -> str:
     linii = [f"Ramura de referință pentru commit-uri: {r['ref']}",
-             f"Trimiteri verificate: {r['trimiteri_total']}; rupte: {r['rupte_total']}"]
+             f"Trimiteri verificate: {r['trimiteri_total']} (dintre care în blocurile îngrădite "
+             f"{r.get('trimiteri_din_blocuri', 0)}); rupte: {r['rupte_total']} (în blocuri {r.get('rupte_din_blocuri', 0)})"]
     for k, nume in (("documentatie", "docs/DOCUMENTATIE.md"), ("readme", "README.md")):
         if k not in r:
             continue
@@ -608,6 +755,16 @@ def rezumat_text(r: dict) -> str:
         linii.append(f"{nume}: {x['randuri']} de rânduri; verificate pe feluri: "
                      + ", ".join(f"{a} {b}" for a, b in sorted(x["numarate"].items())))
         linii.append(f"  căi pe stări: " + ", ".join(f"{a} {b}" for a, b in sorted(x["cai_pe_stare"].items())))
+        bl = x.get("blocuri", {})
+        if bl.get("blocuri"):
+            linii.append(f"  blocuri îngrădite: {bl['blocuri']} (fără comenzi: {bl['blocuri fără comenzi']}), cu "
+                         f"{bl['rânduri']} de rânduri: comenzi {bl['comenzi']} (plus {bl['rânduri continuate']} rânduri "
+                         f"de continuare), rânduri care nu sunt comenzi {bl['rânduri care nu sunt comenzi']}, locuri cu "
+                         f"<…> nejudecate {bl['locuri cu <…>']}")
+            linii.append("    verificate în blocuri: " + (", ".join(f"{a} {v}" for a, v in sorted(bl["numarate"].items()))
+                                                         or "nimic") + f"; rupte {bl['rupte']}")
+        if x.get("ambigue"):
+            linii.append(f"  nume scurte cu mai multe potriviri (ambigue): {len(x['ambigue'])}")
         com = x["commituri"]
         linii.append(f"  commit-uri citate: {len(com)} distincte; lipsă {sum(1 for v in com.values() if not v['exista'])}; "
                      f"în afara ref {sum(1 for v in com.values() if v['exista'] and not v['in_main'])}")
@@ -629,10 +786,19 @@ def rezumat_text(r: dict) -> str:
     linii.append("Trimiterile rupte:")
     for k in ("documentatie", "readme"):
         for p in r.get(k, {}).get("probleme", []):
-            extra = "".join(f" | {a}: {b}" for a, b in p.items() if a not in ("fisier", "r", "loc", "fel", "trimitere"))
+            extra = "".join(" | în blocul îngrădit" if a == "bloc" else f" | {a}: {b}" for a, b in p.items()
+                            if a not in ("fisier", "r", "loc", "fel", "trimitere"))
             loc = ("§ " + p["loc"]) if p["loc"][:1].isdigit() else p["loc"]
             linii.append(f"  {p['fisier']} r. {p['r'] if p['r'] is not None else '-'} ({loc}) | {p['fel']} | "
                          f"{p['trimitere']}{extra}")
+    amb = [a for k in ("documentatie", "readme") for a in r.get(k, {}).get("ambigue", [])]
+    if amb:
+        linii.append("Nume scurte ambigue (de privit; nu schimbă codul de ieșire):")
+        for a in amb:
+            loc = ("§ " + a["loc"]) if a["loc"][:1].isdigit() else a["loc"]
+            pot = a["potriviri"]
+            rest = f" și încă {len(pot) - 3}" if len(pot) > 3 else ""  # lista întreagă stă în JSON
+            linii.append(f"  {a['fisier']} r. {a['r']} ({loc}) | {a['cale']} | potriviri: {', '.join(pot[:3])}{rest}")
     return "\n".join(linii)
 
 

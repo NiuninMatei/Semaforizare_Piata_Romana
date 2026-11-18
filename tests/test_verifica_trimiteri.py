@@ -266,7 +266,8 @@ class TestCommituri(Baza):
     def test_commit_in_comanda_git_si_in_cod_cale(self):
         scrie(self.rad, "config/a.json")
         self.commituri = {"aaaaaaa": True, "bbbbbbb": False}
-        self.obiecte = {"bbbbbbb:config/a.json"}
+        # din valul 2, § 2.3: calea din `git checkout <cod> -- <cale>` se caută în acel commit
+        self.obiecte = {"aaaaaaa:config/a.json", "bbbbbbb:config/a.json"}
         self.doc(patru="Aduse cu `git checkout aaaaaaa -- config/a.json`, cu `git checkout ccccccc -- config/a.json` "
                        "și cu `git show bbbbbbb:config/a.json`; `python x.py deadbee` nu e o comandă git.")
         r = self.verifica()
@@ -436,6 +437,215 @@ class TestComanda(Baza):
             cod = vt.main(["--radacina", str(self.rad), "--json", str(self.rad / "r.json")])
         self.assertEqual(cod, 2)
         self.assertIn("nu e depozit", err.getvalue())
+
+
+def rand_cu(rad: Path, inceput: str) -> int:
+    """Numărul rândului din documentul de probă care începe cu textul dat."""
+    return next(i for i, x in enumerate((rad / "docs/DOCUMENTATIE.md").read_text(encoding="utf-8").splitlines(), 1)
+                if x.startswith(inceput))
+
+
+class TestBlocuriIngradite(Baza):
+    """Valul 2, § 2.2: comenzile din blocurile îngrădite se verifică la fel ca codul dintre apostroafe inverse; ieșirile,
+    blocurile fără comenzi și locurile cu <…> nu se judecă; totul se numără despărțit."""
+
+    def setUp(self):
+        super().setUp()
+        scrie(self.rad, "src/romana/__init__.py", "")
+        scrie(self.rad, "src/romana/demo.py", "import argparse\np = argparse.ArgumentParser()\np.add_argument('--zi')\n"
+                                              "p.add_argument('--out')\n")
+        scrie(self.rad, "scripts/0_instalare.bat")
+        scrie(self.rad, "docs/rezultate/ok.csv")
+
+    def test_comenzi_cmd_bune_si_rupte(self):
+        bs = chr(92)
+        self.doc(patru="\n".join([
+            "```bat",
+            "git clone https://example.org/proba.git",
+            "cd proba",
+            "scripts" + bs + "0_instalare.bat",
+            "scripts" + bs + "lipsa.bat",
+            ".venv" + bs + "Scripts" + bs + "python -m romana.demo --zi 2026-10-21 --nu-exista",
+            "python -m romana.lipsa",
+            "REM un comentariu cu scripts" + bs + "altul.bat",
+            "Instalare terminata.",
+            "```"]))
+        r = self.verifica()
+        self.assertEqual(sorted(rupte(r)), [("cale", "scripts/lipsa.bat"), ("modul", "romana.lipsa"),
+                                            ("opțiune", "--nu-exista")])
+        d = r["documentatie"]
+        self.assertTrue(all(p.get("bloc") for p in d["probleme"]))
+        b = d["blocuri"]
+        self.assertEqual((b["blocuri"], b["rânduri"], b["comenzi"], b["rânduri care nu sunt comenzi"], b["rupte"]),
+                         (1, 8, 6, 2, 3))
+        self.assertEqual(b["numarate"], {"căi": 2, "module": 2, "opțiuni": 2})
+        self.assertNotIn("căi", d["numarate"])  # numărate despărțit de codul din text
+        self.assertEqual((r["trimiteri_din_blocuri"], r["rupte_din_blocuri"]), (6, 3))
+        self.assertEqual(r["trimiteri_total"], sum(d["numarate"].values()) + 6)
+
+    def test_powershell_prompt_continuari_si_redirectari(self):
+        bs = chr(92)
+        self.doc(patru="\n".join([
+            "```powershell",
+            "PS C:" + bs + 'proba> $env:PYTHONPATH="src"',
+            "PS C:" + bs + "proba> python -m romana.demo --zi 1 `",
+            "    --gresita-ps",
+            "```",
+            "",
+            "```cmd",
+            "python -m romana.demo ^",
+            "  --out docs" + bs + "rezultate" + bs + "ok.csv ^",
+            "  --gresita-cmd",
+            "set PYTHONPATH=src && python -m romana.demo --zi 1 > outputs" + bs + "lipsa" + bs + "jurnal.txt 2>&1",
+            "```"]))
+        r = self.verifica()
+        self.assertEqual(sorted(rupte(r)), [("opțiune", "--gresita-cmd"), ("opțiune", "--gresita-ps")])
+        rr = {p["trimitere"]: p["r"] for p in r["documentatie"]["probleme"]}
+        self.assertEqual(rr["--gresita-ps"], rand_cu(self.rad, "PS C:" + bs + "proba> python"))  # începutul comenzii
+        self.assertEqual(rr["--gresita-cmd"], rand_cu(self.rad, "python -m romana.demo ^"))
+        b = r["documentatie"]["blocuri"]
+        self.assertEqual((b["blocuri"], b["comenzi"], b["rânduri continuate"]), (2, 4, 3))
+        self.assertEqual(b["numarate"], {"module": 3, "opțiuni": 5, "căi": 1})  # ținta redirectării nu se cere
+
+    def test_iesirile_dintr_o_sesiune_cu_prompt(self):
+        # verificarea valului 2: într-un bloc cu prompt, rândurile fără prompt sunt ieșiri și nu se judecă (§ 2.2);
+        # un bloc fără niciun prompt își judecă în continuare comenzile
+        bs = chr(92)
+        self.doc(patru="\n".join([
+            "```powershell",
+            "PS C:" + bs + "proba> python -m romana.demo --zi 1",
+            "tests" + bs + "test_lipsa.py ....                 [100%]",
+            "Python 3.12.7",
+            "PS C:" + bs + "proba> scripts" + bs + "lipsa.bat",
+            "```",
+            "",
+            "```bat",
+            "scripts" + bs + "lipsa2.bat",
+            "```"]))
+        r = self.verifica()
+        self.assertEqual(sorted(rupte(r)), [("cale", "scripts/lipsa.bat"), ("cale", "scripts/lipsa2.bat")])
+        b = r["documentatie"]["blocuri"]
+        self.assertEqual((b["comenzi"], b["rânduri care nu sunt comenzi"]), (3, 2))
+        self.assertEqual(b["numarate"], {"module": 1, "opțiuni": 1, "căi": 2})
+
+    def test_locurile_cu_semne_si_blocurile_fara_comenzi(self):
+        bs = chr(92)
+        self.doc(patru="\n".join([
+            "```",
+            "python -m romana.<modul> --<optiune>",
+            "scripts" + bs + "<nume>.bat --zi <zi>",
+            "python -m romana.demo --out <fisier.csv>",
+            "docs/lipsa.csv",
+            "```",
+            "",
+            "```mermaid",
+            "flowchart LR",
+            '  A["python -m romana.lipsa"] --> B["docs/lipsa.csv"]',
+            "```",
+            "",
+            "```text",
+            "python -m romana.lipsa --nimic",
+            "```"]))
+        r = self.verifica()
+        self.assertEqual(rupte(r), [])
+        b = r["documentatie"]["blocuri"]
+        self.assertEqual((b["blocuri"], b["blocuri fără comenzi"], b["comenzi"], b["locuri cu <…>"]), (3, 2, 3, 5))
+        self.assertEqual(b["rânduri care nu sunt comenzi"], 4)  # ieșirea „docs/lipsa.csv” și cele trei rânduri din blocurile fără comenzi
+        self.assertEqual(b["numarate"], {"module": 1, "opțiuni": 1})
+
+    def test_codul_de_iesire(self):
+        self.doc(patru="```bat\nscripts" + chr(92) + "lipsa.bat\n```")
+        cod, raport, text = TestComanda.ruleaza_main(self)
+        self.assertEqual(cod, 1)
+        self.assertEqual(raport["rupte_pe_fel"], {"cale": 1})
+        self.assertIn("în blocul îngrădit", text)
+        self.assertIn("blocuri îngrădite: 1", text)
+        self.doc(patru="```bat\nscripts" + chr(92) + "0_instalare.bat\n```")
+        self.assertEqual(TestComanda.ruleaza_main(self)[0], 0)
+
+
+class TestCaleaDinCommitulComenzii(Baza):
+    """Valul 2, § 2.3: calea din `git checkout <cod> -- <cale>` și din `git show <cod>:<cale>` se caută în acel commit."""
+
+    def test_checkout_si_show(self):
+        scrie(self.rad, "config/a.json")
+        self.commituri = {"aaaaaaa": True}
+        self.obiecte = {"aaaaaaa:config/vechi.json", "aaaaaaa:sumo/demand"}
+        self.doc(patru="Bune: `git checkout aaaaaaa -- config/vechi.json sumo/demand/`, `git show aaaaaaa:config/vechi.json`, "
+                       "`git checkout HEAD -- config/a.json`, `git checkout -- config/a.json`. Rupte: "
+                       "`git checkout aaaaaaa -- config/a.json`, `git show aaaaaaa:config/a.json`. Nejudecată: "
+                       "`git checkout ccccccc -- config/vechi.json`.\n\n"
+                       "```bat\ngit checkout aaaaaaa -- config/vechi.json\ngit checkout aaaaaaa -- config/lipsa.json\n```")
+        r = self.verifica()
+        self.assertEqual(sorted(rupte(r)), [("cale", "aaaaaaa:config/a.json"), ("cale", "config/a.json"),
+                                            ("cale", "config/lipsa.json"), ("commit lipsă", "ccccccc")])
+        p = {x["trimitere"]: x for x in r["documentatie"]["probleme"]}
+        self.assertEqual(p["config/a.json"]["commit"], "aaaaaaa")
+        self.assertTrue(p["config/lipsa.json"]["bloc"])
+        d = r["documentatie"]
+        self.assertEqual(d["cai_pe_stare"], {"da (în commit)": 4, "da": 2, "nu": 3, "necontrolată (commit lipsă)": 1})
+        self.assertNotIn("config/vechi.json", [c["cale"] for c in d["cai_lipsa"]])
+
+
+class TestNumeAmbigue(Baza):
+    """Valul 2, § 2.4: un nume scurt care se potrivește cu mai multe fișiere intră în `ambigue`, fără alt cod de ieșire."""
+
+    ruleaza_main = TestComanda.ruleaza_main
+
+    def test_ambigue_fara_cod_de_iesire(self):
+        scrie(self.rad, "docs/rezultate/x.json")
+        scrie(self.rad, "config/x.json")
+        scrie(self.rad, "docs/rezultate/unic.json")
+        self.doc(patru="Numele `x.json`, `rezultate/x.json` și `unic.json`.")
+        cod, raport, text = self.ruleaza_main()
+        self.assertEqual(cod, 0)
+        amb = raport["documentatie"]["ambigue"]
+        self.assertEqual([(a["cale"], a["potriviri"]) for a in amb], [("x.json", ["config/x.json", "docs/rezultate/x.json"])])
+        self.assertEqual(raport["ambigue_total"], 1)
+        self.assertIn("x.json | potriviri: config/x.json, docs/rezultate/x.json", text)
+
+
+class TestLegaturiMdSiLegende(Baza):
+    """Valul 2, § 2.5: cheile `legaturi_md` și `legende` ale criticii, în JSON."""
+
+    def test_cheile(self):
+        scrie(self.rad, "docs/imagini/a.jpg")
+        self.doc(patru="![a](imagini/a.jpg) [b](rezultate/lipsa.csv) [c](#4-viziune) [d](#5-lipsa) [e](https://example.org)")
+        d = self.verifica()["documentatie"]
+        self.assertEqual([(x["fel"], x["tinta"], x["stare"]) for x in d["legaturi_md"]],
+                         [("legătură", "#1-context-și-motivație", "da"), ("imagine", "imagini/a.jpg", "da"),
+                          ("legătură", "rezultate/lipsa.csv", "nu"), ("legătură", "#4-viziune", "da"),
+                          ("legătură", "#5-lipsa", "ancoră lipsă")])
+        self.assertEqual(d["legende"], {"1.1": rand_cu(self.rad, "*Figura 1.1")})
+
+
+@unittest.skipUnless((ROOT / "config" / "verificare_trimiteri.json").exists(), "fără configurare")
+class TestConfigurareaAdevarata(unittest.TestCase):
+    """Valul 2, § 2.1: nicio excepție nouă pentru căile rupte (ele rămân rupte, ca măsură); cele trei nume din afară rămân;
+    fiecare intrare are motivul ei."""
+
+    def test_exceptiile(self):
+        cfg = vt.citeste_config(ROOT / "config" / "verificare_trimiteri.json")
+        for grup in ("locale", "externe", "exceptii"):
+            for e in cfg[grup]:
+                self.assertTrue(e.get("motiv"), e)
+        self.assertLessEqual({"byte_tracker.py", "bytetrack.yaml", "robots.txt"}, {e["nume"] for e in cfg["externe"]})
+        self.assertEqual({e["fel"] for e in cfg["exceptii"]}, {"după bornă"})
+
+
+@unittest.skipUnless((ROOT / "docs" / "DOCUMENTATIE.md").exists() and shutil.which("git"), "fără documentație ori fără git")
+class TestDocumentulAdevaratValul2(unittest.TestCase):
+    """Pe documentația adevărată: blocurile îngrădite se citesc, iar cheile noi apar; fără un rezultat anume."""
+
+    def test_cheile_noi(self):
+        r = vt.Verificator(ROOT).ruleaza()
+        d = r["documentatie"]
+        self.assertGreaterEqual(d["blocuri"]["blocuri"], 1)
+        for cheie in ("ambigue", "legaturi_md", "legende"):
+            self.assertIn(cheie, d)
+        self.assertEqual(r["trimiteri_total"], sum(v for k in ("documentatie", "readme") for a, v in
+                                                   [*r[k]["numarate"].items(), *r[k]["blocuri"]["numarate"].items()]
+                                                   if a != "argumente necontrolate"))
 
 
 @unittest.skipUnless((ROOT / "docs" / "DOCUMENTATIE.md").exists() and shutil.which("git"), "fără documentație ori fără git")
