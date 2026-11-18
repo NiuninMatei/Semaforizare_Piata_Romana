@@ -1,0 +1,71 @@
+{
+  "_despre": "Excepțiile verificatorului de cifre (python -m romana.verifica_cifre). Fiecare excepție are motivul ei. Cifrele din zonele obligatorii fără un rând în docs/rezultate/legaturi_cifre.csv și fără o excepție de aici fac codul de ieșire 1.",
+  "acoperire_obligatorie": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "Anexa A", "README"],
+  "zone_scutite": [
+    {
+      "zona": "12",
+      "regula": "Nu intră în acoperire. O cifră din § 12 care are un rând în tabelul legăturilor se verifică la fel ca oricare alta, deci trebuie să fie egală cu fișierul rândului ei (și cu rândul TU, care citește același fișier).",
+      "motiv": "§ 12 este jurnalul proiectului: povestește pe zile, iar forma finală îl lasă să povestească (critic-014)."
+    },
+    {
+      "zona": "Anexa B",
+      "regula": "La fel ca § 12.",
+      "motiv": "Anexa B – Istoricul evaluărilor (H-10) păstrează cifrele din § 9.2–§ 9.10 ca istoric."
+    },
+    {
+      "zona": "13",
+      "regula": "Fără acoperire.",
+      "motiv": "§ 13, asistența generativă: date, versiuni și modele, nu rezultate."
+    },
+    {
+      "zona": "14",
+      "regula": "Fără acoperire.",
+      "motiv": "§ 14, bibliografia și licențele: date, ediții și versiuni, nu rezultate."
+    }
+  ],
+  "etichete": [
+    "figura", "figurile", "figurii", "tabelul", "tabelele", "tabelului", "nota", "notele", "notei",
+    "capitolul", "capitolele", "secțiunea", "secțiunile", "subsecțiunea", "anexa",
+    "pagina", "paginile", "paginii", "pagină", "pasul", "pașii", "pasului", "pas",
+    "rândul", "rândurile", "r.", "borna", "bornele", "etapa", "etapele", "etapei", "treapta",
+    "versiunea", "versiunile", "seed", "seed-ul", "seed-urile", "seed-urilor"
+  ],
+  "_etichete": "Numerele de după aceste cuvinte sunt numere de ordine ori nume (figura 8.2, pagina 6, pașii 5–8, seed-urile 11–15), nu cifre de verificat. Se potrivesc fără deosebire de majuscule.",
+  "reguli": {
+    "cifre_externe": {
+      "activa": true,
+      "regula": "O cifră trece dacă propoziția ei are o notă de subsol [^…].",
+      "motiv": "Cifrele din surse din afara proiectului (§ 1: TomTom, BTMS; fluxul camerei) se dovedesc prin nota lor, nu printr-un fișier al proiectului."
+    },
+    "parametri_si_definitii": {
+      "regula": "Trec doar printr-un rând cu const:<modul>.<NUME> ori cu o cheie din config/ (json:). Exemple: verdele minim de 10 s, galbenul de 3 s, 0,25 agenți pe persoană.",
+      "motiv": "Constantele se citesc din sursă, fără import: signals.py doar se citește."
+    },
+    "aritmetica": {
+      "regula": "Trece printr-un rând cu calc:<formula pe alte id> (de pildă 1 − 1/1,218 = 17,9%; 80 612 / (1 − 0,0701) = 86 691).",
+      "motiv": "O cifră calculată din alte cifre se leagă de rândurile lor, nu de un fișier nou."
+    },
+    "numarul_testelor": {
+      "regula": "Doar printr-un rând cu test:<dosar ori fișier>, numărat cu încărcătorul unittest, nu cu grep.",
+      "motiv": "Numărul testelor scrise (def test) nu e numărul testelor rulate (doc_5-C-029 și critica)."
+    },
+    "masuratori_locale": {
+      "formula": "din jurnalul local, nepublicat",
+      "zone": ["12", "Anexa B"],
+      "regula": "Îngăduite doar în § 12 și în anexa de istoric, cu formula „din jurnalul local, nepublicat”. În § 1–§ 11 cifra primește fișier, se mută ori se scoate (H-14).",
+      "motiv": "O măsurătoare fără fișier public nu se poate verifica de cititor; F2 cere fiecare cifră lângă fișierul ei, iar jurnalul (§ 12) și istoricul (Anexa B) pot povesti și din jurnalul local (H-14).",
+      "motiv_in_afara": "măsurătoare fără fișier public în afara § 12 ori a anexei B: primește fișier, se mută ori se scoate (H-14)"
+    }
+  },
+  "exceptii": [
+    {
+      "id": "X-01",
+      "hotarare": "H-8",
+      "document": "DOCUMENTATIE.md",
+      "sectiune": "4.4 Pietoni și bicicliști",
+      "incipit": "Ziua de luni a fost renumărată",
+      "cifra": "21 382",
+      "motiv": "Totalul pietonilor din renumărarea zilei de 26.10 cu trecerile corectate pe 28.10. Fișierul publicat al zilei, data/counts/numaratori_2026-10-26.csv, are numărătoarea de dinaintea corecturii (20 579), pe care stau scenariile zi_2026-10-26_*; renumărarea nu se publică, iar hotărârea H-8 cere ca textul să spună deschis acest lucru."
+    }
+  ]
+}
