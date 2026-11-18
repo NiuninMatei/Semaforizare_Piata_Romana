@@ -6,15 +6,18 @@ Doar citește. Ia documentația (`docs/DOCUMENTATIE.md`) și README, tabelul leg
      din text. Nu socotește cifre: blocurile de cod și textul dintre apostroafe inverse, adresele, notele de subsol (trimiterea
      și definiția), datele (zz.ll, zz.ll.aaaa, aaaa-ll-zz și intervalele „21–22.10”), orele, anii singuri (1900–2099),
      numerele de secțiune, de figură, de tabel, de notă și celelalte etichete din excepții („pagina 6”, „pașii 5–8”),
-     codurile de commit, versiunile (orice număr cu punct care nu e o grupare veche la mii), numerotarea listelor și
-     numerele lipite de litere (E15, TU-30, doc_1, 1M);
+     codurile de commit, versiunile (orice număr cu punct care nu e o grupare veche la mii), numerotarea listelor,
+     numerele lipite de litere (E15, TU-30, doc_1, 1M) și zilele scrise ca listă („2, 3, 4 și 5.11”: sunt date);
   2. citește cifrele în forma românească: virgula zecimală; spațiul ori spațiul îngust la mii (punctul vechi, „16.000”, se
      citește, dar e semnalat ca greșeală de formă); minusul U+2212 (cratima folosită ca minus se citește și se semnalează);
-     „·10⁻⁸” și „10⁻⁸”; „≈”; intervalele „1,17–1,33”; procentele;
+     „·10⁻⁸” și „10⁻⁸”; „≈”; intervalele „1,17–1,33”; procentele; duratele compuse („1 h 20 min 52 s”, „3 h 23 min”), ca o
+     singură cifră, în secunde (pasul e unitatea ultimei bucăți scrise: 1 s, 60 s ori 3 600 s);
   3. pentru fiecare rând al tabelului legăturilor: găsește fraza după secțiune și după primele cuvinte (rândul din document nu
      se folosește), verifică dacă cifra e în frază, scoate valoarea din fișier și le compară după regula de rotunjire;
   4. scoate patru liste: nepotriviri; fișiere ori chei lipsă; fraze negăsite; cifre fără legătură, în afara excepțiilor
-     (acoperirea). Pe lângă ele: rândurile nevalide ale tabelului, greșelile de formă și avertismentele.
+     (acoperirea). Pe lângă ele: rândurile nevalide ale tabelului, greșelile de formă, avertismentele și `posibil_rupte`
+     (o grupă de cifre la capăt de rând urmată de trei cifre la început de rând: poate fi un număr rupt; nu se unește
+     singur, îl privește un om, iar lista nu schimbă codul de ieșire).
 
 Tabelul legăturilor (UTF-8, „;” ca despărțitor; un rând = o cifră într-un loc):
   id         L-0001…
@@ -24,12 +27,20 @@ Tabelul legăturilor (UTF-8, „;” ca despărțitor; un rând = o cifră într
   incipit    6–10 cuvinte din fraza cifrei (ancora)
   cifra      cum e scrisă în text („−9,3%”, „≈336”, „1,17–1,33”)
   fisier     calea relativă (poate fi un tipar glob: fișierele se citesc împreună); gol la const:, calc: și test:
-  extragere  json:<cheie.cu.puncte>         („*” ia toate elementele unei liste ori ale unui obiect)
+  extragere  json:<cheie.cu.puncte>         („*” ia toate elementele unei liste ori ale unui obiect; o cheie care are
+                                             ea însăși puncte se scrie între paranteze drepte: json:optiuni.[a.b.c])
              csv:<filtru>/<coloana>/<agregare>
                 filtrul: condiții despărțite prin virgulă: col=val, col=a..b (numeric, capete incluse), col=v1|v2,
                          col!=val, col~tipar (glob); gol ori „*” = toate rândurile
-                coloana: o coloană numerică („*” la numar); la agregările pe perechi, <valoare>:<A>:<B>
+                coloana: o coloană numerică („*” la numar); la agregările pe perechi, <valoare>:<A>:<B>[:<benzi>]
                          (A față de B, perechile scenariu × seed; coloana strategiei e „model” ori „strategie”)
+                Un nume scris între paranteze drepte se ia întocmai, cu „/”, „,”, „:”, „=”, „|” ori spații în el
+                (model=[plan 12/14/12], pierdere_h:[plan 12/14/12]:FIX). Un nume de forma NUME=bandă:strategie,… care nu
+                e o strategie din fișier e un program pe benzi, alcătuit cu `analiza.add_program`, ca la
+                `--program` (pierdere_h:[REALIST=lejer:ppo_romana,moderat:ppo_romana_zn3,greu:ppo_romana_zn3]:FIX).
+                Benzile: lipsă = cele implicite ale `analiza` (BENZI_IMPLICITE); [<text ca la --benzi>] (cu „;” în el,
+                câmpul se pune între ghilimele, ca în orice CSV); [din:<fișier JSON>] = câmpul „benzi_analiza” al unei
+                decizii (ca în `decizie.py`).
              calc:<formula pe alte id>      (+ − * / ** și paranteze; L-0001 ia valoarea din fișier a acelui rând)
              const:<modul>.<NUME>[<index>]  (constanta se citește din sursă, fără import)
              test:<dosar ori fișier>        (numărul testelor, cu încărcătorul unittest)
@@ -37,8 +48,11 @@ Tabelul legăturilor (UTF-8, „;” ca despărțitor; un rând = o cifră într
   agregare   valoare, suma, medie, mediana, min-max, numar; pe perechi: rel_pe_perechi (media procentelor pe perechi),
              mm (media pe scenarii a raportului mediilor, ca `scor_mediu_procent`), tot (raportul sumelor),
              wilcoxon_nz (p Wilcoxon cu perechile egale scoase, ca în `decizie.py`)
-  rotunjire  exact · zecimale=N · aprox (egal la precizia ultimei cifre semnificative scrise: „≈600” = 550…650) ·
-             interval (capetele, fiecare la precizia lui scrisă, ori „aprox” dacă intervalul are „≈”)
+  rotunjire  exact · zecimale=N · aprox (egal la precizia ultimei cifre semnificative scrise: „≈600” = 550…650; la o
+             durată compusă, la unitatea ultimei bucăți: „3 h 23 min” = ±30 s) ·
+             interval (capetele, fiecare la precizia lui scrisă, ori „aprox” dacă intervalul are „≈”) ·
+             marginile, alese de cel care scrie rândul: cel_mult (fișier ≤ text), cel_putin (≥), sub (<), peste (>);
+             cu min-max din fișier, fiecare valoare (capătul de sus, ori cel de jos), cu o singură cifră în text
   stare      dovedit / retras / ipoteză / măsurat, fără comparație (ori gol)
   nota       ce nu încape în rest
 Statisticile pe perechi se calculează cu funcțiile proiectului (`romana.control.analiza.compare`,
@@ -48,14 +62,18 @@ Excepțiile (config/verificare_cifre.json): zonele obligatorii ale acoperirii, z
 etichetele ale căror numere nu sunt cifre, regulile (cifre externe cu notă de subsol; măsurători locale) și excepțiile
 declarate, fiecare cu cifra, locul și motivul ei. O excepție declarată care nu mai găsește nicio cifră ajunge la avertismente.
 
+Tabelul legăturilor poate fi împărțit în mai multe fișiere (de pildă pe capitole): `--legaturi` primește mai multe căi ori
+tipare, citite împreună; un id care apare în două fișiere e rând nevalid.
+
 Codul de ieșire: 0 = nicio nepotrivire, niciun fișier ori cheie lipsă, nicio frază negăsită, niciun rând nevalid și nicio
 cifră fără legătură în zonele obligatorii (§ 1–§ 11, Anexa A și README); 1 = altfel; 2 = intrări care nu se pot citi
-(documentul lipsă, antetul tabelului greșit, excepții nevalide). Raportul JSON (implicit outputs/verificare/, local) are
-toate listele, cu căi relative.
+(documentul lipsă, antetul tabelului greșit, un tipar fără niciun tabel, excepții nevalide). Raportul JSON (implicit
+outputs/verificare/, local) are toate listele, cu căi relative.
 
 Exemple:
   python -m romana.verifica_cifre
   python -m romana.verifica_cifre --json outputs/verificare/verifica_cifre.json --arata 50
+  python -m romana.verifica_cifre --legaturi docs/rezultate/legaturi_cifre.csv "docs/rezultate/legaturi_cap_*.csv"
 """
 from __future__ import annotations
 
@@ -88,6 +106,7 @@ PERECHI = {"rel_pe_perechi", "mm", "tot", "wilcoxon_nz"}
 STARI = {"", "dovedit", "retras", "ipoteză", "măsurat, fără comparație"}
 ID_RAND = re.compile(r"^L-\d{4}$")
 TU_RAND = re.compile(r"^(TU-\d{2,3})?$")
+MARGINI = {"cel_mult": "cel mult", "cel_putin": "cel puțin", "sub": "sub", "peste": "peste"}
 
 TITLU = re.compile(r"^(#{1,6})\s+(?:(\d+(?:\.\d+)*)\.?\s|Anexa\s+([A-Z]))")
 TITLU_ORICE = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
@@ -111,6 +130,12 @@ CIFRA = re.compile(rf"""
     (?P<pct>[ ]?%)?
 """, re.X)
 
+UNITATI = {"h": 3600.0, "min": 60.0, "s": 1.0}
+_BUCATA_DURATA = rf"\d+(?:,\d+)?{SP}?(?:h|min|s)(?!\w)"
+DURATA = re.compile(rf"(?:[≈~][ ]?)?(?<![\d,.–—])(?<!\d{SP}){_BUCATA_DURATA}(?:{SP}+{_BUCATA_DURATA})+")
+BUCATA_DURATA = re.compile(rf"(\d+(?:,\d+)?){SP}?(h|min|s)")
+_ZI = r"\d{1,2}(?:[–-]\d{1,2})?"
+LISTA_ZILE = re.compile(rf"(?<![\w.,:-])(?:{_ZI},\s+)*{_ZI}\s+(?:și|ori|sau)\s+{_ZI}\.\d{{1,2}}(?:\.\d{{4}})?(?![\d])")
 ISO = re.compile(r"(?<!\d)\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?)?(?!\d)")
 INTERVAL_DATE = re.compile(r"(?<![\d.,])\d{1,2}[–-]\d{1,2}\.\d{1,2}(?:\.\d{4})?(?![\d])")
 PUNCT_MII = re.compile(r"(?<![\d.,])(?:[≈~][ ]?)?\d{1,3}(?:\.\d{3})+(?![\d.])")
@@ -259,9 +284,31 @@ def _lipit_dreapta(text: str, i: int) -> bool:
     return c.isalpha() or c == "_" or (c.isdigit())
 
 
+def _durata(m: re.Match, baza: int = 0) -> Cifra | None:
+    """„1 h 20 min 52 s” → o singură cifră, în secunde (4 852). Bucățile trebuie să fie în ordinea h, min, s, fiecare cel
+    mult o dată; pasul e unitatea ultimei bucăți (și zecimalele ei, dacă are). Altfel nu e o durată compusă (None)."""
+    bucata = m.group(0)
+    parti = BUCATA_DURATA.findall(bucata)
+    multipli = [UNITATI[u] for _, u in parti]
+    if len(parti) < 2 or any(x <= y for x, y in zip(multipli, multipli[1:])):
+        return None
+    secunde = sum(float(v.replace(",", ".")) * UNITATI[u] for v, u in parti)
+    v, u = parti[-1]
+    pas = UNITATI[u] * (10.0 ** -len(v.partition(",")[2]))
+    return Cifra(baza + m.start(), baza + m.end(), bucata.strip(), secunde, aprox=bucata[0] in "≈~", pas_a=pas,
+                 pas_semnificativ_a=pas)
+
+
 def citeste_cifre(text: str, baza: int = 0) -> list[Cifra]:
     """Cifrele dintr-un text deja curățat (fără mascare): citirea în forma românească."""
     out = []
+    for m in DURATA.finditer(text):
+        if _lipit_stanga(text, m.start()) or _lipit_dreapta(text, m.end()):
+            continue
+        c = _durata(m, baza)
+        if c is not None:
+            out.append(c)
+            text = _goleste(text, m.start(), m.end())
     for m in CIFRA.finditer(text):
         if not m.group("a"):
             continue
@@ -270,6 +317,7 @@ def citeste_cifre(text: str, baza: int = 0) -> list[Cifra]:
         if _e_an(m):
             continue
         out.append(_din_potrivire(m, baza))
+    out.sort(key=lambda c: c.start)
     return out
 
 
@@ -310,6 +358,12 @@ class Document:
     forma: list
     exclus: dict
     capete: set = field(default_factory=set)   # (început, sfârșit) al fiecărei cifre socotite
+    posibil_rupte: list = field(default_factory=list)   # o grupă la capăt de rând + trei cifre la începutul următorului
+
+    @property
+    def numar_randuri(self) -> int:
+        """Rândurile documentului: bucata goală de după ultimul rând nou nu se numără."""
+        return len(self.linii) - (1 if self.text.endswith("\n") else 0)
 
     def rand(self, poz: int) -> int:
         return bisect.bisect_right(self.inceputuri, poz) - 1
@@ -426,6 +480,20 @@ def incarca_document(nume: str, text: str, etichete: list) -> Document:
             t = _goleste(t, inceputuri[i] + ml.start(2), inceputuri[i] + ml.end(3))
     forma = []
     cifre = []
+    # zilele scrise ca listă („2, 3, 4 și 5.11”, „21, 22 și 25–29.10”): date, dacă zilele sunt 1–31 și luna 1–12
+    liste_zile = [0]
+
+    def zile(mz: re.Match) -> str:
+        corp = re.fullmatch(r"(.*?)\.(\d{1,2})(?:\.\d{4})?", mz.group(0), re.S)
+        if not (corp and 1 <= int(corp.group(2)) <= 12
+                and all(1 <= int(z) <= 31 for z in re.findall(r"\d+", corp.group(1)))):
+            return mz.group(0)
+        liste_zile[0] += 1
+        return "".join("\n" if ch == "\n" else " " for ch in mz.group(0))
+
+    t = LISTA_ZILE.sub(zile, t)
+    if liste_zile[0]:
+        numara("dată (listă de zile)", liste_zile[0])
     for tipar, cat in ((ISO, "dată"), (INTERVAL_DATE, "dată")):
         numara(cat, len(tipar.findall(t)))
         t = _goleste_re(t, tipar)
@@ -454,6 +522,17 @@ def incarca_document(nume: str, text: str, etichete: list) -> Document:
     numara("cod de commit", len(COMMIT.findall(t)))
     t = _goleste_re(t, COMMIT)
 
+    # duratele compuse: o singură cifră, în secunde
+    for md in DURATA.finditer(t):
+        if _lipit_stanga(t, md.start()) or _lipit_dreapta(t, md.end()):
+            continue
+        c = _durata(md)
+        if c is None:
+            continue
+        c.text = text[c.start:c.end].strip()
+        cifre.append(c)
+        t = _goleste(t, md.start(), md.end())
+
     for mc in CIFRA.finditer(t):
         if not mc.group("a"):
             continue
@@ -473,8 +552,30 @@ def incarca_document(nume: str, text: str, etichete: list) -> Document:
             forma.append({"rand": bisect.bisect_right(inceputuri, c.start), "text": c.text, "problema": f})
     cifre.sort(key=lambda c: c.start)
     forma.sort(key=lambda f: f["rand"])
-    return Document(nume, text, linii, inceputuri, titluri, zone, sectiuni, _blocuri(linii), cifre, forma, exclus,
-                    {(c.start, c.end) for c in cifre})
+    doc = Document(nume, text, linii, inceputuri, titluri, zone, sectiuni, _blocuri(linii), cifre, forma, exclus,
+                   {(c.start, c.end) for c in cifre})
+    doc.posibil_rupte = _posibil_rupte(doc, t)
+    return doc
+
+
+def _posibil_rupte(doc: Document, t: str) -> list:
+    """Un întreg care se încheie cu o grupă de 1–3 cifre la capătul unui rând, urmat de o cifră care începe cu exact trei
+    cifre la începutul rândului următor („20⏎579”): poate fi un număr rupt. Nu se unește; se dă unui om de privit."""
+    dupa_sfarsit = {c.end: c for c in doc.cifre}
+    dupa_inceput = {c.start: c for c in doc.cifre}
+    out = []
+    for i in range(len(doc.linii) - 1):
+        rand = t[doc.inceputuri[i]:doc.inceputuri[i] + len(doc.linii[i])]
+        urm = t[doc.inceputuri[i + 1]:doc.inceputuri[i + 1] + len(doc.linii[i + 1])]
+        c1 = dupa_sfarsit.get(doc.inceputuri[i] + len(rand.rstrip()))
+        c2 = dupa_inceput.get(doc.inceputuri[i + 1] + re.match(r"[ \t>]*", urm).end())   # și în citate („> ”)
+        if c1 is None or c2 is None or c1.b is not None:
+            continue
+        if not re.search(r"(?<![\d,])\d{1,3}$", c1.text) or not re.match(r"\d{3}(?!\d)", c2.text):
+            continue
+        context = re.sub(r"\s+", " ", doc.linii[i][-60:] + " ⏎ " + doc.linii[i + 1][:60]).strip()
+        out.append({"rand": i + 1, "zona": doc.zona_randului[i], "text": f"{c1.text} | {c2.text}", "context": context})
+    return out
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -567,6 +668,47 @@ def _factor(spec: str) -> tuple[str, float]:
     return spec, 1.0
 
 
+def _imparte(text: str, sep: str) -> list[str]:
+    """Împarte după `sep`, dar nu înăuntrul parantezelor drepte (un nume scris „[…]” se ia întocmai)."""
+    parti, bucata, adanc = [], [], 0
+    for ch in text:
+        if ch == "[":
+            adanc += 1
+        elif ch == "]" and adanc:
+            adanc -= 1
+        if ch == sep and adanc == 0:
+            parti.append("".join(bucata))
+            bucata = []
+        else:
+            bucata.append(ch)
+    if adanc:
+        raise Nevalid(f"o paranteză dreaptă „[” nu se închide în „{text}”")
+    parti.append("".join(bucata))
+    return parti
+
+
+def _literal(parte: str) -> tuple[str, bool]:
+    """„[nume]” → („nume”, True): numele se ia întocmai; altfel (partea, False)."""
+    p = parte.strip()
+    if p.startswith("["):
+        adanc = 0
+        for i, ch in enumerate(p):
+            if ch == "[":
+                adanc += 1
+            elif ch == "]":
+                adanc -= 1
+                if adanc == 0:
+                    if i == len(p) - 1:
+                        return p[1:-1], True
+                    break
+    return p, False
+
+
+def _cale_relativa(cale: str) -> None:
+    if cale and (cale.startswith(("/", "\\")) or ":" in cale or ".." in re.split(r"[/\\]", cale)):
+        raise Nevalid(f"calea „{cale}” trebuie să fie relativă, în depozit")
+
+
 def _fisiere(radacina: Path, fisier: str) -> list[Path]:
     if not fisier:
         raise Nevalid("lipsește fișierul")
@@ -614,10 +756,11 @@ def _json(radacina: Path, rand: dict, cale: str):
         except json.JSONDecodeError as ex:
             raise Lipsa(f"{rand['fisier']} nu e JSON valid: {ex}") from None
         curente = [obiect]
-        for cheie in [c for c in re.split(r"\.", cale) if c != ""]:
+        for bucata in [c for c in _imparte(cale, ".") if c != ""]:
+            cheie, literal = _literal(bucata)
             urm = []
             for o in curente:
-                if cheie == "*":
+                if cheie == "*" and not literal:
                     if isinstance(o, dict):
                         urm.extend(o.values())
                     elif isinstance(o, list):
@@ -653,23 +796,24 @@ def _filtreaza(df, filtru: str):
     if filtru.strip() in ("", "*"):
         return df
     masca = pd.Series(True, index=df.index)
-    for cond in filtru.split(","):
+    for cond in _imparte(filtru, ","):
         cond = cond.strip()
-        m = re.fullmatch(r"([^=!~]+?)\s*(!=|=|~)\s*(.*)", cond)
+        m = re.fullmatch(r"([^=!~]+?)\s*(!=|=|~)\s*(.*)", cond, re.S)
         if not m:
             raise Nevalid(f"condiția „{cond}” nu se înțelege")
         col, op, val = m.group(1).strip(), m.group(2), m.group(3).strip()
         if col not in df.columns:
             raise Lipsa(f"coloana „{col}” lipsește")
         s = df[col]
+        nume, literal = _literal(val)
         if op == "~":
             masca &= s.astype(str).map(lambda x: fnmatch.fnmatchcase(x, val))
-        elif op == "=" and re.fullmatch(r"-?\d+(?:\.\d+)?\.\.-?\d+(?:\.\d+)?", val):
+        elif op == "=" and not literal and re.fullmatch(r"-?\d+(?:\.\d+)?\.\.-?\d+(?:\.\d+)?", val):
             lo, hi = (float(x) for x in val.split(".."))
             num = pd.to_numeric(s, errors="coerce")
             masca &= (num >= lo) & (num <= hi)
         else:
-            variante = set(val.split("|"))
+            variante = {nume} if literal else set(val.split("|"))
             potrivit = s.astype(str).isin(variante)
             num = pd.to_numeric(s, errors="coerce")
             for v in variante:
@@ -681,9 +825,40 @@ def _filtreaza(df, filtru: str):
     return df[masca]
 
 
-def perechi(df, valoare: str, a: str, b: str):
-    """Seriile perechilor (scenariu × seed) pentru A și B, cu tabelul proiectului (`analiza.pivot`)."""
-    from romana.control.analiza import pivot
+def _e_program(nume: str) -> bool:
+    """„NUME=bandă:strategie,…” (forma lui `--program` din `analiza` și `decizie`)."""
+    return "=" in nume and ":" in nume.partition("=")[2]
+
+
+def _benzi(radacina: Path, text: str) -> list:
+    """Benzile unui program: textul de la `--benzi` ori, cu „din:<fișier JSON>”, câmpul „benzi_analiza” al unei decizii."""
+    from romana.control.analiza import parse_bands
+
+    text = text.strip()
+    if text.startswith("din:"):
+        cale = text[4:].strip()
+        _cale_relativa(cale)
+        p = radacina / cale
+        if not p.is_file():
+            raise Lipsa(f"fișierul benzilor {cale} lipsește")
+        try:
+            obiect = json.loads(p.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as ex:
+            raise Lipsa(f"{cale} nu e JSON valid: {ex}") from None
+        if not isinstance(obiect, dict) or not isinstance(obiect.get("benzi_analiza"), str):
+            raise Lipsa(f"{cale} nu are câmpul „benzi_analiza”")
+        text = obiect["benzi_analiza"]
+    benzi = parse_bands(text)
+    if not benzi:
+        raise Nevalid("benzile programului sunt goale")
+    return benzi
+
+
+def perechi(df, valoare: str, a: str, b: str, benzi=None):
+    """Seriile perechilor (scenariu × seed) pentru A și B, cu tabelul proiectului (`analiza.pivot`). Un nume care nu e o
+    strategie din fișier, dar are forma „NUME=bandă:strategie,…”, e un program pe benzi (`analiza.add_program`), cu
+    benzile date ori, fără ele, cu cele implicite ale `analiza`."""
+    from romana.control.analiza import BENZI_IMPLICITE, add_program, parse_bands, parse_program, pivot
 
     model = "model" if "model" in df.columns else ("strategie" if "strategie" in df.columns else None)
     for col in (model, "scenariu", "seed", valoare):
@@ -693,13 +868,22 @@ def perechi(df, valoare: str, a: str, b: str):
     d = d.drop_duplicates(["model", "scenariu", "seed"], keep="last")
     p = pivot(d)
     for s in (a, b):
-        if s not in p.columns:
+        if s in p.columns:
+            continue
+        if not _e_program(s):
             raise Lipsa(f"strategia „{s}” lipsește")
+        nume, comp = parse_program(s)
+        lipsesc = [x for x in comp.values() if x not in p.columns]
+        if lipsesc:
+            raise Lipsa(f"programul „{nume}”: lipsesc strategiile {', '.join(lipsesc)}")
+        p = add_program(p, s, comp, benzi if benzi is not None else parse_bands(BENZI_IMPLICITE))
+        if not p[s].notna().any():
+            raise Lipsa(f"programul „{nume}” nu are nicio valoare: benzile nu se potrivesc cu scenariile")
     return p[a], p[b], d
 
 
-def agregare_pe_perechi(df, valoare: str, a: str, b: str, agregare: str) -> float:
-    sa, sb, d = perechi(df, valoare, a, b)
+def agregare_pe_perechi(df, valoare: str, a: str, b: str, agregare: str, benzi=None) -> float:
+    sa, sb, d = perechi(df, valoare, a, b, benzi)
     if agregare == "rel_pe_perechi":
         from romana.control.analiza import compare
 
@@ -712,9 +896,16 @@ def agregare_pe_perechi(df, valoare: str, a: str, b: str, agregare: str) -> floa
 
         return float(compara(sa, sb)["p_wilcoxon"])
     if agregare == "mm":
+        import pandas as pd
+
         from romana.control.validare import relative_table
 
-        t = relative_table(d[d["model"].isin([a, b])].rename(columns={"valoare": "pierdere_h"}), ref=b)
+        if {a, b} <= set(d["model"]):
+            lung = d[d["model"].isin([a, b])]
+        else:                                   # un program: rândurile lui vin din tabelul perechilor
+            lung = pd.concat([s.dropna().rename("valoare").reset_index().assign(model=n) for n, s in ((a, sa), (b, sb))],
+                             ignore_index=True)
+        t = relative_table(lung.rename(columns={"valoare": "pierdere_h"}), ref=b)
         return float(t.loc[a].mean())
     if agregare == "tot":
         m = sa.notna() & sb.notna()
@@ -727,7 +918,7 @@ def agregare_pe_perechi(df, valoare: str, a: str, b: str, agregare: str) -> floa
 def _csv(radacina: Path, rand: dict, spec: str):
     import pandas as pd
 
-    parti = spec.split("/")
+    parti = _imparte(spec, "/")
     if len(parti) == 2:
         filtru, coloana, agr = parti[0], parti[1], rand["agregare"] or "valoare"
     elif len(parti) == 3:
@@ -744,10 +935,12 @@ def _csv(radacina: Path, rand: dict, spec: str):
             raise Lipsa(f"{rand['fisier']} nu se poate citi ca CSV: {ex}") from None
     df = _filtreaza(pd.concat(cadre, ignore_index=True), filtru)
     if agr in PERECHI:
-        bucati = coloana.split(":")
-        if len(bucati) != 3:
-            raise Nevalid("agregările pe perechi cer coloana <valoare>:<A>:<B>")
-        return agregare_pe_perechi(df, *bucati, agr)
+        bucati = [_literal(x)[0] for x in _imparte(coloana, ":")]
+        if len(bucati) not in (3, 4):
+            raise Nevalid("agregările pe perechi cer coloana <valoare>:<A>:<B>[:<benzi>]")
+        benzi = _benzi(radacina, bucati[3]) if len(bucati) == 4 else None
+        return agregare_pe_perechi(df, *bucati[:3], agr, benzi=benzi)
+    coloana = _literal(coloana)[0]
     if agr == "numar" and coloana in ("*", ""):
         return float(len(df))
     if coloana not in df.columns:
@@ -916,6 +1109,17 @@ def compara_cifra(c: Cifra, valoare, rotunjire: str) -> tuple[bool, str]:
     """Cifra scrisă față de valoarea din fișier: (trece, explicația)."""
     rot = rotunjire.strip() or "exact"
     pereche = isinstance(valoare, tuple)
+    if rot in MARGINI:
+        if c.interval:
+            return False, f"regula „{rot}” cere în text o singură valoare, nu un interval"
+        # cu o pereche din fișier (min-max), marginea privește fiecare valoare: capătul de sus la „cel_mult” și „sub”,
+        # capătul de jos la „cel_putin” și „peste”
+        sus = rot in ("cel_mult", "sub")
+        t = c.a
+        f = float((max(valoare) if sus else min(valoare)) if pereche else valoare)
+        trece = {"cel_mult": f <= t + _eps(t), "cel_putin": f >= t - _eps(t), "sub": f < t, "peste": f > t}[rot]
+        capat = (" (capătul de sus al min-max)" if sus else " (capătul de jos al min-max)") if pereche else ""
+        return (True, "") if trece else (False, f"în fișier {f:g}{capat}, nu {MARGINI[rot]} {t:g}, cât scrie în text")
     if rot == "interval" and not (c.interval and pereche):
         return False, "regula „interval” cere în text și în fișier câte două capete"
     if c.interval != pereche:
@@ -988,14 +1192,13 @@ def valideaza_rand(r: dict, documente: dict) -> None:
     if r["agregare"] and r["agregare"] not in AGREGARI | PERECHI:
         raise Nevalid(f"agregarea „{r['agregare']}” nu există")
     rot = r["rotunjire"] or "exact"
-    if not (rot in ("exact", "aprox", "interval") or re.fullmatch(r"zecimale=\d+", rot)):
+    if not (rot in ("exact", "aprox", "interval") or rot in MARGINI or re.fullmatch(r"zecimale=\d+", rot)):
         raise Nevalid(f"rotunjirea „{rot}” nu există")
     if r["stare"] not in STARI:
         raise Nevalid(f"starea „{r['stare']}” nu există")
     tip = r["extragere"].split(":", 1)[0]
     for cale in (r["fisier"], r["extragere"].split(":", 1)[1] if tip == "test" else ""):
-        if cale and (cale.startswith(("/", "\\")) or ":" in cale or ".." in re.split(r"[/\\]", cale)):
-            raise Nevalid(f"calea „{cale}” trebuie să fie relativă, în depozit")
+        _cale_relativa(cale)
     if tip in ("json", "csv") and not r["fisier"]:
         raise Nevalid("json: și csv: cer fișierul")
     if tip == "test" and (r["agregare"] or "valoare") not in ("valoare", "numar"):
@@ -1028,8 +1231,35 @@ def _zona_obligatorie(zona: str, ex: dict) -> bool:
     return zona in ex["acoperire_obligatorie"]
 
 
+def _relativ(radacina: Path, p: Path) -> str:
+    try:
+        return p.resolve().relative_to(radacina.resolve()).as_posix()
+    except ValueError:
+        return p.name
+
+
+def tabelele(radacina: Path, legaturi) -> list[Path]:
+    """Fișierele tabelului legăturilor: o cale, mai multe ori tipare (glob), în ordinea dată, fiecare o singură dată."""
+    intrari = [legaturi] if isinstance(legaturi, (str, Path)) else list(legaturi)
+    cai = []
+    for x in intrari:
+        x = str(x)
+        if any(ch in x for ch in "*?["):
+            gasite = sorted(Path(p) for p in glob.glob(str(radacina / x)))
+            if not gasite:
+                raise EroareIntrare(f"niciun tabel al legăturilor nu se potrivește cu {x}")
+        else:
+            gasite = [radacina / x]
+        for p in gasite:
+            if p.resolve() not in [c.resolve() for c in cai]:
+                cai.append(p)
+    if not cai:
+        raise EroareIntrare("niciun tabel al legăturilor")
+    return cai
+
+
 def verifica(radacina: Path, doc: str = DOC_IMPLICIT, readme: str | None = README_IMPLICIT,
-             legaturi: str = LEGATURI_IMPLICIT, exceptii: str = EXCEPTII_IMPLICIT) -> dict:
+             legaturi=LEGATURI_IMPLICIT, exceptii: str = EXCEPTII_IMPLICIT) -> dict:
     radacina = Path(radacina)
     ex = citeste_exceptii(radacina / exceptii)
     surse = {"DOCUMENTATIE.md": doc}
@@ -1044,30 +1274,39 @@ def verifica(radacina: Path, doc: str = DOC_IMPLICIT, readme: str | None = READM
             avertismente.append({"problema": f"{cale} lipsește; nu intră în verificare"})
             continue
         documente[nume] = incarca_document(nume, p.read_text(encoding="utf-8"), ex.get("etichete", []))
-    randuri = citeste_legaturi(radacina / legaturi)
+    randuri, tabele = [], []
+    for p in tabelele(radacina, legaturi):
+        nume_tabel = _relativ(radacina, p)
+        tabele.append(nume_tabel)
+        for r in citeste_legaturi(p):
+            r["_tabel"] = nume_tabel
+            randuri.append(r)
 
     nevalide, nepotriviri, lipsa, negasite, bune = [], [], [], [], []
     acoperite = {n: {} for n in documente}            # documentul → {start cifră: id-ul rândului}
-    vazute = set()
+    vazute = {}                                       # id → tabelul în care a apărut întâi
     valide = {}
     for r in randuri:
         try:
             valideaza_rand(r, documente)
             if r["id"] in vazute:
-                raise Nevalid("id dublat")
-            vazute.add(r["id"])
+                alt = vazute[r["id"]]
+                raise Nevalid("id dublat" + ("" if alt == r["_tabel"] else f" (și în {alt})"))
+            vazute[r["id"]] = r["_tabel"]
             valide[r["id"]] = r
         except Nevalid as e:
-            nevalide.append({"id": r.get("id", ""), "linia": r["_linia"], "problema": str(e)})
+            nevalide.append({"id": r.get("id", ""), "tabel": r["_tabel"], "linia": r["_linia"], "problema": str(e)})
     extractor = Extractor(radacina, valide)
 
     for r in valide.values():
         loc = {"id": r["id"], "document": r["document"], "sectiune": r["sectiune"], "cifra": r["cifra"]}
+        if len(tabele) > 1:
+            loc["tabel"] = r["_tabel"]
         d = documente[r["document"]]
         try:
             c = citeste_o_cifra(r["cifra"])
         except Nevalid as e:
-            nevalide.append({"id": r["id"], "linia": r["_linia"], "problema": str(e)})
+            nevalide.append({"id": r["id"], "tabel": r["_tabel"], "linia": r["_linia"], "problema": str(e)})
             continue
         gasit, nota = gaseste_fraza(d, r["sectiune"], r["incipit"], r["cifra"])
         if gasit is None:
@@ -1086,7 +1325,7 @@ def verifica(radacina: Path, doc: str = DOC_IMPLICIT, readme: str | None = READM
             lipsa.append({**loc, "fisier": r["fisier"], "extragere": r["extragere"], "problema": str(e2)})
             continue
         except Nevalid as e2:
-            nevalide.append({"id": r["id"], "linia": r["_linia"], "problema": str(e2)})
+            nevalide.append({"id": r["id"], "tabel": r["_tabel"], "linia": r["_linia"], "problema": str(e2)})
             continue
         trece, de_ce = compara_cifra(c, v, r["rotunjire"])
         valoare_json = list(v) if isinstance(v, tuple) else v
@@ -1157,12 +1396,13 @@ def verifica(radacina: Path, doc: str = DOC_IMPLICIT, readme: str | None = READM
                 fara.append(intrare)
 
     forma = [{"document": n, **f} for n, d in documente.items() for f in d.forma]
+    posibil_rupte = [{"document": n, **x} for n, d in documente.items() for x in d.posibil_rupte]
     cod = 0 if not (nepotriviri or lipsa or negasite or nevalide or fara) else 1
     return {
-        "versiune": 1,
-        "documente": {n: {"randuri": len(d.linii), "cifre": len(d.cifre), "excluse": d.exclus}
+        "versiune": 2,
+        "documente": {n: {"randuri": d.numar_randuri, "cifre": len(d.cifre), "excluse": d.exclus}
                       for n, d in documente.items()},
-        "legaturi": {"randuri": len(randuri), "bune": len(bune)},
+        "legaturi": {"randuri": len(randuri), "bune": len(bune), "fisiere": tabele},
         "nepotriviri": nepotriviri,
         "lipsa": lipsa,
         "fraze_negasite": negasite,
@@ -1170,6 +1410,7 @@ def verifica(radacina: Path, doc: str = DOC_IMPLICIT, readme: str | None = READM
         "fara_legatura": fara,
         "acoperire": acoperire,
         "forma": forma,
+        "posibil_rupte": posibil_rupte,
         "avertismente": avertismente,
         "bune": bune,
         "cod_iesire": cod,
@@ -1180,7 +1421,9 @@ def rezumat(r: dict, arata: int = 20) -> str:
     out = []
     for n, d in r["documente"].items():
         out.append(f"{n}: {d['randuri']} de rânduri, {d['cifre']} de cifre socotite")
-    out.append(f"Tabelul legăturilor: {r['legaturi']['randuri']} de rânduri, {r['legaturi']['bune']} bune")
+    fisiere = r["legaturi"].get("fisiere", [])
+    out.append(f"Tabelul legăturilor: {r['legaturi']['randuri']} de rânduri, {r['legaturi']['bune']} bune"
+               + (f", din {len(fisiere)} fișiere: {', '.join(fisiere)}" if len(fisiere) > 1 else ""))
     for cheie, titlu in (("nepotriviri", "Nepotriviri"), ("lipsa", "Fișiere ori chei lipsă"),
                          ("fraze_negasite", "Fraze negăsite"), ("randuri_nevalide", "Rânduri nevalide")):
         out.append(f"{titlu}: {len(r[cheie])}")
@@ -1197,6 +1440,9 @@ def rezumat(r: dict, arata: int = 20) -> str:
     out.append(f"Greșeli de formă: {len(r['forma'])}")
     for x in r["forma"][:arata]:
         out.append(f"  {x['document']} r. {x['rand']}: {x['text']} – {x['problema']}")
+    out.append(f"Posibil numere rupte pe două rânduri (de privit; nu schimbă codul): {len(r['posibil_rupte'])}")
+    for x in r["posibil_rupte"][:arata]:
+        out.append(f"  {x['document']} r. {x['rand']}: {x['text']} – {x['context']}")
     out.append(f"Avertismente: {len(r['avertismente'])}")
     for x in r["avertismente"][:arata]:
         out.append("  " + json.dumps(x, ensure_ascii=False))
@@ -1210,7 +1456,8 @@ def main(argv=None) -> int:
     ap.add_argument("--radacina", default=str(RADACINA), help="rădăcina depozitului (implicit: cea a pachetului)")
     ap.add_argument("--doc", default=DOC_IMPLICIT)
     ap.add_argument("--readme", default=README_IMPLICIT, help="README; „-” îl lasă deoparte")
-    ap.add_argument("--legaturi", default=LEGATURI_IMPLICIT)
+    ap.add_argument("--legaturi", nargs="+", default=[LEGATURI_IMPLICIT],
+                    help="unul ori mai multe tabele ori tipare (glob), citite împreună; id-urile sunt unice între ele")
     ap.add_argument("--exceptii", default=EXCEPTII_IMPLICIT)
     ap.add_argument("--json", default=JSON_IMPLICIT, help="raportul JSON (relativ la rădăcină ori absolut); „-” = fără")
     ap.add_argument("--arata", type=int, default=20, help="câte elemente din fiecare listă se scriu pe ecran")

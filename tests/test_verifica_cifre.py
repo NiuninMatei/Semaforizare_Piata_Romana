@@ -7,6 +7,7 @@ Rulare:  set PYTHONPATH=src && python -m unittest tests.test_verifica_cifre
 import contextlib
 import io
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -478,6 +479,339 @@ class TestCifraIntreaga(CuDosar):
         rez = vc.verifica(r)
         self.assertEqual(sorted(x["id"] for x in rez["randuri_nevalide"]), ["L-0001", "L-0002", "L-0003"])
         self.assertTrue(all("relativă" in x["problema"] for x in rez["randuri_nevalide"]))
+
+
+class TestDurateCompuse(CuDosar):
+    """Valul 2a, 3.1: o durată compusă e o singură cifră, în secunde; „aprox” judecă după ultima unitate scrisă."""
+
+    def test_citire(self):
+        for text, secunde, pas in (("1 h 20 min 52 s", 4852, 1), ("52 min 33 s", 3153, 1), ("3 h 23 min", 12180, 60),
+                                   ("8 min 47 s", 527, 1)):
+            c = vc.citeste_o_cifra(text)
+            self.assertEqual((c.a, c.pas_a, c.pas_semnificativ_a, c.aprox, c.forma), (secunde, pas, pas, False, []), text)
+        c = vc.citeste_o_cifra("≈6 h 40 min")
+        self.assertEqual((c.a, c.aprox, c.pas_a), (24000, True, 60))
+
+    def test_in_document(self):
+        d = vc.incarca_document("DOCUMENTATIE.md", "## 4. A\n\nAu ținut 1 h 20 min 52 s; cea mai lungă, 52 min 33 s, iar "
+                                "SUMO a mers 3 h 23 min, cu 942 de citiri.\n", [])
+        self.assertEqual([(c.text, c.a) for c in d.cifre],
+                         [("1 h 20 min 52 s", 4852), ("52 min 33 s", 3153), ("3 h 23 min", 12180), ("942", 942)])
+
+    def test_nu_e_durata_compusa(self):
+        d = vc.incarca_document("DOCUMENTATIE.md", "## 4. A\n\nDupă 52 s 3 min, apoi 20 min și 5 minute.\n", [])
+        self.assertEqual([c.a for c in d.cifre], [52, 3, 20, 5])
+
+    def test_in_tabel(self):
+        self.assertEqual(len(self.verifica_una("8 min 47 s", 527)["bune"]), 1)
+        self.assertEqual(len(self.verifica_una("8 min 47 s", 528)["nepotriviri"]), 1)
+        rez = self.verifica_una("8 min 47 s", 47, cifra_tabel="47 s")
+        self.assertEqual(rez["bune"], [])
+        self.assertIn("nu e întreagă", rez["fraze_negasite"][0]["problema"])
+
+    def test_aprox_dupa_ultima_unitate(self):
+        c = vc.citeste_o_cifra("3 h 23 min")
+        self.assertTrue(vc.compara_cifra(c, 12180 + 29, "aprox")[0])
+        self.assertFalse(vc.compara_cifra(c, 12180 + 31, "aprox")[0])
+        self.assertTrue(vc.compara_cifra(c, 12180, "exact")[0])
+        self.assertFalse(vc.compara_cifra(c, 12181, "exact")[0])
+        self.assertFalse(vc.compara_cifra(vc.citeste_o_cifra("8 min 47 s"), 527.6, "aprox")[0])
+
+    def test_nu_sunt_durate(self):
+        """Verificarea valului 2a: grupa de mii a unui număr („1 234 h”) și capătul unui interval („1–2 h”) nu încep o
+        durată compusă; orele de ceas și intervalele de ore rămân cum erau."""
+        for fraza, cifre in (("De la 1 234 h 5 min.", [1234, 5]), ("Fereastra 1–2 h 30 min.", [(1, 2), 30]),
+                             ("La 08:10 și 08:10:40, apoi 2 h.", [2]), ("Pe ore, 07–19.", [(7, 19)])):
+            d = vc.incarca_document("DOCUMENTATIE.md", "## 4. A\n\n" + fraza + "\n", [])
+            self.assertEqual([(c.a, c.b) if c.b is not None else c.a for c in d.cifre], cifre, fraza)
+
+    def test_duratele_documentului(self):
+        d = vc.incarca_document("DOCUMENTATIE.md", (vc.RADACINA / vc.DOC_IMPLICIT).read_text(encoding="utf-8"), [])
+        durate = {c.text: c.a for c in d.cifre if re.search(r"\d\s?(?:h|min)(?!\w)", c.text)}
+        for text, secunde in (("1 h 20 min 52 s", 4852), ("52 min 33 s", 3153), ("3 h 23 min", 12180),
+                              ("8 min 47 s", 527)):
+            self.assertEqual(durate.get(text), secunde, text)
+
+
+class TestMargini(CuDosar):
+    """Valul 2a, 3.2: „cel_mult” (fișier ≤ text), „cel_putin” (≥), „sub” (<) și „peste” (>)."""
+
+    def test_reguli(self):
+        for cifra, regula, bune, rele in (("597", "cel_mult", (597, 590), (597.5, 598)),
+                                          ("28", "cel_putin", (28, 30), (27.9,)),
+                                          ("0,05", "sub", (0.049,), (0.05, 0.051)),
+                                          ("90%", "peste", (90.1,), (90, 89))):
+            for v in bune:
+                self.assertTrue(vc.compara_cifra(vc.citeste_o_cifra(cifra), v, regula)[0], (cifra, regula, v))
+            for v in rele:
+                self.assertFalse(vc.compara_cifra(vc.citeste_o_cifra(cifra), v, regula)[0], (cifra, regula, v))
+
+    def test_durata_cu_margine(self):
+        c = vc.citeste_o_cifra("1 h 20 min 52 s")
+        self.assertTrue(vc.compara_cifra(c, 4852, "cel_mult")[0])
+        self.assertFalse(vc.compara_cifra(c, 4853, "cel_mult")[0])
+
+    def test_interval_nu_are_margine(self):
+        trece, de_ce = vc.compara_cifra(vc.citeste_o_cifra("1,17–1,33"), (1.2, 1.3), "cel_mult")
+        self.assertFalse(trece)
+        self.assertIn("o singură valoare", de_ce)
+
+    def test_min_max_din_fisier(self):
+        """Verificarea valului 2a: „cel mult 2,9%” e maximul unei serii, „cel puțin 115 s” e minimul ei. Perechea din
+        fișier (min-max) se judecă pe fiecare valoare: capătul de sus la „cel_mult” și „sub”, cel de jos la celelalte."""
+        for cifra, pereche, regula, trece in (("2,9%", (0.0, 2.9), "cel_mult", True), ("2,9%", (0.0, 3.0), "cel_mult", False),
+                                              ("3", (0.0, 2.9), "sub", True), ("2,9", (0.0, 2.9), "sub", False),
+                                              ("115", (124.9, 130.2), "cel_putin", True),
+                                              ("125", (124.9, 130.2), "cel_putin", False),
+                                              ("124", (124.9, 130.2), "peste", True), ("124,9", (124.9, 130.2), "peste", False)):
+            rez, de_ce = vc.compara_cifra(vc.citeste_o_cifra(cifra), pereche, regula)
+            self.assertEqual(rez, trece, (cifra, pereche, regula, de_ce))
+            if not trece:
+                self.assertIn("min-max", de_ce)
+
+    def test_min_max_pe_fisiere_adevarate(self):
+        """Pe fișierele publicate: § 4.6, „Pozițiile identice ajung la cel mult 2,9%” (29.10, maximul pe minute din
+        `veghe_reluare.csv`), și § 6.5, „ciclul are cel puțin 115 s” (percentila 10 a fiecărei zile din 2–6.11)."""
+        rand_ = {"fisier": "docs/rezultate/veghe_reluare.csv", "agregare": "min-max"}
+        v = vc._csv(vc.RADACINA, rand_, "zi=2026-10-29/identice_pct/min-max")
+        self.assertTrue(vc.compara_cifra(vc.citeste_o_cifra("2,9%"), v, "cel_mult")[0])
+        self.assertFalse(vc.compara_cifra(vc.citeste_o_cifra("2,8%"), v, "cel_mult")[0])
+        rand_ = {"fisier": "docs/rezultate/program_real_verdict_2026-11-0[2-6]*.json", "agregare": "min-max"}
+        v = vc._agrega(vc._json(vc.RADACINA, rand_, "zile.*.p10"), "min-max")
+        self.assertTrue(vc.compara_cifra(vc.citeste_o_cifra("115"), v, "cel_putin")[0])
+        self.assertFalse(vc.compara_cifra(vc.citeste_o_cifra("125"), v, "cel_putin")[0])
+
+    def test_in_tabel(self):
+        self.assertEqual(len(self.verifica_una("597", 590, "cel_mult")["bune"]), 1)
+        rez = self.verifica_una("597", 600, "cel_mult")
+        self.assertEqual(len(rez["nepotriviri"]), 1)
+        self.assertIn("cel mult", rez["nepotriviri"][0]["problema"])
+        rez = self.verifica_una("597", 590, "cel mult")
+        self.assertEqual([x["id"] for x in rez["randuri_nevalide"]], ["L-0001"])
+
+
+CSV_NUME = ("model,scenariu,seed,pierdere_h\n"
+            "FIX,zi_linistit,1,100\nplan 12/14/12,zi_linistit,1,90\nA,zi_linistit,1,80\n"
+            "FIX,zi_pranz,1,200\nplan 12/14/12,zi_pranz,1,190\nA,zi_pranz,1,210\n"
+            "FIX,zi_varf,1,400\nplan 12/14/12,zi_varf,1,300\nA,zi_varf,1,500\n")
+PROGRAM = "P=lejer:A,moderat:FIX,greu:plan 12/14/12"
+
+
+class TestNumeCompuse(CuDosar):
+    """Valul 2a, 3.3: în extragerea pe perechi, un nume între paranteze drepte se ia întocmai (cu „/”, „,”, „=”, „:” ori
+    spații); un program pe benzi („NUME=bandă:strategie,…”) se alcătuiește cu `analiza.add_program`."""
+
+    def _v(self, spec, agregare="rel_pe_perechi"):
+        r = scrie(self.dosar, DOC.format(cifra="1"), [], {"docs/rezultate/n.csv": CSV_NUME})
+        return vc._csv(r, {"fisier": "docs/rezultate/n.csv", "agregare": agregare}, spec)
+
+    def test_nume_cu_slash_si_spatiu(self):
+        self.assertAlmostEqual(self._v("*/pierdere_h:[plan 12/14/12]:FIX/rel_pe_perechi"), (-10 - 5 - 25) / 3)
+        with self.assertRaises(vc.Nevalid):
+            self._v("*/pierdere_h:plan 12/14/12:FIX/rel_pe_perechi")
+
+    def test_program_si_benzile(self):
+        # benzile implicite: liniștit → lejer (A), prânz → moderat (FIX), vârf → greu (plan 12/14/12)
+        self.assertAlmostEqual(self._v(f"*/pierdere_h:[{PROGRAM}]:FIX/rel_pe_perechi"), (-20 + 0 - 25) / 3)
+        self.assertAlmostEqual(self._v(f"*/pierdere_h:[{PROGRAM}]:FIX/mm", "mm"), (-20 + 0 - 25) / 3)
+        # benzile date: și prânzul e lejer
+        self.assertAlmostEqual(self._v(f"*/pierdere_h:[{PROGRAM}]:FIX:[lejer=*linistit*,*pranz*;greu]/rel_pe_perechi"),
+                               (-20 + 5 - 25) / 3)
+        with self.assertRaises(vc.Lipsa):
+            self._v("*/pierdere_h:[Q=lejer:NU_E,moderat:A,greu:A]:FIX/rel_pe_perechi")
+        with self.assertRaises(vc.Lipsa):
+            self._v(f"*/pierdere_h:[{PROGRAM}]:FIX:[din:docs/rezultate/nu_e.json]/rel_pe_perechi")
+        with self.assertRaises(vc.Nevalid):
+            self._v(f"*/pierdere_h:[{PROGRAM}]:FIX:[din:../nu_e.json]/rel_pe_perechi")
+
+    def test_prin_tabel(self):
+        extragere = f'"csv:*/pierdere_h:[{PROGRAM}]:FIX:[lejer=*linistit*,*pranz*;greu]/rel_pe_perechi"'
+        r = scrie(self.dosar, DOC.format(cifra="−13,3%"),
+                  [rand("L-0001", "−13,3%", "docs/rezultate/n.csv", extragere, "rel_pe_perechi", "zecimale=1")],
+                  {"docs/rezultate/n.csv": CSV_NUME})
+        rez = vc.verifica(r)
+        self.assertEqual((rez["nepotriviri"], rez["lipsa"], rez["randuri_nevalide"]), ([], [], []))
+        self.assertEqual(len(rez["bune"]), 1)
+
+
+class TestProgrameAdevarate(unittest.TestCase):
+    """3.3, pe numele adevărate din `docs/rezultate`: programul realist din § 9.8 și decizia din 28.10, cu benzile ei."""
+
+    REALIST = "REALIST=lejer:ppo_romana,moderat:ppo_romana_zn3,greu:ppo_romana_zn3"
+    TOD = "TOD_DEBIT=lejer:PLAN_16_10_12,moderat:PLAN_16_10_12,greu:PLAN_12_14_12"
+    DECIZIE = "docs/rezultate/decizie_2026-10-28.json"
+
+    def _v(self, fisier, spec, agregare):
+        return vc._csv(vc.RADACINA, {"fisier": fisier, "agregare": agregare}, spec)
+
+    def test_programul_realist(self):
+        from romana.control.analiza import BENZI_IMPLICITE, add_program, compare, load_results, parse_bands, \
+            parse_program, pivot
+
+        f = "docs/rezultate/calibrat_indisciplinat.csv"
+        p = pivot(load_results([vc.RADACINA / f]))
+        nume, comp = parse_program(self.REALIST)
+        p = add_program(p, nume, comp, parse_bands(BENZI_IMPLICITE))
+        v = self._v(f, f"*/pierdere_h:[{self.REALIST}]:FIX/rel_pe_perechi", "rel_pe_perechi")
+        self.assertEqual(v, compare(p["REALIST"], p["FIX"])["diferenta_medie_pct"])
+        self.assertEqual(round(v, 1), -6.2)
+        self.assertEqual(round(self._v(f, f"*/pierdere_h:[{self.REALIST}]:ACTUATED/rel_pe_perechi", "rel_pe_perechi"),
+                               1), -11.7)
+
+    def test_decizia_cu_benzile_ei(self):
+        d = json.loads((vc.RADACINA / self.DECIZIE).read_text(encoding="utf-8"))
+        cu = f"*/pierdere_h:[{self.TOD}]:PLAN_12_14_12:[din:{self.DECIZIE}]/wilcoxon_nz"
+        fara = f"*/pierdere_h:[{self.TOD}]:PLAN_12_14_12/wilcoxon_nz"
+        self.assertEqual(self._v("docs/rezultate/test_28_*.csv", cu, "wilcoxon_nz"), d["primii_doi"]["p_wilcoxon"])
+        self.assertNotAlmostEqual(self._v("docs/rezultate/test_28_*.csv", fara, "wilcoxon_nz"),
+                                  d["primii_doi"]["p_wilcoxon"], places=3)
+
+
+class TestCheiCuPunct(CuDosar):
+    """Valul 2a, 3.4: o cheie JSON cu punct în nume se scrie între paranteze drepte: `json:a.[b.c].d`."""
+
+    def _r(self):
+        return scrie(self.dosar, DOC.format(cifra="60"), [],
+                     {"docs/rezultate/o.json": {"opt": {"a.b.c": 60, "a": {"b": {"c": 5}}}}})
+
+    def test_scapare(self):
+        r = self._r()
+        rand_ = {"fisier": "docs/rezultate/o.json", "agregare": "valoare"}
+        self.assertEqual(vc._json(r, rand_, "opt.[a.b.c]"), [60])
+        self.assertEqual(vc._json(r, rand_, "opt.a.b.c"), [5])
+        with self.assertRaises(vc.Lipsa):
+            vc._json(r, rand_, "opt.[a.b.x]")
+        with self.assertRaises(vc.Nevalid):
+            vc._json(r, rand_, "opt.[a.b.c")
+
+    def test_in_tabel(self):
+        for extragere, bune in (("json:opt.[a.b.c]", 1), ("json:opt.a.b.c", 0)):
+            r = self._r()
+            (r / "docs" / "rezultate" / "legaturi_cifre.csv").write_text(
+                "\n".join([";".join(vc.COLOANE), rand("L-0001", "60", "docs/rezultate/o.json", extragere)]) + "\n",
+                encoding="utf-8")
+            rez = vc.verifica(r)
+            self.assertEqual((len(rez["bune"]), len(rez["nepotriviri"])), (bune, 1 - bune), extragere)
+
+    def test_cheia_adevarata(self):
+        rand_ = {"fisier": "config/demand_v2.json", "agregare": "valoare"}
+        self.assertEqual(vc._json(vc.RADACINA, rand_, "optiuni_sumo.[pedestrian.striping.jamtime.crossing]"), [5])
+        with self.assertRaises(vc.Lipsa):
+            vc._json(vc.RADACINA, rand_, "optiuni_sumo.pedestrian.striping.jamtime")
+
+
+class TestListeDeZile(unittest.TestCase):
+    """Valul 2a, 3.5: zilele scrise ca listă („2, 3, 4 și 5.11”) sunt date, nu cifre."""
+
+    def test_sunt_date(self):
+        d = vc.incarca_document("DOCUMENTATIE.md", "## 4. A\n\nPe 2, 3, 4 și 5.11, din 21, 22 și 25–29.10 și din 1 și "
+                                "2.11.2026: 7 mașini.\n", [])
+        self.assertEqual([c.a for c in d.cifre], [7])
+        self.assertEqual(d.exclus.get("dată (listă de zile)"), 3)
+
+    def test_nu_pornesc_din_ora_ori_din_data_iso(self):
+        """Verificarea valului 2a: „08:10, 12 și 15.11” nu lasă „08” drept cifră; o dată ISO nu e început de listă."""
+        d = vc.incarca_document("DOCUMENTATIE.md", "## 4. A\n\nLa 08:10, 12 și 15.11 a mers; fișierul 2026-10-28 și "
+                                "29.10; 3 mașini.\n", [])
+        self.assertEqual([c.a for c in d.cifre], [3])
+        self.assertEqual(d.exclus.get("oră"), 1)
+        self.assertEqual(d.exclus.get("dată (listă de zile)"), 1)
+
+    def test_nu_sunt_date(self):
+        d = vc.incarca_document("DOCUMENTATIE.md", "## 4. A\n\nCu 3, 4 și 5 mașini; raportul 2 și 3.14; versiunea 3, "
+                                "19.11.2007.\n", ["versiunea"])
+        self.assertEqual([c.a for c in d.cifre], [3, 4, 5, 2])
+        self.assertNotIn("dată (listă de zile)", d.exclus)
+
+
+class TestPosibilRupte(CuDosar):
+    """Valul 2a, 3.6: o grupă de cifre la capăt de rând urmată de trei cifre la început de rând nu se unește: intră în
+    lista `posibil_rupte`, fără să schimbe codul de ieșire."""
+
+    def test_lista(self):
+        d = vc.incarca_document("DOCUMENTATIE.md", "## 4. A\n\nAu trecut 20\n579 de pietoni, apoi 31\n12 biciclete, "
+                                "20 579 de mașini, în 2026\n123 de ore.\n", [])
+        self.assertEqual([c.a for c in d.cifre], [20, 579, 31, 12, 20579, 123])
+        self.assertEqual([(x["rand"], x["text"]) for x in d.posibil_rupte], [(3, "20 | 579")])
+
+    def test_in_citat_si_in_lista(self):
+        """Verificarea valului 2a: un număr rupt într-un citat („> ”) ori în continuarea unui element de listă intră și
+        el în listă; numerele adevărate ale documentației (86 691 h, 28 461 h, 1 967 s), rupte așa, sunt prinse."""
+        text = ("## 4. A\n\n> Au fost 86\n> 691 h la marginea de jos.\n\n- Pierderea a fost de 28\n  461 h în geamăn.\n\n"
+                "Pauzele au avut 1\n967 s în total.\n")
+        d = vc.incarca_document("DOCUMENTATIE.md", text, [])
+        self.assertEqual([x["text"] for x in d.posibil_rupte], ["86 | 691", "28 | 461", "1 | 967"])
+        d = vc.incarca_document("DOCUMENTATIE.md", "## 4. A\n\n> Au fost 86 691 h.\n> 120 de ore, apoi 2,5\n> 579.\n", [])
+        self.assertEqual(d.posibil_rupte, [])
+
+    def test_nu_schimba_codul(self):
+        doc = DOC.format(cifra="text").replace("Totul a mers.", "Au trecut 20\n579 de pietoni.")
+        rez = vc.verifica(scrie(self.dosar, doc, []))
+        self.assertEqual(rez["cod_iesire"], 0)
+        self.assertEqual([(x["document"], x["text"]) for x in rez["posibil_rupte"]], [("DOCUMENTATIE.md", "20 | 579")])
+
+
+class TestNumarulDeRanduri(CuDosar):
+    """Valul 2a, 3.7: bucata goală de după ultimul rând nou nu se numără."""
+
+    def test_fara_bucata_goala(self):
+        for doc, readme in ((DOC.format(cifra="12"), "# P\n\nUn rând.\n"),
+                            (DOC.format(cifra="12").rstrip("\n"), "# P\n\nUn rând.")):
+            rez = vc.verifica(scrie(self.dosar, doc, [], readme=readme))
+            self.assertEqual(rez["documente"]["DOCUMENTATIE.md"]["randuri"], DOC.count("\n"))
+            self.assertEqual(rez["documente"]["README.md"]["randuri"], 3)
+
+
+class TestMaiMulteTabele(CuDosar):
+    """Valul 2a, 3.8: `--legaturi` primește mai multe fișiere ori un tipar; un id repetat între fișiere e rând nevalid."""
+
+    def _doi(self, randuri2):
+        doc = DOC.format(cifra="98,8%, adică 19 926 din 20 163")
+        r = scrie(self.dosar, doc, [rand("L-0001", "19 926", "docs/rezultate/f.json", "json:m.cu"),
+                                    rand("L-0002", "20 163", "docs/rezultate/f.json", "json:m.toate")],
+                  {"docs/rezultate/f.json": {"m": {"cu": 19926, "toate": 20163}}})
+        (r / "docs" / "rezultate" / "legaturi_04.csv").write_text(
+            "\n".join([";".join(vc.COLOANE)] + randuri2) + "\n", encoding="utf-8")
+        return r
+
+    def _main(self, r, *extra):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return vc.main(["--radacina", str(r), "--json", "raport/v.json", *extra])
+
+    def test_doua_fisiere_si_tipar(self):
+        r = self._doi([rand("L-0003", "98,8%", "", "calc:L-0001/L-0002*100", rotunjire="zecimale=1")])
+        for legaturi in (["docs/rezultate/legaturi_cifre.csv", "docs/rezultate/legaturi_04.csv"],
+                         ["docs/rezultate/legaturi_*.csv"]):
+            rez = vc.verifica(r, legaturi=legaturi)
+            self.assertEqual((rez["randuri_nevalide"], rez["nepotriviri"], rez["lipsa"]), ([], [], []), legaturi)
+            self.assertEqual((rez["legaturi"]["randuri"], rez["legaturi"]["bune"], rez["cod_iesire"]), (3, 3, 0))
+            self.assertEqual(sorted(rez["legaturi"]["fisiere"]),
+                             ["docs/rezultate/legaturi_04.csv", "docs/rezultate/legaturi_cifre.csv"])
+        self.assertEqual(self._main(r, "--legaturi", "docs/rezultate/legaturi_cifre.csv",
+                                    "docs/rezultate/legaturi_04.csv"), 0)
+        self.assertEqual(self._main(r, "--legaturi", "docs/rezultate/legaturi_*.csv"), 0)
+        self.assertEqual(self._main(r, "--legaturi", "docs/rezultate/nu_e_*.csv"), 2)
+        self.assertEqual(self._main(r), 1)          # implicit, doar primul fișier: 98,8% rămâne fără legătură
+
+    def test_id_dublat_intre_fisiere(self):
+        r = self._doi([rand("L-0002", "20 163", "docs/rezultate/f.json", "json:m.toate")])
+        rez = vc.verifica(r, legaturi=["docs/rezultate/legaturi_cifre.csv", "docs/rezultate/legaturi_04.csv"])
+        self.assertEqual(len(rez["randuri_nevalide"]), 1)
+        x = rez["randuri_nevalide"][0]
+        self.assertEqual((x["id"], x["tabel"]), ("L-0002", "docs/rezultate/legaturi_04.csv"))
+        self.assertIn("id dublat", x["problema"])
+        self.assertIn("legaturi_cifre.csv", x["problema"])
+        self.assertEqual(rez["cod_iesire"], 1)
+
+
+class TestRamanCumSunt(CuDosar):
+    """Valul 2a, 3.9: „începutul” se numără, dar nu schimbă codul de ieșire (regula rămâne până la F2)."""
+
+    def test_inceputul(self):
+        doc = DOC.format(cifra="text").replace("# Documentația de probă\n", "# Documentația de probă\n\nAre 14 capitole.\n")
+        rez = vc.verifica(scrie(self.dosar, doc, []))
+        self.assertEqual(rez["acoperire"]["DOCUMENTATIE.md › început"]["fara_legatura"], 1)
+        self.assertEqual((rez["fara_legatura"], rez["cod_iesire"]), ([], 0))
 
 
 class TestTabelulDepozitului(unittest.TestCase):
