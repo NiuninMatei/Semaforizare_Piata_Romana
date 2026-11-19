@@ -27,6 +27,9 @@ Tabelul legăturilor (UTF-8, „;” ca despărțitor; un rând = o cifră într
   incipit    6–10 cuvinte din fraza cifrei (ancora)
   cifra      cum e scrisă în text („−9,3%”, „≈336”, „1,17–1,33”)
   fisier     calea relativă (poate fi un tipar glob: fișierele se citesc împreună); gol la const:, calc: și test:
+             acoladele se desfac ca la verificatorul de trimiteri: „numaratori_2026-11-0{1,2,3}.csv”,
+             „zi_2026-10-2{1,2}_varf{,_x1_2}” (varianta goală e îngăduită); fiecare variantă trebuie să existe (ori,
+             dacă e tipar, să prindă cel puțin un fișier), altfel rândul e „lipsă”
   extragere  json:<cheie.cu.puncte>         („*” ia toate elementele unei liste ori ale unui obiect; o cheie care are
                                              ea însăși puncte se scrie între paranteze drepte: json:optiuni.[a.b.c])
              csv:<filtru>/<coloana>/<agregare>
@@ -40,14 +43,19 @@ Tabelul legăturilor (UTF-8, „;” ca despărțitor; un rând = o cifră într
                 `--program` (pierdere_h:[REALIST=lejer:ppo_romana,moderat:ppo_romana_zn3,greu:ppo_romana_zn3]:FIX).
                 Benzile: lipsă = cele implicite ale `analiza` (BENZI_IMPLICITE); [<text ca la --benzi>] (cu „;” în el,
                 câmpul se pune între ghilimele, ca în orice CSV); [din:<fișier JSON>] = câmpul „benzi_analiza” al unei
-                decizii (ca în `decizie.py`).
+                decizii (ca în `decizie.py`). Un scenariu a cărui bandă n-are strategie în program (ori care nu intră în
+                nicio bandă) face rândul „lipsă”, ca în `decizie.py`.
              calc:<formula pe alte id>      (+ − * / ** și paranteze; L-0001 ia valoarea din fișier a acelui rând)
              const:<modul>.<NUME>[<index>]  (constanta se citește din sursă, fără import)
              test:<dosar ori fișier>        (numărul testelor, cu încărcătorul unittest)
              La json:, csv: și const: se poate adăuga la capăt un factor: „*100”.
   agregare   valoare, suma, medie, mediana, min-max, numar; pe perechi: rel_pe_perechi (media procentelor pe perechi),
              mm (media pe scenarii a raportului mediilor, ca `scor_mediu_procent`), tot (raportul sumelor),
-             wilcoxon_nz (p Wilcoxon cu perechile egale scoase, ca în `decizie.py`)
+             wilcoxon_nz (p Wilcoxon cu perechile egale scoase, ca în `decizie.py`);
+             alegere = convenția fișierelor `_alegere.json` ale `romana.control.validare` (`relative_table`, apoi media
+             pe scenarii: media pe seed-uri a fiecărui scenariu, diferența față de B, media pe scenarii), fără perechi,
+             doar pentru strategiile din fișier (un program ori benzile sunt rând nevalid); aceeași coloană
+             <valoare>:<A>:<B>. Pe strategii simple, fără rânduri repetate, dă același număr ca „mm”.
   rotunjire  exact · zecimale=N · aprox (egal la precizia ultimei cifre semnificative scrise: „≈600” = 550…650; la o
              durată compusă, la unitatea ultimei bucăți: „3 h 23 min” = ±30 s) ·
              interval (capetele, fiecare la precizia lui scrisă, ori „aprox” dacă intervalul are „≈”) ·
@@ -55,7 +63,7 @@ Tabelul legăturilor (UTF-8, „;” ca despărțitor; un rând = o cifră într
              cu min-max din fișier, fiecare valoare (capătul de sus, ori cel de jos), cu o singură cifră în text
   stare      dovedit / retras / ipoteză / măsurat, fără comparație (ori gol)
   nota       ce nu încape în rest
-Statisticile pe perechi se calculează cu funcțiile proiectului (`romana.control.analiza.compare`,
+Statisticile pe perechi și convenția alegerilor se calculează cu funcțiile proiectului (`romana.control.analiza.compare`,
 `romana.control.decizie.compara`, `romana.control.validare.relative_table`), nu cu o a doua implementare.
 
 Excepțiile (config/verificare_cifre.json): zonele obligatorii ale acoperirii, zonele scutite (fiecare cu motivul ei),
@@ -103,6 +111,9 @@ COLOANE = ["id", "tu", "document", "sectiune", "incipit", "cifra", "fisier", "ex
            "stare", "nota"]
 AGREGARI = {"valoare", "suma", "medie", "mediana", "min-max", "numar"}
 PERECHI = {"rel_pe_perechi", "mm", "tot", "wilcoxon_nz"}
+ALEGERE = "alegere"                    # convenția alegerilor (`validare.relative_table`): două strategii, fără perechi
+DOUA_STRATEGII = PERECHI | {ALEGERE}   # agregările cu coloana <valoare>:<A>:<B>
+ACOLADA = re.compile(r"\{([^{}]*,[^{}]*)\}")
 STARI = {"", "dovedit", "retras", "ipoteză", "măsurat, fără comparație"}
 ID_RAND = re.compile(r"^L-\d{4}$")
 TU_RAND = re.compile(r"^(TU-\d{2,3})?$")
@@ -709,18 +720,40 @@ def _cale_relativa(cale: str) -> None:
         raise Nevalid(f"calea „{cale}” trebuie să fie relativă, în depozit")
 
 
+def desface_acolade(cale: str) -> list[str]:
+    """„a_{1,2}_{x,}.csv” → a_1_x.csv, a_1_.csv, a_2_x.csv, a_2_.csv (ca la verificatorul de trimiteri: o acoladă cu cel
+    puțin o virgulă, variantele fără spațiile de la capete; o acoladă fără virgulă rămâne în cale). Fără repetări."""
+    m = ACOLADA.search(cale)
+    if not m:
+        return [cale]
+    out = []
+    for x in m.group(1).split(","):
+        for v in desface_acolade(cale[:m.start()] + x.strip() + cale[m.end():]):
+            if v not in out:
+                out.append(v)
+    return out
+
+
 def _fisiere(radacina: Path, fisier: str) -> list[Path]:
     if not fisier:
         raise Nevalid("lipsește fișierul")
-    if any(ch in fisier for ch in "*?["):
-        gasite = sorted(Path(p) for p in glob.glob(str(radacina / fisier)))
-        if not gasite:
-            raise Lipsa(f"niciun fișier nu se potrivește cu {fisier}")
-        return gasite
-    p = radacina / fisier
-    if not p.is_file():
-        raise Lipsa(f"fișierul {fisier} lipsește")
-    return [p]
+    variante = desface_acolade(fisier)
+    din = f" (din {fisier})" if len(variante) > 1 else ""
+    toate = []
+    for v in variante:
+        _cale_relativa(v)
+        if any(ch in v for ch in "*?["):
+            gasite = sorted(Path(p) for p in glob.glob(str(radacina / v)))
+            if not gasite:
+                raise Lipsa(f"niciun fișier nu se potrivește cu {v}{din}")
+        else:
+            gasite = [radacina / v]
+            if not gasite[0].is_file():
+                raise Lipsa(f"fișierul {v} lipsește{din}")
+        for g in gasite:
+            if g not in toate:
+                toate.append(g)
+    return toate
 
 
 def _agrega(valori, agregare: str):
@@ -858,7 +891,7 @@ def perechi(df, valoare: str, a: str, b: str, benzi=None):
     """Seriile perechilor (scenariu × seed) pentru A și B, cu tabelul proiectului (`analiza.pivot`). Un nume care nu e o
     strategie din fișier, dar are forma „NUME=bandă:strategie,…”, e un program pe benzi (`analiza.add_program`), cu
     benzile date ori, fără ele, cu cele implicite ale `analiza`."""
-    from romana.control.analiza import BENZI_IMPLICITE, add_program, parse_bands, parse_program, pivot
+    from romana.control.analiza import BENZI_IMPLICITE, add_program, band_of, parse_bands, parse_program, pivot
 
     model = "model" if "model" in df.columns else ("strategie" if "strategie" in df.columns else None)
     for col in (model, "scenariu", "seed", valoare):
@@ -876,13 +909,58 @@ def perechi(df, valoare: str, a: str, b: str, benzi=None):
         lipsesc = [x for x in comp.values() if x not in p.columns]
         if lipsesc:
             raise Lipsa(f"programul „{nume}”: lipsesc strategiile {', '.join(lipsesc)}")
-        p = add_program(p, s, comp, benzi if benzi is not None else parse_bands(BENZI_IMPLICITE))
+        bz = benzi if benzi is not None else parse_bands(BENZI_IMPLICITE)
+        # ca în `decizie.py`: fiecare scenariu trebuie să aibă o strategie în program; altfel perechile lui ar ieși în
+        # tăcere din socoteală (o bandă uitată ori scrisă greșit)
+        fara = {}
+        for sc in p.index.get_level_values("scenariu").unique():
+            fara.setdefault(band_of(sc, bz), []).append(sc)
+        fara = {bd: scs for bd, scs in fara.items() if bd not in comp}
+        if fara:
+            ce = "; ".join((f"banda „{bd}” n-are strategie" if bd is not None else "nicio bandă nu-i cuprinde")
+                           + f" ({', '.join(sorted(scs)[:3])}{', …' if len(scs) > 3 else ''})"
+                           for bd, scs in sorted(fara.items(), key=lambda x: str(x[0])))
+            raise Lipsa(f"programul „{nume}”: {ce}")
+        p = add_program(p, s, comp, bz)
         if not p[s].notna().any():
             raise Lipsa(f"programul „{nume}” nu are nicio valoare: benzile nu se potrivesc cu scenariile")
     return p[a], p[b], d
 
 
+def alegere(df, valoare: str, a: str, b: str, benzi=None) -> float:
+    """Convenția alegerilor: scorul lui A față de B ca în fișierele `_alegere.json` ale `romana.control.validare`
+    (`relative_table`, apoi media pe scenarii, ca în `validare.choice`). Fiecare strategie intră cu toate seed-urile ei
+    (fără perechi; un rând repetat intră în medie); scenariile fără valoare la A ori la B nu intră. Doar strategiile din
+    fișier: un program pe benzi n-are convenția alegerilor (pentru el: „mm” ori „rel_pe_perechi”)."""
+    import pandas as pd
+
+    from romana.control.validare import relative_table
+
+    if benzi is not None:
+        raise Nevalid("„alegere” nu primește benzi: e pentru strategiile din fișier")
+    model = "model" if "model" in df.columns else ("strategie" if "strategie" in df.columns else None)
+    for col in (model, "scenariu", valoare):
+        if col is None or col not in df.columns:
+            raise Lipsa(f"coloana „{col or 'model/strategie'}” lipsește")
+    nume = set(df[model].astype(str))
+    for s in (a, b):
+        if s not in nume:
+            if _e_program(s):
+                raise Nevalid(f"„alegere” nu se aplică programului „{s}”: convenția alegerilor e doar pentru "
+                              "strategiile din fișier (pentru programe: mm ori rel_pe_perechi)")
+            raise Lipsa(f"strategia „{s}” lipsește")
+    lung = df[df[model].astype(str).isin([a, b])][[model, "scenariu", valoare]]
+    lung = lung.set_axis(["model", "scenariu", "pierdere_h"], axis=1).assign(model=lambda x: x["model"].astype(str))
+    lung["pierdere_h"] = pd.to_numeric(lung["pierdere_h"], errors="coerce")
+    v = float(relative_table(lung, ref=b).loc[a].mean())
+    if not math.isfinite(v):
+        raise Lipsa(f"„{a}” și „{b}” n-au niciun scenariu cu valori la amândouă")
+    return v
+
+
 def agregare_pe_perechi(df, valoare: str, a: str, b: str, agregare: str, benzi=None) -> float:
+    if agregare == ALEGERE:
+        return alegere(df, valoare, a, b, benzi)
     sa, sb, d = perechi(df, valoare, a, b, benzi)
     if agregare == "rel_pe_perechi":
         from romana.control.analiza import compare
@@ -934,10 +1012,10 @@ def _csv(radacina: Path, rand: dict, spec: str):
         except Exception as ex:                       # noqa: BLE001 – orice fișier stricat devine „lipsă”, numit
             raise Lipsa(f"{rand['fisier']} nu se poate citi ca CSV: {ex}") from None
     df = _filtreaza(pd.concat(cadre, ignore_index=True), filtru)
-    if agr in PERECHI:
+    if agr in DOUA_STRATEGII:
         bucati = [_literal(x)[0] for x in _imparte(coloana, ":")]
         if len(bucati) not in (3, 4):
-            raise Nevalid("agregările pe perechi cer coloana <valoare>:<A>:<B>[:<benzi>]")
+            raise Nevalid("agregările pe perechi și „alegere” cer coloana <valoare>:<A>:<B>[:<benzi>]")
         benzi = _benzi(radacina, bucati[3]) if len(bucati) == 4 else None
         return agregare_pe_perechi(df, *bucati[:3], agr, benzi=benzi)
     coloana = _literal(coloana)[0]
@@ -1189,7 +1267,7 @@ def valideaza_rand(r: dict, documente: dict) -> None:
     for k in ("sectiune", "incipit", "cifra", "extragere"):
         if not r[k]:
             raise Nevalid(f"lipsește „{k}”")
-    if r["agregare"] and r["agregare"] not in AGREGARI | PERECHI:
+    if r["agregare"] and r["agregare"] not in AGREGARI | DOUA_STRATEGII:
         raise Nevalid(f"agregarea „{r['agregare']}” nu există")
     rot = r["rotunjire"] or "exact"
     if not (rot in ("exact", "aprox", "interval") or rot in MARGINI or re.fullmatch(r"zecimale=\d+", rot)):
@@ -1197,7 +1275,7 @@ def valideaza_rand(r: dict, documente: dict) -> None:
     if r["stare"] not in STARI:
         raise Nevalid(f"starea „{r['stare']}” nu există")
     tip = r["extragere"].split(":", 1)[0]
-    for cale in (r["fisier"], r["extragere"].split(":", 1)[1] if tip == "test" else ""):
+    for cale in (*desface_acolade(r["fisier"]), r["extragere"].split(":", 1)[1] if tip == "test" else ""):
         _cale_relativa(cale)
     if tip in ("json", "csv") and not r["fisier"]:
         raise Nevalid("json: și csv: cer fișierul")

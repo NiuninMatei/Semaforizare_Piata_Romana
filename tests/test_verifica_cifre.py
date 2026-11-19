@@ -814,6 +814,207 @@ class TestRamanCumSunt(CuDosar):
         self.assertEqual((rez["fara_legatura"], rez["cod_iesire"]), ([], 0))
 
 
+class TestAcoladeInFisier(CuDosar):
+    """Partea 2b, 7.1.1: acoladele din coloana `fisier` („numaratori_2026-11-0{1,2,3}.csv”) se desfac ca la verificatorul
+    de trimiteri: fiecare variantă trebuie să existe (ori, dacă e tipar, să prindă ceva); o variantă lipsă e „lipsă”."""
+
+    def test_desfacerea(self):
+        self.assertEqual(vc.desface_acolade("a_{1,2}_{x,}.csv"), ["a_1_x.csv", "a_1_.csv", "a_2_x.csv", "a_2_.csv"])
+        self.assertEqual(vc.desface_acolade("a_{1}.csv"), ["a_{1}.csv"])        # fără virgulă, acolada rămâne
+        self.assertEqual(vc.desface_acolade("a_{1, 1}.csv"), ["a_1.csv"])
+        self.assertEqual(vc.desface_acolade("a.csv"), ["a.csv"])
+
+    def _r(self, fisier, cifra="5"):
+        return vc.verifica(scrie(self.dosar, DOC.format(cifra=cifra),
+                                 [rand("L-0001", cifra, fisier, "json:v", "suma")],
+                                 {"docs/rezultate/f_1.json": {"v": 2}, "docs/rezultate/f_2.json": {"v": 3},
+                                  "docs/rezultate/g_1.json": {"v": 10}}))
+
+    def test_bun(self):
+        for fisier, cifra in (("docs/rezultate/f_{1,2}.json", "5"), ("docs/rezultate/{f,g}_1.json", "12"),
+                              ("docs/rezultate/{f_*,g_1}.json", "15")):
+            rez = self._r(fisier, cifra)
+            self.assertEqual((len(rez["bune"]), rez["lipsa"], rez["randuri_nevalide"]), (1, [], []), fisier)
+
+    def test_rupt(self):
+        rez = self._r("docs/rezultate/f_{1,3}.json")
+        self.assertEqual(rez["bune"], [])
+        self.assertEqual(len(rez["lipsa"]), 1)
+        self.assertIn("f_3.json", rez["lipsa"][0]["problema"])
+        self.assertEqual(rez["cod_iesire"], 1)
+        rez = self._r("docs/rezultate/{f,h}_*.json")
+        self.assertIn("niciun fișier", rez["lipsa"][0]["problema"])
+        self.assertIn("h_*.json", rez["lipsa"][0]["problema"])
+
+    def test_varianta_iesita_din_depozit(self):
+        rez = self._r("docs/{..,rezultate}/f_1.json")
+        self.assertEqual([x["id"] for x in rez["randuri_nevalide"]], ["L-0001"])
+        self.assertIn("relativă", rez["randuri_nevalide"][0]["problema"])
+
+    def test_fisierele_adevarate(self):
+        """Rândul L-0010 din tabelul depozitului (284 247 de intrări pe 1–5.11), scris cu acolade în locul clasei de
+        caractere: aceeași valoare; o zi care nu există („2026-11-00”) e „lipsă”."""
+        rand_ = {"fisier": "data/counts/numaratori_2026-11-0{1,2,3,4,5}.csv", "agregare": "suma"}
+        self.assertEqual(vc._csv(vc.RADACINA, rand_, "tip=intrare/numar/suma"), 284247)
+        rand_glob = dict(rand_, fisier="data/counts/numaratori_2026-11-0[1-5].csv")
+        self.assertEqual(vc._csv(vc.RADACINA, rand_glob, "tip=intrare/numar/suma"), 284247)
+        with self.assertRaises(vc.Lipsa):
+            vc._csv(vc.RADACINA, dict(rand_, fisier="data/counts/numaratori_2026-11-0{0,1}.csv"),
+                    "tip=intrare/numar/suma")
+
+
+class TestBandaFaraStrategie(CuDosar):
+    """Partea 2b, 7.1.2: un program cu o bandă fără strategie (ori un scenariu care nu intră în nicio bandă) dă „lipsă”,
+    ca `decizie.py`, în loc să-și scoată în tăcere perechile acelei benzi."""
+
+    def _v(self, spec, agregare="rel_pe_perechi"):
+        r = scrie(self.dosar, DOC.format(cifra="1"), [], {"docs/rezultate/n.csv": CSV_NUME})
+        return vc._csv(r, {"fisier": "docs/rezultate/n.csv", "agregare": agregare}, spec)
+
+    def test_banda_fara_strategie(self):
+        for agr in ("rel_pe_perechi", "mm", "tot", "wilcoxon_nz"):
+            with self.assertRaises(vc.Lipsa) as cm:
+                self._v(f"*/pierdere_h:[Q=lejer:A,moderat:FIX]:FIX/{agr}", agr)
+            self.assertIn("greu", str(cm.exception))
+            self.assertIn("zi_varf", str(cm.exception))
+
+    def test_scenariu_fara_banda(self):
+        with self.assertRaises(vc.Lipsa) as cm:
+            self._v("*/pierdere_h:[Q=lejer:A,moderat:FIX]:FIX:[lejer=*linistit*;moderat=*pranz*]/rel_pe_perechi")
+        self.assertIn("nicio bandă", str(cm.exception))
+
+    def test_toate_benzile_au_strategie(self):
+        # vârful intră aici în banda „moderat”: toate scenariile au strategie, deci programul se socotește
+        self.assertAlmostEqual(
+            self._v("*/pierdere_h:[Q=lejer:A,moderat:FIX]:FIX:[lejer=*linistit*;moderat=*pranz*,*varf*]/rel_pe_perechi"),
+            (-20 + 0 + 0) / 3)
+
+    def test_in_tabel(self):
+        r = scrie(self.dosar, DOC.format(cifra="−6,7%"),
+                  [rand("L-0001", "−6,7%", "docs/rezultate/n.csv", "csv:*/pierdere_h:[Q=lejer:A,moderat:FIX]:FIX/rel_pe_perechi",
+                        "rel_pe_perechi", "zecimale=1")],
+                  {"docs/rezultate/n.csv": CSV_NUME})
+        rez = vc.verifica(r)
+        self.assertEqual((rez["bune"], rez["nepotriviri"]), ([], []))
+        self.assertEqual(len(rez["lipsa"]), 1)
+        self.assertIn("n-are strategie", rez["lipsa"][0]["problema"])
+
+    def test_programul_realist_fara_greu(self):
+        f = "docs/rezultate/calibrat_indisciplinat.csv"
+        with self.assertRaises(vc.Lipsa):
+            vc._csv(vc.RADACINA, {"fisier": f, "agregare": "rel_pe_perechi"},
+                    "*/pierdere_h:[REALIST=lejer:ppo_romana,moderat:ppo_romana_zn3]:FIX/rel_pe_perechi")
+
+
+CSV_ALEGERE = ("model,scenariu,seed,pierdere_h\n"
+               "B,S1,1,100\nB,S1,2,200\nA,S1,1,90\nA,S1,2,220\nA,S1,3,250\n"
+               "B,S2,1,50\nA,S2,1,40\nC,S2,1,1\n")
+
+
+class TestConventiaAlegerilor(CuDosar):
+    """Partea 2b, 7.1.3: agregarea `alegere` e convenția fișierelor `_alegere.json` (`validare.relative_table`, apoi media
+    pe scenarii): media pe seed-uri a fiecărui scenariu, diferența procentuală față de B, media pe scenarii. Fără perechi
+    și doar pentru strategiile din fișier."""
+
+    def _df(self, text=CSV_ALEGERE):
+        return pd.read_csv(io.StringIO(text))
+
+    def test_valoarea_de_mana(self):
+        df = self._df()
+        alegere = vc.agregare_pe_perechi(df, "pierdere_h", "A", "B", "alegere")
+        # S1: media lui A (90, 220, 250) = 186,67 față de 150 → +24,44%; S2: 40 față de 50 → −20%; media: +2,22%
+        self.assertAlmostEqual(alegere, ((560 / 3) / 150 * 100 - 100 + (-20)) / 2)
+        # pe perechi, seed-ul 3 (fără pereche) iese: −10, +10, −20 → −6,67%
+        self.assertAlmostEqual(vc.agregare_pe_perechi(df, "pierdere_h", "A", "B", "rel_pe_perechi"), -20 / 3)
+        # cu strategii simple și fără rânduri repetate, „mm” dă același număr
+        self.assertAlmostEqual(vc.agregare_pe_perechi(df, "pierdere_h", "A", "B", "mm"), alegere)
+
+    def test_randuri_repetate_ca_validare(self):
+        """Un rând repetat (același model, scenariu, seed) intră în medie, ca în `relative_table`; „mm” îl păstrează
+        doar pe ultimul (ca `analiza`)."""
+        df = self._df(CSV_ALEGERE + "A,S2,1,60\n")
+        self.assertAlmostEqual(vc.agregare_pe_perechi(df, "pierdere_h", "A", "B", "alegere"),
+                               ((560 / 3) / 150 * 100 - 100 + 0) / 2)
+        self.assertAlmostEqual(vc.agregare_pe_perechi(df, "pierdere_h", "A", "B", "mm"),
+                               ((560 / 3) / 150 * 100 - 100 + 20) / 2)
+
+    def test_cazurile_rele(self):
+        df = self._df()
+        with self.assertRaises(vc.Lipsa):
+            vc.agregare_pe_perechi(df, "pierdere_h", "NU_E", "B", "alegere")
+        with self.assertRaises(vc.Nevalid):              # un program n-are convenția alegerilor
+            vc.agregare_pe_perechi(df, "pierdere_h", "P=lejer:A,moderat:A,greu:A", "B", "alegere")
+        with self.assertRaises(vc.Nevalid):              # nici benzi
+            vc.agregare_pe_perechi(df, "pierdere_h", "A", "B", "alegere", benzi=[("greu", [])])
+        with self.assertRaises(vc.Lipsa):                # C și B n-au niciun scenariu comun cu valori la amândouă
+            vc.agregare_pe_perechi(self._df(CSV_ALEGERE.replace("B,S2,1,50\n", "")), "pierdere_h", "C", "B", "alegere")
+
+    def test_in_tabel(self):
+        doc = DOC.format(cifra="+2,2%, ori −6,7% pe perechi")
+        r = scrie(self.dosar, doc,
+                  [rand("L-0001", "+2,2%", "docs/rezultate/a.csv", "csv:*/pierdere_h:A:B/alegere", "alegere", "zecimale=1"),
+                   rand("L-0002", "−6,7%", "docs/rezultate/a.csv", "csv:*/pierdere_h:A:B/rel_pe_perechi", "rel_pe_perechi",
+                        "zecimale=1"),
+                   rand("L-0003", "−6,7%", "docs/rezultate/a.csv", "csv:*/pierdere_h:A:B/alegere", "alegere",
+                        "zecimale=1")],
+                  {"docs/rezultate/a.csv": CSV_ALEGERE})
+        rez = vc.verifica(r)
+        self.assertEqual(sorted(x["id"] for x in rez["bune"]), ["L-0001", "L-0002"])
+        self.assertEqual([x["id"] for x in rez["nepotriviri"]], ["L-0003"])
+        self.assertEqual(rez["randuri_nevalide"], [])
+
+    def test_fisierele_de_alegere_publicate(self):
+        """Pe fiecare `docs/rezultate/*_alegere.json` cu CSV-ul lui: scorul fiecărei strategii (`scor_mediu_procent`,
+        cu două zecimale) iese întocmai, pe scenariile și pe seed-urile scrise în fișierul de alegere, față de planul
+        fix (`validare.REFERINTA`)."""
+        from romana.control.validare import REFERINTA
+
+        socotite = 0
+        for j in sorted((vc.RADACINA / "docs" / "rezultate").glob("*_alegere.json")):
+            c = j.with_name(j.name.replace("_alegere.json", ".csv"))
+            if not c.is_file():
+                continue
+            d = json.loads(j.read_text(encoding="utf-8"))
+            filtru = ",".join(x for x in (
+                "scenariu=" + "|".join(d["scenarii"]) if d.get("scenarii") else "",
+                "seed=" + "|".join(str(s) for s in d["seeduri_validare"]) if d.get("seeduri_validare") else "") if x)
+            rand_ = {"fisier": c.relative_to(vc.RADACINA).as_posix(), "agregare": "alegere"}
+            for model, scor in d["scor_mediu_procent"].items():
+                v = vc._csv(vc.RADACINA, rand_, f"{filtru or '*'}/pierdere_h:{model}:{REFERINTA}/alegere")
+                self.assertEqual(round(v, 2), scor, (j.name, model))
+                socotite += 1
+        self.assertGreaterEqual(socotite, 40)
+
+    CIFRE_9_5 = (("cand_romana_cal3_100k", "−5,9%", "−6,3%"), ("ppo_romana_zn3", "−2,3%", "−3,0%"),
+                 ("ppo_romana_cal3", "+1,7%", "+1,1%"), ("ppo_romana_cal", "−9,3%", "−9,6%"),
+                 ("ppo_romana", "−10,1%", "−10,5%"))
+
+    def test_cifrele_din_9_5(self):
+        """§ 9.5, rândul E12–E13: aceleași cinci strategii din `validare_calibrat.csv`, întâi „cu medii pe perechi”
+        (−5,9 / −2,3 / +1,7 / −9,3 / −10,1%), apoi „cu media pe scenarii, convenția din validare_calibrat_alegere.json”
+        (−6,3 / −3,0 / +1,1 / −9,6 / −10,5%): prima serie iese cu `rel_pe_perechi`, a doua cu `alegere`, nu invers."""
+        rand_ = {"fisier": "docs/rezultate/validare_calibrat.csv"}
+        for model, pe_perechi, alegere in self.CIFRE_9_5:
+            for agr, cifra, alta in (("rel_pe_perechi", pe_perechi, alegere), ("alegere", alegere, pe_perechi)):
+                v = vc._csv(vc.RADACINA, dict(rand_, agregare=agr), f"*/pierdere_h:{model}:FIX/{agr}")
+                self.assertTrue(vc.compara_cifra(vc.citeste_o_cifra(cifra), v, "zecimale=1")[0], (model, agr, v))
+                self.assertFalse(vc.compara_cifra(vc.citeste_o_cifra(alta), v, "zecimale=1")[0], (model, agr, v))
+
+    def test_randurile_pe_documentul_depozitului(self):
+        """Cele cinci cifre ale convenției, scrise ca rânduri ale tabelului, pe documentația de acum: toate bune."""
+        sect = "9.5 Drumul până la rezultat: ce nu a mers"
+        randuri = [rand(f"L-000{k}", alegere, "docs/rezultate/validare_calibrat.csv",
+                        f"csv:*/pierdere_h:{model}:FIX/alegere", "alegere", "zecimale=1",
+                        incipit="Cu media pe scenarii, convenția din", sectiune=sect)
+                   for k, (model, _, alegere) in enumerate(self.CIFRE_9_5, 1)]
+        tabel = Path(self.dosar) / "legaturi_proba.csv"
+        tabel.write_text("\n".join([";".join(vc.COLOANE)] + randuri) + "\n", encoding="utf-8")
+        rez = vc.verifica(vc.RADACINA, legaturi=[str(tabel)])
+        self.assertEqual((rez["nepotriviri"], rez["lipsa"], rez["fraze_negasite"], rez["randuri_nevalide"]),
+                         ([], [], [], []))
+        self.assertEqual(len(rez["bune"]), 5)
+
+
 class TestTabelulDepozitului(unittest.TestCase):
     """Tabelul legăturilor și excepțiile din depozit: se citesc, rândurile sunt valide și trec pe documentația de acum."""
 
