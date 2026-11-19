@@ -1,7 +1,8 @@
 """Exportul documentației în PDF, cu pagini numerotate: docs/DOCUMENTATIE.md → docs/DOCUMENTATIE.pdf.
 
 Markdown → HTML (pachetul `markdown`: tabele, note de subsol, cuprins), apoi tipărire cu Google Chrome fără
-interfață; numerotarea paginilor vine din regulile CSS `@page`.
+interfață; numerotarea paginilor vine din regulile CSS `@page`. Textul se citește ca pe GitHub: aceleași liste, aceleași
+ancore, adresele web ca legături; numerele cu mii și „§” cu numărul lui nu se rup la capăt de rând.
 
 Rulare:  python -m romana.doc_pdf
 """
@@ -46,11 +47,98 @@ def ancora(text: str, sep: str) -> str:
                    if c in " -_" or unicodedata.category(c)[0] in "LNM")
 
 
+_ELEMENT = re.compile(r" {0,3}(?:[-*+]|\d{1,9}[.)]) {1,4}(?=\S)")      # marcajul unui element de listă
+_GARD = re.compile(r" {0,3}(```|~~~)")                                     # începutul unui bloc de cod îngrădit
+_ETICHETA = re.compile(r"(<[^>]*>)")
+_NUMAR = re.compile(r"(?<=\d) (?=\d{3}(?!\d))")                            # spațiul dintre grupele de cifre
+_PARAGRAF = re.compile(r"(§§?) (?=\d)")                                    # „§” ori „§§” urmat de număr
+_ADRESA = re.compile(r"https?://(?:[^\s<>\"&]|&amp;)+")                    # o adresă web; „&” doar ca „&amp;”
+_SEMNE_FINALE = ".,;:!?\"'„”“«»‘’"
+
+
+def liste_ca_github(text: str) -> str:
+    """Listele, citite ca pe GitHub (CommonMark), pentru biblioteca `markdown`, care cere 4 spații de indentare.
+
+    Conținutul unui element de listă stă la coloana de după marcaj (2 pentru „- ”). GitHub ține în element blocurile
+    de după un rând gol indentate cel puțin până la acea coloană; biblioteca le ține doar de la 4 spații, iar altfel
+    le scoate din listă și lipește de ultimul lor rând elementul care urmează. Aici se mută la dreapta, cu cât lipsește
+    până la 4, doar aceste blocuri de continuare (paragrafe și tabele indentate cu mai puțin de 4 spații) și se pune un
+    rând gol între un bloc mutat și elementul care îl urmează direct. Blocurile de cod îngrădite, notele de subsol,
+    HTML-ul brut, blocurile indentate deja cu 4 spații și restul textului rămân neatinse."""
+    rez, col, mut, gol, gard = [], None, 0, True, ""
+    for rand in text.split("\n"):
+        if gard:                                               # înăuntrul unui bloc de cod îngrădit
+            gard = "" if rand.lstrip().startswith(gard) else gard
+            rez.append(rand)
+            continue
+        indent = len(rand) - len(rand.lstrip(" "))
+        element, cod = _ELEMENT.match(rand), _GARD.match(rand)
+        if cod:
+            gard, col, mut = cod.group(1), None, 0
+        elif not rand.strip():
+            mut = 0
+        elif element and (col is None or indent < col):        # un element nou al listei de la margine
+            if mut:
+                rez.append("")
+            col, mut = element.end(), 0
+        elif gol and col is not None:                          # primul rând al unui bloc, după un rând gol
+            if col <= indent < 4 and not rand.lstrip().startswith(("<", "[^")):
+                mut = 4 - col
+            elif indent < col:
+                col = None
+        rez.append(" " * mut + rand if mut else rand)
+        gol = not rand.strip()
+    return "\n".join(rez)
+
+
+def adresa(text: str) -> str:
+    """Capătul unei adrese web scrise ca text, ca pe GitHub: semnele de punctuație și ghilimelele de la sfârșit nu
+    intră în adresă, iar o paranteză închisă de la sfârșit intră doar dacă adresa are și perechea ei deschisă."""
+    while text and (text[-1] in _SEMNE_FINALE or text[-1] == ")" and text.count(")") > text.count("(")):
+        text = text[:-1]
+    return text
+
+
+def text_fara_ruperi(text: str) -> str:
+    """Un nod de text al HTML-ului, fără adresele web din el: spațiul dintre grupele de cifre ale unui număr
+    („10 641”) și cel de după „§” devin spații care nu se rup."""
+    return _PARAGRAF.sub(r"\1&nbsp;", _NUMAR.sub("&nbsp;", text))
+
+
+def nod_de_text(text: str, cu_legaturi: bool) -> str:
+    """Un nod de text al HTML-ului: adresele web scrise ca text devin legături cu textul neschimbat (dacă nodul nu e
+    deja într-o legătură), iar restul textului trece prin `text_fara_ruperi`."""
+    bucati, poz = [], 0
+    for m in _ADRESA.finditer(text) if cu_legaturi else ():
+        url = adresa(m.group())
+        if url.endswith("://"):                                # doar începutul unei adrese, fără nimic după
+            continue
+        bucati += [text_fara_ruperi(text[poz:m.start()]), f'<a href="{url}">{url}</a>']
+        poz = m.start() + len(url)
+    return "".join(bucati) + text_fara_ruperi(text[poz:])
+
+
+def html_ca_github(html: str) -> str:
+    """Trecerea prin nodurile de text ale HTML-ului: împarte HTML-ul în etichete și text, sare peste tot ce stă în
+    `pre` și în `code`, lasă etichetele și atributele neatinse și dă fiecare nod de text lui `nod_de_text`."""
+    bucati, adanc = _ETICHETA.split(html), {"pre": 0, "code": 0, "a": 0}
+    for i, bucata in enumerate(bucati):
+        if i % 2:                                              # o etichetă
+            m = re.match(r"<(/?)(pre|code|a)\b", bucata)
+            if m:
+                adanc[m.group(2)] += -1 if m.group(1) else 1
+        elif bucata and not adanc["pre"] and not adanc["code"]:
+            bucati[i] = nod_de_text(bucata, cu_legaturi=not adanc["a"])
+    return "".join(bucati)
+
+
 def main() -> None:
     text = (DOCS / "DOCUMENTATIE.md").read_text(encoding="utf-8")
     text = re.sub(r"\$([^$\n]+)\$", r"<i>\1</i>", text)            # formulele inline: italic simplu
+    text = liste_ca_github(text)
     body = markdown.markdown(text, extensions=["tables", "footnotes", "toc", "fenced_code", "sane_lists"],
                              extension_configs={"toc": {"slugify": ancora}})
+    body = html_ca_github(body)
     html = (f'<!doctype html><html lang="ro"><head><meta charset="utf-8"><title>Semaforizare Piața Romană – '
             f"documentația proiectului</title><style>{CSS}</style></head><body>{body}</body></html>")
     tmp = DOCS / "_documentatie_tmp.html"
