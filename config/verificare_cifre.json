@@ -66,6 +66,15 @@
       "incipit": "Ziua de luni a fost renumărată",
       "cifra": "21 382",
       "motiv": "Totalul pietonilor din renumărarea zilei de 26.10 cu trecerile corectate pe 28.10. Fișierul publicat al zilei, data/counts/numaratori_2026-10-26.csv, are numărătoarea de dinaintea corecturii (20 579), pe care stau scenariile zi_2026-10-26_*; renumărarea nu se publică, iar hotărârea H-8 cere ca textul să spună deschis acest lucru."
+    },
+    {
+      "id": "X-02",
+      "hotarare": "H-8",
+      "document": "DOCUMENTATIE.md",
+      "sectiune": "Ce e dovedit, ce e retras, ce e ipoteză",
+      "incipit": "Pe zonele vechi se numără mai puțini pietoni",
+      "cifra": "21 382",
+      "motiv": "Același total ca la X-01, în celula „Pe ce” a rândului TU-69 din tabelul unic: renumărarea zilei de 26.10 cu trecerile corectate nu se publică, iar celula spune deschis că 21 382 vine doar din renumărarea locală, lângă cele 20 579 din fișierul publicat (H-8)."
     }
   ]
 }
