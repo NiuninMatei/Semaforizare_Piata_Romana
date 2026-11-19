@@ -3310,7 +3310,7 @@ Numerele TU rămân aceleași și când textul se mută. Un număr scos din tabe
 | TU-47 | Pe cererea calibrată, programul realist nu mai bate semnificativ planul fix | −6,2% (p 0,46 / 0,10; 36 din 50); −11,7% față de actuated | retras | geamănul vechi | § 9.8 | `calibrat_indisciplinat.csv` |
 | TU-48 | Un singur agent AI nu întrece la vârf un plan fix bine reglat | la marginea de sus, pe cele 4 scenarii de vârf din 21–22.10 (40 de perechi), față de planul 46/48/12, pe perechi: E7 +1,6%, E3 +19,9%, E9 +28,3%, agentul oficial +31,5% | retras | geamănul vechi | § 9.2 | `rezultate_brute_marginea_de_sus.csv` |
 | TU-49 | Reantrenarea (E2, E4, E5, E8, E10, E11, E12, E14) nu întrece agenții aleși | între +19,8% și −6,9% la validare | retras | geamănul vechi; E14, cel calibrat | § 9.5 | `validare_nou_1M.csv`, `validare_greu.csv`, `validare_moderat_e8.csv`, `validare_indisciplinat_e10.csv`, `validare_indisciplinat_e11.csv`, `validare_calibrat.csv`, `validare_e14.csv`; E2: fără fișier public |
-| TU-50 | Agenții aleși pe tipuri de trafic; E7 echivalent cu 46/48/12 | E3 la trafic moderat, E9 la lejer, 46/48/12 la greu; E7, față de planul de referință: −9,3% la validare, −7,0% la test, cu convenția alegerilor (−5,7% pe perechi, seed-urile 1–5); față de 46/48/12, p = 0,32 pe seed-urile 1–5 (0,9 pe 1–10) | retras | geamănul vechi | § 9.1, § 9.5 | `validare_greu_e7.csv`, `validare_lejer_e9.csv`, `validare_moderat_e8.csv`, `validare_e2_e3.csv`, `rezultate_brute_marginea_de_sus.csv` |
+| TU-50 | Agenții aleși pe tipuri de trafic; E7 echivalent cu 46/48/12 | E3 la trafic moderat, E9 la lejer, 46/48/12 la greu; E7, față de planul de referință, pe cele 5 scenarii grele ale zilelor lucrătoare (cele 4 de vârf din 21–22.10 și dimineața din 22.10): −9,3% la validare, −7,0% la test, cu convenția alegerilor (−5,7% pe perechi, seed-urile 1–5); față de 46/48/12, p = 0,32 pe seed-urile 1–5 (0,9 pe 1–10) | retras | geamănul vechi | § 9.1, § 9.5 | `validare_greu_e7.csv`, `validare_lejer_e9.csv`, `validare_moderat_e8.csv`, `validare_e2_e3.csv`, `rezultate_brute_marginea_de_sus.csv` |
 | TU-51 | Agentul oficial față de planul fix | −4,4% pe perechi (−4,7% cu convenția alegerilor; 300 de simulări); +5,2% pe datele corectate: fără fișier public | retras | geamănul vechi | § 9.5, § 12.1 | `rezultate_v1_si_experimente.csv` |
 | TU-52 | Coridorul: un agent pe cinci intersecții | +35,4% față de planul fix | retras | geamănul vechi | § 2, § 9.5 | fără fișier public (rândurile coridorului, de publicat) |
 | TU-53 | Calibrările doar_intrari și medie încadrează cererea reală | ≈1 640–1 980 și ≈2 400–3 000 veh/h | retras | camera, măsura veche | § 5.1 | `sumo/demand/zi_2026-10-2{1,2}_varf{,_x1_2}/raport_cerere.json`, din istoric: c766bcb (doar_intrari) și b04122f (medie) |
@@ -3508,6 +3508,11 @@ bună metodă clasică: față de ea, diferența este de −3,2% (p = 0,04 / 0,0
 simulări. Pe scenarii, diferența este de −6,8…−11,0% la orele liniștite, −5,1% la prânz și −4,4…−12,9% la vârf.
 Dimineața este singurul scenariu în care programul pierde: +12,6%.
 
+Rândul TU-48 al tabelului „Ce e dovedit, ce e retras, ce e ipoteză” (§ 9) dă, pentru aceiași agenți, alte cifre, fiindcă
+face altă comparație: doar pe cele 4 scenarii de vârf și față de planul 46/48/12, nu pe toate scenariile și față de
+planul fix actual, ca aici. Cele două nu se contrazic. La vârf, acest plan e el însuși mai bun decât planul fix actual,
+cu −9,7% pe perechi; de aceea, un agent iese mai slab față de el decât față de planul fix actual.
+
 **Zilele lucrătoare, marginea de jos.** Programul, planul fix, actuated și agentul E3 au câte 100 de simulări, pe
 seed-urile de test 1–10, iar celelalte strategii câte 50, pe seed-urile 1–5:
 
@@ -3649,7 +3654,7 @@ actualizare. Un **specialist** este un agent antrenat pentru un singur tip de tr
 | E3 – reantrenare cu o rată de învățare mică | în medie, cam la fel ca agentul vechi, dar la prânzul din 21.10, pe validare, −5,1% față de planul fix, când agentul vechi avea +8,8% | **adoptat pentru traficul moderat** |
 | E4 – agent nou, antrenat de la zero 1 000 000 de pași | +11,6…+12,9% pe validare | fără câștig: limita unui singur agent pentru toate tipurile de trafic |
 | E5 – specialist pentru trafic greu, obținut prin reantrenare | +9,4% pe validare | negativ |
-| E6 și E7 – specialiști pentru trafic greu, care pornesc de la planul 46/48/12 | E7: −9,3% pe validare, −7,0% pe test | echivalent statistic cu planul 46/48/12 (p = 0,32), deci se păstrează planul, mai simplu |
+| E6 și E7 – specialiști pentru trafic greu, care pornesc de la planul 46/48/12 | E7: −9,3% pe validare și −7,0% pe test, ca medie pe scenarii, în convenția alegerilor; pe perechi, la test, −5,7% (seed-urile 1–5) | echivalent statistic cu planul 46/48/12 (p = 0,32), deci se păstrează planul, mai simplu |
 | E8 – specialist pentru trafic moderat | mai slab decât E3 | negativ |
 | E9 – specialist pentru trafic lejer | pe test, la trafic lejer: −9,5%, față de −9,0% la agentul oficial; p = 0,001 | **adoptat pentru traficul lejer** în programul pentru marginea de sus |
 | E10 – experimentul din 26.10: E3 a mai fost antrenat 200 000 de pași, cu rata de învățare 3·10⁻⁵, pe scenariile cu participanți indisciplinați | −6,6% pe validare, față de −13,4% la E3. Punctele intermediare, salvate la fiecare 25 000 de pași, variază între −5,4% și +7,2% (`docs/rezultate/validare_indisciplinat_e10.csv`) | negativ: reantrenarea strică felul în care decide E3, în loc să-l îmbunătățească, deci E3 rămâne |
@@ -5162,7 +5167,7 @@ Tabelul arată ce îi trebuie calculatorului.
 | SUMO | simulatorul de trafic, versiunea 1.28: fie instalarea oficială de pe https://sumo.dlr.de, cu variabila de mediu `SUMO_HOME` definită, **fie** pachetul `eclipse-sumo` din `requirements.txt` |
 | Spațiu pe disc | ~4 GB, pentru mediul Python și pentru modele |
 | Internet | la instalare și pentru fluxul video al camerei |
-| Opțional | o placă grafică pentru viziunea artificială: implicit placa Intel, prin OpenVINO, sau o placă NVIDIA, cu `runtime: "pytorch"` și `--device 0` |
+| Opțional | o placă grafică pentru viziunea artificială: implicit placa Intel, prin OpenVINO, sau o placă NVIDIA, cu `runtime: "pytorch"` și `--device 0`; pentru exportul documentației în PDF (pasul 10 din § 11.4), Google Chrome ori Microsoft Edge, 109 ori mai nou |
 
 ### 11.2 Instalare (o singură dată)
 
@@ -5240,6 +5245,21 @@ același număr, iar sondarea, `7_sondare.bat`, apare ca pasul 7b.
 | – | `M4_demonstratie.bat [proba]` | lansatorul demonstrației bornei M4, fără cameră: pornește doar ce lipsește dintre dispecerat și geamăn, fără SUMO-GUI, fiecare într-o filă numită a unei ferestre Windows Terminal, cu traficul pe profilul de referință. La pornire șterge intervenția rămasă de la o probă, iar dacă geamănul nu rulează, și comanda rămasă, ca demonstrația să înceapă pe „Planul observat”; tot atunci, jurnalul comenzilor vechi trece într-o arhivă locală, ca „Ultimele comenzi” să arate doar comenzile demonstrației. Apoi deschide o fereastră nouă de Chrome, cu prezentarea, `Prezentare_M4.pdf`, căutată întâi în `docs/prezentari`, apoi într-un director local de lucru, care nu intră în depozit, și cu dispeceratul la `http://127.0.0.1:8050/`. Cu `proba`, nu deschide Chrome și iese cu codul 1 dacă dispeceratul nu răspunde în 90 s; fără mediul `.venv`, iese de la început cu codul 2 (§ 11.5) | cât ține demonstrația |
 | 10 | `10_documentatie_pdf.bat` | transformă documentația în PDF, cu pagini numerotate (`docs\DOCUMENTATIE.pdf`) | ~1 min |
 | – | `teste.bat [argumente pentru unittest]` | pornește toate testele automate, ca în § 11.3, și întoarce codul lor: 0 dacă au trecut toate | ~7 min pe laptopul de test |
+
+**Exportul în PDF (pasul 10).** PDF-ul arată ce arată GitHub: aceleași liste, aceleași ancore ale titlurilor, pe care se
+sprijină legăturile cuprinsului, iar adresele web scrise în text sunt legături. Formulele sunt desenate ca MathML, pe
+care Chrome îl afișează cu fontul Cambria Math, care vine cu Windows. Diagrama arhitecturii din § 3 e desenată din sursa
+ei Mermaid, pe două rânduri, ca să se citească pe o pagină A4. Ce exportul nu știe să deseneze îl oprește, cu un mesaj,
+înainte de a scrie ceva (§ 11.7).
+
+Scriptul `10_documentatie_pdf.bat` pornește exportul fără parametri. De mână, după `set PYTHONPATH=src` (§ 11.3), comanda
+`.venv\Scripts\python -m romana.doc_pdf` primește patru parametri, toți opționali: `--sursa`, documentul Markdown;
+`--iesire`, PDF-ul scris; `--baza`, dosarul față de care se citesc imaginile; `--doar-html`, urmat de numele unui fișier,
+scrie doar pagina HTML, fără Chrome, pentru verificări. Testele exportului, care nu au nevoie de Chrome, se pornesc cu
+`scripts\teste.bat -p "test_doc_pdf.py"`.
+
+În PDF, între grupele de cifre ale unui număr și după semnul „§” stau spații care nu se rup, ca numărul să rămână
+întreg la capăt de rând. De aceea, un număr copiat din PDF se caută în sursă cu spațiu obișnuit.
 
 ### 11.5 Demonstrația în timp real (~20 de minute)
 
@@ -5357,6 +5377,12 @@ Tabelul adună problemele întâlnite cel mai des și soluția fiecăreia.
 | imaginea pare înghețată sau numărătorile scad brusc | o oprire de 10–30 s, de câteva ori pe zi, este o microînghețare și trece singură; până la borna M3, dispeceratul arăta atunci, în locul imaginii, „Imaginea s-a oprit de N s. De obicei revine singură.”, iar după 3 minute doar de cât timp s-a oprit (§ 4.6); de la M4, dispeceratul arată o fotografie de arhivă, deci acolo o imagine nemișcată e firească, iar colectarea s-a încheiat. Altfel, `2d_veghe.bat` arată pe loc dacă a scăzut rata cadrelor prelucrate sau dacă fluxul camerei nu mai avansează. Rata scade din cauza calculelor grele rulate în paralel: porniți-le la prioritate scăzută. Diagnosticul este în `outputs\logs\veghe_alerta_*.json`, iar explicațiile, în § 4.6 |
 | „Amână cu 15 s” și „Schimbă acum” nu apar | se arată doar cât conduce „Planul observat”: după o comandă manuală ori un alt mod, întâi „Reveniți la „Planul observat””. Lipsesc și cât e deschisă o confirmare ori cât o comandă e pe drum; fără ele scrie și „Simularea nu răspunde de câteva secunde.” ori „Ce urmează nu se poate spune acum.”. În locul unui buton care n-ar ajuta stă motivul, de exemplu „Nu se mai poate amâna” ori „Se schimbă oricum, curând” (§ 8) |
 | „Imaginea în direct nu se deschide acum. Imagine de arhivă, …” | după „În direct”, playerul Webcam România n-a răspuns în 15 s ori calculatorul nu are rețea. Simularea și comenzile merg mai departe, iar în locul playerului rămâne fotografia de arhivă. Legătura „Deschide pe webcamromania.ro ↗”, care stă în bara camerei cât playerul se deschide ori merge, duce la pagina publică a camerei, într-o filă nouă. Dacă în locul playerului apare o pagină de eroare a navigatorului, folosiți tot legătura din bară; dacă playerul s-a încărcat, dar imaginea stă, apăsați ▶ în ea (§ 8) |
+| `Exportul s-a oprit: comanda … nu e știută în formula …` ori `… semnul „…” nu e știut în formula …` | exportul PDF desenează doar formulele scrise cu litere latine fără diacritice, cifre, semnele `+ - = , ( )`, indici cu `_` și comenzile `\frac`, `\sum`, `\ell`, `\cdot`, `\text{…}` și `\left( … \right)`; exponenții și orice altă comandă îl opresc. Mesajul dă formula și rândul ei din sursă: rescrieți formula doar cu acestea ori adăugați comanda în `src/romana/doc_pdf.py` (pasul 10 din § 11.4) |
+| `Exportul s-a oprit: diagrama nu se potrivește cu așezarea ei: …` ori `… rândul Mermaid „…” nu e știut …` | diagrama arhitecturii din § 3 s-a schimbat, iar desenul ei din PDF nu se mai potrivește cu ea. Locul fiecărui nod și drumul fiecărei săgeți sunt scrise ca date în `src/romana/doc_pdf.py`, în `ASEZARE`, și se refac odată cu sursa Mermaid; mesajul spune ce nu se potrivește, de pildă un nod fără loc ori un text care nu mai încape în cutia lui, și rândul diagramei. La fel oprește un rând Mermaid pe care exportul nu-l știe: el citește doar felul de diagramă din § 3, cu subgrafuri, noduri cu etichetă și săgeți |
+| `Exportul s-a oprit: a rămas nedesenat …` | în text a rămas, în afara codului, un semn de dolar singur ori o bară inversă, pe care exportul PDF le ia drept o formulă nedesenată; mesajul arată bucata de text și, când o găsește în sursă, rândul ei. Dolarul scris ca atare se scrie cu bara inversă înainte, `\$`; dolarul și bara inversă pot sta și între apostroafe inverse, ca un cod |
+| `Exportul s-a oprit: legătura relativă … ar duce în PDF la un fișier de pe calculator` | documentul are o legătură către un fișier, scrisă cu o cale relativă; în PDF, ea ar trimite la un fișier de pe calculatorul pe care s-a făcut exportul. Scrieți calea ca text, între apostroafe inverse, ori dați adresa web întreagă. Legăturile către titlurile documentului și adresele web merg |
+| `Exportul s-a oprit: documentul are formule, iar fontul Cambria Math … lipsește din fonturile sistemului` | formulele se desenează cu fontul Cambria Math, care vine cu Windows; exportul îl caută în dosarul de fonturi al sistemului înainte de a porni Chrome. Faceți exportul pe un calculator cu Windows care are fontul |
+| `Nu am găsit Chrome sau Edge pentru tipărirea în PDF.` ori `Exportul s-a oprit: formulele cer Chrome … ori mai nou` | exportul tipărește PDF-ul cu Google Chrome ori, în lipsa lui, cu Microsoft Edge, căutate în locurile în care se instalează de obicei. Formulele cer Chrome 109 ori mai nou: de la această versiune, Chrome desenează MathML. Instalați navigatorul ori aduceți-l la zi |
 
 ### 11.8 Reproducerea rezultatelor și a calibrării
 
@@ -6384,6 +6410,10 @@ ai fiecărei resurse folosite efectiv în proiect.
 | FFmpeg, folosit prin OpenCV | LGPL-2.1-or-later[^ffmpeg] |
 | Flask | BSD-3-Clause[^flask] |
 | Python-Markdown, pentru exportul PDF | BSD-3-Clause[^markdown-py] |
+| Specificația MathML Core (W3C), după care exportul PDF scrie formulele | W3C Software and Document License, versiunea 2023; folosită ca regulă, fără text preluat[^mathml-core] |
+| Sintaxa diagramelor Mermaid, în care e scrisă diagrama arhitecturii din § 3 | MIT, licența proiectului Mermaid. Proiectul folosește doar sintaxa, în sursa documentației; desenul din PDF e făcut de codul proiectului, nu de Mermaid[^mermaid] |
+| GitHub Docs: felul în care GitHub citește formulele, diagramele și ancorele titlurilor din Markdown, pe care îl urmează exportul PDF | CC BY 4.0 pentru conținutul documentației GitHub; folosit doar pentru fapte, fără text preluat[^github-docs] |
+| Specificația GitHub Flavored Markdown, după care exportul PDF citește listele și adresele web | CC BY-SA 4.0; folosită ca regulă, fără text preluat[^gfm] |
 | psutil, pentru veghea fluxului de cadre, paznicul colectării și prioritatea proceselor | BSD-3-Clause[^psutil] |
 | Biblioteca `anthropic`, pentru loturile de adnotare și de evaluare, instalată separat și neinclusă în depozit | Apache-2.0[^anthropic-sdk] |
 | Eclipse Paho MQTT (client) / Mosquitto (broker, adică server de mesaje, opțional și neinclus) | EPL-2.0 OR EDL-1.0 (BSD-3-Clause); proiectul folosește opțiunea EDL-1.0[^mosquitto] |
@@ -6457,6 +6487,10 @@ ai fiecărei resurse folosite efectiv în proiect.
 [^pytorch]: A. Paszke et al., „PyTorch: An Imperative Style, High-Performance Deep Learning Library”, NeurIPS 2019; https://github.com/pytorch/pytorch, versiunea 2.14 (licență BSD-3-Clause; expresia din metadatele pachetului: Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND MIT).
 [^pydata]: C. R. Harris et al., „Array programming with NumPy”, *Nature* 585:357–362, 2020, doi:10.1038/s41586-020-2649-2 (BSD-3-Clause); pandas, https://pandas.pydata.org (BSD-3-Clause); P. Virtanen et al., „SciPy 1.0”, *Nature Methods* 17:261–272, 2020, doi:10.1038/s41592-019-0686-2 (BSD-3-Clause); J. D. Hunter, „Matplotlib: A 2D Graphics Environment”, *Computing in Science & Engineering* 9(3):90–95, 2007, doi:10.1109/MCSE.2007.55 (Matplotlib License, de tip PSF, https://matplotlib.org/stable/project/license.html).
 [^markdown-py]: Python-Markdown 3.8.1, https://github.com/Python-Markdown/markdown (BSD-3-Clause).
+[^mathml-core]: W3C, *MathML Core*, W3C Candidate Recommendation Snapshot, 24.06.2025, editori D. Carlisle și F. Wang, https://www.w3.org/TR/mathml-core/ (versiunea citită: https://www.w3.org/TR/2025/CR-mathml-core-20250624/), accesat 19.11.2026. © 2025 World Wide Web Consortium; se aplică licența permisivă a documentelor W3C, *W3C Software and Document License*, versiunea 2023, https://www.w3.org/copyright/software-license-2023/. Exportul PDF scrie formulele ca elemente MathML, desenate de Chrome; din specificație nu s-a preluat text.
+[^mermaid]: Mermaid, „Diagram Syntax”, https://mermaid.js.org/intro/syntax-reference.html, și capitolul „Flowcharts - Basic Syntax” al aceleiași documentații, accesate 19.11.2026. Codul Mermaid, https://github.com/mermaid-js/mermaid, are licența MIT (© 2014–2022 Knut Sveidqvist). Proiectul folosește doar sintaxa, în sursa documentației (§ 3). Pe GitHub, diagrama o desenează GitHub; în PDF, desenul e făcut de codul proiectului (`src/romana/doc_pdf.py`), care nu include și nu rulează cod Mermaid și ia din Mermaid doar culorile temei implicite.
+[^github-docs]: GitHub Docs, „Writing mathematical expressions” (formulele dintre semne de dolar, desenate pe GitHub cu MathJax), https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/writing-mathematical-expressions; „Creating diagrams” (blocurile `mermaid`), https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams; „Basic writing and formatting syntax”, secțiunea „Section links” (ancorele titlurilor), https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax; accesate 19.11.2026. Conținutul documentației GitHub are licența CC BY 4.0 (https://github.com/github/docs, secțiunea „License” din README). Folosite doar pentru fapte; nu s-a preluat text.
+[^gfm]: GitHub, *GitHub Flavored Markdown Spec*, versiunea 0.29-gfm, 6.04.2019, https://github.github.com/gfm/, accesat 19.11.2026: secțiunile 5.2, „List items”, și 6.9, „Autolinks (extension)”. Se sprijină pe specificația CommonMark, de John MacFarlane; licență CC BY-SA 4.0. Folosită ca regulă de citire a listelor și a adreselor web; nu s-a preluat text.
 [^psutil]: G. Rodola, *psutil* 7.2.2, https://github.com/giampaolo/psutil (BSD-3-Clause).
 [^python]: Python Software Foundation, *Python 3.12*, https://docs.python.org/3/license.html (PSF-2.0).
 [^streetview]: Google, Street View (Google Maps), consultat pe 23.10.2026 doar pentru verificarea vizuală a rețelei. Termeni: Google Maps/Google Earth Additional Terms of Service, https://www.google.com/help/terms_maps/. Din Street View nu s-a preluat nicio informație în rețeaua OSM/SUMO și nu se publică nicio captură.
