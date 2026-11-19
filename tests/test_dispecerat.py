@@ -2156,7 +2156,8 @@ class TestCeUrmeaza(unittest.TestCase):
                 self.assertEqual(s[nume + "_1s"]["dis"], ["false", "false"])
         self.assertEqual(s["in_curs"], {"vizibil": False, "rezultat": "Cerere primită: Comandă manuală. Așteptăm simularea…"})
         self.assertIn("n-a citit comanda „Comandă manuală”", s["necitita"]["rezultat"])
-        self.assertEqual((s["necitita_stare"]["vizibil"], s["necitita_stare"]["dis"]), (True, ["true", "true"]))    # cel târziu la starea următoare
+        self.assertTrue(s["necitita"]["vizibil"], s["necitita"])           # din runda a șaptea: chiar la citirea care încheie comanda (TestIntoarcereaInPlan)
+        self.assertTrue(s["necitita_stare"]["vizibil"], s["necitita_stare"])
         self.assertEqual(s["necitita_1s"]["dis"], ["false", "false"])
 
     def test_da_cu_interventia_pe_drum(self):
@@ -2772,14 +2773,16 @@ class TestCeUrmeazaSursa(unittest.TestCase):
         self.assertEqual(re.sub(r"<[^>]*>|\s", "", "".join(html_nou)), "")
 
     def test_legaturile_cu_drumul_comenzii_sunt_pazite(self):
-        """(K5) Cele trei locuri din care codul comenzii de la M3 cheamă „Ce urmează” prind orice eroare a lui."""
+        """(K5) Cele patru locuri din care codul comenzii de la M3 cheamă „Ce urmează” prind orice eroare a lui (al patrulea, din runda a
+        șaptea: redesenarea de la încheierea unei comenzi urmărite)."""
         sursa = C.VERSIUNI["curent"].read_text(encoding="utf-8")
         self.assertIn('try{ cuDeseneaza(s) }catch(e){ try{ $("banda").classList.remove("cu-vizibil","cu-fara-butoane","cu-tace") }catch(_){} }', sursa)
         self.assertIn('r.className=cls||""; try{ cuPaza() }catch(e){} }', sursa)
+        self.assertIn('cerere=null;\n    try{ cuDeseneaza(cu.s,true) }catch(e){ try{ $("banda").classList.remove("cu-vizibil","cu-fara-butoane","cu-tace") }catch(_){} } };', sursa)
         self.assertIn('$("da").onclick=()=>{ if(!$("confirm").classList.contains("vizibil")) return; try{ cuAscunde() }catch(e){} const m=$("manual"); m.style.pointerEvents="none"; setTimeout(()=>{ m.style.pointerEvents="" },700); return trimite(modCerut,fazaCeruta) };', sursa)
-        for nume in ("cuDeseneaza(", "cuPaza(", "cuAscunde("):           # în afara blocului „Ce urmează”, doar aceste trei chemări
+        for nume, n in (("cuDeseneaza(", 2), ("cuPaza(", 1), ("cuAscunde(", 1)):   # în afara blocului „Ce urmează”, doar aceste patru chemări
             afara = sursa[:sursa.index("const cuNume=")] + sursa[sursa.index("function notaIstoric("):sursa.index('$("cu-loc-amana").dataset.lat')]
-            self.assertEqual(afara.count(nume), 1, nume)
+            self.assertEqual(afara.count(nume), n, nume)
 
     def test_chenarul_anuntului_doar_la_tastatura(self):
         """(A2) Chenarul albastru al anunțului „Urmează” se desenează doar la tastatură (`:focus-visible`)."""
@@ -4455,6 +4458,236 @@ class TestStareaDeDuminica(unittest.TestCase):
                             self.assertAlmostEqual(p, q, delta=0.5, msg=(k, v, x["afara"][k]))
                     self.assertEqual(x["li"], a["li"], (x["li"], a["li"]))
                     self.assertNotIn("taiat", x["li"], x["li"])
+
+
+# Întoarcerea în „Planul observat” (runda a șaptea, 19.11): citirile de fundal ale paginii sunt oprite, fiecare stare o dă scenariul, citire cu
+# citire. Pentru fiecare caz: repausul în plan, „Comandă manuală” și „Da”, starea manuală aplicată, „Reveniți la «Planul observat»” și „Da”,
+# o citire în care simularea încă n-a citit comanda, citirea cu „Aplicat …: Planul observat.” (A), citirea următoare (B) și repausul de după
+# (C). După fiecare pas: clasele panoului, anunțul, butoanele și notele „Ce urmează”, rândul rezultatului, cutiile panoului, ale camerei și ale
+# imaginii ei, focusul și chenarele; scrierile în #rezultat, în #cu-voce și în #anunt, prinse de câte un MutationObserver. Cazurile: „obisnuit”
+# (pe verde, cu anunț), „faza” (întoarcerea cade în galbenul unei schimbări de fază: nota în locul butoanelor), „primeste_fals” (`primeste`
+# e false: „Ce urmează” lipsește); apoi celelalte încheieri ale unei comenzi cât conduce planul: „neaplicata” (comanda manuală, necitită în
+# 10 s) și „inlocuita” (o comandă mai nouă, din altă parte).
+INTOARCERE = r"""
+{ const ultim=setTimeout(()=>{},0); for(let i=1;i<=ultim;i++) clearInterval(i) }   // fără citiri de fundal: fiecare stare o dă scenariul
+{ const o={cazuri:{}};
+  const Q=e=>{ if(!e||!arata(e)||R(e).height<=0) return null; const b=R(e); return [z(b.left),z(b.top),z(b.width),z(b.height)] };
+  const chenare=()=>[...document.querySelectorAll("body *")].filter(e=>{ const q=getComputedStyle(e); return q.outlineStyle!="none"&&parseFloat(q.outlineWidth)>0 }).map(e=>e.id||e.tagName);
+  const scrieri={rezultat:[],voce:[],anunt:[]};
+  for(const [id,l] of [["rezultat",scrieri.rezultat],["cu-voce",scrieri.voce],["anunt",scrieri.anunt]])
+    new MutationObserver(m=>{ for(const r of m) l.push(r.type=="characterData"?r.target.textContent:[...r.addedNodes].map(n=>n.textContent).join("")) }).observe($(id),{childList:true,characterData:true,subtree:true});
+  const vazut=id=>arata($(id))?id:null;
+  const M=et=>{ const a=document.activeElement;
+    return {et,clase:["cu-vizibil","cu-fara-butoane","cu-tace","urmarire"].filter(c=>banda.classList.contains(c)),
+      anunt:arata($("cu-anunt"))?$("cu-anunt").textContent:null,butoane:["cu-amana","cu-schimba"].filter(vazut),dis:dis(),
+      note:["cu-nota-amana","cu-nota-schimba","cu-nota-grup","cu-nota-rand"].filter(vazut).map(id=>[id,$(id).textContent]),
+      rezultat:txt(),cls:cls(),mod:sim?sim.mod:null,cerere:!!cerere,manual:$("manual").classList.contains("vizibil"),revino:arata($("revino")),alege:arata($("b-alege")),
+      confirm:cuConf(),eticheta:banda.getAttribute("aria-label"),
+      banda:Q(banda),camera:Q($("camera")),vedere:Q($("cam-vedere")),schema:Q(document.querySelector(".col.harta>.schema")),
+      focus:focus(),fv:a.matches(":focus-visible"),contur:getComputedStyle(a).outlineStyle,chenare:chenare(),
+      sh:document.documentElement.scrollHeight,vh:innerHeight,y:z(scrollY)} };
+  const text=h=>{ const d=document.createElement("div"); d.innerHTML=h; return d.textContent };
+  const asteptat=u=>u&&u.primeste===true&&u.anunt?text(CU_T.anunt(cuNume(u.anunt.verde_urmator),Math.max(0,Math.round(u.anunt.pana_la_verde_s)))):null;
+  let T=3000; const tic=x=>Object.assign({timp_sim:++T},x);
+  const cit=async(s,extra)=>{ __st(__CAM,s,extra); await actualizeaza(); await asteapta(40) };
+  const plan=(x,u,extra)=>cit(SIMP(tic(Object.assign({verde_s:10},x)),u),extra);
+  const manual=(x,tc)=>cit(SIMM(tic(Object.assign({verde_s:12,comanda_citita_ts:tc},x))),{comanda:{mod:"manual",faza:0,timestamp:tc,_varsta_s:1}});
+  const curat=()=>{ cuRenunta(); rezultat(""); document.activeElement.blur(); window.scrollTo(0,0) };
+  // intrarea în comanda manuală, pas cu pas: repausul (cu starea dată), confirmarea, „Da”, starea manuală aplicată, repausul manual
+  const intra=async(P,x0,u0)=>{ curat(); await plan(x0,u0); await asteapta(1100); P("repaus");
+    $("b-alege").click(); await asteapta(60); P("confirmare_manual");
+    $("da").click(); await asteapta(50); const tc=__ultimTs; P("dupa_da_manual");
+    await manual({},tc); P("aplicat_manual"); await manual({verde_s:13},tc); await asteapta(1100); P("manual"); return tc };
+  // întoarcerea: x/u = starea planului la citirea cu „Aplicat” (A), la cea următoare (B) și la repausul de după (C, tot cu uB)
+  const caz=async(nume,x0,u0,xA,uA,xB,uB)=>{ const c={pasi:[]}, P=et=>c.pasi.push(M(et));
+    const tc=await intra(P,x0,u0);
+    $("revino").click(); await asteapta(60); P("confirmare_plan");
+    const n0={rezultat:scrieri.rezultat.length,voce:scrieri.voce.length,anunt:scrieri.anunt.length};
+    $("da").click(); await asteapta(50); const tp=__ultimTs; P("dupa_da_plan");
+    await manual({verde_s:20},tc); P("necitita_plan");                                   // simularea încă n-a citit comanda
+    const k=n=>({comanda:{mod:"program",timestamp:tp,_varsta_s:n}});
+    const nA={rezultat:scrieri.rezultat.length,voce:scrieri.voce.length,anunt:scrieri.anunt.length};
+    await plan(Object.assign({comanda_citita_ts:tp},xA),uA,k(1)); P("aplicat_plan");
+    c.la_aplicat={rezultat:scrieri.rezultat.slice(nA.rezultat),voce:scrieri.voce.slice(nA.voce),anunt:scrieri.anunt.slice(nA.anunt)};
+    await plan(Object.assign({comanda_citita_ts:tp},xB),uB,k(2)); P("urmatoarea");
+    await asteapta(1100); await plan(Object.assign({comanda_citita_ts:tp},xB,{verde_s:(xB.verde_s||10)+2}),uB,k(3)); P("stabil");
+    c.asteptat={A:asteptat(uA),B:asteptat(uB)};
+    c.scrieri={rezultat:scrieri.rezultat.slice(n0.rezultat),voce:scrieri.voce.slice(n0.voce),anunt:scrieri.anunt.slice(n0.anunt)};
+    o.cazuri[nume]=c };
+  const AN=(k,s,cod)=>URM(k,s,cod?{amanare:cod,schimbare:cod,daca_amana_s:null,daca_schimba_s:null}:{});
+  const G=r=>({verde_s:44,pas:"galben",etapa:"yellow",pas_ramas_s:r,faza_tinta:1,pana_la_tinta_s:2+r,pana_la_faza_s:[60,2+r,50,60,60]});
+  await caz("obisnuit",{verde_s:40},AN(1,39),{verde_s:40},AN(1,39),{verde_s:41},AN(1,38));
+  await caz("faza",G(3),AN(1,5,"schimbare_pornita"),G(2),AN(1,4,"schimbare_pornita"),G(1),AN(1,3,"schimbare_pornita"));
+  await caz("primeste_fals",{verde_s:40},URM_NU,{verde_s:40},URM_NU,{verde_s:41},URM_NU);
+  // celelalte încheieri ale unei comenzi cât conduce planul: comanda manuală necitită în 10 s; înlocuită de una mai nouă, din altă parte
+  for(const fel of ["neaplicata","inlocuita"]){ const c={pasi:[]}, P=et=>c.pasi.push(M(et));
+    curat(); await plan({verde_s:40},AN(1,39)); await asteapta(1100); P("repaus");
+    $("b-alege").click(); await asteapta(60); $("da").click(); await asteapta(50); const tc=__ultimTs; P("dupa_da");
+    if(fel=="neaplicata") cerere.la-=11000;
+    await plan({verde_s:41,comanda_citita_ts:fel=="inlocuita"?tc+5:1000},AN(1,38)); P("incheiata");
+    await plan({verde_s:42,comanda_citita_ts:fel=="inlocuita"?tc+5:1000},AN(1,37)); P("urmatoarea");
+    c.asteptat={A:asteptat(AN(1,38)),B:asteptat(AN(1,37))}; o.cazuri[fel]=c }
+  curat(); rez.intoarcere=o }
+"""
+
+# Aceeași întoarcere, cu maus adevărat (protocolul de depanare): uneltele, pe `window.__I`, cu citirile de fundal oprite
+INTOARCERE_MAUS = r"""
+{ const ultim=setTimeout(()=>{},0); for(let i=1;i<=ultim;i++) clearInterval(i) }
+{ let T=5000; const tic=x=>Object.assign({timp_sim:++T},x);
+  const Q=e=>{ if(!e||!arata(e)||R(e).height<=0) return null; const b=R(e); return [z(b.left),z(b.top),z(b.width),z(b.height)] };
+  window.__I={mijloc:id=>mijloc($(id)),ts:()=>__ultimTs,
+    plan:async(x,tp)=>{ __st(__CAM,SIMP(tic(Object.assign({verde_s:10},x,tp?{comanda_citita_ts:tp}:{})),URM(1,39)),tp?{comanda:{mod:"program",timestamp:tp,_varsta_s:1}}:{}); await actualizeaza() },
+    manual:async tc=>{ __st(__CAM,SIMM(tic({verde_s:12,comanda_citita_ts:tc})),{comanda:{mod:"manual",faza:0,timestamp:tc,_varsta_s:1}}); await actualizeaza() },
+    M:()=>{ const a=document.activeElement; return {vizibil:banda.classList.contains("cu-vizibil"),butoane:["cu-amana","cu-schimba"].filter(id=>arata($(id))),rezultat:txt(),
+      banda:Q(banda),camera:Q($("camera")),focus:focus(),fv:a.matches(":focus-visible"),contur:getComputedStyle(a).outlineStyle,ecran:[innerWidth,innerHeight],
+      chenare:[...document.querySelectorAll("body *")].filter(e=>{ const q=getComputedStyle(e); return q.outlineStyle!="none"&&parseFloat(q.outlineWidth)>0 }).map(e=>e.id||e.tagName),
+      clicuri:__clk.filter(e=>e.tip=="click").map(e=>[e.adevarat,e.tinta])} } } }
+"""
+
+
+@unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
+class TestIntoarcereaInPlan(unittest.TestCase):
+    """(Runda a șaptea, 19.11) Întoarcerea în „Planul observat”, la 1536 × 730 și × 700 (INTOARCERE): la citirea în care rândul rezultatului
+    scrie „Aplicat …: Planul observat.”, „Ce urmează” e deja la locul lui (clasa, anunțul stării noi, butoanele ori nota lor), iar panoul,
+    camera și imaginea ei au cutiile citirii următoare și ale repausului în plan (±0,5 px): între așezarea comenzii manuale și cea a planului
+    nu apare a treia. „Aplicat” se scrie o singură dată, focusul rămâne pe #rezultat. La fel când întoarcerea cade într-o schimbare de fază
+    (nota în locul butoanelor), când `primeste` e false (fără „Ce urmează”) și la celelalte încheieri ale unei comenzi cât conduce planul
+    (necitită în 10 s, înlocuită). Cu maus adevărat (INTOARCERE_MAUS): la aceeași citire, focusul pe #rezultat, fără :focus-visible și fără
+    niciun chenar. (Proba a cincea pe viu, P6: un panou fără „Ce urmează” timp de ≈1 s, cu 67 px mai scund.)"""
+
+    ECRANE = ((1536, 730), (1536, 700))
+    CUTII = ("banda", "camera", "vedere")
+    INTOARCERI = ("obisnuit", "faza", "primeste_fals")
+
+    @staticmethod
+    def gesturi(ws) -> dict:
+        import time
+        o = {}
+        ws.js("__I.plan({verde_s:40})")
+        time.sleep(1.2)
+        for pas in ("b-alege", "da", "*manual", "revino", "da"):
+            if pas == "*manual":
+                ws.js(f"__I.manual({ws.js('__I.ts()')})")
+                time.sleep(1.2)
+                continue
+            x, y = ws.js(f"__I.mijloc('{pas}')")
+            ws.clic(x, y)
+            time.sleep(0.9)                                          # după CU_PAZA_MS (0,7 s), cât confirmarea nu primește mausul
+        tp = ws.js("__I.ts()")
+        o["dupa_da"] = ws.js("__I.M()")
+        ws.js(f"__I.plan({{verde_s:41}},{tp})")
+        o["aplicat"] = ws.js("__I.M()")
+        ws.js(f"__I.plan({{verde_s:42}},{tp})")
+        o["urmatoarea"] = ws.js("__I.M()")
+        return o
+
+    @classmethod
+    def setUpClass(cls):
+        cls.d = Path(tempfile.mkdtemp())
+        cls.addClassCleanup(shutil.rmtree, cls.d, True)
+        cls.r, cls.m = {}, {}
+        for w, h in cls.ECRANE:
+            for fel in ("v", "m"):
+                (cls.d / f"{fel}{h}").mkdir()
+            cls.r[(w, h)] = ruleaza_pagina(cls.d / f"v{h}", pagina_cu(INTOARCERE), buget_ms=120000, ecran=(w, h))["intoarcere"]["cazuri"]
+            cls.m[(w, h)] = ruleaza_cu_maus(cls.d / f"m{h}", pagina_cu(CU_MAUS + INTOARCERE_MAUS), (w, h), cls.gesturi)
+
+    @staticmethod
+    def pas(c, et):
+        return next(p for p in c["pasi"] if p["et"] == et)
+
+    def la_fel(self, a, b, ce):
+        for k in self.CUTII:
+            self.assertIsNotNone(a[k], (ce, k))
+            for p, q in zip(a[k], b[k]):
+                self.assertAlmostEqual(p, q, delta=0.5, msg=(ce, k, a[k], b[k]))
+
+    def test_ce_urmeaza_la_citirea_cu_aplicat(self):
+        """La citirea cu „Aplicat …: Planul observat.”: clasa, anunțul stării noi, butoanele (ori nota) ca la citirea următoare; fără
+        „Ce urmează” când `primeste` e false; cutiile, egale cu ale citirii următoare, ale repausului de după și ale repausului dinainte."""
+        for ecran, r in self.r.items():
+            for nume in self.INTOARCERI:
+                with self.subTest(ecran=ecran, caz=nume):
+                    c = r[nume]
+                    a, b, s, rep = (self.pas(c, e) for e in ("aplicat_plan", "urmatoarea", "stabil", "repaus"))
+                    self.assertRegex(a["rezultat"], r"^Aplicat la \d\d:\d\d:\d\d: Planul observat\.$")
+                    self.assertEqual((a["mod"], a["cerere"], a["manual"], a["alege"], a["revino"]), ("program", False, False, True, False), a)
+                    self.assertEqual("cu-vizibil" in a["clase"], nume != "primeste_fals", a["clase"])
+                    self.assertEqual(a["anunt"], c["asteptat"]["A"], a)
+                    self.assertEqual((a["butoane"], a["note"]), (b["butoane"], b["note"]), (a, b))
+                    if nume == "obisnuit":
+                        self.assertEqual(a["butoane"], ["cu-amana", "cu-schimba"])
+                        self.assertEqual(a["dis"], ["true", "true"])          # armate la apariție, ca la orice revenire a grupului
+                        self.assertEqual(s["dis"], ["false", "false"])
+                    if nume == "faza":
+                        self.assertEqual((a["butoane"], a["note"]), ([], [["cu-nota-grup", "Schimbarea a pornit: butoanele revin după ea."]]))
+                    if nume == "primeste_fals":
+                        self.assertIsNone(a["anunt"])
+                    self.assertEqual(a["eticheta"], b["eticheta"])
+                    for ref, ce in ((b, "urmatoarea"), (s, "stabil"), (rep, "repaus")):
+                        self.la_fel(a, ref, ce)
+                    self.assertEqual((a["sh"], a["y"]), (a["vh"], 0), a)
+
+    def test_nicio_a_treia_asezare(self):
+        """De la „Da” pe „Reveniți…” până la repausul în plan, fiecare citire are fie așezarea comenzii manuale, fie pe cea a planului."""
+        for ecran, r in self.r.items():
+            for nume in self.INTOARCERI:
+                with self.subTest(ecran=ecran, caz=nume):
+                    c = r[nume]
+                    man, plan = self.pas(c, "manual"), self.pas(c, "stabil")
+                    for et in ("dupa_da_plan", "necitita_plan", "aplicat_plan", "urmatoarea", "stabil"):
+                        p = self.pas(c, et)
+                        bune = [ref for ref in (man, plan) if all(all(abs(x - y) <= 0.5 for x, y in zip(p[k], ref[k])) for k in self.CUTII)]
+                        self.assertTrue(bune, (et, [p[k] for k in self.CUTII], [man[k] for k in self.CUTII], [plan[k] for k in self.CUTII]))
+                    for et in ("dupa_da_plan", "necitita_plan"):
+                        self.la_fel(self.pas(c, et), man, et)
+
+    def test_aplicat_scris_o_data_focusul_pe_loc(self):
+        """„Aplicat” se scrie o singură dată în #rezultat, iar la citirea lui nu se scrie nimic altceva acolo; #cu-voce și #anunt nu se
+        scriu la întoarcere (direcția următoare e aceeași); focusul și chenarele, la citirea cu „Aplicat”, ca la citirea următoare."""
+        for ecran, r in self.r.items():
+            for nume in self.INTOARCERI:
+                with self.subTest(ecran=ecran, caz=nume):
+                    c = r[nume]
+                    a, b = self.pas(c, "aplicat_plan"), self.pas(c, "urmatoarea")
+                    self.assertEqual(sum(t.startswith("Aplicat") for t in c["scrieri"]["rezultat"]), 1, c["scrieri"])
+                    self.assertEqual(c["la_aplicat"]["rezultat"], [a["rezultat"]], c["la_aplicat"])
+                    self.assertEqual(c["scrieri"]["voce"], [], c["scrieri"])
+                    self.assertEqual(c["scrieri"]["anunt"], [], c["scrieri"])
+                    self.assertEqual(a["focus"], "rezultat")
+                    self.assertEqual((a["focus"], a["fv"], a["contur"], a["chenare"]), (b["focus"], b["fv"], b["contur"], b["chenare"]))
+
+    def test_celelalte_incheieri_cat_conduce_planul(self):
+        """Comanda manuală necitită în 10 s ori înlocuită de una mai nouă: la citirea care o încheie, „Ce urmează” e deja la locul lui."""
+        texte = {"neaplicata": "Simularea n-a citit comanda „Comandă manuală” în 10" + NB + "s; conduce „Planul observat”. Încercați din nou.",
+                 "inlocuita": "Comanda „Comandă manuală” a fost înlocuită de o comandă mai nouă, dată din altă parte."}
+        for ecran, r in self.r.items():
+            for nume, t in texte.items():
+                with self.subTest(ecran=ecran, caz=nume):
+                    c = r[nume]
+                    a, b, rep = (self.pas(c, e) for e in ("incheiata", "urmatoarea", "repaus"))
+                    self.assertEqual(a["rezultat"], t)
+                    self.assertIn("cu-vizibil", a["clase"])
+                    self.assertEqual(a["anunt"], c["asteptat"]["A"])
+                    self.assertEqual(a["butoane"], ["cu-amana", "cu-schimba"])
+                    self.assertEqual(a["focus"], "rezultat")
+                    for ref, ce in ((b, "urmatoarea"), (rep, "repaus")):
+                        self.la_fel(a, ref, ce)
+
+    def test_cu_maus_adevarat_fara_chenar(self):
+        """Cu clicuri adevărate: la citirea cu „Aplicat …: Planul observat.”, „Ce urmează” cu ambele butoane, panoul și camera ca la citirea
+        următoare, focusul pe #rezultat, fără :focus-visible și fără niciun chenar în pagină."""
+        for ecran, o in self.m.items():
+            with self.subTest(ecran=ecran):
+                a, b = o["aplicat"], o["urmatoarea"]
+                self.assertEqual(a["ecran"], list(ecran))
+                self.assertEqual(a["clicuri"], [[True, "b-alege"], [True, "da"], [True, "revino"], [True, "da"]])
+                self.assertRegex(a["rezultat"], r"^Aplicat la \d\d:\d\d:\d\d: Planul observat\.$")
+                self.assertEqual((a["vizibil"], a["butoane"]), (True, ["cu-amana", "cu-schimba"]), a)
+                self.assertEqual((a["focus"], a["fv"], a["contur"], a["chenare"]), ("rezultat", False, "none", []), a)
+                for k in ("banda", "camera"):
+                    for p, q in zip(a[k], b[k]):
+                        self.assertAlmostEqual(p, q, delta=0.5, msg=(k, a[k], b[k]))
 
 
 @unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")

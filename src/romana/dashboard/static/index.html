@@ -729,7 +729,9 @@ function pasiSpre(s,faza){
 function urmaresteCererea(){
   if(!cerere||cerere.etapa!="primita") return;
   const c=cerere, {mod,faza,la}=c, nume=numeComanda(mod,faza), cuFaza=mod=="manual"&&faza!==undefined;
-  const incheie=(text,stare,cls)=>{ rezultat(text,cls); notaIstoric(stare); cerere=null };
+  // la încheiere, „Ce urmează” se redesenează pe loc, din starea ținută (desenul acestei citiri a venit înaintea încheierii): fără o citire fără el
+  const incheie=(text,stare,cls)=>{ rezultat(text,cls); notaIstoric(stare); cerere=null;
+    try{ cuDeseneaza(cu.s,true) }catch(e){ try{ $("banda").classList.remove("cu-vizibil","cu-fara-butoane","cu-tace") }catch(_){} } };
   // fără stare proaspătă: se încheie doar după 10 s fără date de la simulare, nu la 10 s de la comandă (o singură citire ratată nu oprește urmărirea)
   if(!sim){ if(Date.now()-Math.max(la,simUltimLa||DESCHIS_LA)>ASTEPTARE_COMANDA_MS) incheie(`Nu știm dacă „${nume}” s-a aplicat: simularea nu trimite date.`,"neconfirmată","rau"); return }
   const conduce=`conduce ${cuMod(sim.mod)}`, aplicat=sim.mod==mod&&(!cuFaza||(sim.faza==faza&&peVerde(sim)));
