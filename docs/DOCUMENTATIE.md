@@ -2734,10 +2734,10 @@ rezultatul; apoi „Schimbă acum” a adus verdele următor mai devreme decât 
 găsit și o scăpare: un clic dat dintr-un script pe „Da” al unei confirmări deja retrase ar fi trimis comanda. Un om nu poate
 ajunge acolo, fiindcă butonul e ascuns, dar de atunci „Da” nu trimite nimic fără confirmarea la vedere (commit-ul `becbb4a`).
 Reașezarea n-a schimbat serverul, geamănul ori calea comenzilor. Noua așezare e verificată de teste, în Chrome fără fereastră,
-pe capturi și în cele cinci probe pe viu din 18 și 19.11.2026, de mai jos.
+pe capturi și în cele șase probe pe viu din 18 și 19.11.2026, de mai jos.
 
-**Probele pe viu ale ecranului reașezat (18–19.11.2026).** Ecranul reașezat a fost încercat pe viu de cinci ori, de trei
-ori pe 18.11.2026, o dată în noaptea următoare și o dată în dimineața de 19.11.2026, de fiecare dată cu dispeceratul și
+**Probele pe viu ale ecranului reașezat (18–19.11.2026).** Ecranul reașezat a fost încercat pe viu de șase ori, de trei
+ori pe 18.11.2026, o dată în noaptea următoare și de două ori în dimineața de 19.11.2026, de fiecare dată cu dispeceratul și
 geamănul adevărate, fără cameră, pornite cu `scripts\M4_demonstratie.bat proba`. Pagina s-a deschis în Chrome, iar pașii demonstrației s-au
 făcut cu clicuri de maus adevărate. Fereastra mărită a laptopului avea
 1536 × 730 px; pentru 1536 × 700, pagina s-a deschis într-un cadru de exact această mărime, în aceeași filă. La toate cele
@@ -2780,7 +2780,7 @@ la vedere, în rânduri întregi. Proba a mai găsit un lucru mărunt: după ce 
 liniile și numele schimbărilor de mod de dinaintea încărcării, deși curba lui cuprinde toate cele 10 minute. Tot la o
 reîncărcare, „Detaliile” se închideau pe atunci, iar „Ultimele comenzi” se reface cum spune „Ce rămâne de șlefuit”, mai sus.
 
-A patra probă, pe 19.11.2026, între 01:29 și 01:47, s-a făcut pe pagina bornei (commit-ul `46f0fee`), după o rundă de
+A patra probă, pe 19.11.2026, între 01:29 și 01:47, s-a făcut pe pagina din commit-ul `46f0fee`, după o rundă de
 șlefuire a ecranului cu „Detalii” deschise, cu aceeași urmărire. Toți pașii demonstrației și „Ajutor” au mers la
 1536 × 730, iar în cadrul de 1536 × 700, comanda manuală, cu cele două confirmări ale ei, și „Detalii”. „Amână cu 15 s”
 a dat „Aplicat la 01:32:33: «Amână», cu 15 s mai târziu decât în plan.”, iar „Schimbă acum” a adus verdele următor cu
@@ -2819,10 +2819,51 @@ citire, la ≈7 s după ce lansatorul se încheiase, pagina arăta deja simulare
 n-au fost văzute. În ele, până scrie geamănul prima lui stare, pagina ar fi putut arăta, pentru scurt timp, starea simulării rămasă din
 15.11, cu alerta „Simularea nu mai trimite date.”, cum a arătat măsurarea de dinaintea probei. Proba a mai văzut un
 lucru mărunt: la întoarcerea în „Planul observat”, timp de ≈1 s, panoul comenzilor a rămas fără cele două butoane, iar
-cartonașul camerei a urcat, apoi totul a revenit la loc. Capturile pașilor, făcute fără măsurătorile camerei, arată la
-pasul 8 cartonașul traficului gol. Pe pagina de acum, din cele 328 de teste ale paginii, 327 au trecut și unul a fost
+cartonașul camerei a urcat, apoi totul a revenit la loc. Lucrul acesta s-a îndreptat în runda a șaptea, iar a șasea
+probă a confirmat îndreptarea (mai jos). Capturile pașilor, făcute fără măsurătorile camerei, arată la
+pasul 8 cartonașul traficului gol. Pe pagina acestei probe, din cele 328 de teste ale paginii, 327 au trecut și unul a fost
 sărit, iar din cele 1 311 ale suitei întregi, 1 309 au trecut și 2 au fost sărite: două teste care în noaptea
 dinainte se săriseră, fiindcă le lipseau niște fișiere locale, au rulat de data aceasta și au trecut.
+
+În runda a șaptea, cauza a fost dovedită prin măsurători în Chrome fără fereastră: la fiecare citire a stării,
+pagina desena întâi panoul comenzilor și abia apoi încheia comanda pe care simularea tocmai o
+aplicase, așa că, la citirea aceea, întoarcerea părea încă pe drum, iar „Ce urmează” lipsea până la citirea următoare,
+peste o secundă. Acum, când o comandă se încheie, pagina desenează pe loc din nou „Ce urmează”, deci anunțul și cele
+două butoane apar în aceeași clipă cu rândul „Aplicat la …: Planul observat.”. Schimbarea are câteva rânduri de cod și
+lucrează doar în clipa în care se încheie o comandă; tot ea îndreaptă aceeași întârziere la o comandă pe care simularea
+n-a citit-o în 10 s și la una înlocuită de alta, mai nouă. Nicio stare de repaus nu s-a schimbat: capturile pașilor
+demonstrației au ieșit identice, octet cu octet, cu cele de dinainte, iar măsura „Înainte și după” a dat aceleași
+cifre, 89 de cuvinte, 7 locuri de privit și un lucru care se schimbă în fiecare secundă. Cinci teste noi țin întoarcerea
+(`TestIntoarcereaInPlan`), la 1536 × 730 și la 1536 × 700, și cu clicuri de maus adevărate; patru dintre ele cad pe
+pagina de dinainte. Două teste mai vechi au fost aduse la zi cu schimbarea. Pe pagina de acum, din cele 333 de teste ale
+paginii, 332 au trecut și unul a fost sărit, iar din cele 1 316 ale suitei întregi, 1 314 au trecut și 2 au fost sărite.
+
+A șasea probă, pe 19.11.2026, între 10:36 și 11:02, s-a făcut pe pagina bornei, cu runda a șaptea, pornită tot din
+ramura principală, cu `scripts\M4_demonstratie.bat proba`; lansatorul a pornit dispeceratul și geamănul în 2,5 s. Toți pașii
+demonstrației și „Ajutor” au mers la 1536 × 730, iar în cadrul de 1536 × 700, comanda manuală, cu cele două confirmări
+ale ei, și „Detalii”. Primul clic pe „Amână cu 15 s”, dat cu ≈12 s înaintea verdelui următor, a primit răspunsul
+„Prea târziu pentru «Amână»: schimbarea pornise deja.”, fiindcă între timp semaforul pornise schimbarea; al doilea, dat pe verdele următor, a dat „Aplicat la 10:41:42:
+«Amână», cu 15 s mai târziu decât în plan.”, iar „Schimbă acum” a adus verdele următor cu 31 s mai devreme. Întoarcerea
+în „Planul observat” a fost urmărită de cinci ori, cu o unealtă care a notat orice schimbare a panoului comenzilor,
+oricât de scurtă: de trei ori la 1536 × 730, cu un clic, cu un dublu clic și din tastatură, și de două ori la
+1536 × 700, cu un clic și cu un dublu clic. De fiecare dată, din comanda manuală pagina a trecut direct la așezarea
+întreagă a planului, cu „Ce urmează” în aceeași clipă cu „Aplicat la …: Planul observat.”, fără nicio așezare la
+mijloc. Când întoarcerea a căzut chiar înaintea unei schimbări de fază ori în ea, pe același loc a stat, în locul lui
+„Schimbă acum”, nota „Se schimbă oricum, curând”, ori, în locul ambelor butoane, nota „Schimbarea a pornit: butoanele
+revin după ea.”. La intrarea în comanda
+manuală, panoul a rămas 1,6–2,5 s fără „Ce urmează”, cât comanda era pe drum, cum e gândit: pagina scoate „Ce urmează” chiar la „Da”. Cu „Detalii”
+deschise, în starea pe care o arată demonstrația, cu ultimele valori ale camerei, ecranul a fost citit în fiecare
+secundă, pe câte un ciclu întreg al semaforului și cu o comandă în urmărire: 266 de citiri la 1536 × 730 și 261 la
+1536 × 700. Fiecare element urmărit a avut o singură poziție și o singură mărime; niciun cartonaș n-a avut bară, niciun
+rând n-a fost tăiat, pagina nu s-a derulat, iar sub tabelul traficului au rămas 11,8 px liberi, la ambele mărimi.
+Consola n-a arătat niciun mesaj.
+
+A șasea probă a măsurat și primele secunde de după pornire, fără navigator, cerând starea de la server de aproape
+patru ori pe secundă. Serverul a răspuns la 1,2 s după pornirea lansatorului, iar timp de cel mult 2,2 s a dat starea simulării
+rămasă de la proba de dinainte; prima stare a geamănului pornit atunci a venit la 0,9 s după încheierea lansatorului.
+Fila probei, încărcată la 0,4 s după încheierea lansatorului, a primit la prima ei cerere starea veche, așa că, după
+socoteală, a arătat alerta „Simularea nu mai trimite date.” timp de ≈1,5 s, până la cererea următoare. Alerta n-a fost
+văzută: urmărirea paginii a pornit abia la 10 s după încărcare, iar de atunci n-a mai apărut nicio alertă.
 
 Ce n-au putut verifica probele: „În direct” s-a apăsat o dată la fiecare probă, cu un clic de maus, dar s-a verificat
 doar citind starea paginii și consola, fără nicio captură. Pagina a pus playerul de pe webcamromania.ro într-un cadru,
@@ -2831,9 +2872,16 @@ privit, fiindcă imaginea lui nu e estompată. Primele patru probe n-au văzut n
 fiindcă verdele nu ajunsese la durata lui maximă, deci amânarea a fost primită, iar butonul a rămas, cum e gândit, și
 au avut tabelul traficului gol, fiindcă serverul lor n-avea numărătorile camerei; pe amândouă le-a văzut a cincea.
 Lansatorul a fost pornit la toate probele cu `proba`, deci fără să deschidă navigatorul: fila prezentării și fila
-dispeceratului, așa cum le deschide el la demonstrație, n-au fost văzute pe viu. Comanda manuală cu „Detalii” deschise a fost privită pe viu doar la a patra
-probă, care a văzut limita spusă la „Ce rămâne de șlefuit”. Rândul celei mai lungi cozi n-a avut numere de trei cifre,
-iar graficul n-a avut mai mult de două schimbări de mod apropiate. O filă duplicată ori redeschisă e verificată doar de
+dispeceratului, așa cum le deschide el la demonstrație, n-au fost văzute pe viu. Primele secunde de după pornire au fost
+măsurate, la a șasea probă, doar prin cererile către server: alerta pe care fila a arătat-o atunci, după socoteală, n-a
+fost văzută. În fila celei de-a șasea probe, navigatorul a desenat doar 1–3 cadre pe secundă, dintr-o cauză neverificată;
+de aceea, întoarcerile în plan au fost urmărite prin schimbările paginii, pe care unealta le-a notat pe toate, desenate
+ori nu. Comanda manuală cu „Detalii” deschise a fost privită pe viu doar la a patra
+probă, care a văzut limita spusă la „Ce rămâne de șlefuit”. Rândul celei mai lungi cozi n-a avut numere de trei cifre.
+Până la a cincea probă, graficul n-a avut mai mult de două schimbări de mod apropiate; la a șasea a avut șase în mai
+puțin de 5 minute la 1536 × 730 și patru într-un minut la 1536 × 700, cu numele scrise întregi și nesuprapuse, dar nu
+la toate schimbările: la patru din șase, respectiv la două din patru, fiindcă un nume care nu încape nu se scrie (mai
+jos). O filă duplicată ori redeschisă e verificată doar de
 teste, care imită felul în care se încarcă ea; pagina pornește cu „Detaliile” închise la orice încărcare care nu e o
 reîncărcare, dar felul de încărcare pe care Chrome îl dă unei astfel de file n-a fost măsurat. Ctrl+0 nu s-a apăsat:
 mărirea navigatorului, dedusă din scara ecranului, era de 100 %.
@@ -2866,7 +2914,7 @@ comenzilor sus și camera sub el. Cu „Detalii” deschise, schema trece pe col
 cele trei cartonașe ale „Detaliilor” stau dedesubt, pe aceleași coloane. Sub 1 200 px, totul e pe o singură coloană, în
 ordinea schemă, panoul comenzilor, cameră, „Detalii”. Pentru tastatură și pentru cititorul de ecran, panoul comenzilor vine
 oricum primul. Nimic nu rămâne lipit de ecran la derulare. La 1536 × 730 și la 1536 × 700, testele arată că pagina nu se
-derulează în nicio stare a demonstrației, iar cele cinci probe pe viu din 18 și 19.11.2026 au văzut același lucru în stările
+derulează în nicio stare a demonstrației, iar cele șase probe pe viu din 18 și 19.11.2026 au văzut același lucru în stările
 încercate; se poate derula doar cu „Ajutor” deschis, cu „Detalii” și confirmarea revenirii
 deschise deodată ori cu confirmarea unei faze cu risc de blocare, aleasă din lista lor, în comanda manuală.
 Fotografia camerei are un text alternativ, iar playerul, un titlu, pentru cititorul de ecran. Secundele din
@@ -2903,8 +2951,8 @@ rămas în „Detalii”, în „numărări/oră”, nu în „persoane/oră”,
 pagina anunță o comandă pe care simularea n-a citit-o în 10 s sau o fază neaplicată până la termen. După o reîncărcare, ultimele
 5 comenzi se refac din jurnalul serverului, iar ultima, dacă e mai nouă de 70 s și încă neaplicată, e urmărită mai departe.
 „Detaliile” deschise se țin în intrarea de istoric a filei (`history.state`), nu în adresă și nu în memoria navigatorului,
-și se redeschid doar când pagina se încarcă printr-o reîncărcare; o filă nouă, ca și, după teste, una duplicată ori
-redeschisă, pornește cu ele închise.
+și se redeschid doar când pagina se încarcă printr-o reîncărcare; o filă nouă pornește cu ele închise; la fel, după
+teste, și una duplicată ori redeschisă.
 Pe ecranul lat, de la 1 200 px, „Ultimele comenzi” arată, de la cea mai nouă, câte comenzi încap întregi în cartonaș, cel
 mult 5. La mărimea ferestrei de demonstrație, 1536 × 730 și 1536 × 700 px, cât conduce „Planul observat” și datele simulării
 sunt la zi, niciun cartonaș al „Detaliilor” nu are bară de derulare; în comanda manuală, unde panoul comenzilor e mai înalt,
@@ -5549,7 +5597,10 @@ mai fie întrerupte. A patra probă pe viu, făcută pe 19.11 pe această pagin�
 egalități (§ 8). Tot pe 19.11, după unirea lucrului bornei în ramura principală, ecranul a fost măsurat și în starea în
 care îl arată demonstrația pornită de acolo, cu ultimele valori ale camerei, vechi, în „Detalii”: nimic nu s-a tăiat și
 nimic nu s-a mutat, deci pagina n-a trebuit schimbată. A cincea probă pe viu, pornită din ramura principală cu
-lansatorul demonstrației, a văzut același lucru (§ 8).
+lansatorul demonstrației, a văzut același lucru, dar și o clipire de o secundă la întoarcerea în „Planul observat”:
+panoul comenzilor rămânea fără cele două butoane. Runda a șaptea a îndreptat-o, cu câteva rânduri de cod, fără să
+schimbe vreo stare de repaus a ecranului, iar a șasea probă pe viu, pornită la fel, a văzut de cinci ori întoarcerea
+trecând direct în plan (§ 8).
 
 ### 12.2 Observațiile autorului și corecturile
 
@@ -5826,6 +5877,14 @@ Ramura, unită pe 19.11 în ramura principală, se publică întreagă în dimin
   nu s-a tăiat și nu s-a derulat, iar nota „Nu se mai poate amâna” s-a văzut pe viu. Pe acest cod, din cele 328 de teste
   ale paginii, 327 au trecut și unul a fost sărit, iar din cele 1 311 ale suitei întregi, 1 309 au trecut și 2 au fost
   sărite (§ 8).
+* **Runda a șaptea și a șasea probă pe viu (19.11):** la întoarcerea în „Planul observat”, „Ce urmează” apare acum în
+  aceeași clipă cu rândul „Aplicat la …: Planul observat.”, nu cu o secundă mai târziu; schimbarea are câteva rânduri de
+  cod, iar capturile și măsura ecranului au rămas identice; cinci teste noi o țin. Pe această pagină, a bornei, din cele
+  333 de teste ale paginii, 332 au trecut și unul a fost sărit, iar din cele 1 316 ale suitei întregi, 1 314 au trecut
+  și 2 au fost sărite. A șasea probă pe viu, pornită tot din ramura principală cu `scripts\M4_demonstratie.bat proba`,
+  a refăcut toți pașii la 1536 × 730 și o parte dintre ei la 1536 × 700; întoarcerea în plan, urmărită de cinci ori, a
+  trecut de fiecare dată direct în așezarea planului, iar cu „Detalii” deschise, pe câte un ciclu întreg al semaforului
+  la fiecare mărime, nimic nu s-a mutat, nu s-a tăiat și nu s-a derulat (§ 8).
 * **Setul de numărători, închis (15.11):** numărătorile zilei de 14.11, ultima zi a setului, sunt publicate (commit-ul
   `0d2386c`); colectarea s-a încheiat pe 15.11, la 09:08, printr-o oprire anunțată (§ 4.6).
 * **Fișa de închidere (16.11):** calculată până la încheierea colectării, pe 15.11, la 09:08:47, și publicată în

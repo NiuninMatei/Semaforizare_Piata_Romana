@@ -516,9 +516,10 @@ privit deodată, și, la fiecare prezentare, un scurt rezumat al drumului de pâ
 De la M3, ecranul dispeceratului s-a simplificat și, după notele autorului, a fost reașezat pe toată fereastra. Pe ecran
 au rămas două moduri și o fotografie de arhivă a camerei, care se poate ascunde. La prima vedere, la 1536 × 730, ecranul are
 89 de cuvinte și 7 locuri de privit, față de 655 și 10 pe ecranul arătat la M3; măsura numără cuvinte și locuri, nu e o probă cu oameni (§ 8).
-Pe 18 și 19.11, demonstrația a fost încercată de cinci ori pe viu, cu simularea pornită și cu clicuri de maus adevărate;
-la ultima probă, pornită din ramura principală cu lansatorul demonstrației, pe pagina bornei, toți pașii au mers, fără
-derulare, iar în „Detalii” traficul măsurat de cameră, cu ultimele valori, vechi, a încăput întreg (§ 8).
+Pe 18 și 19.11, demonstrația a fost încercată de șase ori pe viu, cu simularea pornită și cu clicuri de maus adevărate;
+la ultima probă, a șasea, pornită din ramura principală cu lansatorul demonstrației, pe pagina bornei, toți pașii au
+mers, fără derulare, iar în „Detalii”, cartonașul traficului măsurat de cameră, cu ultimele ei valori, din 15.11, a
+încăput întreg (§ 8).
 Demonstrația bornei M4 merge fără
 cameră, pe profilul de referință, o ipoteză, și se pornește cu `scripts\M4_demonstratie.bat` (§ 11.5). Prezentarea pregătită
 pentru M4 are, ca a doua pagină, drumul de până acum (C2, § 12.2).
