@@ -986,7 +986,7 @@ puține goluri și o densitate mare.
 | noaptea 21–22.10, 21:00–07:00 | 5–10% | 2,1–2,9 |
 | joi 22.10, 07:00–20:00 | 11–22% | 0,8–1,4 |
 | joi 22.10, de la 20:00 | 2–3% | 3,7–4,5 |
-| duminică 25.10 și luni 26.10 | 1–6% | 2,4–5,2 |
+| duminică 25.10, până la 17:00, și luni 26.10 | 1–6% | 2,4–5,2 |
 | miercuri 28.10 (ziua de test, § 9.10), 00:10–24:00 | 1–6% | 2,1–4,9 |
 | joi 29.10 (ziua de confirmare, § 9.10), 00:00–24:00, fără oprirea 08:33–08:46 | 1–3% | 3,2–4,9 |
 
@@ -3232,13 +3232,15 @@ Coloana „Unde în text” trimite la locul unde rezultatul e povestit pe larg.
 nu e scrisă altă cale. „Fără fișier public” înseamnă că cifra vine dintr-un jurnal local și nu se poate reface din
 depozit; un astfel de rând nu e niciodată „dovedit”.
 
-**Pentru specialiști.** Legăturile cifrelor cu fișierele stau, deocamdată, în două tabele.
-`docs/rezultate/legaturi_cifre.csv` e citit de verificatorul de cifre
-(`python -m romana.verifica_cifre --legaturi docs/rezultate/legaturi_cifre.csv`): fiecare rând leagă o cifră a
-documentației, din acest tabel ori din restul textului, de fișierul și de extragerea din care se reface.
-`docs/rezultate/legaturi_tu.csv` are rândurile întocmite odată cu tabelul, câte unul pentru fiecare cifră a coloanei
-„Cifra” de atunci, și le păstrează și pe cele care nu au încă o extragere în forma verificatorului. Numerele TU rămân aceleași și când textul se mută; un număr scos din tabel
-nu se refolosește.
+**Pentru specialiști.** Legăturile cifrelor cu fișierele stau, deocamdată, în două tabele:
+
+- `docs/rezultate/legaturi_cifre.csv` e citit de verificatorul de cifre
+  (`python -m romana.verifica_cifre --legaturi docs/rezultate/legaturi_cifre.csv`). Fiecare rând leagă o cifră a
+  documentației, din acest tabel ori din restul textului, de fișierul și de extragerea din care se reface.
+- `docs/rezultate/legaturi_tu.csv` are rândurile întocmite odată cu tabelul, câte unul pentru fiecare cifră a coloanei
+  „Cifra” de atunci. Le păstrează și pe cele care nu au încă o extragere în forma verificatorului.
+
+Numerele TU rămân aceleași și când textul se mută. Un număr scos din tabel nu se refolosește.
 
 **A. Programul real al semaforului și planurile**
 
@@ -3306,9 +3308,9 @@ nu se refolosește.
 | TU-45 | Programul pe tipuri de trafic bate planul de referință | −6,9% la marginea de sus (p = 0,0003; 79 din 100); −1,5% la marginea de jos; −3,2% față de actuated; duminică −5,2% / −4,5% | retras | geamănul vechi; baza, planul infirmat | § 9.2, § 9.3 | `rezultate_brute_marginea_de_sus.csv`, `docs/rezultate/rezultate_brute.csv` |
 | TU-46 | Cu participanți indisciplinați, agenții și programul realist bat planul fix | E3 / E9: −14,1% / −9,9%, până la −28%; programul realist −16,0% (42 din 50), −18,4% față de actuated; duminică −4,4% | retras | geamănul vechi; baza, planul infirmat; indisciplina însăși e o ipoteză | § 9.4 | `robustete_indisciplinat*.csv`, `validare_indisciplinat*.csv` |
 | TU-47 | Pe cererea calibrată, programul realist nu mai bate semnificativ planul fix | −6,2% (p 0,46 / 0,10; 36 din 50); −11,7% față de actuated | retras | geamănul vechi | § 9.8 | `calibrat_indisciplinat.csv` |
-| TU-48 | Un singur agent AI nu întrece la vârf un plan fix bine reglat | agenții singuri, față de planul fix: +0,8…+5,4% (E3, E7, E9, agentul oficial) | retras | geamănul vechi | § 9.2 | `rezultate_brute_marginea_de_sus.csv` |
+| TU-48 | Un singur agent AI nu întrece la vârf un plan fix bine reglat | la marginea de sus, pe cele 4 scenarii de vârf din 21–22.10 (40 de perechi), față de planul 46/48/12, pe perechi: E7 +1,6%, E3 +19,9%, E9 +28,3%, agentul oficial +31,5% | retras | geamănul vechi | § 9.2 | `rezultate_brute_marginea_de_sus.csv` |
 | TU-49 | Reantrenarea (E2, E4, E5, E8, E10, E11, E12, E14) nu întrece agenții aleși | între +19,8% și −6,9% la validare | retras | geamănul vechi; E14, cel calibrat | § 9.5 | `validare_nou_1M.csv`, `validare_greu.csv`, `validare_moderat_e8.csv`, `validare_indisciplinat_e10.csv`, `validare_indisciplinat_e11.csv`, `validare_calibrat.csv`, `validare_e14.csv`; E2: fără fișier public |
-| TU-50 | Agenții aleși pe tipuri de trafic; E7 echivalent cu 46/48/12 | E3 la trafic moderat, E9 la lejer, 46/48/12 la greu; E7: −9,3% la validare, −7,0% la test; față de 46/48/12, p = 0,32 pe seed-urile 1–5 (0,9 pe 1–10) | retras | geamănul vechi | § 9.1, § 9.5 | `validare_greu_e7.csv`, `validare_lejer_e9.csv`, `validare_moderat_e8.csv`, `validare_e2_e3.csv`, `rezultate_brute_marginea_de_sus.csv` |
+| TU-50 | Agenții aleși pe tipuri de trafic; E7 echivalent cu 46/48/12 | E3 la trafic moderat, E9 la lejer, 46/48/12 la greu; E7, față de planul de referință: −9,3% la validare, −7,0% la test, cu convenția alegerilor (−5,7% pe perechi, seed-urile 1–5); față de 46/48/12, p = 0,32 pe seed-urile 1–5 (0,9 pe 1–10) | retras | geamănul vechi | § 9.1, § 9.5 | `validare_greu_e7.csv`, `validare_lejer_e9.csv`, `validare_moderat_e8.csv`, `validare_e2_e3.csv`, `rezultate_brute_marginea_de_sus.csv` |
 | TU-51 | Agentul oficial față de planul fix | −4,4% pe perechi (−4,7% cu convenția alegerilor; 300 de simulări); +5,2% pe datele corectate: fără fișier public | retras | geamănul vechi | § 9.5, § 12.1 | `rezultate_v1_si_experimente.csv` |
 | TU-52 | Coridorul: un agent pe cinci intersecții | +35,4% față de planul fix | retras | geamănul vechi | § 2, § 9.5 | fără fișier public (rândurile coridorului, de publicat) |
 | TU-53 | Calibrările doar_intrari și medie încadrează cererea reală | ≈1 640–1 980 și ≈2 400–3 000 veh/h | retras | camera, măsura veche | § 5.1 | `sumo/demand/zi_2026-10-2{1,2}_varf{,_x1_2}/raport_cerere.json`, din istoric: c766bcb (doar_intrari) și b04122f (medie) |
@@ -3320,14 +3322,14 @@ nu se refolosește.
 
 | TU | Ce spune | Cifra | Starea | Pe ce | Unde în text | Fișierul |
 |---|---|---|---|---|---|---|
-| TU-57 | Urmărirea sacadată din 21–22.10 a lăsat goluri mari în traiectorii; cererea măsurată atunci a ieșit cam la jumătate | goluri peste 1 s: 11,1–22,1% ziua pe 22.10, față de 0–5,5% (25.10) și 1,4–6,0% (26.10) | dovedit | camera; cererea înjumătățită (≈2 500 față de ≈5 000 veh/h) e doar în text | § 4.6, § 5.1, § 9.7 | `calitate_inregistrare.csv` |
+| TU-57 | Urmărirea sacadată din 21–22.10 a lăsat goluri mari în traiectorii; cererea măsurată atunci a ieșit cam la jumătate | goluri peste 1 s: 11,1–22,1% ziua pe 22.10, față de 1,1–5,5% (25.10, până la 17:00) și 1,4–6,0% (26.10) | dovedit | camera; cererea înjumătățită (≈2 500 față de ≈5 000 veh/h) e doar în text | § 4.6, § 5.1, § 9.7 | `calitate_inregistrare.csv` |
 | TU-58 | Factorii de corecție ai măsurii vechi (26.10) | Magheru 1,09; Dacia est 0,88; Dacia vest 1,12; Catargiu 2,52 (cu IC90) | măsurat, fără comparație | camera; două clipuri de prânz | § 4.3 | `referinta/factori.json` |
 | TU-59 | Factorii măsurii noi, înghețați pe 3.11 | Magheru 1,19 ziua și 1,39 pe întuneric; Catargiu 1,16 și 1,56; Dacia est 0,99; Dacia vest 1,26 (IC90 1,06–1,42) | măsurat, fără comparație | camera | § 4.3 | `config/factori_v2.json`, `referinta_v2/factori_toate.json` |
 | TU-60 | Factorul Daciei vest variază de la un clip la altul | 1,03–1,58 | măsurat, fără comparație | camera | § 6.5, § 10 | `referinta_v2/factori_toate.json` (`pe_clipuri`) |
 | TU-61 | Zona nouă de pe Catargiu, față de numărătoarea de referință | 72% (79, 91 și 67 de vehicule, față de 87,5, 127,5 și 113,5 în referință); ≈2/3 după apus | măsurat, fără comparație | camera | § 4.3 | `referinta_v2/factori_toate.json` (`V_catargiu_curat`, clipurile din 1.11), `referinta_v2/referinta_2026-11-01_{1645,1745,1830}.csv` |
 | TU-62 | La 1600 px, camera prinde pe Catargiu | 44,4% și 37,6% | măsurat, fără comparație | camera | § 4.3 | `referinta/factori.json` |
 | TU-63 | La 2560 px camera prinde mai mult, dar laptopul o prelucrează prea încet | 83% / 60% și 101% / 91%; ≈2,3 față de ≈4,4 cadre/s | măsurat, fără comparație | camera; procentele, din traiectoriile publicate la 2560 px; ratele de prelucrare, fără fișier public | § 4.3 | `referinta/clip{1,2}_2560/`, `referinta/referinta_clip{1,2}.csv` (procentele); ratele, fără fișier public |
-| TU-64 | Ieșirile spre brațele îndepărtate nu se pot deosebi de vehiculele pierdute | ieșiri pe intrare: 1,6 cu zonele vechi; ≈1,4 pe 21–26.10 (1,33–1,48); 1,17–1,33 pe 28–29.10 și 1–14.11 | dovedit | camera; auditul din 25.10; 1,6 (23–24.10) doar din text, fără fișier public | § 4.3, § 5.1 | `data/counts/numaratori_*.csv` |
+| TU-64 | Ieșirile spre brațele îndepărtate nu se pot deosebi de vehiculele pierdute | ieșiri pe intrare: 1,6 cu zonele vechi; ≈1,4 pe 21–26.10 (1,33–1,48); 1,17–1,33 pe zilele întregi din 28.10 până la 14.11 | dovedit | camera; auditul din 25.10; 1,6 (23–24.10) doar din text, fără fișier public | § 4.3, § 5.1 | `data/counts/numaratori_*.csv` |
 | TU-65 | Doar o parte din vehicule sunt urmărite cap-coadă | ≈25–45% pe 21–29.10 (41% pe 28.10, 45% pe 29.10) | măsurat, fără comparație | camera; virajele împărțite la intrări, în zilele 21–29.10 | § 4.3 | `data/counts/numaratori_2026-10-28.csv`, `data/counts/numaratori_2026-10-29.csv` |
 | TU-66 | Jurnalul publicat reproduce renumărarea zilei de 22.10 | 13 414 față de 13 413 intrări; 3 270 de viraje | măsurat, fără comparație | camera; 13 413 și 3 270 refăcute din fișier, 13 414 doar din jurnalul citat | § 4.3 | `data/counts/numaratori_2026-10-22.csv` |
 | TU-67 | Pragul de 5 s ajunge, la pietoni, la 95–110% din referință | 95–110% | retras | camera; pe 2.11 s-a văzut că nu se generalizează; numărarea automată a pietonilor, doar în jurnalele locale | § 4.4 | fără fișier public |
@@ -3364,7 +3366,7 @@ TU-86 (viteza antrenării în paralel) a ieșit din tabel pe 19.11.2026: e un am
 | TU-87 | Ecranul dispeceratului, înainte și după, la prima vedere | față de ecranul arătat la M3: 655 → 89 de cuvinte, 10 → 7 locuri de privit, 2 → 1 text care se schimbă pe secundă (la 1536 × 700: 626 → 89, 9 → 7); față de starea implicită a paginii M3: 262 → 89, 11 → 7; acum, fără derulare | măsurat, fără comparație | testele, în Chrome; o numărare, nu o probă cu oameni | § 8, § 12.2 | `masura_ecran_m4.json` |
 | TU-88 | „Urmează” spune secunda exactă a verdelui următor | 0 s abatere | dovedit | testele | § 8 | `tests/test_urmeaza.py` |
 | TU-89 | Intervențiile omului nu încalcă regulile semaforului; efectul lor asupra traficului nu e evaluat | – | dovedit / ipoteză | testele; efectul asupra cozilor: ipoteză | § 7.2, § 8, § 10 | `tests/test_urmeaza.py` (`TestOperator`), `tests/test_canal.py` (`TestT15OperatorulLaIntamplare`), `tests/test_server_interventie.py`, `tests/test_live_twin_canal.py`, `tests/test_live_twin_urmeaza.py` |
-| TU-90 | Probele pe viu ale demonstrației M4 (16.11 și 18.11) | cei opt pași merg, fără derulare, la 1536 × 730 și la 1536 × 700 | măsurat, fără comparație | Chrome; fără fișier public; 16.11 pe ecranul de luni, 18.11 de trei ori pe ecranul reașezat | § 8, § 12.3 | fără fișier public |
+| TU-90 | Probele pe viu ale demonstrației M4 (16.11, 18.11 și 19.11) | la ultimele trei probe (19.11), toți pașii demonstrației și „Ajutor” merg la 1536 × 730, iar la 1536 × 700, comanda manuală, cu cele două confirmări ale ei, și „Detalii”; pagina nu se derulează în stările încercate; la a șasea, pe pagina îndreptată, întoarcerea în „Planul observat”, urmărită de cinci ori, trece de fiecare dată direct în așezarea planului | măsurat, fără comparație | Chrome; fără fișier public; 16.11, o probă pe ecranul de dinaintea reașezării; pe ecranul reașezat, șase probe: trei pe 18.11, una în noaptea următoare și două în dimineața de 19.11 | § 8, § 12.3 | fără fișier public |
 | TU-91 | Evaluarea cu evaluatori AI | probleme de severitate ≥ 3: 9 → 8 la M1 (una infirmată), 1 în prima rundă M2, 1 în a doua | măsurat, fără comparație | evaluatori AI: modele de limbaj, nu oameni | § 8 | `evaluare_m1/probleme.csv`, `evaluare_m2/probleme_runda1.csv`, `evaluare_m2/probleme_runda2.csv` |
 | TU-92 | Sondarea cu oameni (n = 3) | au văzut cine comandă: 3 din 3; au văzut schimbarea: 2 din 3; preferința: M2 2, M1 1, la fel 0 | măsurat, fără comparație | trei oameni; formativ | § 8, § 12.3 | `sondare_m2.csv` |
 | TU-93 | Probele ecranului M3 (11–12.11) | faza vine la cel mult 1 s după anunț; cu ecranul partajat, colectarea ține cel puțin 3,81 cadre/s (564 de citiri); 3 h 23 min, 942 de citiri, mediana 5,99 cadre/s | măsurat, fără comparație | camera, Chrome; fără fișier public | § 8, § 12.3 | fără fișier public |
