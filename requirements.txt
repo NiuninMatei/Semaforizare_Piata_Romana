@@ -12,6 +12,7 @@ openvino>=2024.0          # inferența YOLO pe placa grafică Intel (Apache-2.0)
 opencv-python>=4.9          # citire stream HLS prin FFmpeg (Apache-2.0)
 numpy>=1.26
 pandas>=2.1
+scipy>=1.14                 # statisticile pe perechi și optimizarea din routeSampler; testat cu 1.18.1 (BSD-3-Clause)
 matplotlib>=3.8
 pyproj>=3.6
 paho-mqtt>=2.0              # publicare IoT (EPL-2.0 OR BSD-3-Clause/EDL-1.0)
