@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 import subprocess
+import unicodedata
 from pathlib import Path
 
 import markdown
@@ -33,13 +34,23 @@ code { font-family: Consolas, monospace; font-size: 9pt; background: #f3f3f3; pa
 pre { background: #f3f3f3; padding: 6px; font-size: 8.5pt; white-space: pre-wrap; }
 img { max-width: 100%; } blockquote { color: #333; border-left: 3px solid #ccc; margin-left: 0; padding-left: 8px; }
 .footnote { font-size: 8.5pt; }
+h3, h4 { break-after: avoid; page-break-after: avoid; }
 """
+
+
+def ancora(text: str, sep: str) -> str:
+    """Ancora unui titlu, ca pe GitHub, unde merg legăturile documentației: litere mici, cu diacriticele păstrate,
+    fără semnele de punctuație (rămân literele, cifrele, cratima și liniuța de subliniere), cu fiecare spațiu făcut
+    cratimă, fără strângerea cratimelor."""
+    return "".join(sep if c == " " else c for c in text.strip().lower()
+                   if c in " -_" or unicodedata.category(c)[0] in "LNM")
 
 
 def main() -> None:
     text = (DOCS / "DOCUMENTATIE.md").read_text(encoding="utf-8")
     text = re.sub(r"\$([^$\n]+)\$", r"<i>\1</i>", text)            # formulele inline: italic simplu
-    body = markdown.markdown(text, extensions=["tables", "footnotes", "toc", "fenced_code", "sane_lists"])
+    body = markdown.markdown(text, extensions=["tables", "footnotes", "toc", "fenced_code", "sane_lists"],
+                             extension_configs={"toc": {"slugify": ancora}})
     html = (f'<!doctype html><html lang="ro"><head><meta charset="utf-8"><title>Semaforizare Piața Romană – '
             f"documentația proiectului</title><style>{CSS}</style></head><body>{body}</body></html>")
     tmp = DOCS / "_documentatie_tmp.html"
