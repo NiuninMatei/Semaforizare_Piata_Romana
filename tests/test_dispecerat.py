@@ -3460,6 +3460,69 @@ DATE_VECHI = CAM_UNELTE + r"""
   schimbari.length=0; banda.classList.remove("urmarire"); rezultat(""); rez.vechi=o }
 """
 
+# (Runda a șasea, 19.11) Starea demonstrației de duminică, 22.11: pornită din depozitul principal, unde ultima măsurătoare a camerei (din
+# 15.11.2026) rămâne, pagina arată în „Detalii”, în cartonașul traficului, ultimele valori, în starea de date vechi (clasa `vechi`, nota
+# „Ultimele valori, vechi de …”), cu simularea vie, în „Planul observat”. Camera are valori inventate, cu aceleași rânduri ca măsurătoarea
+# adevărată (patru intrări, șase ieșiri, două treceri de pietoni): numere de trei cifre peste tot („trei”) ori de patru cifre în patru celule
+# („patru”), vechi de 4 zile, de 7 zile și de 167 h 59 min (forma cea mai lungă a vârstei de duminică dimineață). Fiecare, în repaus, în
+# urmărire (o comandă, banda în urmărire, rândul „Aplicat”) și cu cinci comenzi; starea de referință e cea fără date (cartonașul gol, ca în
+# captura m4_8, ca DEMO_BAZA din capturi.py). Orele din „Ultimele comenzi” sunt fixate (oreFixe). Pentru fiecare stare: cutiile din afara
+# cartonașului traficului, barele, derularea, cum se vede fiecare copil și fiecare rând al traficului (întreg, tăiat, ascuns, în zona
+# care se vede din cartonaș), locul liber de sub conținut, rezerva (ca în DETALII_LAT), cea mai mică literă.
+STARE_DUMINICA = CAM_UNELTE + r"""
+{ const o={stari:[]};
+  const Q=e=>{ if(!e||!arata(e)||R(e).height<=0) return null; const b=R(e); return [z(b.left),z(b.top),z(b.width),z(b.height)] };
+  const nl=e=>{ if(!e||!e.textContent) return 0; const q=document.createRange(); q.selectNodeContents(e); const j=[...q.getClientRects()].filter(x=>x.width>0).map(x=>x.bottom).sort((a,b)=>a-b);
+    let n=0, u=-1e9; for(const v of j) if(v>u+4){ n++; u=v } return n };
+  const sec=()=>[...$("detalii").querySelectorAll(":scope>section")];
+  const viz=s=>{ const r=R(s); return {st:r.left+s.clientLeft,dr:r.left+s.clientLeft+s.clientWidth,sus:r.top+s.clientTop,jos:r.top+s.clientTop+s.clientHeight} };
+  const zona=s=>{ const cs=getComputedStyle(s), c=viz(s); return {st:c.st+parseFloat(cs.paddingLeft),dr:c.dr-parseFloat(cs.paddingRight),sus:c.sus+parseFloat(cs.paddingTop),jos:c.jos-parseFloat(cs.paddingBottom)} };
+  const fel=(e,c)=>{ const r=R(e); return r.width<=0||r.height<=0?"gol":r.bottom<=c.sus+1||r.top>=c.jos-1||r.right<=c.st+1||r.left>=c.dr-1?"ascuns"
+    :r.top>=c.sus-1&&r.bottom<=c.jos+1&&r.left>=c.st-1&&r.right<=c.dr+1?"intreg":"taiat" };
+  const rezervaDeb=()=>{ const p=$("p-deb"), pb=parseFloat(getComputedStyle(p).paddingBottom); let h=0;
+    for(;h<120;h++){ p.style.paddingBottom=(pb+h+1)+"px"; if(p.scrollHeight>p.clientHeight+1||document.documentElement.scrollHeight>innerHeight) break }
+    p.style.paddingBottom=""; return h };
+  const t0=Date.now()/1000, F=l=>l.map(([mod,v])=>Object.assign({mod,timestamp:t0-v},mod=="manual"?{faza:0}:{}));
+  const COMENZI={repaus:[],urmarire:F([["program",60]]),cinci:F([["manual",900],["program",840],["manual",300],["manual",240],["program",60]])};
+  const CAM_TREI={fps:6.1,conectat:true,reconectari:7,vehicule_urmarite:31,secunde_interval:600,
+    intrari_veh_h:{magheru:987,catargiu:876,dacia_vest:765,dacia_est:654},
+    iesiri_veh_h:{catargiu:999,dacia_est:888,mendeleev:777,magheru:666,dacia_vest:555,caderea_bastiliei:444},pietoni_h:{dacia_est:999,magheru:888}};
+  const CAM_PATRU=Object.assign(JSON.parse(JSON.stringify(CAM_TREI)),{intrari_veh_h:{magheru:1234,catargiu:876,dacia_vest:765,dacia_est:654},
+    iesiri_veh_h:{catargiu:1987,dacia_est:888,mendeleev:777,magheru:1876,dacia_vest:555,caderea_bastiliei:4444}});
+  const sim=()=>{ const s=__pasi(Object.assign({mod:"program",mod_program:"plan_observat",timp_sim:900},debit,{faza:0,faza_nume:__FAZE[0],faza_tinta:0,pas:"verde",
+    pas_ramas_s:null,verde_s:10,vehicule_in_retea:123,pietoni_in_retea:8})); if(VAR=="cu") s.urmeaza=URM(1,41); return s };
+  const aplica=async(cam,tip)=>{ cerere=null; istoric.length=0; refacut=false; modAnterior=null; modVazut=null; banda.classList.remove("urmarire"); rezultat(""); notaIstoric();
+    if(!cam){ areTrafic=false; pune($("debite"),`<tr><td colspan="3" class="sub">Nu sunt măsurători ale camerei de arătat aici.</td></tr>`); pune($("pietoni"),""); $("t-pietoni").hidden=true }
+    __st(cam,sim(),{comenzi:COMENZI[tip],ora_server:t0}); await actualizeaza(); await asteapta(30);
+    if(tip!="repaus"){ banda.classList.add("urmarire"); if(!$("rezultat").textContent.startsWith("Aplicat")) rezultat("Aplicat la 08:10:40: Verde pe Magheru și Lascăr Catargiu.","bun") }
+    await actualizeaza(); oreFixe(); await asteapta(30); window.scrollTo(0,0) };
+  const masura=(cam,varsta,tip)=>{ const s=sec(), p=$("p-deb"), cs=getComputedStyle(p), c=viz(p), vede=e=>arata(e)&&R(e).height>0;
+    const copii=[...p.children].filter(vede), randuri=[...p.querySelectorAll("tr")].filter(vede);
+    let jos=c.sus+parseFloat(cs.paddingTop); for(const k of copii) jos=Math.max(jos,R(k).bottom+(parseFloat(getComputedStyle(k).marginBottom)||0));
+    const cuText=[p,...p.querySelectorAll("*")].filter(vede).filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim()));
+    const litere=cuText.map(e=>parseFloat(getComputedStyle(e).fontSize)); if(p.classList.contains("vechi")) litere.push(parseFloat(getComputedStyle($("t-deb"),"::after").fontSize));
+    const zc=zona(s[0]);
+    return {cam,varsta,tip,deschis:!$("detalii").hidden,urmarire:banda.classList.contains("urmarire"),rezultat:$("rezultat").textContent,
+      afara:{schema:Q(document.querySelector(".col.harta>.schema")),banda:Q(banda),camera:Q($("camera")),vedere:Q($("cam-vedere")),b_detalii:Q($("b-detalii")),
+        alege:Q($("b-alege")),detalii:Q($("detalii")),cifre:Q(s[0]),grafic:Q(s[1]),trafic:Q(s[2]),
+        faza_det:Q($("faza-det")),cozi:Q($("cozi")),max_coada:Q($("max-coada")),sursa:Q($("sursa")),istoric:Q($("istoric")),titlu:Q(document.querySelector("#istoric-parte>b")),
+        canvas:Q($("grafic")),grafic_rez:Q($("grafic-rez"))},
+      li:[...document.querySelectorAll("#istoric-lista li")].map(e=>fel(e,zc)),
+      bare:s.map(e=>e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1),sh:document.documentElement.scrollHeight,vh:innerHeight,
+      sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth,
+      trafic:{vechi:p.classList.contains("vechi"),nota:$("deb-nota").textContent,nota_n:nl($("deb-nota")),debite:$("debite").textContent,
+        debite_n:$("debite").querySelectorAll("tr").length,pietoni_n:$("pietoni").querySelectorAll("tr").length,pietoni_ascuns:$("t-pietoni").hidden,
+        numere:[...p.querySelectorAll("td.n")].map(e=>e.textContent),
+        fel:[...copii.map(e=>[e.tagName+(e.id?"#"+e.id:""),fel(e,c)]),...randuri.map((e,i)=>["tr"+i,fel(e,c)])],
+        liber:z(c.jos-parseFloat(cs.paddingBottom)-jos),litera_min:Math.min(...litere)},
+      rezerva:rezervaDeb()} };
+  await aplica(null,"repaus"); window.scrollTo(0,0); if($("detalii").hidden) $("b-detalii").click(); await asteapta(150);
+  for(const tip of ["repaus","urmarire","cinci"]){ await aplica(null,tip); o.stari.push(masura("fara",null,tip)) }
+  for(const [cn,cam,v] of [["trei",CAM_TREI,345600],["trei",CAM_TREI,604800],["trei",CAM_TREI,604740],["patru",CAM_PATRU,604740]])
+    for(const tip of ["repaus","urmarire","cinci"]){ await aplica(Object.assign(JSON.parse(JSON.stringify(cam)),{_varsta_s:v}),tip); o.stari.push(masura(cn,v,tip)) }
+  $("b-detalii").click(); await asteapta(100); banda.classList.remove("urmarire"); rezultat(""); rez.duminica=o }
+"""
+
 # Etichetele schimbărilor de mod din grafic (hotărârile din 18.11, § 6.3): apelurile desenului (fillText, cu cutia măsurată a textului;
 # moveTo / lineTo, cu culoarea și linia punctată; clearRect), prinse în ordinea lor, pentru stări cu schimbări la 20, 46 și 106 s una de alta,
 # trei în două minute, una de acum 5 s (lângă marginea din dreapta), una de acum 595 s (lângă marginea din stânga), patru dese și nume lungi.
@@ -4300,6 +4363,98 @@ class TestDateVechiInDetalii(unittest.TestCase):
                     self.assertLessEqual(x["sh_ist"], x["ch_ist"] + 1, x)
                     self.assertFalse(x["bare"][0], x)
                     self.assertLessEqual(x["sh"], x["vh"], x)
+
+
+@unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
+class TestStareaDeDuminica(unittest.TestCase):
+    """(Runda a șasea, 19.11) Starea demonstrației de duminică, 22.11, pornită din depozitul principal: în „Detalii”, cartonașul traficului arată
+    ultimele valori ale camerei, vechi de zile (STARE_DUMINICA). La 1536 × 730 și × 700, în repaus, în urmărire și cu cinci comenzi, cu valori
+    de trei cifre peste tot ori de patru cifre în patru celule, vechi de 4 zile, de 7 zile și de 167 h 59 min: cartonașul are clasa datelor vechi,
+    nota „Ultimele valori, vechi de …” pe un singur rând, cele șase rânduri ale intrărilor și ieșirilor și cele două ale pietonilor; tot ce e în el
+    se vede întreg (niciun copil și niciun rând tăiat ori ascuns), sub conținut rămân cel puțin 10 px liberi, iar rezerva (ca în DETALII_LAT) e
+    de cel puțin 10 px; literele au cel puțin 12 px; niciun cartonaș n-are bară, pagina nu se derulează, iar în afara cartonașului traficului
+    nimic nu se mută și nu-și schimbă mărimea față de starea fără date (±0,5 px), nici rândurile din „Ultimele comenzi”."""
+
+    ECRANE = ((1536, 730), (1536, 700))
+    VARSTE = {345600: f"96{NB}h", 604800: f"168{NB}h", 604740: f"167{NB}h 59{NB}min"}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.d = Path(tempfile.mkdtemp())
+        cls.addClassCleanup(shutil.rmtree, cls.d, True)
+        cls.r = {}
+        for w, h in cls.ECRANE:
+            dosar = cls.d / f"{w}x{h}"
+            dosar.mkdir()
+            cls.r[(w, h)] = ruleaza_pagina(dosar, pagina_martor(STARE_DUMINICA), buget_ms=120000, ecran=(w, h))["duminica"]["stari"]
+
+    def stari_cu_camera(self, r):
+        return [x for x in r if x["cam"] != "fara"]
+
+    def test_cazurile_cerute(self):
+        """Starea fără date are cartonașul gol; fiecare stare cu camera are datele vechi, cu nota pe un rând, vârsta scrisă ca ceasul (96 h,
+        168 h, 167 h 59 min), șase rânduri de intrări și ieșiri, două de pietoni și numerele date (trei cifre peste tot; patru în patru celule)."""
+        for ecran, r in self.r.items():
+            with self.subTest(ecran=ecran):
+                self.assertEqual(len(r), 15)
+                for x in r:
+                    self.assertTrue(x["deschis"], x)
+                    self.assertEqual(x["urmarire"], x["tip"] != "repaus", x)
+                    if x["tip"] != "repaus":
+                        self.assertTrue(x["rezultat"].startswith("Aplicat la "), x["rezultat"])
+                for x in r:
+                    if x["cam"] == "fara":
+                        self.assertFalse(x["trafic"]["vechi"], x["trafic"])
+                        self.assertIn("Nu sunt măsurători ale camerei", x["trafic"]["debite"])
+                        self.assertTrue(x["trafic"]["pietoni_ascuns"], x["trafic"])
+                for x in self.stari_cu_camera(r):
+                    t = x["trafic"]
+                    self.assertTrue(t["vechi"], (x["cam"], x["varsta"], x["tip"], t))
+                    self.assertEqual(t["nota"], f"Ultimele valori, vechi de {self.VARSTE[x['varsta']]}.", t)
+                    self.assertEqual(t["nota_n"], 1, t)
+                    self.assertEqual((t["debite_n"], t["pietoni_n"], t["pietoni_ascuns"]), (6, 2, False), t)
+                    cifre = [n for n in t["numere"] if n.isdigit()]
+                    self.assertEqual(len(cifre), 12, t["numere"])          # 4 intrări + 6 ieșiri + 2 treceri; „doar ieșire” nu e număr
+                    if x["cam"] == "trei":
+                        self.assertTrue(all(len(n) == 3 for n in cifre), t["numere"])
+                    else:
+                        self.assertEqual(sum(len(n) == 4 for n in cifre), 4, t["numere"])
+
+    def test_traficul_intreg_cu_rezerva(self):
+        for ecran, r in self.r.items():
+            for x in self.stari_cu_camera(r):
+                with self.subTest(ecran=ecran, cam=x["cam"], varsta=x["varsta"], tip=x["tip"]):
+                    t = x["trafic"]
+                    self.assertEqual([f for _, f in t["fel"]], ["intreg"] * len(t["fel"]), t["fel"])
+                    self.assertGreaterEqual(len(t["fel"]), 7 + 7 + 3, t["fel"])     # copiii cartonașului și cele zece rânduri ale celor două tabele
+                    self.assertGreaterEqual(t["liber"], 10, t)
+                    self.assertGreaterEqual(x["rezerva"], 10, x)
+                    self.assertGreaterEqual(t["litera_min"], 12, t)
+
+    def test_fara_bare_fara_derulare(self):
+        for ecran, r in self.r.items():
+            for x in r:
+                with self.subTest(ecran=ecran, cam=x["cam"], varsta=x["varsta"], tip=x["tip"]):
+                    self.assertEqual(x["bare"], [False, False, False], x)
+                    self.assertLessEqual(x["sh"], x["vh"], x)
+                    self.assertLessEqual(x["sw"], x["cw"], x)
+
+    def test_nimic_nu_se_muta_in_afara_traficului(self):
+        for ecran, r in self.r.items():
+            ref = {x["tip"]: x for x in r if x["cam"] == "fara"}
+            self.assertEqual(sorted(ref), ["cinci", "repaus", "urmarire"])
+            for x in self.stari_cu_camera(r):
+                a = ref[x["tip"]]
+                with self.subTest(ecran=ecran, cam=x["cam"], varsta=x["varsta"], tip=x["tip"]):
+                    for k, v in a["afara"].items():
+                        if v is None:
+                            self.assertIsNone(x["afara"][k], k)
+                            continue
+                        self.assertIsNotNone(x["afara"][k], k)
+                        for p, q in zip(v, x["afara"][k]):
+                            self.assertAlmostEqual(p, q, delta=0.5, msg=(k, v, x["afara"][k]))
+                    self.assertEqual(x["li"], a["li"], (x["li"], a["li"]))
+                    self.assertNotIn("taiat", x["li"], x["li"])
 
 
 @unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
