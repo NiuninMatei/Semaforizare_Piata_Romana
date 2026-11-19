@@ -13,7 +13,8 @@ integrale ale licențelor în LICENSE și în directorul LICENSES/. Motivarea: d
 1. LICENȚELE PROIECTULUI, PE CĂI
 --------------------------------
 
-a) Codul: src/** (fără fonturile .woff2 din src/romana/dashboard/static/fonturi, sub SIL OFL 1.1),
+a) Codul: src/** (fără fonturile .woff2 din src/romana/dashboard/static/fonturi, sub SIL OFL 1.1, și fără
+   src/romana/dashboard/static/imagini/camera_arhiva.jpg, imagine a camerei, vezi § 6),
    scripts/**, tests/**, config/**, requirements.txt, .gitignore, .gitattributes, .vscode/**; codul
    ciornei legacy/google_ai_draft/*.py
    Licență: GNU Affero General Public License v3 sau ulterioară (AGPL-3.0-or-later) – LICENSE.
@@ -59,7 +60,8 @@ Excluse din oricare dintre licențele de mai sus (rămân ale titularilor lor):
 - orice imagine din camera Piața Romană: drepturile aparțin operatorului camerei. Singurele din depozit,
   docs/imagini/camera_piata_romana.jpg și docs/imagini/camera_zone.jpg (din același cadru, 28.10.2026,
   reproduse și în docs/DOCUMENTATIE.pdf, figurile 4.1 și 4.2, iar același cadru apare și în
-  docs/prezentari/Prezentare_M1.pdf), sunt publicate cu acordul scris al Webcam
+  docs/prezentari/Prezentare_M1.pdf), plus src/romana/dashboard/static/imagini/camera_arhiva.jpg
+  (copie identică a primei, arătată de pagina dispeceratului), sunt publicate cu acordul scris al Webcam
   România (§ 6 de mai jos) și poartă LicenseRef-Toate-drepturile-rezervate (LICENSES/, REUSE.toml).
   Capturile publicate anterior, cu persoane neestompate, au fost eliminate din tot istoricul depozitului pe
   26.10.2026 (docs/DOCUMENTATIE.md, § 12.5; docs/corespondenta_commituri.txt); eventualele copii păstrate de
@@ -159,7 +161,7 @@ Componentă (versiunea testată) – licență – sursă:
   https://opencv.org/license/, https://ffmpeg.org/legal.html
 - NumPy 2.5.4 – BSD-3-Clause (+ 0BSD, MIT, Zlib, CC0-1.0) – https://numpy.org/doc/stable/license.html
 - pandas 3.0.6 – BSD-3-Clause – https://github.com/pandas-dev/pandas
-- SciPy 1.18.1 (cerut de routeSampler.py) – BSD-3-Clause – https://github.com/scipy/scipy
+- SciPy 1.18.1 (cerut de statisticile proiectului și de routeSampler.py) – BSD-3-Clause – https://github.com/scipy/scipy
 - Matplotlib 3.11.2 – Matplotlib License (tip PSF) – https://matplotlib.org/stable/project/license.html
 - Flask 3.1.3 (+ Werkzeug, Jinja2, Click, ItsDangerous, MarkupSafe, Blinker) – BSD-3-Clause
   (Blinker: MIT) – https://flask.palletsprojects.com
@@ -190,22 +192,29 @@ Numărătorile (data/counts/, data/counts_cor/) și jurnalul de traiectorii (dat
 din fluxul public al camerei Piața Romană difuzat de Webcam România:
 https://webcamromania.ro/webcam-orase/webcam-piata-romana-bucuresti/.
 Drepturile asupra imaginilor aparțin operatorului camerei, neidentificat public; Webcam România
-declară că nu deține drepturi asupra fluxurilor („Termeni și condiții”, secțiunile 2 și 4,
-https://webcamromania.ro/termeni-si-conditii/).
+declară că nu deține drepturi asupra fluxurilor („Termeni și condiții”, secțiunile 2 și 4 în forma consultată pe
+26.10.2026; 3 și 5 în cea actualizată pe 16.11.2026, https://webcamromania.ro/termeni-si-conditii/).
 Webcam România și-a dat acordul scris (e-mail, 27.10.2026) pentru analiza automată a fluxului în scop
 academic și necomercial, cu indicarea sursei („Webcam România – https://webcamromania.ro”), și pentru
 publicarea a 1–2 capturi ale camerei, cu persoanele estompate. Orice altă utilizare cere un acord nou.
-Fluxul este analizat în memorie; pentru previzualizarea locală se suprascrie continuu un singur cadru
-estompat; capturile și clipurile de calibrare se păstrează local, temporar, și nu se publică. În limitele
-acordului, documentația conține două imagini dintr-un singur cadru (28.10.2026, 09:30): vederea camerei și
-zonele de numărare (docs/imagini/camera_*.jpg), cu persoanele, plăcuțele tuturor vehiculelor și textul
-publicitar suprapus de cameră estompate și cu sursa indicată pe imagine.
+Fluxul a fost analizat în memorie până la încheierea colectării, pe 15.11.2026; pentru previzualizarea
+locală se suprascria continuu un singur cadru estompat; capturile și clipurile de calibrare se păstrează
+local, temporar, și nu se publică. În limitele acordului, documentația conține două imagini dintr-un singur
+cadru (28.10.2026, 09:30): vederea camerei și zonele de numărare (docs/imagini/camera_*.jpg), cu persoanele,
+plăcuțele tuturor vehiculelor și textul publicitar suprapus de cameră estompate și cu sursa indicată pe
+imagine. Pagina dispeceratului arată prima dintre ele, decupată la afișare, dintr-o copie identică, octet
+cu octet (src/romana/dashboard/static/imagini/camera_arhiva.jpg), cu sursa scrisă sub imagine.
 Numărătorile sunt fapte agregate. Traiectoriile (doar ale vehiculelor) sunt fără imagini și fără
 identificatori (pseudonimizate); traiectoriile individuale ale pietonilor nu sunt publicate, ci doar
 numărătorile agregate (versiunile vechi care le conțineau au fost eliminate din istoric pe 26.10.2026).
 Prezentarea docs/prezentari/Prezentare_M1.pdf folosește același cadru, cu aceeași estompare și cu sursa indicată.
-În afara acestui cadru, depozitul nu conține imagini sau video din cameră. Proiectul nu este
-afiliat cu Webcam România sau cu operatorul camerei și nu este susținut de aceștia.
+În afara acestui cadru, depozitul nu conține imagini sau video din cameră.
+Butonul „În direct” al dispeceratului încarcă în pagină, la clic, playerul pe care Webcam România îl oferă
+public pentru încorporare (https://webcamromania.ro/embed/webcam-piata-romana-bucuresti/, cod de încorporare
+consultat pe 16.11.2026); imaginea lui nu e estompată și vine direct de la webcamromania.ro în navigator:
+proiectul nu o citește, nu o prelucrează, nu păstrează nimic din ea și nu o reproduce în depozit, în
+documentație ori în prezentări. Acordul de mai sus nu se referă la player.
+Proiectul nu este afiliat cu Webcam România sau cu operatorul camerei și nu este susținut de aceștia.
 
 
 7. ASISTENȚĂ GENERATIVĂ

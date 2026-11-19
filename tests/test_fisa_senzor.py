@@ -1,20 +1,28 @@
 """Teste pentru fișa senzorului (`romana.vision.fisa_senzor`, § 4.6): jurnale sintetice mici, scrise într-un dosar temporar
 cu aceleași funcții ca în colectare (rândul de minut și evenimentele vegherii, golurile paznicului, numărătorile), plus o
-probă opțională pe jurnalele reale, la tăietura inventarului pentru M2 (se sare dacă jurnalele lipsesc).
+probă opțională pe jurnalele reale, la tăietura inventarului pentru M2, la cea din 14.11 și la încheierea colectării (se
+sare dacă jurnalele lipsesc). Jurnalele reale se iau din depozit ori, cu variabila ROMANA_JURNALE, din rădăcina altei copii
+a lui (cea care a colectat), ca proba să ruleze și din copia de lucru.
 
 Rulare:  set PYTHONPATH=src && python -m unittest tests.test_fisa_senzor
 """
 import contextlib
+import copy
 import csv
+import hashlib
 import io
 import json
 import math
+import os
 import tempfile
 import unittest
 from datetime import datetime
 from pathlib import Path
 
+from romana import lant_zilnic
+from romana.common import ROOT
 from romana.vision import fisa_senzor as fs
+from romana.vision import veghe
 from romana.vision.od_counter import write_csv
 from romana.vision.paznic import scrie_repornire
 from romana.vision.veghe import CSV_CAP, _eveniment
@@ -123,13 +131,16 @@ def construieste(d: Path) -> dict:
         (loguri / nume).write_text("\n".join(randuri) + "\n", encoding="utf-8")
     for nume in NASTERI:
         (loguri / nume).write_text("", encoding="utf-8")
-    # (dosarul, ziua, rezultatul, pașii: numele → (codul, începutul, sfârșitul)); lant_cor nu are ziua 2026-06-11
+    # (dosarul, ziua, rezultatul, pașii: numele → (codul, începutul, sfârșitul)); lant_cor nu are ziua 2026-06-11. Zilele
+    # 10 și 11.06 au renumărarea încheiată (pasul recount, cu codul 0); ziua de 12.06, a tăieturii, nu
     for dosar, zi, rezultat, pasi in (
             (lant, "2026-06-01", "gata", {"a": (0, "2026-06-02T00:15:00", "2026-06-02T01:00:00")}),   # de dinainte
             (lant, "2026-06-10", "gata", {"a": (0, "2026-06-11T00:15:00", "2026-06-11T00:40:00"),
-                                          "b": (0, "2026-06-11T00:40:00", "2026-06-11T01:30:00")}),
+                                          "recount": (0, "2026-06-11T00:40:00", "2026-06-11T00:50:00"),
+                                          "b": (0, "2026-06-11T00:50:00", "2026-06-11T01:30:00")}),
             (lant, "2026-06-11", "cu_esecuri: b", {"a": (0, "2026-06-12T00:15:00", "2026-06-12T00:30:00"),
-                                                   "b": (1, "2026-06-12T00:30:00", "2026-06-12T02:00:00")}),
+                                                   "recount": (0, "2026-06-12T00:30:00", "2026-06-12T00:40:00"),
+                                                   "b": (1, "2026-06-12T00:40:00", "2026-06-12T02:00:00")}),
             (cor, "2026-06-10", "gata", {"a": (0, "2026-06-11T03:30:00", "2026-06-11T04:10:00")})):
         (dosar / zi).mkdir()
         continut = stare_lant(zi, min(a for _, a, _ in pasi.values()), rezultat, pasi)
@@ -195,12 +206,24 @@ class TestScenariu(unittest.TestCase):
         self.assertEqual(self.f["veghe"]["randuri"], len(in_fereastra))
         self.assertEqual(c["randuri"], len(in_fereastra) - len(VECHI))
         self.assertEqual((c["mediana"], c["maxim"]), (6.0, 6.0))
+        # niciun minut cu rată mică (rândurile scrise în pauza lungă au 9,9, cu starea veche): fără ele, la fel
+        self.assertEqual(c["fara_rata_mica"], {"mediana": c["mediana"], "media": c["media"], "randuri": c["randuri"]})
+        self.assertEqual(self.f["rata_mica"], {"prag_fps": fs.PRAG_FPS, "minute": 0, "pe_zile": {},
+                                               "fara_citire": {"minute": 0, "alerte": 0}})
+        self.assertEqual(self.f["vehicule"]["sferturi_rata_mica"], {"numar": 0, "vehicule": 0, "lista": []})
+        self.assertIsNone(self.f["inchidere"])
 
     def test_reconectarile_pe_toate_rularile(self):
         r = self.f["reconectari"]
         # rularea 1: +1, +2 (un episod), +1; rularea 2: +2; rularea 3: +1 chiar de la primul rând (lângă golul G2)
         self.assertEqual((r["cresteri_contor"], r["episoade"], r["refacute_singure"]), (7, 4, 3))
         self.assertEqual([e["cresteri"] for e in r["lista"]], [3, 1, 2, 1])
+        self.assertIn("| Reconectări la fluxul camerei | 4 episoade (7 creșteri ale contorului) |", fs.tabel_md(self.f))
+        # de la 20 încolo, cu „de” (ca la fișa de închidere: 33 de episoade, 174 de creșteri)
+        f = copy.deepcopy(self.f)
+        f["reconectari"].update(episoade=33, cresteri_contor=174)
+        self.assertIn("| Reconectări la fluxul camerei | 33 de episoade (174 de creșteri ale contorului) |", fs.tabel_md(f))
+        self.assertIn("  reconectări la fluxul camerei  33 de episoade (174 de creșteri ale contorului)", fs.rezumat(f))
 
     def test_lanturile_de_noapte(self):
         lt = self.f["lanturi"]
@@ -228,13 +251,54 @@ class TestScenariu(unittest.TestCase):
                            "--out-json", str(js), "--out-md", str(md)])
         self.assertEqual(cod, 0)
         f = json.loads(js.read_text(encoding="utf-8"))
-        for cheie in ("inceput", "minute", "timp", "pauze", "reconectari", "opriri", "lanturi", "vehicule"):
+        for cheie in ("inceput", "minute", "timp", "cadre_pe_secunda", "rata_mica", "pauze", "reconectari", "opriri",
+                      "lanturi", "vehicule", "inchidere"):
             self.assertEqual(f[cheie], self.f[cheie], cheie)
+        self.assertIsNone(f["inchidere"])
         text = md.read_text(encoding="utf-8")
+        self.assertTrue(text.startswith("# Fișa senzorului – până la 12.06.2026 05:00:30\n"))
         self.assertIn("| Minute cu cadre prelucrate | ", text)
+        self.assertIn("| Cadre analizate pe secundă (mediana, fără minutele cu rată mică) | 6,00 (cu ele: 6,00) |", text)
+        self.assertIn("| Minute cu rată mică a cadrelor (o citire pe minut, sub 3,5 pe secundă) | 0 |", text)
         self.assertIn("| mie. 10.06 | 233 | 222 | 5 | 3 | 2 | 1 | 17 |", text)
         self.assertIn("| Total | 303 | 292 | 5 | 3 | 2 | 1 | 18 |", text)
+        self.assertNotIn("Încheierea colectării", text)
+        self.assertNotIn("| Sfertul cu rată mică |", text)                 # niciun sfert: nici tabelul lor
         self.assertIn("Fișa senzorului: colectarea de la cameră, până la 12.06.2026 05:00:30", ecran.getvalue())
+
+    def test_zilele_renumarate_si_setul_publicat(self):
+        # 10 și 11.06 au pasul recount cu codul 0; 12.06 nu are lanț: numărătoarea din timpul colectării
+        v = self.f["vehicule"]
+        self.assertEqual({z: x["renumarata"] for z, x in v["pe_zile"].items()},
+                         {"2026-06-10": True, "2026-06-11": True, "2026-06-12": False})
+        self.assertEqual(v["set_publicat"], {"zile": 2, "vehicule": 263, "vehicule_fara_sferturi_rata_mica": 263,
+                                             "pe_clase": {"passenger": 252, "bus": 5, "truck": 3, "motorcycle": 2,
+                                                          "bicycle": 1}, "pietoni": 18})
+        text = fs.tabel_md(self.f)
+        self.assertIn("| vin. 12.06 ¹ | 40 | 40 | 0 | 0 | 0 | 0 | 0 |", text)
+        self.assertIn("| Din care zilele renumărate (setul publicat) | 263 | 252 | 5 | 3 | 2 | 1 | 18 |", text)
+        self.assertIn("\n¹ Ziua nerenumărată: numărătoarea făcută în timpul colectării", text)
+        self.assertIn("(nerenumărată)", fs.rezumat(self.f))
+
+    def test_fara_cai_absolute_in_fisa(self):
+        # dosarele temporare nu sunt sub rădăcina depozitului: căile se scriu cu numele lor logic
+        text = json.dumps(self.f, ensure_ascii=False)
+        self.assertNotIn(str(self.d), text)
+        self.assertNotIn(self.d.as_posix(), text)
+        self.assertIsNone(fs.CALE_ABSOLUTA.search(text))
+        self.assertTrue(all(x.startswith(("outputs/logs/", "outputs/lant/", "outputs/lant_cor/", "data/counts/"))
+                            for x in self.f["fisiere_citite"]), self.f["fisiere_citite"])
+        self.assertIn("outputs/logs/veghe_2026-06-10.csv", self.f["fisiere_citite"])
+        self.assertEqual(self.f["fisiere_citite"][-3:], ["outputs/lant/<zi>/stare.json", "outputs/lant_cor/<zi>/stare.json",
+                                                         "data/counts/numaratori_<zi>.csv"])
+
+    def test_amprenta_numaratorilor(self):
+        h = hashlib.sha256()
+        for zi in ("2026-06-10", "2026-06-11", "2026-06-12"):
+            f = self.d / "counts" / f"numaratori_{zi}.csv"
+            h.update(f.name.encode("utf-8"))
+            h.update(f.read_bytes())
+        self.assertEqual(self.f["vehicule"]["amprenta_numaratori"], h.hexdigest()[:16])
 
     def test_main_fara_inceput_se_opreste(self):
         # datele de creare reale ale fișierelor de probă sunt de azi, după tăietură: începutul nu se poate afla
@@ -350,6 +414,30 @@ class TestPiese(unittest.TestCase):
         self.assertEqual(fs.durata_text(386444), "4 zile, 11 h 20 min")
         self.assertEqual(fs.durata_text(4730), "1 h 18 min 50 s")
         self.assertEqual(fs.durata_text(715), "11 min 55 s")
+        self.assertEqual([fs._de(n) for n in (19, 20, 33, 101, 119, 174, 1000, 19763)],
+                         ["", "de ", "de ", "", "", "de ", "de ", "de "])
+
+    def test_textul_minutelor_fara_citire_spune_cate_alerte(self):
+        rm = {"minute": 18, "fara_citire": {"minute": 8, "alerte": 2}}
+        self.assertEqual(fs._rata_text(rm), "18; plus 8 fără citire, după 2 alerte „rata mică”")
+        rm["fara_citire"]["alerte"] = 1
+        self.assertEqual(fs._rata_text(rm), "18; plus 8 fără citire, după o alertă „rata mică”")
+        self.assertEqual(fs._rata_text({"minute": 0, "fara_citire": {"minute": 0, "alerte": 1}}), "0")
+
+    def test_timpul_cu_cadre_e_reuniunea(self):
+        # două pauze care se calcă cu o secundă, din rotunjire (ca pe 10.11, la 00:25:45, de 22 s, și la 00:26:06): timpul
+        # fără cadre le socotește o dată, pe când durata pauzelor rămâne suma lor
+        with tempfile.TemporaryDirectory() as d:
+            loguri = Path(d)
+            randuri = {t: (0.5, "") for t in range(int(Z(10, 10)), int(Z(10, 11, 2)), 60)}
+            randuri[Z(10, 10, 21)] = (0.5, "; ".join(_eveniment(e, None) for e in [(Z(10, 10, 20), 22),
+                                                                                   (Z(10, 10, 20, 21), 15)]))
+            randuri_veghe(loguri / "veghe_2026-06-10.csv", randuri)
+            f = fs.fisa(Z(10, 11), de_la=Z(10, 10), loguri=loguri, lanturi={}, dosar_numaratori=loguri,
+                        nastere=lambda p: None)
+        self.assertEqual((f["pauze"]["numar"], f["pauze"]["durata_s"], f["timp"]["pauze_s"]), (2, 37, 37))
+        self.assertEqual(f["timp"]["pondere_cu_cadre"], round(1 - 36 / 3600, 5))      # nu 1 - 37/3600
+        self.assertEqual(f["minute"]["fara_cadre"], 0)
 
 
 def scrie_alerta(dosar: Path, alerta: float, semne: list, ultimul_cadru: float | None = None) -> None:
@@ -417,6 +505,9 @@ class TestCaderiSursei(unittest.TestCase):
         m = self.f["minute"]
         self.assertEqual((m["intregi"], m["fara_cadre"], m["cu_cadre"]), (240, 19, 221))   # 09:11–09:29
         self.assertEqual(m["fara_rand_veghe"], 4)              # 10:31–10:34, după alerta „rata mică”: cu cadre
+        # aceleași 4 minute sunt minute fără citire, după o alertă „rata mică”; niciun rând nu e sub prag
+        self.assertEqual((self.f["rata_mica"]["minute"], self.f["rata_mica"]["fara_citire"]),
+                         (0, {"minute": 4, "alerte": 1}))
 
     def test_pauzele_si_timpul_cu_cadre(self):
         p, t = self.f["pauze"], self.f["timp"]
@@ -549,6 +640,9 @@ class TestCaderiSursei(unittest.TestCase):
                          [("2026-06-21T09:20:30", "2026-06-21T10:00:00", 2370, True)])
         self.assertEqual((f["minute"]["fara_cadre"], f["minute"]["fara_rand_veghe"]), (39, 0))     # 09:21–09:59
         self.assertIn("1, în total cel mult 39 min 30 s (una în curs la tăietură)", fs.rezumat(f))
+        # a doua alertă are și semnul „rata mică” (veghea n-o poate da, dar fișa o tolerează): minutele de după ea sunt ale
+        # căderii, fără cadre, deci nu devin minute fără citire
+        self.assertEqual(f["rata_mica"]["fara_citire"], {"minute": 0, "alerte": 1})
 
     def test_secundele_in_afara_opririlor(self):
         self.assertEqual(fs.secunde_in_afara([(0, 10), (5, 20), (30, 40)], [(8, 12), (11, 35)]), 8 + 5)
@@ -559,10 +653,403 @@ class TestCaderiSursei(unittest.TestCase):
         self.assertEqual(fs._caderi_text({"numar": 0, "durata_s": 0, "lista": []}), "0")
 
 
+def randuri_fps(f: Path, randuri: dict) -> None:
+    """Un CSV al vegherii din {minutul: (fps, vârsta stării)}; fps "" lasă coloana goală."""
+    with open(f, "w", newline="", encoding="utf-8") as fo:
+        w = csv.writer(fo)
+        w.writerow(CSV_CAP)
+        for t, (fps, varsta) in sorted(randuri.items()):
+            r = dict.fromkeys(CSV_CAP, "")
+            r.update(ora=datetime.fromtimestamp(t).strftime("%Y-%m-%d %H:%M"), fps=fps, varsta_stare_s=varsta,
+                     reconectari=0, evenimente="")
+            w.writerow([r[c] for c in CSV_CAP])
+
+
+def amprenta(dosar: Path) -> dict:
+    """SHA-256 pentru fiecare fișier al numărătorilor dintr-un dosar."""
+    return {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(Path(dosar).glob("numaratori_*.csv"))}
+
+
+class TestRataMica(unittest.TestCase):
+    """Minutele cu rată mică (o citire proaspătă pe minut, sub PRAG_FPS), minutele fără citire de după o alertă „rata mică”
+    și sferturile numărătorilor care le cuprind, semnalate cu vehiculele lor."""
+
+    T0, T1 = Z(26, 10), Z(26, 12, 0, 30)
+    LIPSA = {Z(26, 11, 6), Z(26, 11, 7), Z(26, 11, 8),                       # după o alertă „pauze”: nu se socotesc
+             *(Z(26, 11, k) for k in range(33, 39))}                         # după alerta „rata mică”: fără citire
+    RANDURI = {Z(26, 9, 59): (2.0, 0.6),                                     # dinaintea începutului: nu se numără
+               Z(26, 10, 21): (3.4, 0.6), Z(26, 10, 22): (3.0, 0.6),         # același sfert, 10:15
+               Z(26, 10, 49): (3.4, 0.6),                                    # sfertul de la 10:45
+               Z(26, 10, 55): (3.4, 2.5),         # starea nu e proaspătă: exact 2,5 s
+               Z(26, 10, 56): (3.5, 0.6),         # chiar pragul: nu e sub el
+               Z(26, 10, 57): (0, 0.6), Z(26, 10, 58): ("", 0.6),            # fără rată
+               Z(26, 11, 32): (2.5, 0.6),         # ultimul rând dinaintea alertei „rata mică”
+               Z(26, 12, 0): (2.0, 0.6)}          # minutul tăieturii, neîncheiat la ea
+    SFERTURI = [100, 110, 120, 130, 140, 150, 160, 170]       # vehiculele sferturilor de la 10:00 până la 11:45
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.d = Path(cls.tmp.name)
+        cls.loguri, cls.num = cls.d / "logs", cls.d / "counts"
+        for x in (cls.loguri, cls.num):
+            x.mkdir()
+        randuri = {t: (6.0, 0.6) for t in range(int(Z(26, 9, 58)), int(Z(26, 12, 3)), 60) if t not in cls.LIPSA}
+        randuri.update(cls.RANDURI)
+        randuri_fps(cls.loguri / "veghe_2026-06-26.csv", randuri)
+        scrie_alerta(cls.loguri, Z(26, 11, 5, 40), ["pauze: 10 pauze de peste 2.5 s între cadre în ultimele 5 min"])
+        scrie_alerta(cls.loguri, Z(26, 11, 33, 12), ["rata mică: 2.3 cadre/s (mediana ultimelor 3 min)"])
+        scrie_alerta(cls.loguri, Z(26, 9, 30), ["rata mică: 3.1 cadre/s (mediana ultimelor 3 min)"])    # dinaintea ferestrei
+        for k, n in enumerate(cls.SFERTURI):
+            interval(cls.num, Z(26, 10) + 900 * k, Z(26, 10) + 900 * (k + 1), {("magheru", "passenger"): n}, 7)
+        interval(cls.num, Z(26, 12), Z(26, 12, 15), {("magheru", "passenger"): 999})      # se încheie după tăietură
+        cls.inainte = amprenta(cls.num)
+        cls.f = fs.fisa(cls.T1, de_la=cls.T0, loguri=cls.loguri, lanturi={}, dosar_numaratori=cls.num,
+                        nastere=lambda p: None)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_minutul_cu_rata_mica_doar_cu_starea_proaspata(self):
+        self.assertEqual(self.f["rata_mica"], {"prag_fps": 3.5, "minute": 4, "pe_zile": {"2026-06-26": 4},
+                                               "fara_citire": {"minute": 6, "alerte": 1}})
+        mici = fs.minute_rata_mica(fs.citeste_veghe([self.loguri / "veghe_2026-06-26.csv"])[0], set(),
+                                   fs.minute_intregi(self.T0, self.T1))
+        self.assertEqual([r.t for r in mici], [Z(26, 10, 21), Z(26, 10, 22), Z(26, 10, 49), Z(26, 11, 32)])
+        # un minut fără cadre (o pauză, o cădere) nu e cu rată mică, oricare i-ar fi rândul
+        self.assertEqual(len(fs.minute_rata_mica([mici[0]], {int(Z(26, 10, 21) // 60)}, fs.minute_intregi(self.T0, self.T1))),
+                         0)
+
+    def test_mediana_fara_minutele_cu_rata_mica(self):
+        c = self.f["cadre_pe_secunda"]
+        # 120 de minute, 9 fără rând, 3 fără o rată proaspătă (10:55, 10:57, 10:58): 108 rânduri, dintre care 4 sub prag
+        self.assertEqual((c["randuri"], c["mediana"], c["minim"]), (108, 6.0, 2.5))
+        self.assertEqual(c["fara_rata_mica"]["randuri"], 104)
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            randuri_fps(d / "veghe_2026-06-26.csv", {Z(26, 10, k): (x, 0.6) for k, x in enumerate([6, 6, 2, 2, 2])})
+            f = fs.fisa(Z(26, 10, 5), de_la=Z(26, 10), loguri=d, lanturi={}, dosar_numaratori=d, nastere=lambda p: None)
+        c = f["cadre_pe_secunda"]
+        self.assertEqual((c["mediana"], c["randuri"], c["minim"]), (2.0, 5, 2.0))           # cheile vechi: cu ele
+        self.assertEqual(c["fara_rata_mica"], {"mediana": 6.0, "media": 6.0, "randuri": 2})
+        self.assertIn("| Cadre analizate pe secundă (mediana, fără minutele cu rată mică) | 6,00 (cu ele: 2,00) |",
+                      fs.tabel_md(f))
+
+    def test_minutele_fara_citire_dupa_o_alerta_rata_mica(self):
+        m = self.f["minute"]
+        self.assertEqual((m["fara_cadre"], m["fara_rand_veghe"]), (0, 9))       # și golul de după alerta „pauze”
+        self.assertEqual(fs.citeste_alerte_rata(self.loguri), [Z(26, 9, 30), Z(26, 11, 33, 12)])
+        randuri = [fs.RandVeghe(Z(26, 11, k), 6.0, 0.5, 0, "") for k in (30, 31, 32, 39, 40)]
+        minute, alerta = fs.minute_intregi(Z(26, 11), Z(26, 12)), Z(26, 11, 33, 12)
+        g = fs.minute_fara_citire(randuri, [alerta], set(), minute, Z(26, 12))
+        self.assertEqual([(a, x, y, len(ms)) for a, x, y, ms in g], [(alerta, Z(26, 11, 33), Z(26, 11, 39), 6)])
+        # minutele unei căderi (fără cadre) rămân ale ei
+        fara = set(fs.minute_in(Z(26, 11, 33), Z(26, 11, 39), minute))
+        self.assertEqual(fs.minute_fara_citire(randuri, [alerta], fara, minute, Z(26, 12))[0][3], [])
+        # fără niciun rând după alertă: până la tăietură
+        self.assertEqual(len(fs.minute_fara_citire(randuri[:3], [alerta], set(), minute, Z(26, 11, 45))[0][3]), 12)
+        # două alerte ale aceluiași gol: minutele se iau o dată
+        self.assertEqual(len(fs.minute_fara_citire(randuri, [alerta, Z(26, 11, 36)], set(), minute, Z(26, 12))), 1)
+
+    def test_sferturile_cu_rata_mica(self):
+        v = self.f["vehicule"]
+        s = v["sferturi_rata_mica"]
+        self.assertEqual(s["lista"], [
+            {"zi": "2026-06-26", "ora": "10:15", "minute_rata_mica": 2, "minute_fara_citire": 0, "vehicule": 110},
+            {"zi": "2026-06-26", "ora": "10:45", "minute_rata_mica": 1, "minute_fara_citire": 0, "vehicule": 130},
+            {"zi": "2026-06-26", "ora": "11:30", "minute_rata_mica": 1, "minute_fara_citire": 6, "vehicule": 160}])
+        self.assertEqual((s["numar"], s["vehicule"]), (3, 400))
+        self.assertEqual((v["total"], v["total_fara_sferturi_rata_mica"]), (1080, 680))
+        self.assertEqual(v["pe_zile"]["2026-06-26"]["vehicule_fara_sferturi_rata_mica"], 680)
+        self.assertEqual((v["pietoni_total"], v["set_publicat"]), (56, None))   # fără lanțuri: renumărarea nu se știe
+        self.assertIsNone(v["pe_zile"]["2026-06-26"]["renumarata"])
+        text = fs.tabel_md(self.f)
+        self.assertIn("| Sferturi de oră cu rată mică (semnalate) | 3, cu 400 de vehicule intrate; fără ele, 680 |", text)
+        self.assertIn("| Minute cu rată mică a cadrelor (o citire pe minut, sub 3,5 pe secundă) | 4; plus 6 fără citire, "
+                      "după o alertă „rata mică” |", text)
+        self.assertIn("| vin. 26.06 11:30 | 1 | 6 | 160 |", text)
+        self.assertIn("Sferturile cu rată mică sunt doar semnalate", text)
+        self.assertNotIn("¹", text)
+        self.assertIn("  sferturi cu rată mică          3, cu 400 de vehicule intrate; fără ele, 680", fs.rezumat(self.f))
+
+    def test_un_interval_partial_si_marginile_sfertului(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            interval(d, Z(26, 10), Z(26, 10, 15), {("magheru", "passenger"): 10}, 3)
+            interval(d, Z(26, 11), Z(26, 11, 7, 23), {("magheru", "passenger"): 5}, 2)      # tăiat de o oprire
+            m = {int(Z(26, 9, 59) // 60): (1, 0), int(Z(26, 10, 15) // 60): (1, 0),        # doar marginile sfertului
+                 int(Z(26, 11, 7) // 60): (0, 1)}                                           # [11:07, 11:08) îl atinge
+            v = fs.numaratori(d, Z(26, 9), Z(26, 12), m)
+        self.assertEqual(v["sferturi_rata_mica"]["lista"],
+                         [{"zi": "2026-06-26", "ora": "11:00", "minute_rata_mica": 0, "minute_fara_citire": 1,
+                           "vehicule": 5}])
+        self.assertEqual(set(v["sferturi_rata_mica"]["lista"][0]),
+                         {"zi", "ora", "minute_rata_mica", "minute_fara_citire", "vehicule"})        # fără pietoni
+        self.assertEqual(v["total_fara_sferturi_rata_mica"], 10)
+
+    def test_un_rand_fara_varsta_starii_se_socoteste_proaspat(self):
+        randuri = [fs.RandVeghe(Z(26, 10, 1), 3.0, None, 0, ""), fs.RandVeghe(Z(26, 10, 2), 3.0, 2.5, 0, ""),
+                   fs.RandVeghe(Z(26, 10, 3), 3.0, 0.4, 0, "")]
+        mici = fs.minute_rata_mica(randuri, set(), fs.minute_intregi(Z(26, 10), Z(26, 11)))
+        self.assertEqual([r.t for r in mici], [Z(26, 10, 1), Z(26, 10, 3)])
+
+    def test_sfertul_de_la_miezul_noptii(self):
+        # un minut cu rată mică la 23:59 cade în sfertul 23:45–24:00 al zilei lui; minutele fără citire de după o alertă
+        # „rata mică” de la 23:59:40, care trec de miezul nopții (00:00–00:02), cad în sfertul de la 00:00 al zilei
+        # următoare, din fișierul ei
+        randuri = [fs.RandVeghe(Z(26, 23, 57), 6.0, 0.5, 0, ""), fs.RandVeghe(Z(26, 23, 58), 6.0, 0.5, 0, ""),
+                   fs.RandVeghe(Z(26, 23, 59), 3.0, 0.5, 0, ""), fs.RandVeghe(Z(27, 0, 3), 6.0, 0.5, 0, "")]
+        minute = fs.minute_intregi(Z(26, 23), Z(27, 1))
+        mici = fs.minute_rata_mica(randuri, set(), minute)
+        g = fs.minute_fara_citire(randuri, [Z(26, 23, 59, 40)], set(), minute, Z(27, 1))
+        self.assertEqual([r.t for r in mici], [Z(26, 23, 59)])
+        self.assertEqual([m * 60 for m in g[0][3]], [Z(27, 0), Z(27, 0, 1), Z(27, 0, 2)])
+        scoase = {**{int(r.t // 60): (1, 0) for r in mici}, **{m: (0, 1) for m in g[0][3]}}
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            interval(d, Z(26, 23, 45), Z(27, 0), {("magheru", "passenger"): 30})
+            interval(d, Z(27, 0), Z(27, 0, 15), {("magheru", "passenger"): 20})
+            interval(d, Z(27, 0, 15), Z(27, 0, 30), {("magheru", "passenger"): 10})
+            self.assertEqual(sorted(p.name for p in d.glob("numaratori_*.csv")),
+                             ["numaratori_2026-06-26.csv", "numaratori_2026-06-27.csv"])
+            v = fs.numaratori(d, Z(26, 20), Z(27, 1), scoase)
+        self.assertEqual(v["sferturi_rata_mica"]["lista"], [
+            {"zi": "2026-06-26", "ora": "23:45", "minute_rata_mica": 1, "minute_fara_citire": 0, "vehicule": 30},
+            {"zi": "2026-06-27", "ora": "00:00", "minute_rata_mica": 0, "minute_fara_citire": 3, "vehicule": 20}])
+        self.assertEqual((v["total"], v["total_fara_sferturi_rata_mica"]), (60, 10))
+
+    def test_o_zi_fara_fisier_nu_e_nerenumarata(self):
+        # o zi din fereastră fără numaratori_<zi>.csv n-are nicio numărătoare: nici renumărată, nici „nerenumărată”
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            loguri, num, lant = d / "logs", d / "counts", d / "lant"
+            for x in (loguri, num, lant / "2026-06-26"):
+                x.mkdir(parents=True)
+            (lant / "2026-06-26" / "stare.json").write_text(json.dumps(stare_lant(
+                "2026-06-26", "2026-06-27T00:15:00", "gata", {"recount": (0, "2026-06-27T00:15:00", "2026-06-27T00:17:00")})),
+                encoding="utf-8")
+            interval(num, Z(26, 10), Z(26, 10, 15), {("magheru", "passenger"): 10}, 3)
+            f = fs.fisa(Z(27, 12), de_la=Z(26, 9), loguri=loguri, lanturi={"lant": (lant, fs.LANTURI["lant"][1])},
+                        dosar_numaratori=num, nastere=lambda p: None)
+        v = f["vehicule"]
+        self.assertEqual({z: (x["fisier"], x["renumarata"]) for z, x in v["pe_zile"].items()},
+                         {"2026-06-26": ("numaratori_2026-06-26.csv", True), "2026-06-27": (None, None)})
+        self.assertEqual((v["set_publicat"]["zile"], v["set_publicat"]["vehicule"], v["total"]), (1, 10, 10))
+        self.assertNotIn("¹", fs.tabel_md(f))
+        self.assertNotIn("nerenumărată", fs.rezumat(f))
+
+    def test_setul_de_numaratori_nu_se_schimba(self):
+        js, md = self.d / "iesiri" / "f.json", self.d / "iesiri" / "f.md"
+        with contextlib.redirect_stdout(io.StringIO()):
+            cod = fs.main(["--pana-la", "2026-06-26 12:00:30", "--de-la", "2026-06-26 10:00", "--loguri", str(self.loguri),
+                           "--numaratori", str(self.num), "--lant", str(self.d / "nu"), "--lant-cor", str(self.d / "nu2"),
+                           "--out-json", str(js), "--out-md", str(md)])
+        self.assertEqual(cod, 0)
+        self.assertEqual(amprenta(self.num), self.inainte)
+        self.assertEqual(sorted(p.name for p in self.num.iterdir()), sorted(self.inainte))
+        self.assertEqual(json.loads(js.read_text(encoding="utf-8"))["vehicule"]["sferturi_rata_mica"]["numar"], 3)
+
+    def test_constantele_ca_in_veghe_si_lant(self):
+        self.assertEqual(fs.PRAG_FPS, veghe.PRAG_FPS)
+        self.assertEqual(fs.STARE_PROASPATA, veghe.PAUZA)
+        self.assertEqual(fs.SFERT_INTREG_MIN, lant_zilnic.SFERT_INTREG_MIN)
+        self.assertEqual(fs.SFERT, 60 * lant_zilnic.SFERT)
+
+    def test_zilele_renumarate(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            for zi, continut in (("2026-06-24", stare_lant("z", "2026-06-25T00:15:00", "gata",
+                                                            {"recount": (0, "2026-06-25T00:15:00", "2026-06-25T00:17:00")})),
+                                 ("2026-06-25", stare_lant("z", "2026-06-26T00:15:00", "oprit: renumărarea a eșuat",
+                                                            {"recount": (1, "2026-06-26T00:15:00", "2026-06-26T00:16:00")})),
+                                 ("2026-06-26", stare_lant("z", "2026-06-27T00:15:00", "gata",
+                                                            {"a": (0, "2026-06-27T00:15:00", "2026-06-27T00:16:00")})),
+                                 ("2026-06-27", "{nu e JSON")):
+                (d / zi).mkdir()
+                text = continut if isinstance(continut, str) else json.dumps(continut)
+                (d / zi / "stare.json").write_text(text, encoding="utf-8")
+            (d / "excluderi.json").write_text("{}", encoding="utf-8")
+            self.assertEqual(fs.zile_renumarate(d), {"2026-06-24"})
+            self.assertEqual(fs.zile_renumarate(d / "lipsa"), set())
+
+
+class TestInchidere(unittest.TestCase):
+    """Fișa de închidere: colectarea se oprește pe 27.06 la 09:08:47, cu nota paznicului la 09:08:44; ultimul interval al
+    numărătorilor, de la 09:00:00, e închis la oprire. Ziua de 26.06 e renumărată, cea de 27.06 nu."""
+
+    T = Z(27, 9, 8, 47)
+    NASTERI = {"viziune_2026-06-26.log": Z(26, 23, 30)}
+
+    def scena(self, d: Path, nota: str | None = "2026-06-27T09:08:44", randuri_dupa=(), paznic_in_plus=(),
+              ziua_urmatoare=False) -> dict:
+        loguri, num, lant = d / "logs", d / "counts", d / "lant"
+        for x in (loguri, num, lant):
+            x.mkdir()
+        randuri = {t: (6.0, 0.6) for t in range(int(Z(26, 23, 31)), int(Z(27, 9, 8)), 60)}
+        randuri.update({t: (6.0, 0.6) for t in randuri_dupa})
+        randuri_fps(loguri / "veghe_2026-06-26.csv", randuri)
+        paznic = [*([f"{nota} oprire anunțată (fara_repornire): nu repornesc nimic"] if nota else []), *paznic_in_plus]
+        (loguri / "paznic_2026-06-27.log").write_text("\n".join(paznic) + "\n", encoding="utf-8")
+        for nume in self.NASTERI:
+            (loguri / nume).write_text("", encoding="utf-8")
+        interval(num, Z(26, 23, 45), Z(27, 0), {("magheru", "passenger"): 40, ("dacia_est", "bus"): 2}, 5)
+        interval(num, Z(27, 8, 45), Z(27, 9), {("magheru", "passenger"): 60}, 9)
+        interval(num, Z(27, 9), self.T, {("magheru", "passenger"): 30, ("catargiu", "bicycle"): 1}, 4)
+        if ziua_urmatoare:                  # o pornire mai târzie a camerei, de pildă la o demonstrație
+            interval(num, Z(28, 10), Z(28, 10, 15), {("magheru", "passenger"): 80})
+        (lant / "2026-06-26").mkdir()
+        (lant / "2026-06-26" / "stare.json").write_text(json.dumps(stare_lant(
+            "2026-06-26", "2026-06-27T00:15:00", "gata", {"recount": (0, "2026-06-27T00:15:00", "2026-06-27T00:17:00")})),
+            encoding="utf-8")
+        return {"loguri": loguri, "dosar_numaratori": num, "lanturi": {"lant": (lant, fs.LANTURI["lant"][1])}}
+
+    def argumente(self, dosare: dict, *rest) -> list[str]:
+        return ["--de-la", "2026-06-26 23:30", "--loguri", str(dosare["loguri"]), "--numaratori",
+                str(dosare["dosar_numaratori"]), "--lant", str(dosare["lanturi"]["lant"][0]), "--lant-cor",
+                str(dosare["loguri"] / "nu"), *rest]
+
+    def main(self, argv) -> tuple[int, str, str]:
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            cod = fs.main(argv)
+        return cod, out.getvalue(), err.getvalue()
+
+    def test_inchiderea_afla_taietura_si_o_verifica(self):
+        with tempfile.TemporaryDirectory() as d:
+            dosare = self.scena(Path(d))
+            f = fs.fisa(None, inchidere=True, nastere=lambda p: self.NASTERI.get(p.name), **dosare)
+            self.assertEqual(fs.fisa(self.T, inchidere=True, nastere=lambda p: self.NASTERI.get(p.name), **dosare), f)
+        self.assertEqual((f["taietura"], f["inceput"]), ("2026-06-27T09:08:47", "2026-06-26T23:30:00"))
+        i = f["inchidere"]
+        self.assertEqual({k: i[k] for k in ("ora", "anuntata", "nota_paznicului", "ultimul_rand_veghe")},
+                         {"ora": "2026-06-27T09:08:47", "anuntata": True, "nota_paznicului": "2026-06-27T09:08:44",
+                          "ultimul_rand_veghe": "2026-06-27T09:07:00"})
+        self.assertEqual(i["ultimul_interval"], {"inceput": "2026-06-27T09:00:00", "sfarsit": "2026-06-27T09:08:47",
+                                                 "durata_s": 527, "incomplet": True})
+        self.assertEqual(i["sursa"], "sfârșitul ultimului interval al numărătorii din 27.06.2026, închis la oprire "
+                                     "(fișier local, nepublicat: ziua nu e renumărată)")
+        self.assertEqual((f["opriri"]["anuntate"], f["opriri"]["caderi_neprevazute"]), (0, 0))     # încheierea, separat
+        v = f["vehicule"]
+        self.assertEqual((v["pe_zile"]["2026-06-27"]["vehicule"], v["pe_zile"]["2026-06-27"]["intervale"]), (91, 2))
+        self.assertEqual({z: x["renumarata"] for z, x in v["pe_zile"].items()}, {"2026-06-26": True, "2026-06-27": False})
+        self.assertEqual((v["total"], v["set_publicat"]["vehicule"], v["set_publicat"]["zile"]), (133, 42, 1))
+
+    def test_main_scrie_fisa_de_inchidere(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            dosare = self.scena(d)
+            js, md = d / "iesiri" / "inchidere.json", d / "iesiri" / "inchidere.md"
+            cod, ecran, _ = self.main(self.argumente(dosare, "--pana-la", "2026-06-27 09:08:47", "--inchidere",
+                                                     "--out-json", str(js), "--out-md", str(md)))
+            self.assertEqual(cod, 0)
+            text, f = md.read_text(encoding="utf-8"), json.loads(js.read_text(encoding="utf-8"))
+        self.assertTrue(text.startswith("# Fișa de închidere a senzorului: 26.06.2026 23:30:00 – 27.06.2026 09:08:47\n"))
+        self.assertIn("| Încheierea colectării | 27.06.2026 09:08:47, oprire anunțată; ultimul interval al numărătorilor, "
+                      "09:00–09:08:47 (8 min 47 s), închis la oprire, cu urmăririle în curs încheiate atunci |", text)
+        self.assertIn("| Opriri anunțate / căderi neprevăzute | 0 / 0; plus încheierea colectării, anunțată |", text)
+        self.assertIn("| sâm. 27.06 ¹ | 91 | 90 | 0 | 0 | 0 | 1 | 13 |", text)
+        self.assertIn("| Din care zilele renumărate (setul publicat) | 42 | 40 | 2 | 0 | 0 | 0 | 5 |", text)
+        self.assertNotIn("⊕", text)
+        self.assertIn("Fișa de închidere a senzorului: colectarea de la cameră, încheiată la 27.06.2026 09:08:47", ecran)
+        self.assertIn("  încheierea colectării          27.06.2026 09:08:47, oprire anunțată (nota paznicului: "
+                      "09:08:44)", ecran)
+        self.assertEqual(f["inchidere"]["ultimul_interval"]["durata_s"], 527)
+        self.assertIsNone(fs.CALE_ABSOLUTA.search(json.dumps(f, ensure_ascii=False)))
+
+    def test_o_taietura_care_nu_e_sfarsitul_ultimului_interval(self):
+        with tempfile.TemporaryDirectory() as d:
+            dosare = self.scena(Path(d))
+            cod, _, err = self.main(self.argumente(dosare, "--pana-la", "2026-06-27 09:08", "--inchidere"))
+        self.assertEqual(cod, 2)
+        self.assertIn("nu e încheierea colectării", err)
+
+    def test_o_pornire_de_mai_tarziu_nu_schimba_comanda_cu_taietura_scrisa(self):
+        # o rulare a camerei în altă zi lasă un fișier mai nou al numărătorilor: comanda cu tăietura scrisă dă aceeași fișă,
+        # iar fără ea tăietura ar fi alta, fără nota paznicului, deci fișa se oprește
+        with tempfile.TemporaryDirectory() as d:
+            dosare = self.scena(Path(d), ziua_urmatoare=True)
+            f = fs.fisa(self.T, inchidere=True, nastere=lambda p: self.NASTERI.get(p.name), **dosare)
+            self.assertEqual(f["taietura"], "2026-06-27T09:08:47")
+            with self.assertRaisesRegex(ValueError, "nu e anunțată"):
+                fs.fisa(None, inchidere=True, nastere=lambda p: self.NASTERI.get(p.name), **dosare)
+
+    def test_golul_unei_porniri_de_mai_tarziu_nu_schimba_fisa(self):
+        # o pornire a colectării peste două zile: paznicul scrie golul de la ultima dovadă de viață, 09:08:45, până la ea.
+        # Golul e chiar încheierea, nu o oprire a ferestrei, deci fișa rămâne aceeași (doar lista fișierelor citite crește);
+        # fără --inchidere, golul rămâne o oprire anunțată, tăiată la tăietură
+        nastere = lambda p: self.NASTERI.get(p.name)      # noqa: E731
+        with tempfile.TemporaryDirectory() as d:
+            dosare = self.scena(Path(d))
+            inainte = fs.fisa(self.T, inchidere=True, nastere=nastere, **dosare)
+            scrie_repornire(dosare["loguri"], self.T - 2, Z(29, 10))
+            self.assertEqual([(g.oprire, g.repornire) for g in fs.citeste_goluri(dosare["loguri"])], [(self.T - 2, Z(29, 10))])
+            dupa = fs.fisa(self.T, inchidere=True, nastere=nastere, **dosare)
+            fara = fs.fisa(self.T, nastere=nastere, **dosare)
+        self.assertEqual({k: v for k, v in dupa.items() if k != "fisiere_citite"},
+                         {k: v for k, v in inainte.items() if k != "fisiere_citite"})
+        self.assertEqual((dupa["opriri"]["anuntate"], dupa["opriri"]["durata_s"]), (0, 0))
+        self.assertIn("| Opriri anunțate / căderi neprevăzute | 0 / 0; plus încheierea colectării, anunțată |",
+                      fs.tabel_md(dupa))
+        self.assertEqual((fara["opriri"]["anuntate"], fara["opriri"]["durata_s"]), (1, 2))
+
+    def test_fara_nota_paznicului_se_opreste(self):
+        for nota, cod in ((None, 2), ("2026-06-27T08:58:00", 2), ("2026-06-27T09:18:30", 0)):
+            with self.subTest(nota=nota), tempfile.TemporaryDirectory() as d:
+                dosare = self.scena(Path(d), nota=nota)
+                rezultat, _, err = self.main(self.argumente(dosare, "--pana-la", "2026-06-27 09:08:47", "--inchidere"))
+                self.assertEqual(rezultat, cod, err)
+                if cod:
+                    self.assertIn("oprire anunțată", err)
+
+    def test_dupa_inchidere_nimic_in_primele_10_minute(self):
+        # un rând al vegherii la 09:12 (în primele 10 min) oprește fișa; unul la 09:20, nu: ce vine mai târziu nu contează
+        for randuri, cod in (((Z(27, 9, 12),), 2), ((Z(27, 9, 20),), 0), ((Z(27, 9, 8),), 0)):
+            with self.subTest(randuri=[datetime.fromtimestamp(t).strftime("%H:%M") for t in randuri]), \
+                    tempfile.TemporaryDirectory() as d:
+                dosare = self.scena(Path(d), randuri_dupa=randuri)
+                rezultat, _, err = self.main(self.argumente(dosare, "--pana-la", "2026-06-27 09:08:47", "--inchidere"))
+                self.assertEqual(rezultat, cod, err)
+        with tempfile.TemporaryDirectory() as d:
+            dosare = self.scena(Path(d))
+            nasteri = {**self.NASTERI, "viziune_2026-06-27_091500.log": Z(27, 9, 15)}      # o rulare pornită la 09:15
+            (dosare["loguri"] / "viziune_2026-06-27_091500.log").write_text("", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "a pornit din nou"):
+                fs.fisa(self.T, inchidere=True, nastere=lambda p: nasteri.get(p.name), **dosare)
+            scrie_repornire(dosare["loguri"], self.T, Z(27, 9, 14))                       # un gol încheiat la 09:14
+            with self.assertRaisesRegex(ValueError, "a pornit din nou"):
+                fs.fisa(self.T, inchidere=True, nastere=lambda p: self.NASTERI.get(p.name), **dosare)
+
+    def test_main_refuza_o_fisa_cu_o_cale_absoluta(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            dosare = self.scena(d, paznic_in_plus=["2026-06-27T08:50:00 repornire, încercarea 1: procesul lipsește "
+                                                   "(D:\\date\\viziune.err)"])
+            js = d / "iesiri" / "inchidere.json"
+            cod, ecran, err = self.main(self.argumente(dosare, "--pana-la", "2026-06-27 09:08:47", "--inchidere",
+                                                       "--out-json", str(js)))
+            self.assertEqual(cod, 2)
+            self.assertIn("cale absolută", err)
+            self.assertFalse(js.exists())
+            self.assertEqual(ecran, "")
+
+
+def _radacina_jurnale() -> Path:
+    """Rădăcina cu jurnalele reale: a depozitului ori, cu ROMANA_JURNALE, a altei copii (cea care a colectat)."""
+    return Path(os.environ["ROMANA_JURNALE"]) if os.environ.get("ROMANA_JURNALE") else ROOT
+
+
+RADACINA_JURNALE = _radacina_jurnale()
+DOSARE_REALE = {"loguri": RADACINA_JURNALE / "outputs" / "logs", "dosar_numaratori": RADACINA_JURNALE / "data" / "counts",
+                "lanturi": {"lant": (RADACINA_JURNALE / "outputs" / "lant", fs.LANTURI["lant"][1]),
+                            "lant_cor": (RADACINA_JURNALE / "outputs" / "lant_cor", fs.LANTURI["lant_cor"][1])}}
+
+
 def _jurnale_reale() -> bool:
     """Jurnalele colectării de la 01.11, cu datele de creare păstrate (o copie a dosarului le-ar schimba)."""
-    pornire = fs.LOG_DIR / "viziune_2026-11-01.log"
-    if not all(f.exists() for f in (pornire, fs.LOG_DIR / "veghe_2026-11-01.csv", fs.LOG_DIR / "reporniri_2026-11-05.csv")):
+    loguri = DOSARE_REALE["loguri"]
+    pornire = loguri / "viziune_2026-11-01.log"
+    if not all(f.exists() for f in (pornire, loguri / "veghe_2026-11-01.csv", loguri / "reporniri_2026-11-05.csv")):
         return False
     t = fs.data_crearii(pornire)
     return t is not None and datetime.fromtimestamp(t).strftime("%Y-%m-%d %H:%M:%S") == "2026-11-01 09:04:46"
@@ -570,10 +1057,11 @@ def _jurnale_reale() -> bool:
 
 @unittest.skipUnless(_jurnale_reale(), "jurnalele reale ale colectării lipsesc (sau datele lor de creare nu s-au păstrat)")
 class TestJurnaleReale(unittest.TestCase):
-    """Cifrele inventarului pentru M2 (outputs/prezentare/surse_m2/plan_v3/m2_inv_iot.md), la tăietura lui. Doar citire."""
+    """Cifrele inventarului pentru M2 (outputs/prezentare/surse_m2/plan_v3/m2_inv_iot.md), la tăietura lui, ale fișei
+    publicate din 14.11 și ale fișei de închidere. Doar citire."""
 
     def test_cifrele_inventarului_la_taietura(self):
-        f = fs.fisa(fs.ora("2026-11-05 20:25:31"))
+        f = fs.fisa(fs.ora("2026-11-05 20:25:31"), **DOSARE_REALE)
         self.assertEqual((f["inceput"], f["durata"]["ore"]), ("2026-11-01T09:04:46", 107.35))
         self.assertEqual(round(100 * f["minute"]["pondere_cu_cadre"], 1), 98.8)
         self.assertEqual(round(100 * f["timp"]["pondere_colectare_pornita"], 1), 98.8)
@@ -587,11 +1075,65 @@ class TestJurnaleReale(unittest.TestCase):
 
     def test_caderile_sursei_din_9_si_10_11(self):
         # veghea s-a oprit cu „fără cadre” la 19:13:50 și la 00:29:27 și a fost pornită din nou la 19:29 și la 01:18
-        f = fs.fisa(fs.ora("2026-11-10 10:00"))
+        f = fs.fisa(fs.ora("2026-11-10 10:00"), **DOSARE_REALE)
         self.assertEqual([(x["inceput"], x["sfarsit"], x["in_curs_la_taietura"]) for x in f["caderi_sursa"]["lista"]],
                          [("2026-11-09T19:10:49", "2026-11-09T19:30:00", False),
                           ("2026-11-10T00:26:26", "2026-11-10T01:19:00", False)])
         self.assertEqual(f["opriri"]["caderi_neprevazute"], 0)
+
+    def test_fisa_din_14_11_ramane_aceeasi(self):
+        # codul de acum, la tăietura fișei publicate din 14.11: fiecare cheie a ei are aceeași valoare, doar se adaugă câmpuri;
+        # fișierele citite pot fi mai multe (jurnalele scrise după calculul ei: dosarul se citește întreg)
+        publicata = ROOT / "docs" / "rezultate" / "fisa_senzor_2026-11-14_0000.json"
+        if not publicata.exists():
+            self.skipTest("fișa publicată din 14.11 lipsește")
+        p = json.loads(publicata.read_text(encoding="utf-8"))
+        f = fs.fisa(fs.ora("2026-11-14 00:00"), **DOSARE_REALE)
+
+        def doar_cheile_vechi(nou, vechi):
+            if isinstance(nou, dict) and isinstance(vechi, dict):
+                return {k: doar_cheile_vechi(nou.get(k), v) for k, v in vechi.items()}
+            return nou
+
+        for cheie in p:
+            if cheie != "fisiere_citite":
+                self.assertEqual(doar_cheile_vechi(f[cheie], p[cheie]), p[cheie], cheie)
+        self.assertLessEqual(set(p["fisiere_citite"]), set(f["fisiere_citite"]))
+        r, v = f["rata_mica"], f["vehicule"]
+        self.assertEqual((r["minute"], r["fara_citire"]), (9, {"minute": 2, "alerte": 1}))
+        self.assertEqual((v["sferturi_rata_mica"]["numar"], v["sferturi_rata_mica"]["vehicule"]), (7, 6089))
+        self.assertEqual((v["total"], v["set_publicat"]["vehicule"]), (785873, 785873))
+
+    def test_fisa_de_inchidere(self):
+        if not (DOSARE_REALE["dosar_numaratori"] / "numaratori_2026-11-15.csv").exists():
+            self.skipTest("numărătoarea zilei de 15.11 (fișier local, nepublicat) lipsește")
+        f = fs.fisa(fs.ora("2026-11-15 09:08:47"), inchidere=True, **DOSARE_REALE)
+        i = f["inchidere"]
+        self.assertEqual((f["taietura"], f["inceput"], i["nota_paznicului"], i["ultimul_rand_veghe"]),
+                         ("2026-11-15T09:08:47", "2026-11-01T09:04:46", "2026-11-15T09:08:44", "2026-11-15T09:07:00"))
+        self.assertEqual(i["ultimul_interval"], {"inceput": "2026-11-15T09:00:00", "sfarsit": "2026-11-15T09:08:47",
+                                                 "durata_s": 527, "incomplet": True})
+        self.assertEqual(f["rata_mica"], {"prag_fps": 3.5, "minute": 18,
+                                          "pe_zile": {"2026-11-02": 2, "2026-11-03": 2, "2026-11-04": 1, "2026-11-08": 2,
+                                                      "2026-11-10": 1, "2026-11-12": 1, "2026-11-14": 9},
+                                          "fara_citire": {"minute": 8, "alerte": 2}})
+        c = f["cadre_pe_secunda"]
+        self.assertEqual((c["mediana"], c["media"], c["randuri"], c["minim"], c["maxim"]), (6.0, 5.92, 19763, 1.51, 7.46))
+        self.assertEqual(c["fara_rata_mica"], {"mediana": 6.0, "media": 5.93, "randuri": 19745})
+        v, s = f["vehicule"], f["vehicule"]["sferturi_rata_mica"]
+        self.assertEqual((s["numar"], s["vehicule"], v["total"], v["total_fara_sferturi_rata_mica"]),
+                         (12, 9575, 852121, 842546))
+        self.assertEqual((v["set_publicat"]["vehicule"], v["set_publicat"]["vehicule_fara_sferturi_rata_mica"],
+                          v["set_publicat"]["zile"]), (842070, 832495, 14))
+        self.assertEqual({z for z, x in v["pe_zile"].items() if not x["renumarata"]}, {"2026-11-15"})
+        self.assertEqual((v["pe_zile"]["2026-11-15"]["vehicule"], v["pietoni_total"]), (10051, 348414))
+        self.assertEqual((f["minute"]["cu_cadre"], f["minute"]["intregi"], f["minute"]["fara_rand_veghe"]),
+                         (19926, 20163, 105))
+        self.assertEqual((f["opriri"]["anuntate"], f["opriri"]["caderi_neprevazute"], f["caderi_sursa"]["numar"]), (5, 0, 3))
+        # timpul cu cadre, din reuniunea opririlor, pauzelor și căderilor (recalculul independent din 16.11: 0,98621)
+        self.assertEqual(f["timp"]["pondere_cu_cadre"], 0.98621)
+        self.assertEqual(f["lanturi"]["total"], {"asteptate": 26, "incheiate": 26})
+        self.assertIsNone(fs.CALE_ABSOLUTA.search(json.dumps(f, ensure_ascii=False)))
 
 
 if __name__ == "__main__":

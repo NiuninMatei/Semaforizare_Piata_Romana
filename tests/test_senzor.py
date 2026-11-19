@@ -11,7 +11,6 @@ import inspect
 import io
 import json
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -1515,18 +1514,15 @@ class TestPraguri(unittest.TestCase):
         self.assertGreater(SZ.MARJA_LANT_S, lant_cor.PAS_ASTEPTARE_S)   # (copia lui lant_vechi_incheiat: TestNoaptea)
 
     def test_pragurile_camerei_sunt_cele_din_pagina(self):
+        """Din ecranul simplu (borna M4), pagina nu mai are alerta camerei (CAMERA_ALERTA_S, CAMERA_ROSU_S): rămâne
+        pragul de „proaspăt” al tabelului de debite din „Detalii”, iar pragurile serverului se păzesc aici."""
         pagina = PAGINA.read_text(encoding="utf-8")
-        self.assertRegex(pagina, rf"\bCAMERA_ALERTA_S\s*=\s*{SZ.CAMERA_ALERTA_S}\b")
-        self.assertRegex(pagina, rf"\bCAMERA_ROSU_S\s*=\s*{SZ.CAMERA_ROSU_S}\b")
         self.assertRegex(pagina, rf"_varsta_s\s*<\s*{SZ.CAMERA_PROASPATA_S}\b")
         self.assertEqual((SZ.CAMERA_PROASPATA_S, SZ.CAMERA_ALERTA_S, SZ.CAMERA_ROSU_S), (15, 180, 600))
 
     def test_memorarea_e_mai_scurta_decat_ritmul_paginii(self):
-        """Pagina cere starea la SENZOR_MS; cu o memorare la fel de lungă, cam o cerere din trei primea calculul vechi."""
-        m = re.search(r"\bSENZOR_MS\s*=\s*(\d+)", PAGINA.read_text(encoding="utf-8"))
-        self.assertIsNotNone(m, "SENZOR_MS lipsește din index.html")
-        self.assertLess(SZ.MEMORARE_S * 1000, int(m.group(1)))
-        self.assertLessEqual(SZ.MEMORARE_S * 1000, int(m.group(1)) - 1000)    # cu rezervă pentru abaterile ceasului
+        """Din ecranul simplu (borna M4), pagina nu mai cere /api/senzor (SENZOR_MS a ieșit; lipsa lui o păzește
+        TestEcranSimpluSursa, în test_dispecerat): rămâne doar memorarea serverului."""
         self.assertEqual(SZ.MEMORARE_S, 5)
 
     def test_importul_ramane_usor(self):

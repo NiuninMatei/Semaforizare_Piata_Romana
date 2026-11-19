@@ -29,9 +29,11 @@ from collections import defaultdict
 from pathlib import Path
 
 from romana.common import DEMAND_DIR, MODELS_DIR, NET_DIR, OUTPUT_DIR, load_json
+from romana.control.canal import MARIME_MAX_OCTETI, Canal
 from romana.control.faze import controler, faze_romana
 from romana.control.pasi import CADENTA_S, pasi_semafor
 from romana.control.signals import SignalController
+from romana.control.urmeaza import anunt_plan, pas_plan
 
 LIVE = OUTPUT_DIR / "live"
 SUBPASI = 5          # pași de simulare pe secundă (0,2 s): mișcare fluentă în SUMO-GUI
@@ -51,8 +53,9 @@ PRAG_LEJER, PRAG_GREU = 2400, 4100
 #   "plan_observat" – planul observat, 72/48/3, dedus din cameră la vârful zilei de luni 26.10 (§ 6.5), în geamănul corectat
 #   "plan_60_40", "plan_45_30" – planurile 60/40/3 și 45/30/3, candidați pe zilele noi (§ 9.11), în geamănul corectat
 #   "e15"          – agentul E15, antrenat pe geamănul înghețat (§ 9.5, § 9.11)
-# Un nume din afara listei oprește geamănul la pornire, ca să nu ruleze pe tăcute alt program. Butonul din dispecerat se
-# numește tot „Planul observat”; ce rulează de fapt scrie dedesubt, după `mod_program`.
+# Un nume din afara listei oprește geamănul la pornire, ca să nu ruleze pe tăcute alt program. Pe ecranul dispeceratului
+# apare tot „Planul observat”; ce rulează de fapt nu se mai scrie pe ecran (doar anunțul pentru cititorul de ecran, la o
+# schimbare), iar „Ce urmează” se arată doar pe `plan_observat`.
 VARIANTA_PROGRAM = "plan_observat"
 VARIANTE_PROGRAM = ("realist", "e13", "plan_scurt", "plan_observat", "plan_60_40", "plan_45_30", "e15", "tod_debit", "marginea_sus")
 PLAN_LUNG = (46, 48, 12)
@@ -130,10 +133,36 @@ def citeste_comanda(cale: Path, anterioara: dict | None = None) -> dict:
     return cmd
 
 
+def citeste_interventie(cale: Path):
+    """Ce e acum în `interventie.json`, fișierul în care serverul scrie intervențiile „Ce urmează”: obiectul JSON citit ori
+    None. Validitatea o judecă `canal.interventie_valida`. Se citesc cel mult `MARIME_MAX_OCTETI` + 1 octeți; un fișier mai
+    mare nu e al serverului și nu se ia în seamă. Nu aruncă, nu așteaptă și nu reîncearcă: un fișier lipsă, gol, pe jumătate
+    scris ori ținut de server chiar în acea clipă dă None, iar secunda următoare îl citește din nou."""
+    try:
+        with open(cale, "rb") as f:
+            date = f.read(MARIME_MAX_OCTETI + 1)
+        if len(date) > MARIME_MAX_OCTETI:
+            return None
+        return json.loads(date)      # din octeți: UTF-8, UTF-8 cu BOM, UTF-16 și UTF-32, ca la comandă
+    except Exception:                # bucla geamănului nu prinde excepțiile: una de aici l-ar opri
+        return None
+
+
 def stare_pasi(ctrl, timp_sim: int, cmd: dict) -> dict:
     """Câmpurile pentru dispecerat: pașii schimbării de fază (pasi.py, cu `faza_tinta` corectă și în degajarea pietonilor) și
     ecoul comenzii citite, după care pagina își recunoaște comanda (`timestamp`-ul scris de server)."""
     return {**pasi_semafor(ctrl, timp_sim, CADENTA_S), "comanda_citita_ts": cmd.get("timestamp")}
+
+
+def stare_urmeaza(ctrl, durate, plan_cycle, amanat_s=0, devreme=False) -> dict | None:
+    """Câmpul `urmeaza` al stării: cât conduce un plan fix, care stradă primește verde și în câte secunde (urmeaza.py);
+    None când nu conduce un plan fix (`durate` None). Nu aruncă: bucla geamănului nu prinde excepțiile, deci una de aici l-ar opri."""
+    if durate is None:
+        return None
+    try:
+        return anunt_plan(ctrl, durate, plan_cycle, amanat_s, devreme)
+    except Exception:
+        return None
 
 
 def turning_ratios(cfg: dict, observed: dict[str, int]) -> dict[str, dict[str, float]]:
@@ -265,6 +294,7 @@ def main(argv=None) -> None:
     route_ids: dict[tuple, list[str]] = {}
     n_veh, n_ped, t, last_src = 0, 0, 0, ""
     cmd = None
+    canal = Canal(time.time())      # intervențiile „Ce urmează” (canal.py): ce era în interventie.json dinaintea pornirii nu se aplică
     good_cam, good_t = None, 0.0
     hist = []
     LIVE.mkdir(parents=True, exist_ok=True)
@@ -366,22 +396,16 @@ def main(argv=None) -> None:
             if hasattr(ctrl, "via_scurta"):       # controlerul e comun tuturor modurilor: doar un agent pe două etape trece singur prin etapa scurtă
                 agent = {"ai": rl, "ai_pranz": rl_pranz, "ai_lejer": rl_lejer, "ai_e13": rl_e13, "ai_e15": rl_e15}.get(efectiv)
                 ctrl.via_scurta = agent is not None and agent.romana_phases == [0, 1]
+            durate_plan = None
             if efectiv in PLANURI_FIXE or efectiv == "fix":
                 # planurile fixe se urmăresc în fiecare secundă, ca duratele să nu se rotunjească în sus (o verificare la 5 s ar fi făcut din 12 s, 15 s).
-                # Pe geamănul corectat, verdele minim lungește etapa de pietoni a planului de referință: 12 s devin ≈16 s, cu degajarea
-                durate = PLANURI_FIXE.get(efectiv) or tuple(plan_green[i] for i in plan_cycle)
-                # pe geamănul corectat, o a treia etapă scurtă e fără pietoni, iar degajarea lor face parte din verde (§ 6.5)
-                scurta = hasattr(ctrl, "stare_scurta") and durate[2] < ctrl.min_green
-                if ctrl.current not in plan_cycle:
-                    ctrl.request(plan_cycle[0])
-                else:
-                    k = plan_cycle.index(ctrl.current)
-                    urm = plan_cycle[(k + 1) % len(plan_cycle)]
-                    spre = scurta and urm == plan_cycle[2]
-                    # degajarea pietonilor face parte din verde doar când etapa următoare chiar închide o trecere verde
-                    inchide = hasattr(ctrl, "treceri") and not ctrl.scurta and any(ctrl.afisata[i] in "Gg" and ctrl._inceput(urm, spre)[i] not in "Gg" for i in ctrl.treceri)
-                    if ctrl.green_time >= durate[k] - (ctrl.degajare if inchide else 0):
-                        ctrl.request(urm, scurta=True) if spre else ctrl.request(urm)
+                # Pe geamănul corectat, programul pietonilor lungește planul de referință: 36 s devin 41 s pe Magheru–Catargiu, 12 s devin 16 s la pietoni, iar ciclul are 100 s (tests/test_urmeaza.py)
+                durate_plan = PLANURI_FIXE.get(efectiv) or tuple(plan_green[i] for i in plan_cycle)
+            # intervențiile „Ce urmează”: citite în fiecare secundă, judecate după comandă; în afara „Planului observat” sunt respinse (canal.py)
+            amanat_s, devreme = canal.inainte(citeste_interventie(LIVE / "interventie.json"), ctrl, durate_plan, plan_cycle, mode, sub, t, time.time())
+            if durate_plan is not None:
+                pas_plan(ctrl, durate_plan, plan_cycle, amanat_s, devreme)
+                canal.dupa_decizie(ctrl)
             elif t % CADENTA_S == 0:
                 if efectiv == "ai" and rl is not None:
                     rl.act(traci, t)
@@ -425,6 +449,7 @@ def main(argv=None) -> None:
                 state = {"timestamp": time.time(), "timp_sim": t, "mod": mode, "mod_program": sub, "sursa": src,
                          "faza": ctrl.faza_afisata() if hasattr(ctrl, "faza_afisata") else ctrl.current, "faza_nume": ctrl.nume_scurta if getattr(ctrl, "scurta", False) else ctrl.names[ctrl.current], "etapa": ctrl.stage,
                          **stare_pasi(ctrl, t, cmd),       # pas, faza_tinta, pana_la_faza_s și celelalte (pasi.py), plus comanda_citita_ts
+                         "urmeaza": canal.stare(stare_urmeaza(ctrl, durate_plan, plan_cycle, *canal.interventii()), ctrl, t, time.time()),     # anunțul „Ce urmează”, cu ecoul intervențiilor (canal.py)
                          "varsta_debite_s": round(time.time() - good_t) if good_cam else None,
                          "verde_s": ctrl.green_time, "faze": [*ctrl.names, *([ctrl.nume_scurta] if hasattr(ctrl, "nume_scurta") else [])], "model_ai": bool(rl), "pietoni_verde": ctrl.pietoni_verde() if hasattr(ctrl, "pietoni_verde") else ctrl.current == 2,
                          "coada_brate": dict(arms_q), "coada_total": q_tot,

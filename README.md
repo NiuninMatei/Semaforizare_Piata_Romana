@@ -58,8 +58,11 @@ direcțiilor în care merg. Cererea calibrată alimentează un geamăn digital a
 replică fidelă după OpenStreetMap, în care geometria, benzile, sensurile, trecerile și semafoarele rămân cele reale. Pe
 acest geamăn se compară planurile clasice de semaforizare cu agenți de învățare prin întărire (PPO), programe care
 învață singure, prin încercări în simulare, cum să comande semaforul. Un dispecerat web îi permite unui om să
-urmărească simularea și să preia controlul: o fază cerută de mână e urmărită pas cu pas, până la verdele ei, iar în locul
-imaginii camerei poate sta starea senzorului, adică a fiecărei verigi a colectării (§ 8).
+urmărească simularea și să preia controlul. Ecranul lui, simplificat la borna M4, umple fereastra. În stânga stă schema
+semaforului; în dreapta, un panou spune ce face semaforul acum, ce verde urmează, în câte secunde și cine conduce; sub panou
+stă o fotografie de arhivă a camerei, care se poate ascunde. Două butoane, „Amână cu 15 s” și „Schimbă acum”, mută
+doar clipa schimbării următoare din plan, iar o fază cerută de mână e urmărită pas cu pas, până la verdele ei. Totul se
+întâmplă doar în simulare (§ 8).
 
 Pentru partea de Internetul lucrurilor contează cum a lucrat senzorul: colectarea a mers pe laptop din 1.11, 09:04, până pe 15.11, la 09:08, zi și
 noapte, iar procesul ei n-a căzut niciodată neprevăzut; înainte de încheiere, s-a oprit doar de cinci ori, anunțat, iar a șasea oprire, tot anunțată, a fost încheierea ei, după borna M3. Setul de numărători publicat se încheie cu ziua de 14.11. Pe 9, pe 10 și pe 13.11 a
@@ -67,8 +70,8 @@ lipsit o vreme doar fluxul camerei. Cât a mers colectarea, dacă fluxul cădea,
 reconecta singur; un paznic pornea colectarea la loc dacă procesul se oprea sau se bloca, iar o veghe dădea alarma
 dacă scădeau cadrele sau dacă imaginea părea înghețată. După o repornire a laptopului, paznicul, veghea și prelucrările de noapte se porneau de mână.
 Fișa senzorului, `romana.vision.fisa_senzor`, socotește din jurnalele locale ale colectării cât a mers aceasta și ce a
-numărat, iar dispeceratul arată pe loc, verigă cu verigă, dacă merg camera, numărătorile, veghea, paznicul și prelucrarea
-de noapte (§ 4.6). Tot din cameră se măsoară și programul real al semaforului (§ 6.5).
+numărat, iar până la borna M3 dispeceratul arăta pe loc, verigă cu verigă, dacă merg camera, numărătorile, veghea, paznicul
+și prelucrarea de noapte (§ 4.6). Tot din cameră se măsoară și programul real al semaforului (§ 6.5).
 
 Răspunsul căutat nu este un singur agent AI, ci **cea mai bună combinație implementabilă pe cazuri reale de trafic**.
 După debitul măsurat de cameră, traficul se împarte în trei cazuri: lejer, mediu și intens. Debitul este numărul de
@@ -89,9 +92,9 @@ teleportări, nu că planul ar fi mai bun pe stradă: pe geamănul corectat, 12/
 (§ 6.5, § 9.10). Runda zilelor noi, cu regulile din § 9.11, s-a încheiat pe 5.11 fără un program nou.
 
 > Totul se petrece în simulare: proiectul nu comandă niciun semafor real. Proiectul nu este afiliat cu Webcam România
-> sau cu operatorul camerei. Din imaginile camerei, depozitul conține doar două imagini făcute dintr-un singur cadru
-> estompat, publicate cu acordul scris al Webcam România (`docs/imagini/`). Același cadru apare și în prezentarea bornei M1,
-> din `docs/prezentari/`.
+> sau cu operatorul camerei. Din imaginile camerei, depozitul conține un singur cadru estompat, publicat cu acordul scris
+> al Webcam România. Din el sunt făcute cele două imagini din `docs/imagini/`, iar dispeceratul o arată pe prima dintr-o copie
+> identică. Același cadru apare și în prezentarea bornei M1, din `docs/prezentari/`.
 
 Proiect pentru disciplinele *Interfețe om-calculator* și *Internet of Things* · Universitatea Transilvania din Brașov,
 Facultatea de Matematică și Informatică, Informatică ID, anul III, grupa 10LD541 · 2026–2027 · Autor: **Niunin Matei-Gabriel**.
@@ -112,9 +115,9 @@ flowchart LR
   CTRL --> REZ[("Rezultate<br/>docs/rezultate")]
   CTRL -.->|"agenți antrenați, models/"| TWIN["Geamănul digital în timp real<br/>bridge/live_twin.py"]
   VIZ -.->|"debite în timp real"| TWIN
-  VIZ -.->|"imagine estompată, debite, starea senzorului"| UI["Dispecerat web<br/>localhost:8050"]
-  TWIN -->|"starea simulării și pașii schimbării de fază"| UI
-  UI -->|"comenzi: modul și faza"| TWIN
+  VIZ -.->|"debite, până la 15.11"| UI["Dispecerat web<br/>localhost:8050"]
+  TWIN -->|"starea simulării, pașii schimbării de fază, ce urmează"| UI
+  UI -->|"comenzi: modul și faza; intervenții: amână, schimbă acum"| TWIN
 ```
 
 Termenii din diagramă, pe scurt:
@@ -312,7 +315,7 @@ Alte rezultate, pe scurt:
   dădea −14,1%, iar la vârf până la −28,0% (§ 9.4).
 - Agentul oficial dădea −4,6% cu zonele inițiale ale camerei și +5,2% pe datele renumărate. Agentul care comanda
   piața împreună cu 4 intersecții vecine a dat +35,4%. Rezultatul e din 22.10, cu zonele inițiale, iar datele brute
-  sunt în commitul `6c69dae` (§ 9.5).
+  sunt în commit-ul `6c69dae` (§ 9.5).
 - La vârf, pe geamănul cu capacitatea implicită, 50–78% din timpul vehiculelor oprite sau neintroduse în rețea venea
   din coada de pe Bd. Dacia vest, care nici nu încăpea în rețea. Cu capacitatea calibrată din § 6.4, această coadă
   dispărea, iar timpul total de oprire scădea de ≈12 ori la aceeași cerere (§ 9.6, `romana.control.localizare`).
@@ -345,37 +348,42 @@ cd Semaforizare_Piata_Romana
 scripts\0_instalare.bat
 ```
 
+Biblioteca `scipy` a intrat în `requirements.txt` abia la borna M4. Dacă ați instalat proiectul mai demult și o
+comandă se oprește cu `No module named 'scipy'`, rulați `.venv\Scripts\python -m pip install -r requirements.txt`:
+comanda adaugă doar ce lipsește (§ 11.2).
+
 | Ce doriți să faceți | Comanda |
 |---|---|
 | Refacerea mediului pe Python 3.12, doar dacă `pip` a afișat erori. Scriptul scrie „Instalare terminata.” chiar și atunci. Erorile apar de regulă pe Python 3.14+, pe care îl poate alege `0_instalare.bat`: scriptul creează `.venv` cu `py -3`, adică cu cel mai nou Python 3 al lansatorului, sau cu `python` din PATH | `py -3.12 -m venv --clear .venv`, apoi `.venv\Scripts\python -m pip install -r requirements.txt` |
 | O demonstrație în geamăn: vârful din 26.10, cu planul de referință, planul observat, Presiune maximă și agentul IA, pe seed-urile 1–5. Arată cum se compară strategiile, nu care e mai bună: pe o singură oră și pe câteva seed-uri, diferențele dintre planurile apropiate nu spun nimic. Durează câteva minute și scrie doar în `outputs/demo` | `scripts\9_demo_comparatie.bat` |
 | Agentul E3 la vârful din 22.10, cu participanți indisciplinați; în rezultatul demonstrației, E3 apare în coloana „Agent IA (PPO)”, iar procentele afișate sunt față de planul observat. Scenariul din versiunea curentă are cererea calibrată din 26.10 (≈2 560 veh/h, § 5.4) și, din 28.10, capacitatea calibrată din § 6.4, retrasă pe 2.11 fiindcă produce ciocniri și teleportări (§ 6.5), deci nu mai reproduce § 9.8. Acolo, cu tipurile de vehicule vechi, E3 dă −16,1% față de planul fix pe seed-urile 1–5; ca raport al mediilor, socotit din pierderile totale pe care demonstrația le afișează pentru agent și pentru planul de referință, diferența este de ≈ −20%. Tipurile vechi se aduc cu `git checkout 59d757e -- sumo/demand/vtypes.add.xml sumo/demand/vtypes_indisciplinat.add.xml`, iar revenirea se face cu `git checkout HEAD -- sumo/demand`. Cifra din § 9.4, −28,0% pe 10 seed-uri, e la marginea de jos; pe seed-urile 1–5, ca raport al mediilor, ea este de ≈ −27%. Se reproduce după `git checkout c766bcb -- sumo/scenarios sumo/demand config/demand.json`, iar revenirea se face cu `git checkout HEAD -- sumo config/demand.json` | `scripts\9_demo_comparatie.bat --scenariu sumo\scenarios\indisciplinat_zi_2026-10-22_varf.sumocfg --model models\ppo_romana_zn3.zip` |
 | Simularea vizuală în SUMO-GUI, interfața grafică a simulatorului: vârful din 21.10 cu agentul oficial, apoi cu planul fix. Scenariul e pe geamănul vechi, cu intervalul de 0,8 s, retras pe 2.11 fiindcă la pasul de 1 s produce ciocniri și teleportări (§ 6.5) | `scripts\8_simulare_gui.bat`, apoi `scripts\8_simulare_gui.bat sumo\scenarios\zi_2026-10-21_varf.sumocfg --strategie fix_referinta` |
-| Cele peste 1 000 de teste automate. Ele verifică numărarea, statisticile pe perechi, validarea, scenariile cu participanți indisciplinați, numărătoarea de referință, calibrarea camerei, depistarea prelucrării încetinite în `calitate`, veghea fluxului de cadre, paznicul colectării, programul real, fișa senzorului, lanțurile de noapte, comparația geamănului cu camera, verdele pe treceri, ferestrele din `scenarii_zi`, dispeceratul, cu starea senzorului, pașii schimbării de fază și capturile prezentării, și sondarea. Unele au nevoie de Chrome, de Node.js sau de SUMO și, fără ele, sunt sărite | `set PYTHONPATH=src`, apoi `.venv\Scripts\python -m unittest discover tests`; în PowerShell, prima comandă devine `$env:PYTHONPATH="src"` |
-| Reproducerea statisticilor din § 9 și a calibrării (§ 11.8). Comanda alăturată reface, de exemplu, programul realist din § 9.4 | `.venv\Scripts\python -m romana.control.analiza docs\rezultate\robustete_indisciplinat.csv docs\rezultate\robustete_indisciplinat_6_10.csv --program REALIST=lejer:ppo_romana,moderat:ppo_romana_zn3,greu:ppo_romana_zn3` |
+| Cele peste 1 000 de teste automate. Ele verifică numărarea, statisticile pe perechi, validarea, scenariile cu participanți indisciplinați, numărătoarea de referință, calibrarea camerei, depistarea prelucrării încetinite în `calitate`, veghea fluxului de cadre, paznicul colectării, programul real, fișa senzorului, lanțurile de noapte, comparația geamănului cu camera, verdele pe treceri, ferestrele din `scenarii_zi`, dispeceratul, cu ecranul simplu, pașii schimbării de fază, anunțul „Ce urmează”, cele două intervenții și canalul lor și capturile prezentării, starea senzorului și sondarea. Unele au nevoie de Chrome, de Node.js sau de SUMO și, fără ele, sunt sărite | `scripts\teste.bat`, la fel în cmd și în PowerShell; de mână: `set PYTHONPATH=src`, apoi `.venv\Scripts\python -m unittest discover tests`, iar în PowerShell prima comandă devine `$env:PYTHONPATH="src"` (§ 11.3) |
+| Reproducerea statisticilor din § 9 și a calibrării (§ 11.8). Comanda alăturată reface, de exemplu, programul realist din § 9.4 | `set PYTHONPATH=src` (în PowerShell, `$env:PYTHONPATH="src"`), apoi `.venv\Scripts\python -m romana.control.analiza docs\rezultate\robustete_indisciplinat.csv docs\rezultate\robustete_indisciplinat_6_10.csv --program REALIST=lejer:ppo_romana,moderat:ppo_romana_zn3,greu:ppo_romana_zn3` |
 | O evaluare scurtă. **Atenție:** evaluarea rescrie `docs/rezultate/rezultate_brute.csv`, `rezultate.md` și graficul; le readuceți la versiunea din depozit cu `git checkout -- docs/rezultate`. Fără `--scenarii`, evaluarea ia toate fișierele din `sumo/scenarios`, afară de cele ale zilelor sigilate (§ 9.11), adică 175 în versiunea din 6.11, și se oprește imediat cu `FileNotFoundError` la scenariile `capacitate_*` și `indisciplinat_*`. Acestea folosesc rutele scenariilor `zi_*` și nu au `od_estimat.json`, de care are nevoie planul Webster. Dați deci întotdeauna explicit scenariile `zi_*` / `referinta_*`, ca în comanda alăturată. Cu toate cele 23 de strategii (4 clasice + 19 modele `models/ppo_*.zip`) și cu cele 5 seed-uri implicite, un scenariu cere 23 × 5 = 115 simulări | `scripts\5_evalueaza.bat --scenarii sumo\scenarios\zi_2026-10-21_varf.sumocfg --strategii fix_referinta rl_ppo --model models\ppo_romana.zip --seeds 1` |
 | Antrenarea unui agent nou. Dați un `--nume` nou, altfel se suprascrie `models/ppo_romana.zip`. Dați și scenariile explicit: implicit intră toate, inclusiv duminica și `indisciplinat_*`, iar `cmd.exe` nu expandează `*`, adică nu-l înlocuiește cu numele fișierelor | `scripts\4_antreneaza_ai.bat --nume test --scenarii sumo\scenarios\zi_2026-10-21_varf.sumocfg sumo\scenarios\zi_2026-10-22_varf.sumocfg` |
-| Sistemul în timp real, cu camera: modulul de viziune, geamănul în SUMO-GUI și dispeceratul (localhost:8050). La prima rulare se descarcă ponderile YOLO11, adică parametrii rețelei neuronale antrenate, și se exportă local în formatul OpenVINO. `config/camera.json` este setat pentru o placă grafică Intel (`"device": "intel:gpu"`). Fără ea, scrieți `"intel:cpu"` sau ștergeți cheia. Cu o placă NVIDIA, urmați indicația din `0_instalare.bat`: instalați întâi în `.venv` PyTorch cu CUDA de pe https://pytorch.org și setați apoi `"runtime": "pytorch"` și `"device": "0"`. La prima rulare, geamănul pornește pe planul observat, un plan fix dedus din cameră (§ 6.5, § 11.5); la pornirile următoare, în ultimul mod confirmat din dispecerat, păstrat în `outputs/live/command.json`. Tot la prima rulare își generează, o singură dată, rutele candidate (`sumo/demand/candidate*.rou.xml`, nepăstrate în git), deci prima pornire durează mai mult. Celelalte moduri se aleg din dispecerat și se confirmă. Cât merge deja o colectare, nu porniți acest script, fiindcă ar porni a doua: atunci se pornesc doar geamănul și dispeceratul, iar pe laptopul autorului, demonstrația bornei M3, cu `scripts\M3_demonstratie.bat` (§ 11.5) | `scripts\PORNESTE_TOT.bat` |
+| Demonstrația bornei M4, fără cameră: dispeceratul și geamănul, pe profilul de referință, o ipoteză, cu anunțul „Ce urmează” și cele două intervenții pe „Planul observat”. Cu `proba`, pornește la fel, dar nu deschide navigatorul și iese cu codul 1 dacă dispeceratul nu răspunde în 90 s (§ 8, § 11.5) | `scripts\M4_demonstratie.bat` |
+| Sistemul în timp real, cu camera: modulul de viziune, geamănul în SUMO-GUI și dispeceratul (localhost:8050). La prima rulare se descarcă ponderile YOLO11, adică parametrii rețelei neuronale antrenate, și se exportă local în formatul OpenVINO. `config/camera.json` este setat pentru o placă grafică Intel (`"device": "intel:gpu"`). Fără ea, scrieți `"intel:cpu"` sau ștergeți cheia. Cu o placă NVIDIA, urmați indicația din `0_instalare.bat`: instalați întâi în `.venv` PyTorch cu CUDA de pe https://pytorch.org și setați apoi `"runtime": "pytorch"` și `"device": "0"`. La prima rulare, geamănul pornește pe planul observat, un plan fix dedus din cameră (§ 6.5, § 11.5); la pornirile următoare, în ultimul mod confirmat din dispecerat, păstrat în `outputs/live/command.json`. Tot la prima rulare își generează, o singură dată, rutele candidate (`sumo/demand/candidate*.rou.xml`, nepăstrate în git), deci prima pornire durează mai mult. Din dispecerat se trece, cu o confirmare, la comanda manuală și înapoi la planul observat; celelalte moduri nu se aleg de acolo. Cât mergea colectarea proiectului, încheiată pe 15.11.2026, scriptul nu se pornea peste ea, fiindcă ar fi pornit a doua; atunci se porneau doar geamănul și dispeceratul. Demonstrația de acum, fără cameră, se pornește cu `scripts\M4_demonstratie.bat` (§ 11.5) | `scripts\PORNESTE_TOT.bat` |
 | Veghea fluxului de cadre, pornită lângă sistemul în timp real. Ea se oprește cu o alertă și un diagnostic (`outputs/logs/veghe_alerta_*.json`) dacă scade numărul de cadre prelucrate pe secundă, dacă imaginea pare înghețată sau dacă jurnalul nu mai crește (§ 4.6) | `scripts\2d_veghe.bat` |
 | Paznicul colectării, pornit lângă colectarea camerei. Pornește colectarea la loc dacă procesul lipsește la două verificări la rând sau dacă nu mai dă semne de viață de 5 minute, iar camera răspunde; altfel așteaptă, fiindcă modulul de viziune se reconectează singur. Nu pornește niciodată o a doua colectare. Înaintea unei opriri voite se pune fișierul `outputs/live/fara_repornire`, altfel paznicul pornește colectarea la loc. Urmele rămân în `outputs/logs/paznic_<zi>.log` și `reporniri_<zi>.csv` (§ 4.6) | `scripts\2e_paznic.bat` |
-| Fișa senzorului: cifrele colectării până la o oră dată, refăcute cu aceleași definiții din jurnalele locale (`outputs/logs`, stările lanțurilor de noapte și `data/counts`): orele de colectare, minutele cu cadre, cadrele pe secundă, pauzele, reconectările, opririle anunțate și căderile neprevăzute, căderile sursei camerei, lanțurile de noapte încheiate și vehiculele numărate; pietonii, doar ca total pe zi. Merge doar pe calculatorul care a rulat colectarea, fiindcă `outputs/` nu intră în depozit; fișele citate în documentație, la tăieturile din 6.11, 00:00, și din 14.11, 00:00, sunt în `docs/rezultate/fisa_senzor_2026-11-06_0000.md` și `docs/rezultate/fisa_senzor_2026-11-14_0000.md` (§ 4.6) | `set PYTHONPATH=src`, apoi `.venv\Scripts\python -m romana.vision.fisa_senzor --pana-la "AAAA-LL-ZZ HH:MM" --out-json outputs/fisa.json --out-md outputs/fisa.md` |
+| Fișa senzorului: cifrele colectării până la o oră dată, refăcute cu aceleași definiții din jurnalele locale (`outputs/logs`, stările lanțurilor de noapte și `data/counts`): orele de colectare, minutele cu cadre, cadrele pe secundă, minutele cu rată mică a cadrelor, pauzele, reconectările, opririle anunțate și căderile neprevăzute, căderile sursei camerei, lanțurile de noapte încheiate și vehiculele numărate; pietonii, doar ca total pe zi. Merge doar pe calculatorul care a rulat colectarea, fiindcă `outputs/` nu intră în depozit; fișele citate în documentație, la tăieturile din 6.11, 00:00, și din 14.11, 00:00, și fișa de închidere, la încheierea colectării, pe 15.11, la 09:08:47, sunt în `docs/rezultate/fisa_senzor_2026-11-06_0000.md`, `docs/rezultate/fisa_senzor_2026-11-14_0000.md` și `docs/rezultate/fisa_senzor_2026-11-15_0908.md` (§ 4.6) | `set PYTHONPATH=src`, apoi `.venv\Scripts\python -m romana.vision.fisa_senzor --pana-la "AAAA-LL-ZZ HH:MM" --out-json outputs/fisa.json --out-md outputs/fisa.md`; fișa de închidere: `.venv\Scripts\python -m romana.vision.fisa_senzor --pana-la "2026-11-15 09:08:47" --inchidere --out-json … --out-md …` |
 
 Fluxul vine de la o cameră care nu aparține proiectului: se folosește doar în scop academic, fără redistribuirea
 imaginilor. Pe disc, sistemul scrie doar previzualizarea estompată, suprascrisă continuu (§ 4.5, § 14.1). Pașii
-compleți sunt în § 11.4; pentru `routeSampler` instalați și `scipy` (§ 11.7). Proiectul a fost testat doar pe Windows.
+compleți sunt în § 11.4. Proiectul a fost testat doar pe Windows.
 
 ## Structura depozitului
 
 | Calea | Ce conține |
 |---|---|
-| `src/romana/` | `vision/` – detecția, urmărirea, numărarea pe perechi origine–destinație (O–D), renumărarea, numărătoarea de referință în `referinta.py`, calibrarea camerei pe rețea în `calibrare_camera.py`, programul real al semaforului în `program_real.py`, veghea fluxului în `veghe.py`, paznicul colectării în `paznic.py` și fișa senzorului în `fisa_senzor.py`; `bridge/` – estimarea O–D, cererea SUMO, scenariile zilei, scenariile cu participanți indisciplinați în `indisciplinat.py` și geamănul în timp real; `network/` – rețeaua din OSM; `control/` – controlerul sigur de semafor, mediul pentru învățarea prin întărire (RL), PPO, strategiile de referință, evaluarea, validarea pe seed-uri în `validare.py`, statisticile pe perechi în `analiza.py`, localizarea întârzierilor la vârf în `localizare.py`, pașii schimbării de fază, arătați în dispecerat, în `pasi.py`, demonstrația, SUMO-GUI și exportul NumPy; `dashboard/` – dispeceratul, cu starea senzorului în `senzor.py`; `iot/` – gol, iar MQTT, un protocol de mesaje pentru dispozitive conectate, e opțional în `vision/run_vision.py --mqtt`; prelucrarea de noapte în `lant_zilnic.py` și `lant_cor.py`; `common.py`, `atribuire_osm.py`, `doc_pdf.py` |
-| `config/` | `camera.json` – fluxul, detectorul și zonele; `network.json` – semafoarele, grupurile de semnal și fazele; `demand.json` – cererea și calibrarea ei; pentru măsura nouă (§ 6.5, § 9.11): `camera_v2.json` – zonele noi, `demand_v2.json` și `factori_v2.json` – cererea și factorii ei, `excluderi_cor.json` – sferturile scoase din alegerea ferestrelor, `retea_v2.json` – schimbările geamănului corectat, `candidati_v2.json` – candidații din 3.11 |
+| `src/romana/` | `vision/` – detecția, urmărirea, numărarea pe perechi origine–destinație (O–D), renumărarea, numărătoarea de referință în `referinta.py`, calibrarea camerei pe rețea în `calibrare_camera.py`, programul real al semaforului în `program_real.py`, veghea fluxului în `veghe.py`, paznicul colectării în `paznic.py` și fișa senzorului în `fisa_senzor.py`; `bridge/` – estimarea O–D, cererea SUMO, scenariile zilei, scenariile cu participanți indisciplinați în `indisciplinat.py` și geamănul în timp real; `network/` – rețeaua din OSM; `control/` – controlerul sigur de semafor, mediul pentru învățarea prin întărire (RL), PPO, strategiile de referință, evaluarea, validarea pe seed-uri în `validare.py`, statisticile pe perechi în `analiza.py`, localizarea întârzierilor la vârf în `localizare.py`, pașii schimbării de fază, arătați în dispecerat, în `pasi.py`, anunțul „Ce urmează” și cele două intervenții în `urmeaza.py`, canalul intervențiilor în `canal.py`, demonstrația, SUMO-GUI și exportul NumPy; `dashboard/` – dispeceratul, cu starea senzorului în `senzor.py`, pe care serverul o mai dă, dar ecranul de la M4 n-o mai arată; `iot/` – gol, iar MQTT, un protocol de mesaje pentru dispozitive conectate, e opțional în `vision/run_vision.py --mqtt`; prelucrarea de noapte în `lant_zilnic.py` și `lant_cor.py`; `common.py`, `atribuire_osm.py`, `doc_pdf.py` |
+| `config/` | `camera.json` – fluxul, detectorul și zonele; `network.json` – semafoarele, grupurile de semnal și fazele; `demand.json` – cererea și calibrarea ei; pentru măsura nouă (§ 6.5, § 9.11): `camera_v2.json` – zonele noi, `demand_v2.json` și `factori_v2.json` – cererea și factorii ei, `excluderi_cor.json` – sferturile scoase din alegerea ferestrelor, `retea_v2.json` – schimbările geamănului corectat, `candidati_v2.json` – candidații din 3.11; `set_date.json` – setul de date închis: sursa traficului din demonstrație, ultima zi publicată și încheierea colectării |
 | `data/` | `counts/` și `counts_cor/` – numărătorile pe intervale de 15 min, cu zonele din `config/camera.json` și, respectiv, cu cele ale măsurii noi, din `config/camera_v2.json` (§ 4.3, § 9.11); sunt singurele locuri unde apar și pietonii, sub formă agregată; `trajectories/` – traiectoriile vehiculelor, fără imagini și fără identificatori; `osm/` – extrasul OpenStreetMap |
 | `sumo/` | `net/` – rețeaua. `demand/` – câte un dosar pentru fiecare scenariu `zi_*` și `referinta_*`, plus `vtypes.add.xml`, cu tipurile de vehicule, și `zi_*_rezumat.json`; scenariile `indisciplinat_*` folosesc aceleași dosare `zi_*`, cu `vtypes_indisciplinat.add.xml`. Unele dosare păstrează fișiere vechi: contează doar ce listează `.sumocfg`. `scenarios/` – `cor_zi_*` și `indisciplinat_cor_*` sunt scenariile măsurii noi, pe geamănul corectat, cu `net/romana_v2.net.xml` și `demand/vtypes_v2.add.xml` / `vtypes_indisciplinat_v2.add.xml` (§ 6.5, § 9.11); `zi_*` sunt scenariile din date reale, cu cererea calibrată din 26.10 (§ 5.4), pe geamănul vechi, cu intervalul de 0,8 s din § 6.4; `indisciplinat_*` sunt testul de robustețe, pe rutele scenariilor `zi_*`; `referinta_*` sunt scenariile ipotetice inițiale; `capacitate_*` folosesc rutele scenariilor `zi_*` din 25–26.10, cu `vtypes_capacitate*.add.xml`; din 28.10, aceste fișiere au aceleași valori ca `vtypes.add.xml` / `vtypes_indisciplinat.add.xml`. Scenariile `capacitate_*` sunt păstrate pentru reproducerea § 9.9, a analizei cu capacitatea calibrată din § 9.6 și a validării E14 (§ 6.4). Scenariile marginilor de jos și de sus, pe care s-au obținut rezultatele, sunt în istoricul git, la `c766bcb` / `b04122f` |
 | `models/` | 20 de agenți PPO, în trei feluri de fișiere. `.zip` este formatul Stable-Baselines3; conține date pickle, un format Python care poate rula cod la încărcare, deci se deschide doar din surse de încredere. `.npz` păstrează aceeași politică, adică regula după care agentul alege fazele, într-o formă care nu cere PyTorch, și e varianta preferată la rulare; lipsește la trei agenți. `.json` descrie scenariile, hiperparametrii antrenării și setările citite la rulare. Varianta implicită a geamănului în timp real, planul observat, nu are nevoie de niciun model. Celelalte variante ale programului folosesc `ppo_romana`, `ppo_romana_zn3` (E3), `ppo_romana_lejer` (E9), `ppo_romana_cal` (E13) și `ppo_e15` (E15), candidat pe zilele noi (§ 9.11). Restul sunt experimente (§ 9.5) |
-| `scripts/` | scripturile numerotate de la `0_instalare` la `10_documentatie_pdf`, dintre care `8_` și `9_` sunt demonstrații; `PORNESTE_TOT`; `M2_demonstratie.bat`, lansatorul demonstrației de la borna M2, scris pentru laptopul autorului, pe care colectarea mergea atunci: pornește doar dispeceratul și geamănul, fără SUMO-GUI, apoi deschide în Chrome prezentarea și dispeceratul; `M3_demonstratie.bat`, lansatorul bornei M3, care pornește doar ce lipsește dintre cele două și deschide dispeceratul cu `?imagine=0`, adică fără imaginea camerei, cu starea senzorului în locul ei, iar cu `proba`, fără Chrome; `_mediu.bat`, care activează `.venv` și setează `PYTHONPATH=src` |
+| `scripts/` | scripturile numerotate de la `0_instalare` la `10_documentatie_pdf`, dintre care `8_` și `9_` sunt demonstrații; `PORNESTE_TOT`; `M2_demonstratie.bat`, lansatorul demonstrației de la borna M2, scris pentru laptopul autorului, pe care colectarea mergea atunci: pornește doar dispeceratul și geamănul, fără SUMO-GUI, apoi deschide în Chrome prezentarea și dispeceratul; `M3_demonstratie.bat`, lansatorul bornei M3, care pornește doar ce lipsește dintre cele două și deschidea dispeceratul cu `?imagine=0`, adică fără imaginea camerei, cu starea senzorului în locul ei, iar cu `proba`, fără Chrome; `M4_demonstratie.bat`, lansatorul bornei M4, fără cameră, care pornește geamănul pe „Planul observat” când nu rulează deja unul și mută comenzile vechi într-o arhivă locală, ca dispeceratul să arate doar comenzile demonstrației (§ 11.5); `teste.bat`, care pornește testele automate, la fel în cmd și în PowerShell (§ 11.3); `_mediu.bat`, care activează `.venv` și setează `PYTHONPATH=src` |
 | `docs/` | `DOCUMENTATIE.md` / `.pdf`; `prezentari/` – prezentările bornelor, comune celor două discipline; `sondare/` – pagina publică a sondării dispeceratului, servită de GitHub Pages (§ 8); `imagini/` – figurile documentației, între ele cele două imagini ale camerei; `rezultate/` – evaluările și validările (Anexa A), iar cele mai vechi sunt în istoricul git; `rezultate/referinta/` – numărătoarea de referință din 26.10, fără imagini; `antrenare/` – jurnale din Borna 4, ale unor modele scoase între timp; `corespondenta_commituri.txt` (§ 12.5) |
-| `tests/`, `legacy/` | testele automate: numărarea, statisticile, validarea, scenariile cu participanți indisciplinați, numărătoarea de referință, calibrarea camerei, prelucrarea încetinită, veghea fluxului, paznicul colectării, programul real, fișa senzorului, lanțurile de noapte, comparația geamănului cu camera, verdele pe treceri, ferestrele din `scenarii_zi`, dispeceratul, cu starea senzorului și pașii schimbării de fază, și sondarea; ciorna inițială, făcută până la 18.10.2026, cu raportul de audit |
+| `tests/`, `legacy/` | testele automate: numărarea, statisticile, validarea, scenariile cu participanți indisciplinați, numărătoarea de referință, calibrarea camerei, prelucrarea încetinită, veghea fluxului, paznicul colectării, programul real, fișa senzorului, lanțurile de noapte, comparația geamănului cu camera, verdele pe treceri, ferestrele din `scenarii_zi`, dispeceratul, cu ecranul simplu, pașii schimbării de fază, „Ce urmează” și intervențiile, starea senzorului și sondarea; ciorna inițială, făcută până la 18.10.2026, cu raportul de audit |
 | `LICENSE`, `LICENSES/`, `NOTICE`, `REUSE.toml`, `*/LICENTA.txt`; `requirements.txt`; `.claude/` | licențele, atribuirile terților, harta „cale → licență” și notele de licență din `data/`, `sumo/`, `models/`; dependențele Python; instrucțiunile pentru Claude Code, cu regulile autorului și o stare scurtă a lucrului, care nu sunt documentație și pot conține cifre depășite |
 
 ## Documentația
@@ -396,6 +404,7 @@ Prezentările bornelor proiectului, comune celor două discipline, *Interfețe o
 [M1, 01.11.2026](docs/prezentari/Prezentare_M1.pdf), cu rezultatul de −7%, retras între timp;
 [M2, 08.11.2026](docs/prezentari/Prezentare_M2.pdf), cu camera publică, ca senzor IoT, și omul care supraveghează prin dispecerat;
 [M3, 15.11.2026](docs/prezentari/Prezentare_M3.pdf), cu ecranul care spune ce face comanda și ce face senzorul.
+Borna M4 se prezintă pe 22.11.2026, cu ecranul simplu al dispeceratului și anunțul „Ce urmează”.
 
 ## Limite principale
 
@@ -404,7 +413,7 @@ Prezentările bornelor proiectului, comune celor două discipline, *Interfețe o
 | Baza de comparație este ipotetică | Duratele planului de referință sunt o ipoteză, infirmată de cameră: ciclul real are ≈125–155 s, nu ≈91 s (§ 6.5); de aceea, din 2.11, candidații trebuie să bată și planul observat, și semaforul rejucat (§ 9.11). Majoritatea intersecțiilor din BTMS, sistemul de management al traficului din București, funcționează adaptiv (§ 1, § 10). Față de actuated, câștigul depinde de calibrare: în zilele lucrătoare, −3,2% la marginea de sus, practic zero la marginea de jos (+0,4%, p = 0,62) și −18,4% cu participanți indisciplinați. Duminică, la marginea de jos, actuated a fost mai bun |
 | Puține date | Câteva zile. Intervalul de la miercuri 21.10, ora 11:45, până joi 22.10, ora 11:00, și încă ≈1,6 h din seara demonstrației în direct (18:41–19:11 și 20:48–21:54) au fost înregistrate cu urmărire sacadată, deci sunt subnumărate (§ 4.6). Duminică 25.10 (de la 01:14), luni 26.10 (de la 09:11), miercuri 28.10 (00:10–24:00) și joi 29.10 (00:00–24:00) au fost înregistrate continuu. Din marți 27.10 există doar noaptea (00:00–06:04), iar din vineri 30.10, intervalul 00:00–08:30, publicat fără scenarii. Din 1.11, ora 09:04, până pe 15.11, ora 09:08, colectarea a mers pe laptop zi și noapte, iar procesul ei n-a căzut niciodată neprevăzut; înainte de încheiere, s-a oprit doar de cinci ori, anunțat: pe 1.11, 64 de minute, pe 5.11, 15 minute, pe 8.11, 16 minute, pentru actualizările Windows, pe 10.11, 38 de minute, și pe 12.11, 29 de minute, pentru reporniri ale laptopului, iar de fiecare dată paznicul a pornit-o la loc. A șasea oprire, tot anunțată, a fost încheierea ei, după borna M3. Setul de numărători publicat se încheie cu ziua de 14.11. Pe 9.11, ≈19:10–19:24, pe 10.11, ≈00:26–01:13, și pe 13.11, ≈00:09–00:13, a lipsit doar fluxul camerei, iar colectarea s-a reconectat singură (§ 4.6). Testele pe zile noi: duminica (§ 9.3), lunea, miercurea și joia (§ 9.9, § 9.10, rezultate retrase), iar pe măsura nouă, ziua de antrenare 3.11, ziua de validare 4.11 și zilele de test, 5 și 6.11, judecate după îngheț, au ieșit doar descriptive; pe sâmbăta de 7.11, ziua de generalizare, poarta a trecut pe toate cele 5 ore, dar ziua s-a prelucrat fără strategii, fiindcă niciun candidat nu trecuse de validare, iar pe Dacia vest geamănul a rămas sub cameră (§ 9.11). Cazul lejer de zi (1 200–2 400 veh/h) nu intră în scenariile zilelor de test, iar noaptea din 28.10 a căzut pe o încetinire a prelucrării (§ 4.6) |
 | Indisciplina este o ipoteză | Ipoteza se aplică tuturor participanților. Autoturismele și camioanele trec pe roșu în primele 2 s și, după 1 s de așteptare, intră în intersecție chiar dacă o blochează; autobuzele, motocicletele și bicicletele au valori proprii. Pietonii traversează pe roșu în primele 5 s și uneori ignoră vehiculele. Parametrii sunt aleși, nu măsurați, iar cifra de −16% depinde de ei |
-| Geamănul în timp real | Simulează participanți disciplinați. Varianta implicită din 2.11, planul observat, nu comută. Folosește numărările brute ale camerei, nu cererea măsurii noi (§ 5.5). La variantele care comută, de exemplu programul realist, comutarea în timp real nu a fost evaluată: cifrele lor sunt compuse din rulările componentelor, după cazul de trafic al scenariului |
+| Geamănul în timp real | Simulează participanți disciplinați. Varianta implicită din 2.11, planul observat, nu comută. Cât a mers colectarea, până pe 15.11.2026, geamănul a folosit numărările brute ale camerei, nu cererea măsurii noi; de atunci rulează pe profilul de referință, o ipoteză (§ 5.5). La variantele care comută, de exemplu programul realist, comutarea în timp real nu a fost evaluată: cifrele lor sunt compuse din rulările componentelor, după cazul de trafic al scenariului |
 | Reproductibilitate parțială | Statisticile din § 9 se refac din `docs/rezultate/` cu `romana.control.analiza`; validările și testele, cu `romana.control.validare`; scenariile `indisciplinat_*`, cu `romana.bridge.indisciplinat`; factorii de corecție și modelul camerei, din `docs/rezultate/referinta/` (§ 11.8). Simulările sunt deterministe: cu aceleași fișiere și același seed dau același rezultat. Fișierele mai vechi cer însă versiunea scenariilor din istoricul git (`c766bcb`, `b04122f`). Pentru cele marcate „tipurile vechi” se aduc doar tipurile de vehicule din `59d757e`; pentru cele din 21–22.10 și pentru codul de atunci, vezi Anexa A. În plus, câteva validări conțin candidați sau puncte intermediare ale antrenării care nu sunt publicate |
 | Transferul în realitate | Agenții văd coada și vehiculele de pe fiecare bandă de intrare, precum și pietonii care așteaptă, valori exacte în simulare. Pe stradă ar fi nevoie de detectoare pe fiecare bandă, de detecția pietonilor, de integrarea cu BTMS și de validare împreună cu operatorul (§ 10) |
 
@@ -412,12 +421,12 @@ Prezentările bornelor proiectului, comune celor două discipline, *Interfețe o
 
 | Partea | Căile | Licența |
 |---|---|---|
-| Codul și modelele. Licența AGPL este obligatorie pentru modulul de viziune, care folosește Ultralytics YOLO11, și a fost aleasă pentru tot codul; modelele au aceeași licență, din alegerea autorului | `src/`, `scripts/`, `tests/`, `config/`, `models/`, `requirements.txt` și pagina sondării, `docs/sondare/` și `docs/.nojekyll`, fără fonturile `.woff2`, pusă în `docs/` doar ca s-o servească GitHub Pages; harta completă, fișier cu fișier, este în `REUSE.toml` | [GNU AGPL v3 sau ulterioară](LICENSE) |
+| Codul și modelele. Licența AGPL este obligatorie pentru modulul de viziune, care folosește Ultralytics YOLO11, și a fost aleasă pentru tot codul; modelele au aceeași licență, din alegerea autorului | `src/` (fără fotografia de arhivă a camerei, `src/romana/dashboard/static/imagini/camera_arhiva.jpg`), `scripts/`, `tests/`, `config/`, `models/`, `requirements.txt` și pagina sondării, `docs/sondare/` și `docs/.nojekyll`, fără fonturile `.woff2`, pusă în `docs/` doar ca s-o servească GitHub Pages; harta completă, fișier cu fișier, este în `REUSE.toml` | [GNU AGPL v3 sau ulterioară](LICENSE) |
 | Extrasul OSM, rețeaua, cererea și scenariile | `data/osm/`, `sumo/` | [ODbL 1.0](LICENSES/ODbL-1.0.txt), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) |
 | Numărătorile și traiectoriile | `data/counts/`, `data/counts_cor/`, `data/trajectories/`, `docs/rezultate/referinta/clip*/traiectorii/` | ODbL 1.0, © 2026 Niunin Matei-Gabriel, în măsura în care există drepturi |
 | Documentația, rezultatele și acest README | `docs/`, fără traiectoriile de mai sus, fără pagina sondării, `docs/sondare/`, și fără imaginile camerei, `docs/imagini/camera_*.jpg` și reproducerile lor din PDF-uri; `README.md`, `NOTICE`, `.claude/CLAUDE.md` | [CC BY 4.0](LICENSES/CC-BY-4.0.txt); rezultatele și modelele conțin informații din OpenStreetMap, © OpenStreetMap contributors, ODbL 1.0 |
 | Ciorna inițială | `legacy/google_ai_draft/` | codul și arhiva `ai_semafor_romana.zip`: GNU AGPL v3 sau ulterioară; fișierele `osm*`: ODbL 1.0, © OpenStreetMap contributors; `build.bat`, `run.bat` și `output.add.xml`, generate de osmWebWizard: [CC0 1.0](LICENSES/CC0-1.0.txt); `README.md`: CC BY 4.0 |
-| Fonturile Barlow și Barlow Semi Condensed, incluse ca dispeceratul și pagina sondării să nu ceară nimic din afară | `src/romana/dashboard/static/fonturi/*.woff2`, `docs/sondare/fonturi/*.woff2` | [SIL OFL 1.1](LICENSES/OFL-1.1.txt), © 2017 The Barlow Project Authors |
+| Fonturile Barlow și Barlow Semi Condensed, incluse ca dispeceratul și pagina sondării să nu ceară fonturi din afară | `src/romana/dashboard/static/fonturi/*.woff2`, `docs/sondare/fonturi/*.woff2` | [SIL OFL 1.1](LICENSES/OFL-1.1.txt), © 2017 The Barlow Project Authors |
 | Bibliotecile folosite, care nu sunt incluse în depozit (`NOTICE`, § 14.2) | – | Eclipse SUMO: EPL-2.0 OR GPL-2.0-or-later; Ultralytics: AGPL-3.0; Stable-Baselines3, Gymnasium: MIT; OpenCV, OpenVINO: Apache-2.0; Flask, Python-Markdown 3.8.1: BSD-3-Clause; Paho MQTT: EPL-2.0 OR EDL-1.0; PyTorch: licențe permisive |
 
 Harta completă a licențelor, fișier cu fișier, inclusiv pentru `.gitignore`, `.gitattributes` și `.vscode/`, se află în
@@ -426,25 +435,30 @@ Microsoft încorporate în PDF-urile din `docs/` și mărcile comerciale mențio
 
 **Imaginile camerei** nu sunt licențiate de proiect. Drepturile asupra lor aparțin operatorului camerei, care nu este
 identificat public; Webcam România declară că nu deține drepturi asupra fluxurilor. Capturile publicate anterior au fost
-eliminate din tot istoricul pe 26.10.2026, iar commiturile au primit identificatori noi
+eliminate din tot istoricul pe 26.10.2026, iar commit-urile au primit identificatori noi
 (`docs/corespondenta_commituri.txt`). Pe 27.10.2026, Webcam România și-a dat acordul scris pentru analiza automată a
 fluxului în scop academic și necomercial, cu sursa indicată („Webcam România – https://webcamromania.ro”), și pentru
 publicarea a 1–2 capturi cu persoanele estompate (§ 14.1). Pe baza acestui acord, `docs/imagini/` conține două imagini
 ale camerei, `camera_piata_romana.jpg` și `camera_zone.jpg`, dintr-un singur cadru din 28.10.2026. Pe ele sunt estompate
 persoanele, plăcuțele tuturor vehiculelor și textul publicitar al camerei (figurile 4.1 și 4.2). Același cadru apare și
-în prezentarea bornei M1, din `docs/prezentari/`. Aceste două imagini nu intră sub nicio licență a proiectului
-(`LicenseRef-Toate-drepturile-rezervate`); celelalte figuri din `docs/imagini/` sunt ale proiectului.
+în prezentarea bornei M1, din `docs/prezentari/`. Dispeceratul o arată pe prima dintr-o copie identică,
+`src/romana/dashboard/static/imagini/camera_arhiva.jpg`. Aceste două imagini și copia primei nu intră sub nicio licență a
+proiectului (`LicenseRef-Toate-drepturile-rezervate`); celelalte figuri din `docs/imagini/` sunt ale proiectului. Butonul
+„În direct” al dispeceratului încarcă, la clic, playerul pe care Webcam România îl oferă public pentru încorporare; imaginea
+lui nu e estompată, nu trece prin proiect și nu se reproduce nicăieri în depozit (§ 4.5, § 14.1).
 
 ## Confidențialitate
 
-Modulul de viziune nu înregistrează video. Cadrele sunt analizate în memorie, iar pe disc rămâne doar ultima
-previzualizare pentru dispecerat: o imagine de 960 px, cu persoanele estompate, suprascrisă continuu și nepăstrată în
+Modulul de viziune nu înregistrează video. Cadrele erau analizate în memorie, iar pe disc rămânea, cât a mers colectarea,
+doar ultima previzualizare pentru dispecerat: o imagine de 960 px, cu persoanele estompate, suprascrisă continuu și nepăstrată în
 git. Capturile și clipurile scurte folosite la calibrarea zonelor și la numărătoarea de referință (26.10 și, pentru
 verificarea pe întuneric și pe ploaie, săptămâna 1–7.11) se stochează doar local și se șterg după folosire. Cele citite
 de asistentul Claude, adică capturile, planșele cu cadre din clipuri și feliile timp-spațiu, sunt însă trimise spre analiză la Anthropic.
 Copii ale lor rămân în jurnalele locale ale sesiunilor asistentului și se șterg odată cu jurnalul local complet (§ 4.3, § 4.5). Singurele imagini
 ale camerei publicate sunt cele două figuri estompate din `docs/imagini/`, verificate bucată cu bucată înainte de publicare, și
-reproducerile aceluiași cadru din PDF-uri.
+reproducerile aceluiași cadru din PDF-uri și din dispecerat. Butonul „În direct” al dispeceratului deschide playerul Webcam
+România, cu imaginea neestompată, pe care proiectul nu o citește și nu o păstrează; până la acel clic, pagina nu încarcă nimic
+din afara calculatorului.
 Numerele de înmatriculare nu se citesc.
 
 Se publică numărătorile agregate și, pentru zilele de până la 7.11, traiectoriile vehiculelor, adică clasa, momentul de
@@ -464,12 +478,12 @@ doar din intrări și testul cu participanți indisciplinați (§ 12.2).
 
 Asistența generativă (§ 13): până la 18.10.2026, modulul AI Google din Chrome, cu care s-a făcut ciorna din `legacy/`;
 din 20.10.2026, **Claude** (Anthropic), prin Claude Code, pe calculatorul autorului: cu modelul Claude Opus 5.5 până pe
-10.11.2026 și cu modelul Claude Fable 5.2 de atunci; unele instanțe separate, puse să citească sau să verifice, rulează în
-continuare cu Claude Opus 5.5. Claude a scris aproape tot codul și documentația și a rulat
-colectarea datelor, antrenarea și evaluarea. Commiturile lui, adică versiunile salvate de el în istoric, poartă linia
+10.11.2026 și cu modelul Claude Fable 5.2 de atunci; instanțe separate, cu Claude Opus 5.5, citesc și verifică, iar pentru
+borna M4 au scris și o parte din cod și din texte. Claude a scris aproape tot codul și documentația și a rulat
+colectarea datelor, antrenarea și evaluarea. Commit-urile lui, adică versiunile salvate de el în istoric, poartă linia
 `Co-Authored-By: Claude …`.
 
-**Starea proiectului (15.11.2026).** Primele trei borne, M1, M2 și M3, comune disciplinelor *Interfețe om-calculator* și
+**Starea proiectului (16.11.2026).** Primele trei borne, M1, M2 și M3, comune disciplinelor *Interfețe om-calculator* și
 *Internet of Things*, s-au prezentat pe 1.11, pe 8.11 și pe 15.11. Borna M4 se prezintă pe 22.11, iar M5, prezentarea
 cap-coadă, s-a mutat în ianuarie 2027; data ei se anunță pe 22.11, la M4. De la M1 (lista schimbărilor, § 12.3):
 
@@ -489,15 +503,24 @@ cap-coadă, s-a mutat în ianuarie 2027; data ei se anunță pe 22.11, la M4. De
   cadrele pe secundă, pauzele, reconectările, opririle și vehiculele numărate (§ 4.6). Jurnalele de traiectorii s-au
   publicat până la ziua de 7.11; de la 8.11 până la 14.11 s-au publicat doar numărătorile.
 
-De la M2, în dispecerat, o fază cerută de mână e urmărită pas cu pas până la verdele ei, iar în locul imaginii camerei poate
-sta starea senzorului. Colectarea s-a mai oprit de trei ori, anunțat: pe 8.11, pentru actualizările Windows, iar pe 10.11
+De la M2, în dispecerat, o fază cerută de mână e urmărită pas cu pas până la verdele ei. Până la M3, în locul imaginii
+camerei putea sta starea senzorului. Colectarea s-a mai oprit de trei ori, anunțat: pe 8.11, pentru actualizările Windows, iar pe 10.11
 și pe 12.11, pentru reporniri ale laptopului; de fiecare dată, paznicul a pornit-o la loc.
 Pe 9, pe 10 și pe 13.11 a lipsit o vreme doar fluxul camerei, iar colectarea s-a reconectat singură; fișa senzorului socotește
 acum aceste goluri ca minute fără cadre.
-Borna M3 s-a ținut pe 15.11, online; demonstrația ei se pornește cu `scripts\M3_demonstratie.bat` (§ 4.6, § 8, § 11.5, § 12.3).
-După bornă, la 09:08, colectarea s-a încheiat, la a șasea oprire anunțată; setul de numărători publicat se încheie cu ziua de 14.11.
+Borna M3 s-a ținut pe 15.11, online; demonstrația ei se pornea cu `scripts\M3_demonstratie.bat` (§ 4.6, § 8, § 11.5, § 12.3).
+După bornă, la 09:08, colectarea s-a încheiat, la a șasea oprire anunțată; setul de numărători publicat se încheie cu ziua de 14.11. Fișa de închidere, calculată până în clipa aceea, e în `docs/rezultate/fisa_senzor_2026-11-15_0908.md` (§ 4.6).
 La M3, profesorul coordonator a cerut un ecran al dispeceratului mult mai simplu, cu mai puțin text și cu mai puține locuri de
-privit deodată, și, la fiecare prezentare, un scurt rezumat al drumului de până atunci; ecranul nu e încă simplificat (§ 12.2). Pentru borna M5 a cerut proiectul în forma lui finală, bună de evaluat de la un capăt la celălalt.
+privit deodată, și, la fiecare prezentare, un scurt rezumat al drumului de până atunci (§ 12.2). Pentru borna M5 a cerut proiectul în forma lui finală, bună de evaluat de la un capăt la celălalt.
+
+De la M3, ecranul dispeceratului s-a simplificat și, după notele autorului, a fost reașezat pe toată fereastra. Pe ecran
+au rămas două moduri și o fotografie de arhivă a camerei, care se poate ascunde. La prima vedere, la 1536 × 730, ecranul are
+89 de cuvinte și 7 locuri de privit, față de 655 și 10 pe ecranul arătat la M3; măsura numără cuvinte și locuri, nu e o probă cu oameni (§ 8).
+Pe 18 și 19.11, demonstrația a fost încercată de patru ori pe viu, cu simularea pornită și cu clicuri de maus adevărate;
+la ultima probă, pe pagina bornei, toți pașii au mers, fără derulare (§ 8).
+Demonstrația bornei M4 merge fără
+cameră, pe profilul de referință, o ipoteză, și se pornește cu `scripts\M4_demonstratie.bat` (§ 11.5). Prezentarea pregătită
+pentru M4 are, ca a doua pagină, drumul de până acum (C2, § 12.2).
 
 Până pe 30.10, Borna 9 adusese experimentele E10–E14 (§ 9.5), veghea fluxului de cadre (§ 4.6), capacitatea geamănului
 (§ 6.4) și testele pe zilele de luni, miercuri și joi (§ 9.9, § 9.10); capacitatea și rezultatele acestor teste s-au
@@ -510,6 +533,6 @@ calibrată cu factori de corecție pentru intrările de pe fiecare braț al pie�
 din ea (§ 5.1). `data/counts` și scenariile din `sumo/scenarios` au fost refăcute cu cererea calibrată (§ 5.4), iar
 strategiile au fost reevaluate pe ele pe seed-urile 1–5, fără reantrenarea agenților (§ 9.8). Cifrele din tabelul de
 rezultate provin din calibrările anterioare: datele din 21, 22 și 25.10.2026, numărate cu zonele desenate de autor pe
-23–24.10. Scenariile lor sunt în commiturile `c766bcb` și `b04122f`. Rezultatul coridorului, adică al agentului
+23–24.10. Scenariile lor sunt în commit-urile `c766bcb` și `b04122f`. Rezultatul coridorului, adică al agentului
 care comanda piața împreună cu cele 4 intersecții vecine, este din 22.10, cu zonele inițiale. Analiza localizării
 întârzierilor la vârf (§ 9.6) a fost refăcută pe cererea calibrată.

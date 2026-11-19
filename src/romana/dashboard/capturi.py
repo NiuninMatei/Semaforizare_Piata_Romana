@@ -4,11 +4,15 @@ Pagina reală (versiunile `m1` și `m2`, păstrate neschimbate, sau cea curentă
 repeta: flux normal, cameră veche, server căzut, confirmare și așa mai departe. Imaginea camerei e fotografia publicată, cu persoanele estompate.
 
 Rulare:  python -m romana.dashboard.capturi --versiune m1 --out outputs/evaluare/m1
-Prezentarea M3, ecranul de acum (cu --versiune m2, cel de „înainte”), implicit în outputs/prezentare/surse_m3/capturi_<versiune>:
+Prezentarea, ecranul de acum (cu --versiune m2, cel de „înainte”), implicit în outputs/prezentare/surse_m4/capturi_<versiune>:
          python -m romana.dashboard.capturi --versiune curent --prezentare
-Cu --prezentare, ceasul paginii e fixat la clipa pornirii (ori la --ceas "AAAA-LL-ZZ HH:MM:SS"), panoul senzorului arată starea reală de la acea
-clipă, iar --scara 2 dă capturi de două ori mai mari. A doua versiune se rulează cu ceasul celei dintâi, scris în stari.json:
+Cu --prezentare, ceasul paginii e fixat la clipa pornirii (ori la --ceas "AAAA-LL-ZZ HH:MM:SS"), iar --scara 2 dă capturi de două ori mai
+mari. A doua versiune se rulează cu ceasul celei dintâi, scris în stari.json:
          python -m romana.dashboard.capturi --versiune m2 --prezentare --ceas "2026-11-10 16:00:00"
+Demonstrația de la M4, pas cu pas, la 1536 × 730:  python -m romana.dashboard.capturi --versiune curent --demonstratie
+Figura 8.2 (pagina de acum, la 1536 × 730, fără fotografia camerei; ceasul, ca la --demonstratie):
+         python -m romana.dashboard.capturi --versiune curent --figura docs/imagini/dispecerat_m4.jpg --ceas "2026-11-22 08:10:00"
+Nicio captură nu iese în rețea: Chrome pornește fără proxy și cu numele de gazdă nerezolvate, iar playerul camerei primește about:blank.
 """
 from __future__ import annotations
 
@@ -18,7 +22,6 @@ import html
 import json
 import re
 import subprocess
-import sys
 import time
 from datetime import datetime
 from pathlib import Path
@@ -29,20 +32,23 @@ RADACINA = Path(__file__).resolve().parents[3]
 STATIC = Path(__file__).resolve().parent / "static"
 VERSIUNI = {"m1": STATIC / "m1" / "index.html", "m2": STATIC / "m2" / "index.html", "curent": STATIC / "index.html"}
 FOTOGRAFIE = RADACINA / "docs" / "imagini" / "camera_piata_romana.jpg"
+ARHIVA = STATIC / "imagini" / "camera_arhiva.jpg"     # copia identică a fotografiei, arătată de pagina de acum în cartonașul camerei
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 RE_FONTURI = re.compile(r'<link rel="preconnect"[^>]*>\s*<link href="https://fonts\.googleapis\.com[^>]*>|<link href="/static/fonturi/fonturi\.css"[^>]*>')
 
 SIMULARI = r"""
 <script>
-window.__netOK=true; window.__stare=null; window.__posts=[]; window.__ultimTs=0; window.__senzorOK=true; window.__cereriSenzor=0;
+window.__netOK=true; window.__stare=null; window.__posts=[]; window.__ultimTs=0; window.__cereriSenzor=0;
 window.fetch=async(url,opt)=>{
   if(!window.__netOK) throw new TypeError("Failed to fetch");
   if(String(url).includes("/api/state")) return {ok:true,status:200,json:async()=>JSON.parse(JSON.stringify(window.__stare))};
-  if(String(url).includes("/api/senzor")){ window.__cereriSenzor++;   // starea senzorului: o copie a lui window.__senzor; __senzorOK=false dă eroarea 500 a serverului
-    return window.__senzorOK?{ok:true,status:200,json:async()=>JSON.parse(JSON.stringify(window.__senzor))}:{ok:false,status:500,json:async()=>({})}; }
+  if(String(url).includes("/api/senzor")){ window.__cereriSenzor++; return {ok:false,status:404,json:async()=>({})}; }   // martor: pagina de acum nu mai cere starea senzorului
   if(String(url).includes("/api/command")){   // ca serverul: comanda, cu `timestamp`-ul ei (crescător), după care pagina o recunoaște în starea simulării
     const corp=JSON.parse(opt.body); window.__posts.push(corp); window.__ultimTs=Math.max(Date.now()/1000,window.__ultimTs+0.001);
     return {ok:true,status:200,json:async()=>({ok:true,...corp,timestamp:window.__ultimTs})}; }
+  if(String(url).includes("/api/interventie")){   // ca serverul: intervenția „Ce urmează”, cu `timestamp`-ul ei (crescător)
+    const corp=JSON.parse(opt.body); window.__posts.push(corp); window.__ultimTs=Math.max(Date.now()/1000,window.__ultimTs+0.001);
+    return {ok:true,status:200,json:async()=>({ok:true,tip:corp.tip,timestamp:window.__ultimTs})}; }
   throw new TypeError("necunoscut");
 };
 const __FAZE=%FAZE%;
@@ -58,34 +64,10 @@ const __SIM={_varsta_s:0.5,timp_sim:500,mod:"program",mod_program:"plan_observat
 const __SIM_PASI=Object.assign(JSON.parse(JSON.stringify(__SIM)),{pas:"verde",pas_ramas_s:null,faza_tinta:0,pana_la_tinta_s:0,verde_min_s:35,verde_max_s:90,cadenta_s:5,
   citire_peste_s:0,pana_la_faza_s:[0,41,35,41,41],durate_s:{galben:3,rosu:2,degajare:6},comanda_citita_ts:1000});
 const __pasi=o=>{ const s=Object.assign(JSON.parse(JSON.stringify(__SIM_PASI)),o); s.etapa={verde:"green",degajare:"green",galben:"yellow",rosu:"red"}[s.pas]; return s };   // etapa, din pas, ca în geamăn
-function __st(cam,sim,extra){ window.__stare=Object.assign({camera:cam,simulare:sim,comanda:null,ora_server:0},extra||{}); }   // extra: comanda, comenzi, ora_server
+// setul de date închis, ca în config/set_date.json (serverul trimite doar aceste trei câmpuri)
+const __SET={sursa_trafic:"profil de referință (ipoteză)",ultima_zi:"2026-11-14",colectare_incheiata:"2026-11-15T09:08"};
+function __st(cam,sim,extra){ window.__stare=Object.assign({camera:cam,simulare:sim,comanda:null,ora_server:0,set_date:JSON.parse(JSON.stringify(__SET))},extra||{}); }   // extra: comanda, comenzi, ora_server, set_date
 __st(__CAM,__SIM);
-// răspunsul de exemplu al lui /api/senzor, cu orele mutate la „acum”: ultimul sfert de oră încheiat, rulările de noapte la 00:15 și 03:30, iar fișa publicată din 6.11
-const __SENZOR=(()=>{
-  const t=Date.now()/1000, calc=t-2.7, z=n=>String(n).padStart(2,"0"), iso=s=>{ const d=new Date(s*1000); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}` };
-  const m=new Date(); m.setHours(0,0,0,0); const azi=m.getTime()/1000, sfert=Math.floor((calc-120)/900)*900;
-  // fiecare rulare de noapte, din ora de acum: ultima încheiată (azi, după ce s-a încheiat, altfel ieri), pentru ziua dinaintea ei, și următoarea pornire, ca serverul
-  const noapte=(h,mi,durata,gata)=>{ const p=azi+h*3600+mi*60, baza=t>=azi+gata?azi:azi-86400, pornit=baza+h*3600+mi*60;
-    return {zi:iso(baza-86400).slice(0,10),pornit,gata:pornit+durata,urmatoarea:p>t?p:p+86400} };
-  const a=noapte(0,15,318,21*60), b=noapte(3,30,599,220*60), noaptea=Math.max(a.gata,b.gata);   // 00:15–00:20:18 și 03:30–03:39:59
-  return {calculat_la:calc,memorare_s:5,ora_server:t,verigi:[
-    {cheie:"camera",stare:"ok",ultima_dovada:calc-0.3,varsta_s:0.3,prag_s:15,alerta_s:180,rosu_s:600,conectat:true,fps:5.96,prag_fps:3.5,lipsa:false},
-    {cheie:"colectarea",stare:"ok",ultima_dovada:sfert,varsta_s:Math.round((calc-sfert)*10)/10,prag_s:1020,rosu_s:3600,interval_s:900,
-     sfert:{zi:iso(sfert-900).slice(0,10),inceput:iso(sfert-900).slice(11,16),sfarsit:iso(sfert).slice(11,16),vehicule_intrate:1234,pietoni:266},vehicule_urmarite:82},
-    {cheie:"veghea",stare:"ok",ultima_dovada:calc-3.4,varsta_s:3.4,prag_s:180,rosu_s:600,ultimul_rand:iso(calc-3.4).slice(0,16).replace("T"," "),fps:6.01,prag_fps:3.5,pauze_5min:0,prag_pauze:10,
-     episoade_30min:0,max_episoade:4,randuri_ora:60,pauze_ora:0,alerta:null},   // o alertă din ultimele 24 h: {ora, semne:[…], dupa_ultimul_rand}, adevărat dacă veghea s-a oprit pe ea
-    {cheie:"paznicul",stare:"ok",ultima_dovada:calc-3077.4,varsta_s:3077.4,prag_s:3720,semn_de_viata_s:3600,rosu_s:7200,in_regula:true,text:"în regulă: 2 procese, o colectare, starea are 0 s"},
-    {cheie:"noaptea",stare:"ok",ultima_dovada:noaptea,varsta_s:Math.round((calc-noaptea)*10)/10,prag_s:86400,lunga_s:7200,fara_dosare:false,lanturi:[   // atentie: textul unui pas acceptat cu o atenționare;
-     // asteapta: "fluxul" (lanțul vechi așteaptă imaginea camerei) sau "lant" (măsura nouă așteaptă prelucrarea pentru măsura veche); prea_lunga: în curs de peste lunga_s;
-     // fara_dosare: adevărat dacă pe acest calculator nu e niciun dosar al prelucrărilor de noapte (veriga rămâne „necunoscut”)
-     {cheie:"lant",ora:"00:15",zi:a.zi,zi_asteptata:a.zi,stare:"incheiat",rezultat:"gata_fara_simulari",pornit:iso(a.pornit),incheiat_la:iso(a.gata),pasi:6,coduri_nenule:0,urmatoarea:iso(a.urmatoarea),
-      atentie:null,asteapta:null,prea_lunga:false},
-     {cheie:"lant_cor",ora:"03:30",zi:b.zi,zi_asteptata:b.zi,stare:"incheiat",rezultat:"gata_fara_simulari",pornit:iso(b.pornit),incheiat_la:iso(b.gata),pasi:4,coduri_nenule:0,urmatoarea:iso(b.urmatoarea),
-      atentie:null,asteapta:null,prea_lunga:false}]}],
-   fisa:{taietura:"2026-11-06T00:00:00",inceput:"2026-11-01T09:04:46",ore:110.92,pondere_minute_cu_cadre:0.98843,fps_mediana:5.98,opriri_anuntate:2,caderi_neprevazute:0,
-     pauze:30,episoade_reconectare:10,lanturi_incheiate:6,lanturi_asteptate:6,vehicule:284152,publica:true}};
-})();
-window.__senzor=JSON.parse(JSON.stringify(__SENZOR));
 </script>
 """
 
@@ -103,16 +85,9 @@ STARI = {
     "geaman_oprit_50s": "__st(__CAM,Object.assign({},__SIM,{_varsta_s:50})); await actualizeaza();",
     "totul_oprit": "__st(null,null); await actualizeaza();",
     "server_cazut": "window.__netOK=false; await actualizeaza();",
-    # imaginea ascunsă, cu starea senzorului în locul ei; alegerea nu rămâne ținută minte pentru capturile următoare, din același profil
-    # (versiunile vechi n-au panoul: m2 doar oprește imaginea, iar m1, fără buton, rămâne ca „normal”)
-    "senzor": 'if(!(typeof imagineOprita!="undefined"&&imagineOprita)) document.getElementById("b-imagine")?.click(); '
-              'if(typeof citesteSenzorul=="function") await citesteSenzorul(); document.activeElement.blur(); '
-              'try{ localStorage.removeItem("dispecerat.imagine") }catch(e){}',
 }
-# Prezentarea M3 (--prezentare), separat de STARI, ca evaluarea din § 8 să rămână pe aceleași stări. Imaginea camerei e ascunsă, cu starea senzorului
-# în locul ei: ce face ?imagine=0, care nu ajunge la pagină într-o ramă srcdoc. %SENZOR% e starea reală a senzorului, cea pe care ar da-o serverul
-# la /api/senzor la ceasul rulării (stare_reala, pusă de cod_prezentare): nimic scris de mână, ca panoul să nu arate o întâmplare care n-a avut loc.
-SENZOR_M3 = "window.__senzor=%SENZOR%; " + STARI["senzor"] + "; "
+# Prezentarea (--prezentare), separat de STARI, ca evaluarea din § 8 să rămână pe aceleași stări: ecranul de acum, fără nicio comandă („ecran”),
+# apoi comanda de mai jos, pas cu pas.
 # Comanda urmărită pas cu pas, într-un caz lung (48 s de la citire până la verde; cel mai lung caz are 60 s: tests/test_pasi.py), cu pașii
 # controlerului real (faze.SemaforCuPietoni, în ordinea buclei din live_twin; aceleași valori ies la rejucarea pe controler): Bd. Dacia,
 # cerut la 1 s după ce Magheru–Catargiu a primit verde. Clicul vine după starea 502, simularea citește comanda la 503 și dă verde Daciei la 551.
@@ -134,14 +109,172 @@ APLICAT = ('__muta(551); __st(__CAM,__P({timp_sim:551,faza:1,faza_nume:__FAZE[1]
            'pana_la_faza_s:[25,0,19,25,25],comanda_citita_ts:__ts})); await actualizeaza(); '
            '__st(__CAM,__P({timp_sim:552,faza:1,faza_nume:__FAZE[1],verde_s:1,faza_tinta:1,verde_min_s:10,citire_peste_s:3,'
            'pana_la_faza_s:[24,0,18,24,24],comanda_citita_ts:__ts})); await actualizeaza(); ')
-PREZENTARE = {"m3_senzor": SENZOR_M3, "m3_comanda_citita": SENZOR_M3 + PASI_M3, "m3_comanda_degajare": SENZOR_M3 + PASI_M3 + DEGAJARE,
-              "m3_comanda_galben": SENZOR_M3 + PASI_M3 + DEGAJARE + GALBEN, "m3_comanda_aplicata": SENZOR_M3 + PASI_M3 + DEGAJARE + GALBEN + APLICAT}
+PREZENTARE = {"ecran": "", "comanda_citita": PASI_M3, "comanda_degajare": PASI_M3 + DEGAJARE, "comanda_galben": PASI_M3 + DEGAJARE + GALBEN,
+              "comanda_aplicata": PASI_M3 + DEGAJARE + GALBEN + APLICAT}
+# Demonstrația de la M4 (--demonstratie), un pas pe stare, la 1536 × 730: geamănul fără cameră, pe profilul de referință (ipoteza din
+# calendar, § 9, M9), „Planul observat” cu cheia `urmeaza` ca în contractul canalului (cele 1 100 ms: butoanele se armează).
+# Întâi, „Detalii” e adus la starea fără cameră: încărcarea a desenat deja numerele lui __CAM (starea implicită din SIMULARI).
+DEMO_BAZA = ('areTrafic=false; pune($("debite"),`<tr><td colspan="3" class="sub">Nu sunt măsurători ale camerei de arătat aici.</td></tr>`); '
+             'pune($("pietoni"),""); $("t-pietoni").hidden=true; '
+             'const __U=(k,sec)=>({anunt:{verde_urmator:k,pana_la_pornire_s:Math.max(1,sec-10),pana_la_verde_s:sec,amanat_s:0,devreme:false,'
+             'amanare:"ok",schimbare:"ok",daca_amana_s:sec+15,daca_schimba_s:Math.max(1,sec-30)},primeste:true,interventie:null,respinsa:null}); '
+             'const __D=(o,u)=>Object.assign(JSON.parse(JSON.stringify(__SIM_PASI)),{sursa:"profil de referință (camera indisponibilă)"},o||{},{urmeaza:u}); '
+             '__st(null,__D({},__U(1,41))); await actualizeaza(); await new Promise(r=>setTimeout(r,1100)); ')
+# „Amână” și „Schimbă acum”, cu efectul lor (m4_2, m4_3): stările scrise de geamăn, pe „Planul observat” (72/48/3), când intervenția vine pe starea
+# cu timp_sim EFECT_T (verde de 36 s pe Magheru–Catargiu: Dacia, în 41 s, ca în DEMO_BAZA) și ajunge la geamăn înaintea deciziei acelei secunde.
+# Fiecare pereche e (simularea: timp_sim, faza, etapa, verde_s și pașii din pasi.py; cheia `urmeaza`, din canal.py), cu valorile ieșite din bucla
+# geamănului rejucată pe controlerul real; tests/test_capturi_prezentare.py (TestEfectulInterventiilor) le reface câmp cu câmp. În ecou, ceasul
+# calculatorului (`timestamp`, `citit_la`, `aplicat_la`) e None aici și îl pune pagina simulată: `timestamp` e cel din răspunsul la clic, după
+# care pagina își recunoaște intervenția; `aplicat_la` vine după secundele simulate dintre citire și aplicare, ca la geamănul pornit de
+# lansator, la viteza 1 (timp real): „Aplicat la” arată ora clicului plus 11 s.
+EFECT_T = 588
+_PASI_PE_VERDE = {"pas": "verde", "pas_ramas_s": None, "pana_la_tinta_s": 0, "verde_max_s": 90, "cadenta_s": 5,
+                  "durate_s": {"galben": 3, "rosu": 2, "degajare": 6}}
+_FARA_ECOU = {"anunt": None, "primeste": True, "interventie": None, "respinsa": None}
+_ECOU = {"timestamp": None, "stare": "primita", "cod": "ok", "citit_la": None, "citit_t": 588, "verde": 1, "plan_t": 629, "inlocuieste": None,
+         "aplicat_t": None, "aplicat_la": None, "fata_de_plan_s": None, "mod_nou": None}
+EFECT = {
+    "inainte": ({"timp_sim": 588, "faza": 0, "etapa": "green", "verde_s": 36, **_PASI_PE_VERDE, "faza_tinta": 0, "verde_min_s": 35,
+                 "citire_peste_s": 2, "pana_la_faza_s": [0, 13, 7, 13, 13]},
+                {**_FARA_ECOU, "anunt": {"verde_urmator": 1, "pana_la_pornire_s": 31, "pana_la_verde_s": 41, "amanat_s": 0, "devreme": False,
+                                         "amanare": "ok", "schimbare": "ok", "daca_amana_s": 56, "daca_schimba_s": 11}}),
+    # „Amână”: la 589, anunțul spune verdele Daciei cu 15 s mai târziu, iar o a doua amânare ar trece de verdele maxim (72 + 15 + 15 > 90)
+    "amana": [({"timp_sim": 589, "faza": 0, "etapa": "green", "verde_s": 37, **_PASI_PE_VERDE, "faza_tinta": 0, "verde_min_s": 35,
+                "citire_peste_s": 1, "pana_la_faza_s": [0, 12, 6, 12, 12]},
+               {**_FARA_ECOU, "anunt": {"verde_urmator": 1, "pana_la_pornire_s": 45, "pana_la_verde_s": 55, "amanat_s": 15, "devreme": False,
+                                        "amanare": "verde_maxim", "schimbare": "ok", "daca_amana_s": None, "daca_schimba_s": 11},
+                "interventie": {**_ECOU, "tip": "amana", "promis_t": 644, "mutat_s": 15, "amanat_s": 15}})],
+    # „Schimbă acum”: la 589 a pornit degajarea; verdele Daciei vine la 599, la secunda promisă (aplicată, cu 30 s mai devreme decât în plan);
+    # captura se oprește la 600, cu 1 s de verde, ecoul aplicat rămânând în stare
+    "schimba": [({"timp_sim": 589, "faza": 0, "etapa": "green", "verde_s": 37, **_PASI_PE_VERDE, "pas": "degajare", "pas_ramas_s": 5,
+                  "faza_tinta": 1, "pana_la_tinta_s": 10, "verde_min_s": 10, "citire_peste_s": 1, "pana_la_faza_s": [32, 10, 26, 32, 32]},
+                 {**_FARA_ECOU, "anunt": {"verde_urmator": 1, "pana_la_pornire_s": 0, "pana_la_verde_s": 10, "amanat_s": 0, "devreme": False,
+                                          "amanare": "schimbare_pornita", "schimbare": "schimbare_pornita", "daca_amana_s": None, "daca_schimba_s": None},
+                  "interventie": {**_ECOU, "tip": "schimba", "promis_t": 599, "mutat_s": -30, "amanat_s": 0}}),
+                ({"timp_sim": 599, "faza": 1, "etapa": "green", "verde_s": 0, **_PASI_PE_VERDE, "faza_tinta": 1, "verde_min_s": 10,
+                  "citire_peste_s": 1, "pana_la_faza_s": [22, 0, 16, 22, 22]},
+                 {**_FARA_ECOU, "anunt": {"verde_urmator": 0, "pana_la_pornire_s": 43, "pana_la_verde_s": 61, "amanat_s": 0, "devreme": False,
+                                          "amanare": "ok", "schimbare": "ok", "daca_amana_s": 76, "daca_schimba_s": 29},
+                  "interventie": {**_ECOU, "tip": "schimba", "stare": "aplicata", "promis_t": 599, "mutat_s": -30, "amanat_s": 0, "aplicat_t": 599,
+                                  "fata_de_plan_s": -30}}),
+                ({"timp_sim": 600, "faza": 1, "etapa": "green", "verde_s": 1, **_PASI_PE_VERDE, "faza_tinta": 1, "verde_min_s": 10,
+                  "citire_peste_s": 0, "pana_la_faza_s": [21, 0, 15, 21, 21]},
+                 {**_FARA_ECOU, "anunt": {"verde_urmator": 0, "pana_la_pornire_s": 42, "pana_la_verde_s": 60, "amanat_s": 0, "devreme": False,
+                                          "amanare": "ok", "schimbare": "ok", "daca_amana_s": 75, "daca_schimba_s": 28},
+                  "interventie": {**_ECOU, "tip": "schimba", "stare": "aplicata", "promis_t": 599, "mutat_s": -30, "amanat_s": 0, "aplicat_t": 599,
+                                  "fata_de_plan_s": -30}})],
+}
+# __E: starea simulării, cu numele fazei ca în geamăn; __C: ceasul ecoului (timestamp-ul răspunsului la clic; aplicarea, după secundele simulate)
+EFECT_JS = ('const __E=(s,u)=>__D(Object.assign({faza_nume:__FAZE[s.faza]},s),u); '
+            'const __C=u=>{ const v=JSON.parse(JSON.stringify(u)); for(const k of ["interventie","respinsa"]) if(v[k]) '
+            'Object.assign(v[k],{timestamp:__ultimTs,citit_la:__ultimTs},v[k].stare=="aplicata"?{aplicat_la:__ultimTs+(v[k].aplicat_t-v[k].citit_t)}:{}); return v }; ')
+
+
+def _stare_efect(sim: dict, urm: dict, cu_ceas: bool) -> str:
+    u = json.dumps(urm, ensure_ascii=False, separators=(",", ":"))
+    return f'__st(null,__E({json.dumps(sim, ensure_ascii=False, separators=(",", ":"))},{f"__C({u})" if cu_ceas else u})); await actualizeaza(); '
+
+
+def efect(tip: str) -> str:
+    """Codul stării m4_2 ori m4_3, după DEMO_BAZA: starea de la EFECT_T, clicul (intervenția ajunge la geamăn înaintea deciziei secundei
+    EFECT_T), apoi stările geamănului de după citirea intervenției;
+    la sfârșit, 1 100 ms, ca butoanele reapărute să se armeze (CU_ARMARE_MS)."""
+    return (EFECT_JS + _stare_efect(*EFECT["inainte"], False) + f'$("cu-{tip}").click(); await new Promise(r=>setTimeout(r,60)); ' +
+            "".join(_stare_efect(s, u, True) for s, u in EFECT[tip]) + 'await new Promise(r=>setTimeout(r,1100)); ')
+
+
+# Comanda manuală din Dacia spre Magheru și Lascăr Catargiu (m4_5), ca pe viu: după „Schimbă acum” (m4_3), verdele Daciei ține ≈48 s; pe starea
+# de la 600 (verde de 1 s) omul apasă „Comandă manuală” (m4_4) și, fără zăbavă, „Da”: serverul scrie în command.json comanda manuală cu faza
+# arătată în confirmare, Dacia (1), iar geamănul o citește la decizia MANUAL_T. Pe starea de după, omul apasă direcția fără „● acum”, „Verde pe
+# Magheru și Lascăr Catargiu” (0), citită la decizia DIRECTIE_T; comanda manuală cere faza la fiecare 5 s, deci schimbarea pornește la 610, după
+# verdele minim al Daciei (10 s), cu degajarea pietonilor (6 s), galbenul (3 s) și roșul (2 s): verdele cerut vine la 621. Captura se oprește la
+# 622, cu 1 s de verde, ca la APLICAT. Fiecare pereche e (simularea: timp_sim, faza, etapa, verde_s și pașii din pasi.py; cheia `urmeaza`), cu
+# valorile ieșite din citirea codului (live_twin, canal.py, faze.SemaforCuPietoni, pasi.py); tests/test_capturi_prezentare.py
+# (TestComandaManualaDinDacia) le reface câmp cu câmp, pe rândurile adevărate ale buclei geamănului, cu command.json scris la secundele date.
+# În comanda manuală nu conduce un plan fix: anunțul lipsește și nu se primesc intervenții, iar ecoul aplicat al lui „Schimbă acum” rămâne în
+# stare 30 de secunde simulate de la aplicare (canal.ECOU_APLICAT_S: până la 628), la fel ca în ultima stare din m4_3.
+MANUAL_T = 600
+DIRECTIE_T = 601
+_IN_MANUAL = {"anunt": None, "primeste": False, "interventie": EFECT["schimba"][-1][1]["interventie"], "respinsa": None}
+MANUAL = {
+    # preluarea citită: Dacia rămâne pe verde, în comandă manuală (pagina: „Aplicat la …: Comandă manuală.”)
+    "preluare": [({"timp_sim": 601, "faza": 1, "etapa": "green", "verde_s": 2, **_PASI_PE_VERDE, "faza_tinta": 1, "verde_min_s": 10,
+                   "citire_peste_s": 4, "pana_la_faza_s": [20, 0, 14, 20, 20]}, _IN_MANUAL)],
+    # direcția citită (602), degajarea pietonilor (611), galbenul (616), verdele cerut (621) și o secundă după el (622)
+    "directie": [({"timp_sim": 602, "faza": 1, "etapa": "green", "verde_s": 3, **_PASI_PE_VERDE, "faza_tinta": 1, "verde_min_s": 10,
+                   "citire_peste_s": 3, "pana_la_faza_s": [19, 0, 13, 19, 19]}, _IN_MANUAL),
+                 ({"timp_sim": 611, "faza": 1, "etapa": "green", "verde_s": 12, **_PASI_PE_VERDE, "pas": "degajare", "pas_ramas_s": 5,
+                   "faza_tinta": 0, "pana_la_tinta_s": 10, "verde_min_s": 35, "citire_peste_s": 4, "pana_la_faza_s": [10, 60, 54, 60, 60]},
+                  _IN_MANUAL),
+                 ({"timp_sim": 616, "faza": 1, "etapa": "yellow", "verde_s": 17, **_PASI_PE_VERDE, "pas": "galben", "pas_ramas_s": 3,
+                   "faza_tinta": 0, "pana_la_tinta_s": 5, "verde_min_s": 35, "citire_peste_s": 4, "pana_la_faza_s": [5, 55, 49, 55, 55]},
+                  _IN_MANUAL),
+                 ({"timp_sim": 621, "faza": 0, "etapa": "green", "verde_s": 0, **_PASI_PE_VERDE, "faza_tinta": 0, "verde_min_s": 35,
+                   "citire_peste_s": 4, "pana_la_faza_s": [0, 50, 44, 50, 50]}, _IN_MANUAL),
+                 ({"timp_sim": 622, "faza": 0, "etapa": "green", "verde_s": 1, **_PASI_PE_VERDE, "faza_tinta": 0, "verde_min_s": 35,
+                   "citire_peste_s": 3, "pana_la_faza_s": [0, 49, 43, 49, 49]}, _IN_MANUAL)],
+}
+# __ecouS: ecoul lui „Schimbă acum” din ultima stare arătată, cu ceasul pus de __C, copiat întocmai în stările comenzii manuale (în MANUAL,
+# ceasul lui e None, ca în EFECT); __M: o stare a geamănului în comanda manuală, cu `comanda_citita_ts` = timestamp-ul din răspunsul la clic,
+# după care pagina își recunoaște comanda
+MANUAL_JS = ('const __ecouS=JSON.parse(JSON.stringify(window.__stare.simulare.urmeaza.interventie)); '
+             'const __M=(s,u,ts)=>{ const v=JSON.parse(JSON.stringify(u)); if(v.interventie) v.interventie=JSON.parse(JSON.stringify(__ecouS)); '
+             'return __D(Object.assign({faza_nume:__FAZE[s.faza],mod:"manual",mod_program:null,comanda_citita_ts:ts},s),v) }; ')
+# clicul pe direcția cerută, după numărul fazei (data-faza): DIRECTIE_FAZA, aceeași în comanda rejucată pe controler
+# (tests/test_capturi_prezentare.py, TestComandaManualaDinDacia) și în comanda trimisă de pagină (tests/test_dispecerat.py, TestDemonstratiaM4)
+DIRECTIE_FAZA = 0
+DIRECTIE_CLIC = f'[...document.querySelectorAll("[data-faza]")].find(b=>b.dataset.faza=="{DIRECTIE_FAZA}").click(); '
+
+
+def _stare_manual(sim: dict, urm: dict, ts: str) -> str:
+    d = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"))
+    return f'__st(null,__M({d(sim)},{d(urm)},{ts})); await actualizeaza(); '
+
+
+def comanda_manuala() -> str:
+    """Codul pasului m4_5, după m4_4 (confirmarea preluării, deschisă pe starea de la 600): „Da”, starea de după citirea preluării, clicul pe
+    „Verde pe Magheru și Lascăr Catargiu” (direcția fără „● acum”), apoi stările geamănului până la verdele cerut și o secundă după el."""
+    return (MANUAL_JS + '$("da").click(); await new Promise(r=>setTimeout(r,20)); const __tsP=__ultimTs; ' +
+            "".join(_stare_manual(s, u, "__tsP") for s, u in MANUAL["preluare"]) +
+            DIRECTIE_CLIC + 'await new Promise(r=>setTimeout(r,20)); const __tsD=__ultimTs; ' +
+            "".join(_stare_manual(s, u, "__tsD") for s, u in MANUAL["directie"]))
+
+
+# Pașii demonstrației, pe ecranul așezat din nou (17.11), înlănțuiți ca pe viu: pașii 3–6 pornesc fiecare din cel dinainte. În toți, camera e
+# în starea „arhivă” (fotografia publicată), în afară de pasul 7, unde e ascunsă. Niciun pas nu apasă „În direct”: playerul camerei nu se
+# fotografiază niciodată. Ce se vede:
+#   1. pornirea: „Planul observat”, verdele Daciei în ≈41 s, cu „Amână” și „Schimbă acum”;
+#   2. „Amână cu 15 s”: verdele Daciei, cu 15 s mai târziu; în locul butonului folosit, „Nu se mai poate amâna”;
+#   3. „Schimbă acum”: verdele Daciei a venit, „Aplicat la …: „Schimbă acum”, cu 30 s mai devreme decât în plan.”;
+#   4. din pasul 3, „Comandă manuală”: confirmarea „Rămâne faza de acum” (Dacia), cu schema pe Dacia;
+#   5. din pasul 4, „Da”, apoi se apasă direcția fără „● acum”, „Verde pe Magheru și Lascăr Catargiu”: pașii schimbării, până la
+#      „Aplicat la …: Verde pe Magheru și Lascăr Catargiu.”, cu „Reveniți la „Planul observat”” în panou;
+#   6. din pasul 5, „Reveniți la „Planul observat””: confirmarea predării, sub rândul „Aplicat la …” al direcției;
+#   7. camera ascunsă (oblonul), din starea de bază;
+#   8. „Detalii” deschise, din starea de bază.
+_M4_3 = DEMO_BAZA + efect("schimba")
+_M4_4 = _M4_3 + '$("b-alege").click(); '
+_M4_5 = _M4_4 + comanda_manuala()
+DEMONSTRATIE = {
+    "m4_1_pornire": DEMO_BAZA,
+    "m4_2_amana": DEMO_BAZA + efect("amana"),
+    "m4_3_schimba": _M4_3,
+    "m4_4_manual_confirmare": _M4_4,
+    "m4_5_manual_directie": _M4_5,
+    "m4_6_revenire": _M4_5 + '$("revino").click(); ',
+    "m4_7_camera_ascunsa": DEMO_BAZA + '$("cam-ascunde").click(); ',
+    "m4_8_detalii": DEMO_BAZA + '$("b-detalii").click(); ',
+}
 # numele stării → lățimea ferestrei, dacă nu e cea implicită
 ECRANE = {"telefon_normal": (375, "normal"), "telefon_confirmare": (375, "confirmare"), "tableta_normal": (768, "normal")}
-# figura din documentație (§ 8): fără imaginea camerei și fără indicatorii ei, care aici ar fi inventați
-FIGURA = ('document.getElementById("cadru").style.visibility="hidden"; const r=document.getElementById("cadru").parentElement; '
+# figura din documentație (§ 8): pagina de acum arată fotografia de arhivă; figura o ascunde, ca figurile din `docs/` să nu conțină imagini ale
+# camerei. Pe pagina de acum (#cadru într-un .cam-vedere), eticheta acoperă locul imaginii, fără să-i schimbe mărimea ori felul de așezare; pe m1 și
+# m2 (fără .cam-vedere), ca până acum: fără imaginea camerei și fără indicatorii ei, care aici ar fi inventați.
+FIGURA = ('const c=document.getElementById("cadru"); if(c){ c.style.visibility="hidden"; const r=c.parentElement; '
+          'if(r.classList.contains("cam-vedere")) r.insertAdjacentHTML("beforeend",\'<span style="position:absolute;inset:0;display:flex;'
+          'align-items:center;justify-content:center;background:#d9dcd8;color:#4a5560">imaginea camerei: nu apare în figură</span>\'); else { '
           'r.style.cssText+=";background:#d9dcd8;display:flex;align-items:center;justify-content:center;min-height:300px"; '
-          'r.insertAdjacentHTML("afterbegin",\'<span style="position:absolute;color:#4a5560">imaginea camerei: nu apare în figură</span>\');')
+          'r.insertAdjacentHTML("afterbegin",\'<span style="position:absolute;color:#4a5560">imaginea camerei: nu apare în figură</span>\'); } }')
 
 
 # Ceasul paginii, fixat (doar cu --prezentare): Date.now() și new Date() fără argumente dau mereu clipa %CEAS% (ms de la 1970), aceeași pentru toate
@@ -153,6 +286,14 @@ CEAS_FIX = ("<script>{ const __T0=%CEAS%, __D=Date; "
             "const F=function(...a){ if(!new.target) return new __D(__T0).toString(); return a.length?new __D(...a):new __D(__T0) }; "
             "F.prototype=__D.prototype; F.now=()=>__T0; F.parse=__D.parse; F.UTC=__D.UTC; window.Date=F; }</script>")
 FORMAT_CEAS = "%Y-%m-%d %H:%M:%S"
+# Focusul ca după un clic de maus (doar cu --prezentare, --demonstratie ori --figura, pe pagina de acum): capturile apasă butoanele cu .click()
+# din script, fără maus, iar Chrome arată atunci focusul mutat de pagină (pe „Arată”, pe rândul rezultatului) ca la tastatură (:focus-visible),
+# cu chenar. Omul apasă cu mausul, iar după un clic de maus aceste elemente n-au chenar: fotografia se face cu focusul scos. Excepția e
+# confirmarea (#confirm): pagina îi dă focusul la deschidere, iar chenarul ei e pe :focus (.confirm:focus), deci omul îl vede și după un clic
+# de maus; ea își păstrează focusul și chenarul, ca pe viu (hotărârile din 18.11, § 4.2). Pagina nu ascultă pierderea focusului (nici
+# focusout, blur ori :focus-within), iar textul ei nu depinde de focus: starea capturată rămâne aceeași. Focusul se scoate după starea
+# pregătită și după cele 300 ms de așezare, înaintea fotografiei.
+FARA_FOCUS = 'document.activeElement&&document.activeElement.id!=="confirm"&&document.activeElement.blur(); '
 
 
 def fazele() -> list[str]:
@@ -167,36 +308,10 @@ def citeste_ceasul(text: str) -> float:
         raise SystemExit(f"--ceas se dă ca „AAAA-LL-ZZ HH:MM:SS” (ora locală), nu „{text}”.") from None
 
 
-def stare_reala(ceas: float, **dosare) -> dict:
-    """Starea reală a senzorului la clipa `ceas`, cum ar întoarce-o serverul la /api/senzor (senzor.stare_senzor și `ora_server`): doar citire,
-    cu textele din jurnale curățate acolo de căile locale. `dosare`: dosarele lui stare_senzor, altele decât cele reale (fișele, cu --fisa;
-    testele). Dacă nu se poate calcula ori nicio verigă nu se poate citi, unealta se oprește: un panou gol n-are ce căuta în prezentare."""
-    from romana.dashboard import senzor
-    try:
-        s = senzor.stare_senzor(ceas, **dosare)
-        dovezi = [v["ultima_dovada"] for v in s["verigi"]]
-        text = json.dumps(s, ensure_ascii=False, allow_nan=False)
-    except Exception as e:                         # stare_senzor nu ridică excepții; aici ajunge doar un răspuns cu altă formă
-        raise SystemExit(f"Starea reală a senzorului nu s-a putut calcula: {type(e).__name__}: {senzor.curata(e)}") from None
-    if len(dovezi) != 5:
-        raise SystemExit(f"Starea reală a senzorului are {len(dovezi)} verigi, nu cinci: panoul prezentării ar ieși altfel decât cel de pe server.")
-    if all(x is None for x in dovezi):
-        raise SystemExit("Starea reală a senzorului nu se poate citi pe acest calculator: nicio verigă nu are vreo dovadă (starea camerei, numărătorile, "
-                         "jurnalele vegherii și ale paznicului, prelucrările de noapte). Rulați --prezentare pe calculatorul colectării.")
-    return {**json.loads(text), "ora_server": ceas}
-
-
-def cod_prezentare(cod: str, stare: dict | None) -> str:
-    """Codul unei stări a prezentării, cu starea senzorului în locul lui %SENZOR%. Fără stare (pagina de la M2 n-are panoul și nu cere starea
-    senzorului), rămâne răspunsul de exemplu. „<” se scrie ca escape: un text din jurnale nu poate închide scriptul în care ajunge."""
-    if stare is None:
-        return cod.replace("%SENZOR%", "__SENZOR")
-    return cod.replace("%SENZOR%", json.dumps(stare, ensure_ascii=False).replace("<", chr(92) + "u003c"))
-
-
-def pagina(sursa: str, cod_stare: str, ceas: float | None = None) -> str:
+def pagina(sursa: str, cod_stare: str, ceas: float | None = None, fara_focus: bool = False) -> str:
     """Pagina reală, cu cererile simulate, fonturile locale, fotografia în locul fluxului și starea pregătită după încărcare.
-    Cu `ceas` (secunde de la 1970), ceasul paginii e fixat la acea clipă (CEAS_FIX); fără el, pagina are ceasul lui Chrome, ca până acum."""
+    Cu `ceas` (secunde de la 1970), ceasul paginii e fixat la acea clipă (CEAS_FIX); fără el, pagina are ceasul lui Chrome, ca până acum.
+    Cu `fara_focus`, după starea pregătită focusul rămâne doar pe confirmare, dacă ea îl are (FARA_FOCUS); fără el, scriptul stării rămâne cum era."""
     fonturi = (STATIC / "fonturi" / "fonturi.css").as_uri()
     foto = "data:image/jpeg;base64," + base64.b64encode(FOTOGRAFIE.read_bytes()).decode("ascii")
     simulari = SIMULARI.replace("%FAZE%", json.dumps(fazele(), ensure_ascii=False))
@@ -206,9 +321,13 @@ def pagina(sursa: str, cod_stare: str, ceas: float | None = None) -> str:
         raise SystemExit("Pagina nu mai are punctul de injectare `const NUME=`: actualizați capturi.py.")
     p = sursa.replace("<script>\nconst NUME=", simulari + "<script>\nconst NUME=", 1)
     p = RE_FONTURI.sub(f'<link href="{fonturi}" rel="stylesheet">', p)
-    p = p.replace('"/api/video"', json.dumps(foto))
-    final = ("<script>(async()=>{ await document.fonts.ready; await actualizeaza(); " + cod_stare +
-             ' await new Promise(r=>setTimeout(r,300)); document.title="gata"; })();</script>')
+    # pagina de acum: fotografia de arhivă din fișierul ei (într-o pagină file://, adresa /static/… ar duce la rădăcina discului)
+    p = p.replace('src="/static/imagini/camera_arhiva.jpg"', f'src="{ARHIVA.as_uri()}"')
+    p = p.replace('"/api/video"', json.dumps(foto))                   # m1 și m2: fluxul camerei, înlocuit de fotografie
+    # pagina de acum: orice clic pe „În direct” dintr-o captură ori dintr-un test încarcă about:blank, nu playerul din rețea
+    camera = 'CAM_ADRESA="about:blank"; ' if "let CAM_ADRESA=" in sursa else ""
+    final = ("<script>(async()=>{ " + camera + "await document.fonts.ready; await actualizeaza(); " + cod_stare +
+             ' await new Promise(r=>setTimeout(r,300)); ' + (FARA_FOCUS if fara_focus else "") + 'document.title="gata"; })();</script>')
     return p.replace("</body>", final + "</body>", 1)
 
 
@@ -218,21 +337,24 @@ TEXT_VIZIBIL = (' try{ const e=parent.document.createElement("pre"); e.id="__tex
 
 
 def randeaza(sursa: str, cod_stare: str, cale: Path, latime: int = 1366, inaltime: int = 1500, profil: Path | None = None,
-             text: Path | None = None, ceas: float | None = None, scara: int = 1) -> bool:
+             text: Path | None = None, ceas: float | None = None, scara: int = 1, fara_focus: bool = False) -> bool:
     """O captură PNG cu Chrome fără fereastră, la prioritate scăzută, ca să nu încurce colectarea. Pagina stă într-o ramă de lățimea cerută:
     fereastra fără cadru are cel puțin 500 px, deci sub această lățime pagina s-ar așeza la 500 px, iar captura ar tăia-o.
     Cu `text`, o a doua trecere scrie acolo textul vizibil al aceleiași stări: verificarea frazelor nu poate citi textul din imagini.
     Cu `ceas`, pagina are ceasul fixat (vezi `pagina`), același în amândouă trecerile. `scara` 2 ori 3: captura iese de atâtea ori mai mare,
-    cu același așezat al paginii (Chrome desenează fiecare pixel al paginii pe 2×2 ori 3×3 pixeli ai imaginii)."""
+    cu același așezat al paginii (Chrome desenează fiecare pixel al paginii pe 2×2 ori 3×3 pixeli ai imaginii). Cu `fara_focus`, fotografia
+    (și textul) se fac cu focusul ca după un clic de maus: niciun element în focus, în afara confirmării deschise, cu chenarul ei (FARA_FOCUS)."""
     cale = cale.resolve()            # Chrome se blochează cu un dosar de profil dat relativ
     temp = cale.with_suffix(".html")
     if text is not None:
         cod_stare += TEXT_VIZIBIL
-    rama = f"<!doctype html><meta charset='utf-8'><style>body{{margin:0}}iframe{{border:0;display:block}}</style><iframe width='{latime}' height='{inaltime}' srcdoc=\"{html.escape(pagina(sursa, cod_stare, ceas), quote=True)}\"></iframe>"
+    rama = f"<!doctype html><meta charset='utf-8'><style>body{{margin:0}}iframe{{border:0;display:block}}</style><iframe width='{latime}' height='{inaltime}' srcdoc=\"{html.escape(pagina(sursa, cod_stare, ceas, fara_focus), quote=True)}\"></iframe>"
     temp.write_text(rama, encoding="utf-8")
-    # fără cererile de fundal ale lui Chrome (actualizări de componente și altele): captura nu iese în rețea și nu se lungește din cauza lor
+    # fără cererile de fundal ale lui Chrome (actualizări de componente și altele): captura nu iese în rețea și nu se lungește din cauza lor;
+    # în plus, fără proxy și cu orice nume de gazdă nerezolvat, ca nicio cerere a paginii să nu plece din calculator (file: și data: merg)
     cmd = [CHROME, "--headless=new", "--disable-gpu", f"--user-data-dir={profil or cale.parent / 'profil'}", "--hide-scrollbars", "--no-first-run",
            "--no-default-browser-check", "--disable-background-networking", "--disable-component-update", "--allow-file-access-from-files",
+           "--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND",
            "--virtual-time-budget=6000", f"--window-size={max(latime, 500)},{inaltime}"]
     if scara != 1:
         cmd.append(f"--force-device-scale-factor={scara}")
@@ -255,39 +377,44 @@ def main(argv=None) -> None:
 
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--versiune", choices=sorted(VERSIUNI), default="m1")
-    ap.add_argument("--out", default=None, help="implicit outputs/evaluare/<versiune>; cu --prezentare, outputs/prezentare/surse_m3/capturi_<versiune>")
-    ap.add_argument("--inaltime", type=int, default=1500)
-    ap.add_argument("--figura", default=None, help="doar figura din documentație, în acest fișier JPEG, și nimic altceva")
-    ap.add_argument("--prezentare", action="store_true", help="doar stările prezentării M3 (PREZENTARE), fără ecranele mici")
-    ap.add_argument("--fisa", default=None, help="cu --prezentare: dosarul fișelor locale, în locul lui outputs/fisa_senzor; o fișă de aici e „nepublicată”")
-    ap.add_argument("--ceas", default=None, help="cu --prezentare: ceasul paginii, „AAAA-LL-ZZ HH:MM:SS”; implicit, clipa pornirii. A doua versiune "
+    ap.add_argument("--out", default=None, help="implicit outputs/evaluare/<versiune>; cu --prezentare, outputs/prezentare/surse_m4/capturi_<versiune>")
+    ap.add_argument("--inaltime", type=int, default=1500, help="nu se folosește cu --demonstratie ori cu --figura pe pagina de acum, care au mereu 730")
+    ap.add_argument("--figura", default=None, help="doar figura din documentație, în acest fișier JPEG, și nimic altceva; cu --versiune curent, "
+                                                   "starea m4_1_pornire la 1536 × 730, fără fotografia camerei")
+    ap.add_argument("--prezentare", action="store_true", help="doar stările prezentării (PREZENTARE), fără ecranele mici")
+    ap.add_argument("--demonstratie", action="store_true", help="doar pașii demonstrației de la M4 (DEMONSTRATIE), la 1536 × 730, cu textul fiecărei stări")
+    ap.add_argument("--ceas", default=None, help="cu --prezentare, --demonstratie ori --figura pe pagina de acum: ceasul paginii, „AAAA-LL-ZZ HH:MM:SS”; implicit, clipa pornirii. A doua versiune "
                                                  "se rulează cu ceasul celei dintâi (cheia „ceas” din stari.json)")
-    ap.add_argument("--scara", type=int, choices=(1, 2, 3), default=1, help="cu --prezentare: capturi de atâtea ori mai mari, cu același așezat al paginii")
+    ap.add_argument("--scara", type=int, choices=(1, 2, 3), default=1, help="cu --prezentare ori --demonstratie: capturi de atâtea ori mai mari, cu același așezat al paginii")
     a = ap.parse_args(argv)
-    ceas = stare = None
-    if not a.prezentare and (a.ceas is not None or a.scara != 1):
-        raise SystemExit("--ceas și --scara merg doar cu --prezentare: stările evaluării rămân cum au fost.")
-    if a.prezentare:
-        if a.versiune == "m1":
+    if a.prezentare and a.demonstratie:
+        raise SystemExit("--prezentare și --demonstratie nu merg împreună.")
+    if a.demonstratie and a.versiune != "curent":
+        raise SystemExit("--demonstratie merge doar cu --versiune curent: paginile M1 și M2 n-au „Ce urmează”.")
+    ceas = None
+    figura_noua = bool(a.figura) and a.versiune == "curent"     # figura 8.2: pagina de acum, la 1536 × 730, cu ceasul fixat
+    if not (a.prezentare or a.demonstratie) and (a.scara != 1 or (a.ceas is not None and not figura_noua)):
+        raise SystemExit("--ceas și --scara merg doar cu --prezentare ori --demonstratie (--ceas, și cu --figura pe pagina de acum): "
+                         "stările evaluării rămân cum au fost.")
+    if a.prezentare or a.demonstratie or figura_noua:
+        if a.prezentare and a.versiune == "m1":
             raise SystemExit("Pagina M1 nu urmărește comenzile: --prezentare merge cu --versiune curent sau m2.")
         acum = time.time()
         ceas = citeste_ceasul(a.ceas) if a.ceas is not None else float(int(acum))     # o singură clipă pentru toată rularea, la secundă
         print(f"ceasul paginii: {datetime.fromtimestamp(ceas).strftime(FORMAT_CEAS)}")
-        if a.versiune == "curent":                 # doar pagina de acum are panoul senzorului; cea de la M2 nu-i cere starea
-            from romana.dashboard import senzor    # doar citire: starea de acum și cea mai nouă fișă, ca în panoul de pe server
-            if abs(acum - ceas) > 5:
-                print("Atenție: ceasul dat nu e cel de acum, iar starea senzorului se citește din fișierele de acum, socotită la ceasul dat: "
-                      "în panou pot apărea semne de viață de după ora citirii. Pentru panoul senzorului, rulați fără --ceas.", file=sys.stderr)
-            stare = stare_reala(ceas, fise=(senzor.FISE[0], Path(a.fisa)) if a.fisa else senzor.FISE)
-            if not stare["fisa"] or stare["fisa"].get("caderi_sursa") is None:
-                raise SystemExit("Cea mai nouă fișă a senzorului nu numără căderile sursei camerei (o fișă de dinainte de 10.11): refaceți-o sau dați --fisa.")
-    implicit = OUTPUT_DIR / "prezentare" / "surse_m3" / f"capturi_{a.versiune}" if a.prezentare else OUTPUT_DIR / "evaluare" / a.versiune
+    implicit = OUTPUT_DIR / "prezentare" / "surse_m4" / f"capturi_{a.versiune}" if a.prezentare else OUTPUT_DIR / "evaluare" / a.versiune
+    if a.demonstratie:
+        implicit = OUTPUT_DIR / "prezentare" / "surse_m4" / "demonstratie"
     dosar = Path(a.out) if a.out else implicit
     dosar.mkdir(parents=True, exist_ok=True)
     sursa = VERSIUNI[a.versiune].read_text(encoding="utf-8")
     if a.figura:
         png = dosar / "figura.png"
-        if not randeaza(sursa, FIGURA, png, 1366, a.inaltime):
+        if figura_noua:                  # starea m4_1_pornire, fără fotografie, cum o vede operatorul pe laptop
+            ok = randeaza(sursa, DEMO_BAZA + FIGURA, png, 1536, 730, ceas=ceas, fara_focus=True)
+        else:                            # m1 și m2, ca până acum
+            ok = randeaza(sursa, FIGURA, png, 1366, a.inaltime)
+        if not ok:
             raise SystemExit("Captura figurii n-a reușit.")
         imagine = cv2.imread(str(png))
         randuri = (imagine.astype(int) - imagine[-1, -1].astype(int)).any(axis=2).any(axis=1).nonzero()[0]     # taie fundalul gol de jos
@@ -296,15 +423,18 @@ def main(argv=None) -> None:
         shutil.rmtree(dosar / "profil", ignore_errors=True)
         print(f"figura: {a.figura}")
         return
-    if a.prezentare:
-        lista = [(n, 1366, cod_prezentare(cod, stare), a.inaltime) for n, cod in PREZENTARE.items()]
+    if a.demonstratie:
+        lista = [(n, 1536, cod, 730) for n, cod in DEMONSTRATIE.items()]
+    elif a.prezentare:
+        lista = [(n, 1366, cod, a.inaltime) for n, cod in PREZENTARE.items()]
     else:
         lista = [(n, 1366, cod, a.inaltime) for n, cod in STARI.items()] + [(n, w, STARI[s], 2400 if w < 500 else 1800) for n, (w, s) in ECRANE.items()]
     for nume, latime, cod, inaltime in lista:
         png = dosar / f"{nume}.png"
         png.unlink(missing_ok=True)
-        if a.prezentare:
-            ok = randeaza(sursa, cod, png, latime, inaltime, text=dosar / f"{nume}.txt", ceas=ceas, scara=a.scara)
+        if a.prezentare or a.demonstratie:
+            ok = randeaza(sursa, cod, png, latime, inaltime, text=dosar / f"{nume}.txt", ceas=ceas, scara=a.scara,
+                          fara_focus=a.versiune == "curent")     # paginile vechi (m2), fotografiate ca până acum
         else:
             ok = randeaza(sursa, cod, png, latime, inaltime)
         if ok:                                   # evaluatorii primesc JPEG, mai mic; PNG-ul nu mai trebuie
@@ -313,7 +443,7 @@ def main(argv=None) -> None:
         print(f"{nume}: {'gata' if ok else 'EȘEC'}")
     shutil.rmtree(dosar / "profil", ignore_errors=True)
     rezumat = {"versiune": a.versiune, "stari": html.escape(", ".join(n for n, *_ in lista))}
-    if a.prezentare:                             # ceasul, în forma lui --ceas, ca a doua versiune să fie rulată cu același
+    if a.prezentare or a.demonstratie:           # ceasul, în forma lui --ceas, ca a doua versiune să fie rulată cu același
         rezumat.update(ceas=datetime.fromtimestamp(ceas).strftime(FORMAT_CEAS), scara=a.scara)
     (dosar / "stari.json").write_text(json.dumps(rezumat, ensure_ascii=False), encoding="utf-8")
 
