@@ -687,6 +687,47 @@ def _n(x: float) -> str:
     return f"{x:g}"
 
 
+def _sens(p: tuple, q: tuple) -> tuple[int, int]:
+    """Sensul segmentului p → q, pe fiecare axă: −1, 0 ori 1."""
+    return (q[0] > p[0]) - (q[0] < p[0]), (q[1] > p[1]) - (q[1] < p[1])
+
+
+def _ramificatie(d1: list, d2: list):
+    """Punctul în care se despart două drumuri care pleacă din același loc (None, dacă pleacă din locuri diferite ori
+    se despart chiar de la plecare). Pe porțiunea comună, săgețile se desenează una peste alta: fără un punct, nu se
+    vede unde se despart. Un segment care merge mai departe în aceeași direcție cu al celuilalt drum e tot porțiune
+    comună, până la capătul celui mai scurt dintre ele."""
+    d1, d2, k = list(d1), list(d2), 0
+    if d1[0] != d2[0]:
+        return None
+    while True:
+        while k + 1 < len(d1) and k + 1 < len(d2) and d1[k + 1] == d2[k + 1]:
+            k += 1
+        if k + 1 >= len(d1) or k + 1 >= len(d2):
+            break
+        p, a, b = d1[k], d1[k + 1], d2[k + 1]
+        if _sens(p, a) != _sens(p, b):
+            break
+        if abs(a[0] - p[0]) + abs(a[1] - p[1]) < abs(b[0] - p[0]) + abs(b[1] - p[1]):
+            d2.insert(k + 1, a)
+        else:
+            d1.insert(k + 1, b)
+    return None if k == 0 else d1[k]
+
+
+def ramificatii(d: dict, a: dict) -> list[tuple]:
+    """Punctele de ramificație ale desenului: pentru fiecare două muchii care pleacă din același nod, din același loc,
+    punctul în care drumurile lor se despart (fiecare punct o dată, în ordinea muchiilor)."""
+    gasite = []
+    for i, m1 in enumerate(d["muchii"]):
+        for m2 in d["muchii"][i + 1:]:
+            if m1["de"] == m2["de"]:
+                p = _ramificatie(a["muchii"][(m1["de"], m1["la"])], a["muchii"][(m2["de"], m2["la"])])
+                if p is not None and p not in gasite:
+                    gasite.append(p)
+    return gasite
+
+
 def diagrama_svg(d: dict, a: dict) -> str:
     """Diagrama citită de `mermaid`, desenată după așezarea `a`, ca SVG pus direct în HTML (text vectorial), cu
     culorile temei implicite Mermaid. Așezarea trebuie să se potrivească (`asezare_potrivita`)."""
@@ -716,6 +757,7 @@ def diagrama_svg(d: dict, a: dict) -> str:
             p += [f'<text x="{_n(x + w / 2)}" y="{_n(y + 11 + _RAND * k)}" text-anchor="middle">{e(r)}</text>'
                   for k, r in enumerate(randuri)]
         p.append("</g>")
+    p += [f'<circle class="ramificatie" cx="{_n(x)}" cy="{_n(y)}" r="3" fill="#333"/>' for x, y in ramificatii(d, a)]
     for nid, n in d["noduri"].items():
         x, y, w, h = a["noduri"][nid]
         randuri = _BR.split(n["eticheta"])

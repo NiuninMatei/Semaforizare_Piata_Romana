@@ -425,6 +425,34 @@ class TestDiagrama(unittest.TestCase):
         with self.assertRaises(dp.SursaNecunoscuta):
             dp.latime_text("α")
 
+    def test_ramificatia(self):
+        """Săgețile JSON → EST și JSON → SUMO pleacă din același loc și merg una peste alta până deasupra lui SUMO:
+        acolo, la (251, 160), unde se despart, desenul are un punct; e singura ramificație a desenului și stă pe
+        ambele drumuri."""
+        self.assertEqual(dp.ramificatii(self.d, dp.ASEZARE), [(251, 160)])
+        svg = dp.diagrama_svg(self.d, dp.ASEZARE)
+        self.assertEqual(re.findall(r'<circle class="ramificatie" cx="([^"]+)" cy="([^"]+)" r="3"', svg),
+                         [("251", "160")])
+        self.assertLess(svg.index("<circle"), svg.index('<g class="nod"'))      # peste săgeți, sub cutii
+        for la in ("EST", "SUMO"):
+            drum = dp.ASEZARE["muchii"][("JSON", la)]
+            with self.subTest(la=la):
+                self.assertTrue(any(min(p[0], q[0]) <= 251 <= max(p[0], q[0]) and
+                                    min(p[1], q[1]) <= 160 <= max(p[1], q[1]) for p, q in zip(drum, drum[1:])))
+
+    def test_ramificatia_pe_drumuri(self):
+        r = dp._ramificatie
+        self.assertEqual(r([(0, 0), (0, 10), (-50, 10)], [(0, 0), (0, 10), (-20, 10), (-20, 30)]), (-20, 10))
+        self.assertEqual(r([(0, 0), (0, 10), (-20, 10), (-20, 30)], [(0, 0), (0, 10), (-50, 10)]), (-20, 10))
+        self.assertEqual(r([(0, 0), (0, 10), (-50, 10)], [(0, 0), (0, 10), (30, 10)]), (0, 10))
+        self.assertEqual(r([(0, 0), (0, 30)], [(0, 0), (0, 10), (20, 10)]), (0, 10))
+        self.assertIsNone(r([(0, 0), (0, 10)], [(0, 0), (10, 0)]))           # se despart chiar de la plecare
+        self.assertIsNone(r([(0, 0), (0, 10)], [(5, 0), (5, 10)]))           # pleacă din locuri diferite
+        a = copy.deepcopy(dp.ASEZARE)
+        a["muchii"][("JSON", "SUMO")] = [(540, 130), (540, 170), (251, 170), (251, 210)]
+        self.assertEqual(dp.ramificatii(self.d, a), [])
+        self.assertNotIn("<circle", dp.diagrama_svg(self.d, a))
+
 
 class TestDocumentatiaAdevarata(unittest.TestCase):
     @classmethod
