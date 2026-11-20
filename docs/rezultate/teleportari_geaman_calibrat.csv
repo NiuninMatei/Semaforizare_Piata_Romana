@@ -1,0 +1,5 @@
+scenariu,model,plan_verde_s,seed,sosite_ora_1,teleportari_ora_1,vehicule_in_coliziuni_ora_1,teleportari_pe_vehicul_sosit_ora_1,sosite_4500s,teleportari_4500s,vehicule_in_coliziuni_4500s,pierdere_h,fisier_test_pierdere_h
+zi_2026-10-28_varf,PLAN_12_14_12,12/14/12,1,5316,15393,30716,2.8956,5901,16929,33776,745.435156,docs/rezultate/test_28_normal.csv
+zi_2026-10-28_varf,FIX,36/28/12,1,5349,14741,29428,2.7558,5949,16178,32296,917.424014,docs/rezultate/test_28_normal.csv
+zi_2026-10-29_pranz,FIX,36/28/12,1,5071,14309,28514,2.8217,5718,16374,32620,979.915158,docs/rezultate/test_29_normal.csv
+indisciplinat_zi_2026-10-28_varf,PLAN_12_14_12,12/14/12,1,5228,12016,24004,2.2984,5850,13562,27094,903.520625,docs/rezultate/test_28_indisciplinat.csv

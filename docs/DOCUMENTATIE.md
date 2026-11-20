@@ -2145,6 +2145,11 @@ evenimente sunt într-o singură oră de simulare, în zilele testului final (se
 | prânzul din 29.10 | 36/28/12 | 5 071 | 14 309 | 28 514 |
 | vârful din 28.10, participanți indisciplinați | 12/14/12 | 5 228 | 12 016 | 24 004 |
 
+Cifrele tabelului sunt în `docs/rezultate/teleportari_geaman_calibrat.csv`, reluate pe 20.11.2026 din scenariile și
+codul depozitului: au ieșit aceleași, până la ultima cifră. Ele numără ora de trafic a fiecărei simulări, fără sfertul
+de oră de golire de la capăt; fișierul dă alături și cifrele întregii simulări. Sosirile cuprind toate vehiculele,
+cu bicicletele.
+
 Un vehicul era teleportat, în medie, de aproape trei ori pe drum. Capacitatea pe care § 6.4 credea că a calibrat-o era, în mare parte,
 efectul acestor salturi. Geamănul în timp real are pasul de 0,2 s, deci acolo nu apar astfel de ciocniri.
 
@@ -2585,7 +2590,9 @@ schimbărilor de mod făcute înaintea ei, deși curba acoperă în continuare u
 deschise, la 1536 px, rândul de sus crește, cartonașele „Detaliilor” primesc bara lor de derulare, iar din „Ultimele comenzi”
 se mai vede cel mult titlul; dacă se deschide și confirmarea revenirii la „Planul observat”, pagina se poate derula. În
 primele secunde de după pornirea lansatorului, serverul mai poate da starea rămasă a simulării de dinainte, cel mult 2,2 s la
-a șasea probă, iar o filă deschisă chiar atunci poate arăta ≈1–2 s alerta „Simularea nu mai trimite date.”.
+a șasea probă, iar o filă deschisă chiar atunci poate arăta ≈1–2 s alerta „Simularea nu mai trimite date.”. Când
+simularea nu mai trimite date, la 1536 × 700, cartonașul traficului din „Detalii” primește bara lui de derulare,
+fiindcă alerta despre simulare coboară rândul „Detaliilor”; cu simularea la zi, el încape întreg.
 
 **Cine conduce.** Prima întrebare a unui operator este cine schimbă acum culorile. Pagina răspunde în cuvinte, în panoul
 comenzilor, pe rândul „Culorile le schimbă: …”. Cât conduce „Planul observat”, lângă el stă butonul „Comandă manuală”. El
@@ -3261,7 +3268,7 @@ Numerele TU rămân aceleași și când textul se mută. Un număr scos din tabe
 
 | TU | Ce spune | Cifra | Starea | Pe ce | Unde în text | Fișierul |
 |---|---|---|---|---|---|---|
-| TU-11 | Evaluările din 28.10 aveau teleportări în masă (temeiul retragerii din 2.11) | 12 016–15 393 pe oră (seed 1); ≈2,3–2,9 pe vehicul sosit, ≈2,7 în medie | măsurat, fără comparație | geamănul calibrat; fără fișier public (de publicat) | § 6.5 | fără fișier public |
+| TU-11 | Evaluările din 28.10 aveau teleportări în masă (temeiul retragerii din 2.11) | 12 016–15 393 pe oră (seed 1); ≈2,3–2,9 pe vehicul sosit, ≈2,7 în medie | măsurat, fără comparație | geamănul calibrat; cele patru simulări din § 6.5, reluate din fișierele publicate, dau aceleași cifre | § 6.5 | `teleportari_geaman_calibrat.csv` |
 | TU-12 | Capacitatea calibrată (tau 0,8 s) duce tot traficul | 15 vehicule neintroduse din ≈5 700 (vârful de luni) și 45 din ≈6 800 (vârful ×1,2) | retras | geamănul calibrat; retras pe 2.11 | § 6.4 | `capacitate_baleiaj.csv` |
 | TU-13 | Cu parametrii impliciți, geamănul vechi se blochează la vârful de luni | 2 121 de vehicule neintroduse la vârful de luni și 3 135 la vârful ×1,2; pe intrări trec doar 35–44% din vehiculele care trec cu tau 0,8 s | măsurat, fără comparație | geamănul vechi | § 6.4, § 10 | `capacitate_baleiaj.csv` |
 | TU-14 | Prima corectură (jmIgnoreJunctionFoeProb 0,5) potrivea Magheru cu camera | 1 621 de coliziuni vehicul–pieton pe oră | retras | geamănul corectat, prima variantă: un artefact | § 6.5 | fără fișier public |
@@ -3509,8 +3516,11 @@ simulări. Pe scenarii, diferența este de −6,8…−11,0% la orele liniștite
 Dimineața este singurul scenariu în care programul pierde: +12,6%.
 
 Rândul TU-48 al tabelului „Ce e dovedit, ce e retras, ce e ipoteză” (§ 9) dă, pentru aceiași agenți, alte cifre, fiindcă
-face altă comparație: doar pe cele 4 scenarii de vârf și față de planul 46/48/12, nu pe toate scenariile și față de
-planul fix actual, ca aici. Cele două nu se contrazic. La vârf, acest plan e el însuși mai bun decât planul fix actual,
+face altă comparație: doar pe cele 4 scenarii de vârf și față de planul 46/48/12, nu pe toate cele 10 scenarii ale
+zilelor lucrătoare și față de planul fix actual, ca aici. Acestea sunt, pentru fiecare dintre cele două zile, ora
+liniștită, vârful și variantele lor de sensibilitate, plus prânzul din 21.10 și dimineața din 22.10; cele de vârf sunt
+vârfurile celor două zile, cu variantele lor mărite (`docs/rezultate/rezultate_brute_marginea_de_sus.csv`). Cele
+două comparații nu se contrazic. La vârf, acest plan e el însuși mai bun decât planul fix actual,
 cu −9,7% pe perechi; de aceea, un agent iese mai slab față de el decât față de planul fix actual.
 
 **Zilele lucrătoare, marginea de jos.** Programul, planul fix, actuated și agentul E3 au câte 100 de simulări, pe
@@ -5164,9 +5174,10 @@ Tabelul arată ce îi trebuie calculatorului.
 |---|---|
 | Sistem | Windows 10/11; testat pe Windows 11, pe un laptop Lenovo V15 G4 cu procesor i5-13420H, 16 GB RAM și fără placă grafică NVIDIA |
 | Python | versiunile 3.11–3.13; testat pe 3.12 |
-| SUMO | simulatorul de trafic, versiunea 1.28: fie instalarea oficială de pe https://sumo.dlr.de, cu variabila de mediu `SUMO_HOME` definită, **fie** pachetul `eclipse-sumo` din `requirements.txt` |
+| SUMO | simulatorul de trafic, versiunea 1.28: fie instalarea oficială de pe https://sumo.dlr.de, cu variabila de mediu `SUMO_HOME` definită, **fie** pachetul `eclipse-sumo` din `requirements.txt`. Dacă `SUMO_HOME` arată spre un dosar care există, proiectul folosește acel SUMO în locul pachetului, oricare i-ar fi versiunea; când versiunea lui nu e 1.28, goliți variabila în fereastra din care porniți scripturile: `set SUMO_HOME=` în `cmd`, `Remove-Item Env:SUMO_HOME` în PowerShell |
 | Spațiu pe disc | ~4 GB, pentru mediul Python și pentru modele |
 | Internet | la instalare și pentru fluxul video al camerei |
+| Demonstrația bornei M4 | aplicația Windows Terminal și navigatorul Google Chrome. Lansatorul demonstrației, `scripts\M4_demonstratie.bat` (§ 11.5), deschide dispeceratul și geamănul în file ale unei ferestre Windows Terminal, cu comanda `wt`, iar prezentarea și dispeceratul, într-o fereastră nouă de Chrome, cu `start chrome`; Microsoft Edge nu ține aici locul lui Chrome. Fără Windows Terminal nu pornește nici dispeceratul, nici geamănul, iar lansatorul scrie, după ce a așteptat degeaba, că dispeceratul nu răspunde. Dacă lipsește, Windows Terminal se instalează din Microsoft Store |
 | Opțional | o placă grafică pentru viziunea artificială: implicit placa Intel, prin OpenVINO, sau o placă NVIDIA, cu `runtime: "pytorch"` și `--device 0`; pentru exportul documentației în PDF (pasul 10 din § 11.4), Google Chrome ori Microsoft Edge, 109 ori mai nou |
 
 ### 11.2 Instalare (o singură dată)
@@ -5186,6 +5197,12 @@ Biblioteca `scipy` a intrat în `requirements.txt` abia la borna M4. Dacă ați 
 comandă se oprește cu `No module named 'scipy'`, rulați `.venv\Scripts\python -m pip install -r requirements.txt`:
 comanda adaugă doar ce lipsește.
 
+Scriptul de instalare nu se oprește la o eroare a lui `pip`: scrie „Instalare terminata.” și atunci, deci se citesc
+și mesajele de deasupra. El creează mediul cu `py -3`, adică cu cea mai nouă versiune de Python de pe calculator, ori, dacă
+această comandă nu merge, de pildă fără lansatorul `py`, cu `python` din PATH. Dacă `pip` a afișat erori, de pildă pe o versiune de Python mai nouă decât
+cele din § 11.1, mediul se reface pe Python 3.12: `py -3.12 -m venv --clear .venv`, apoi
+`.venv\Scripts\python -m pip install -r requirements.txt`.
+
 ### 11.3 Verificarea rapidă (fără cameră, ~10 minute)
 
 Pentru a vedea proiectul la lucru nu este nevoie de cameră. Depozitul proiectului de pe GitHub conține deja
@@ -5194,17 +5211,29 @@ fără a colecta date noi. Jurnalul de traiectorii păstrează drumurile vehicul
 
 | Pasul | Comanda | Ce trebuie să apară |
 |---|---|---|
-| Teste automate | `scripts\teste.bat`, la fel în fereastra de comandă și în PowerShell | mesajul `OK` la sfârșitul celor peste 1 000 de teste. Unele au nevoie de o unealtă în plus și, fără ea, sunt sărite: cele ale sondării folosesc Node.js și Chrome sau Edge, cele ale paginii dispeceratului, Chrome, iar cele ale pașilor din geamăn, SUMO. Testele verifică numărarea pe origine și destinație (O–D), pietonii, sensul de mers, renumărarea, statisticile pe perechi, validarea și comparația cu fișierele publicate, scenariile cu participanți indisciplinați, numărătoarea de referință, calibrarea camerei, recunoașterea prelucrării încetinite (`calitate`), veghea fluxului de cadre (`veghe`), paznicul colectării (`paznic`), fișa senzorului (`fisa_senzor`), starea senzorului (`senzor`), serverul și pagina dispeceratului (`dashboard`), cu ecranul simplu și pragurile lui, de cel mult 90 de cuvinte și 7 locuri de privit la prima vedere, camera din pagină (fotografia de arhivă, playerul și oblonul), umplerea ferestrei, „Detalii” pe lățime și un mod pornit din afara paginii, pașii schimbării de fază (`pasi`), anunțul „Ce urmează” și cele două intervenții (`urmeaza`), canalul lor (`canal`), serverul care le primește (`server_interventie`), geamănul care le citește, și în bucla cu SUMO (`live_twin_canal`, `live_twin_urmeaza`, `live_twin_bucla_interventii`), capturile prezentării și ale demonstrației bornei M4 (`capturi`), lacătul care ține geamănul într-un singur exemplar, programul real al semaforului (`program_real`), comparația geamănului cu camera și poarta (`valideaza_geaman`), lanțurile de noapte (`lant_zilnic`, `lant_cor`), verdele continuu pe treceri (`treceri`), golurile și intervalele excluse din `scenarii_zi` |
+| Teste automate | `scripts\teste.bat`, la fel în fereastra de comandă și în PowerShell | mesajul `OK` la sfârșitul celor peste 1 000 de teste. Unele au nevoie de o unealtă în plus și, fără ea, sunt sărite: cele ale sondării folosesc Node.js și Chrome sau Edge, cele ale paginii dispeceratului, Chrome, iar cele ale pașilor din geamăn, SUMO. Testele verifică numărarea pe origine și destinație (O–D), pietonii, sensul de mers, renumărarea, statisticile pe perechi, validarea și comparația cu fișierele publicate, scenariile cu participanți indisciplinați, numărătoarea de referință, calibrarea camerei, recunoașterea prelucrării încetinite (`calitate`), veghea fluxului de cadre (`veghe`), paznicul colectării (`paznic`), fișa senzorului (`fisa_senzor`), starea senzorului (`senzor`), serverul și pagina dispeceratului (`dashboard`), cu ecranul simplu și pragurile lui, de cel mult 90 de cuvinte și 7 locuri de privit la prima vedere, camera din pagină (fotografia de arhivă, playerul și oblonul), umplerea ferestrei, „Detalii” pe lățime și un mod pornit din afara paginii, pașii schimbării de fază (`pasi`), anunțul „Ce urmează” și cele două intervenții (`urmeaza`), canalul lor (`canal`), serverul care le primește (`server_interventie`), geamănul care le citește, și în bucla cu SUMO (`live_twin_canal`, `live_twin_urmeaza`, `live_twin_bucla_interventii`), capturile prezentării și ale demonstrației bornei M4 (`capturi`), lacătul care ține geamănul într-un singur exemplar, programul real al semaforului (`program_real`), comparația geamănului cu camera și poarta (`valideaza_geaman`), lanțurile de noapte (`lant_zilnic`, `lant_cor`), verdele continuu pe treceri (`treceri`), golurile și intervalele excluse din `scenarii_zi` și exportul documentației în PDF, cu formulele și diagrama lui (`doc_pdf`) |
 | Simulare vizuală | `scripts\8_simulare_gui.bat` | fereastra grafică a simulatorului, SUMO-GUI, cu ora de vârf din 21.10.2026; semaforul pieței este condus de agentul IA |
 | Comparație vizuală | `scripts\8_simulare_gui.bat sumo\scenarios\zi_2026-10-21_varf.sumocfg --strategie fix_referinta` | aceeași oră, cu semaforul pe planul fix |
 | Comparația în geamăn | `scripts\9_demo_comparatie.bat` (~4 min) | vârful din 26.10, simulat cu planul de referință, cu planul observat, cu Presiune maximă, un algoritm clasic fără învățare, și cu agentul IA; rezultatele apar pe categorii de participanți. Arată cum se compară strategiile, nu care e mai bună: pe o singură oră și pe câteva seed-uri, diferențele dintre planurile apropiate nu spun nimic. Pentru altă oră se adaugă `--scenariu` |
 | Evaluare scurtă | `set PYTHONPATH=src` (în PowerShell, `$env:PYTHONPATH="src"`), apoi `.venv\Scripts\python -m romana.control.evaluate --seeds 1 --procese 4 --scenarii sumo\scenarios\zi_2026-10-21_varf.sumocfg` | tabelul din `docs\rezultate\rezultate.md`, refăcut. **Atenție:** comanda rescrie fișierele publicate `rezultate.md`, `rezultate_brute.csv` și graficul; versiunea publicată se readuce cu `git checkout -- docs/rezultate` (§ 11.8) |
 
-Scriptul `scripts\teste.bat` activează singur mediul virtual și îi arată lui Python unde se află codul, ca celelalte
-lansatoare din `scripts\`. Se poate porni și din alt director, dacă i se dă calea până la el. La sfârșit
+Scriptul `scripts\teste.bat` activează singur mediul virtual, dacă îl găsește în `.venv`, și îi arată lui Python unde
+se află codul, ca celelalte lansatoare din `scripts\`. Fără `.venv`, scriptul nu se oprește și nu scrie nimic
+despre asta: testele pornesc atunci cu Python-ul găsit în PATH.
+Se poate porni și din alt director, dacă i se dă calea până la el. La sfârșit
 întoarce codul testelor: 0 dacă au trecut toate. Ce se scrie după numele lui merge mai departe la `unittest`; de pildă,
 `scripts\teste.bat -p "test_decizie*.py"` rulează doar testele regulii de decizie. Scriptul nu așteaptă o tastă la sfârșit:
 se pornește dintr-o fereastră de comandă deschisă, ca rezultatul să rămână la vedere.
+
+Printre teste sunt și cele ale exportului PDF, din `tests/test_doc_pdf.py`, care nu cer Chrome (pasul 10 din § 11.4).
+Pe 20.11.2026, pe ramura formei finale a proiectului, suita întreagă a rulat 1 484 de teste în 478 s: 1 476 au trecut,
+8 au fost sărite și niciunul n-a căzut. Rularea s-a făcut pe calculatorul de lucru, într-o copie de lucru a
+depozitului, cu mediul Python deja instalat pe acel calculator. În copie lipseau rutele candidate ale geamănului, deci
+au fost sărite întregi și cele două clase cu bucla geamănului în SUMO, cu 15 teste, care nu intră în numărul celor
+rulate; de aceea, rularea scrie „OK (skipped=10)”. Cele 8 teste sărite cer jurnalele colectării, colectarea pornită, o măsură pornită anume ori fișiere care nu sunt în
+depozit. Rutele candidate, scrise în `sumo/demand/`, lipsesc și dintr-o clonă nouă: ele nu intră în depozit,
+fiindcă se pot genera, iar mesajul testelor sărite spune că le scrie `romana.bridge.build_demand`. Cifrele ramurii
+principale la borna M4, măsurate pe 19.11.2026 și într-o clonă proaspătă, sunt în § 8.
 
 Testele se pot porni și de mână, din rădăcina depozitului: `set PYTHONPATH=src`, apoi
 `.venv\Scripts\python -m unittest discover tests`. Comanda `set PYTHONPATH=src` îi arată lui Python unde se află
@@ -5248,7 +5277,9 @@ același număr, iar sondarea, `7_sondare.bat`, apare ca pasul 7b.
 
 **Exportul în PDF (pasul 10).** PDF-ul arată ce arată GitHub: aceleași liste, aceleași ancore ale titlurilor, pe care se
 sprijină legăturile cuprinsului, iar adresele web scrise în text sunt legături. Formulele sunt desenate ca MathML, pe
-care Chrome îl afișează cu fontul Cambria Math, care vine cu Windows. Diagrama arhitecturii din § 3 e desenată din sursa
+care Chrome îl afișează cu fontul Cambria Math, care vine cu Windows. Ele se scriu între câte un singur semn de dolar,
+`$…$`; blocul de cod `math` și formulele între câte doi dolari, pe care GitHub le desenează, opresc exportul
+(§ 11.7). Diagrama arhitecturii din § 3 e desenată din sursa
 ei Mermaid, pe două rânduri, ca să se citească pe o pagină A4. Ce exportul nu știe să deseneze îl oprește, cu un mesaj,
 înainte de a scrie ceva (§ 11.7).
 
@@ -5280,12 +5311,12 @@ Pașii demonstrației, în dispecerat, se fac în această ordine, fiecare din s
 
 | Pasul | Ce se face | Ce se vede |
 |---|---|---|
-| 1. Pornirea | Ctrl+0 în fila dispeceratului, ca navigatorul să arate pagina la 100 % | schema, faza de acum, „Urmează: verde pe …, în ≈N s.”, butoanele „Amână cu 15 s” și „Schimbă acum”, „Culorile le schimbă: un calculator, singur, cu „Planul observat”.”, cu butonul „Comandă manuală”, și, dedesubt, fotografia de arhivă a camerei; secundele din „Urmează” scad și sunt singurul lucru care se schimbă în fiecare secundă |
-| 2. „Amână cu 15 s” | un clic pe buton | secundele din „Urmează” cresc, iar sub butoane scrie „Se aplică „Amână”: verdele următor vine cu 15 s mai târziu.”; dacă încă o amânare ar trece de 90 s de verde, în locul butonului stă „Nu se mai poate amâna” |
-| 3. „Schimbă acum” | un clic pe buton | verdele următor vine de îndată ce verdele minim o permite; la verde scrie „Aplicat la …: „Schimbă acum”, cu N s mai devreme decât în plan.” |
-| 4. Preluarea comenzii manuale | un clic pe „Comandă manuală” | confirmarea „Preluați comanda manuală de la „Planul observat”? …”, cu „Da, preiau comanda” și „Renunț”; cât e deschisă, anunțul și butoanele lui lipsesc |
+| 1. Pornirea | Ctrl+0 în fila dispeceratului, ca navigatorul să arate pagina la 100 % | schema, faza de acum, „Urmează: verde pe …, în ≈N s.”, butoanele „Amână cu 15 s” și „Schimbă acum”, „Culorile le schimbă: un calculator, singur, cu «Planul observat».”, cu butonul „Comandă manuală”, și, dedesubt, fotografia de arhivă a camerei; secundele din „Urmează” scad și sunt singurul lucru care se schimbă în fiecare secundă |
+| 2. „Amână cu 15 s” | un clic pe buton | secundele din „Urmează” cresc, iar sub butoane scrie „Se aplică «Amână»: verdele următor vine cu 15 s mai târziu.”; dacă încă o amânare ar trece de 90 s de verde, în locul butonului stă „Nu se mai poate amâna” |
+| 3. „Schimbă acum” | un clic pe buton | verdele următor vine de îndată ce verdele minim o permite; la verde scrie „Aplicat la …: «Schimbă acum», cu N s mai devreme decât în plan.” |
+| 4. Preluarea comenzii manuale | un clic pe „Comandă manuală” | confirmarea „Preluați comanda manuală de la «Planul observat»? …”, cu „Da, preiau comanda” și „Renunț”; cât e deschisă, anunțul și butoanele lui lipsesc |
 | 5. O direcție | „Da, preiau comanda”, fără zăbavă, apoi un clic pe direcția fără „● acum”; ea depinde de verdele pe care a căzut „Schimbă acum”: la probe a fost uneori „Verde pe Magheru și Lascăr Catargiu”, alteori „Verde pe Bd. Dacia, est și vest” | „Culorile le schimbă: un om, de la acest ecran.”; direcția aleasă e urmărită pas cu pas: cât mai cere verdele minim al fazei de acum, pietonii care își termină traversarea, galbenul și roșul, până la verdele ei, apoi „Aplicat la …”, cu numele direcției alese |
-| 6. Revenirea | „Reveniți la „Planul observat””, apoi „Da, trec la „Planul observat”” | confirmarea, apoi planul conduce din nou, iar anunțul și butoanele revin |
+| 6. Revenirea | „Reveniți la «Planul observat»”, apoi „Da, trec la «Planul observat»” | confirmarea, apoi planul conduce din nou, iar anunțul și butoanele revin |
 | 7. Camera ascunsă | un clic pe „Ascunde”, sub fotografie | locul imaginii e acoperit de o hașură deschisă, bara spune „Camera” și are „Arată”; restul ecranului rămâne pe loc |
 | 8. Detalii | un clic pe „Detalii” | trei cartonașe pe lățime, sub rândul de sus: graficul din ultimele 10 minute, „Semaforul, în cifre”, cu cât ține verdele, cozile pe străzi și ultimele comenzi, și traficul măsurat de cameră până la încheierea colectării |
 
@@ -5314,7 +5345,7 @@ care circulă datele:
 |---|---|---|
 | 1. Ochii sistemului | „Piata Romana – viziune artificiala” | participanții la trafic recunoscuți în imagine de YOLO11 și urmăriți de la un cadru la altul de ByteTrack; zonele de intrare, de ieșire și de trecere; debitele pe fiecare braț al pieței, în vehicule pe oră. Imaginea este redată fluent, cu o întârziere de 8 s |
 | 2. Geamănul digital | SUMO-GUI | replica fidelă a rețelei, după OpenStreetMap; cele 16 semafoare ale pieței, conduse împreună, ca un singur controler; traficul generat în timp real din debitele măsurate de cameră |
-| 3. Supravegherea umană | dispeceratul, http://localhost:8050 | până la borna M3, imaginea camerei, ca flux video, sau, cu `?imagine=0`, starea senzorului în locul ei; de la M4, ecranul simplu din § 8, cu o fotografie de arhivă a pieței și, la cerere, playerul public al Webcam România. Faza curentă a semaforului, descrisă în cuvinte; cozile de pe brațe. Operatorul poate prelua comanda manuală și o poate da înapoi „Planului observat”, de fiecare dată după o confirmare, cu „Da, preiau comanda” ori cu „Da, trec la „Planul observat””; pentru o fază aleasă de mână, panoul comenzilor arată pașii până la verdele ei |
+| 3. Supravegherea umană | dispeceratul, http://localhost:8050 | până la borna M3, imaginea camerei, ca flux video, sau, cu `?imagine=0`, starea senzorului în locul ei; de la M4, ecranul simplu din § 8, cu o fotografie de arhivă a pieței și, la cerere, playerul public al Webcam România. Faza curentă a semaforului, descrisă în cuvinte; cozile de pe brațe. Operatorul poate prelua comanda manuală și o poate da înapoi „Planului observat”, de fiecare dată după o confirmare, cu „Da, preiau comanda” ori cu „Da, trec la «Planul observat»”; pentru o fază aleasă de mână, panoul comenzilor arată pașii până la verdele ei |
 | 4. Comparația în geamăn | `scripts\9_demo_comparatie.bat` | aceeași oră reală de trafic, simulată cu planul de referință, cu planul observat, cu Presiune maximă și cu agentul IA |
 | 5. Rezultate și limite | capitolele 9 și 10 | rezultatele, cu cele retrase marcate ca atare (§ 6.5, § 9.11), și limitările declarate ale proiectului |
 
@@ -5375,11 +5406,13 @@ Tabelul adună problemele întâlnite cel mai des și soluția fiecăreia.
 | `Cannot use optimization (scipy not installed)` ori `No module named 'scipy'` | apare de regulă pe o instalare făcută înainte ca biblioteca `scipy` să fie adăugată în `requirements.txt`, la borna M4, ori după o instalare în care `pip` a afișat erori: rulați `.venv\Scripts\python -m pip install -r requirements.txt` |
 | camera nu răspunde | fluxul public al camerei poate fi temporar indisponibil, cum a fost pe 9, pe 10 și pe 13.11 (§ 4.6). Colectarea se reconectează singură, iar geamănul digital păstrează ultimele debite bune cel mult 20 de minute, apoi trece pe profilul de trafic de referință și scrie asta în starea lui; dispeceratul de la borna M4 scrie sursa traficului din `config/set_date.json` (§ 5.5). Veghea se oprește cu alerta „fără cadre” și nu mai pornește singură: după ce fluxul revine și merge 5 minute fără întrerupere, porniți-o din nou cu `scripts\2d_veghe.bat`, doar dacă nu rulează deja una (§ 4.6, pasul 2d din § 11.4). Până la borna M3, în dispecerat, starea senzorului arăta care verigă s-a oprit; colectarea proiectului s-a încheiat pe 15.11.2026 |
 | imaginea pare înghețată sau numărătorile scad brusc | o oprire de 10–30 s, de câteva ori pe zi, este o microînghețare și trece singură; până la borna M3, dispeceratul arăta atunci, în locul imaginii, „Imaginea s-a oprit de N s. De obicei revine singură.”, iar după 3 minute doar de cât timp s-a oprit (§ 4.6); de la M4, dispeceratul arată o fotografie de arhivă, deci acolo o imagine nemișcată e firească, iar colectarea s-a încheiat. Altfel, `2d_veghe.bat` arată pe loc dacă a scăzut rata cadrelor prelucrate sau dacă fluxul camerei nu mai avansează. Rata scade din cauza calculelor grele rulate în paralel: porniți-le la prioritate scăzută. Diagnosticul este în `outputs\logs\veghe_alerta_*.json`, iar explicațiile, în § 4.6 |
-| „Amână cu 15 s” și „Schimbă acum” nu apar | se arată doar cât conduce „Planul observat”: după o comandă manuală ori un alt mod, întâi „Reveniți la „Planul observat””. Lipsesc și cât e deschisă o confirmare ori cât o comandă e pe drum; fără ele scrie și „Simularea nu răspunde de câteva secunde.” ori „Ce urmează nu se poate spune acum.”. În locul unui buton care n-ar ajuta stă motivul, de exemplu „Nu se mai poate amâna” ori „Se schimbă oricum, curând” (§ 8) |
+| „Amână cu 15 s” și „Schimbă acum” nu apar | se arată doar cât conduce „Planul observat”: după o comandă manuală ori un alt mod, întâi „Reveniți la «Planul observat»”. Lipsesc și cât e deschisă o confirmare ori cât o comandă e pe drum; fără ele scrie și „Simularea nu răspunde de câteva secunde.” ori „Ce urmează nu se poate spune acum.”. În locul unui buton care n-ar ajuta stă motivul, de exemplu „Nu se mai poate amâna” ori „Se schimbă oricum, curând” (§ 8) |
 | „Imaginea în direct nu se deschide acum. Imagine de arhivă, …” | după „În direct”, playerul Webcam România n-a răspuns în 15 s ori calculatorul nu are rețea. Simularea și comenzile merg mai departe, iar în locul playerului rămâne fotografia de arhivă. Legătura „Deschide pe webcamromania.ro ↗”, care stă în bara camerei cât playerul se deschide ori merge, duce la pagina publică a camerei, într-o filă nouă. Dacă în locul playerului apare o pagină de eroare a navigatorului, folosiți tot legătura din bară; dacă playerul s-a încărcat, dar imaginea stă, apăsați ▶ în ea (§ 8) |
 | `Exportul s-a oprit: comanda … nu e știută în formula …` ori `… semnul „…” nu e știut în formula …` | exportul PDF desenează doar formulele scrise cu litere latine fără diacritice, cifre, semnele `+ - = , ( )`, indici cu `_` și comenzile `\frac`, `\sum`, `\ell`, `\cdot`, `\text{…}` și `\left( … \right)`; exponenții și orice altă comandă îl opresc. Mesajul dă formula și rândul ei din sursă: rescrieți formula doar cu acestea ori adăugați comanda în `src/romana/doc_pdf.py` (pasul 10 din § 11.4) |
-| `Exportul s-a oprit: diagrama nu se potrivește cu așezarea ei: …` ori `… rândul Mermaid „…” nu e știut …` | diagrama arhitecturii din § 3 s-a schimbat, iar desenul ei din PDF nu se mai potrivește cu ea. Locul fiecărui nod și drumul fiecărei săgeți sunt scrise ca date în `src/romana/doc_pdf.py`, în `ASEZARE`, și se refac odată cu sursa Mermaid; mesajul spune ce nu se potrivește, de pildă un nod fără loc ori un text care nu mai încape în cutia lui, și rândul diagramei. La fel oprește un rând Mermaid pe care exportul nu-l știe: el citește doar felul de diagramă din § 3, cu subgrafuri, noduri cu etichetă și săgeți |
+| `Exportul s-a oprit: diagrama nu se potrivește cu așezarea ei: …` ori `… rândul Mermaid „…” nu e știut …` | diagrama arhitecturii din § 3 s-a schimbat, iar desenul ei din PDF nu se mai potrivește cu ea. Locul fiecărui nod și drumul fiecărei săgeți sunt scrise ca date în `src/romana/doc_pdf.py`, în `ASEZARE`, și se refac odată cu sursa Mermaid. Unde două săgeți pleacă din același loc și merg o vreme una peste alta, desenul pune un punct plin acolo unde ele se despart. Mesajul spune ce nu se potrivește, de pildă un nod fără loc ori un text care nu mai încape în cutia lui, și rândul diagramei. La fel oprește un rând Mermaid pe care exportul nu-l știe: el citește doar felul de diagramă din § 3, cu subgrafuri, noduri cu etichetă și săgeți |
 | `Exportul s-a oprit: a rămas nedesenat …` | în text a rămas, în afara codului, un semn de dolar singur ori o bară inversă, pe care exportul PDF le ia drept o formulă nedesenată; mesajul arată bucata de text și, când o găsește în sursă, rândul ei. Dolarul scris ca atare se scrie cu bara inversă înainte, `\$`; dolarul și bara inversă pot sta și între apostroafe inverse, ca un cod |
+| `Exportul s-a oprit: a rămas nedesenat „…$$…$$…”` | GitHub desenează și formulele scrise între câte doi dolari, `$$…$$`, dar exportul PDF nu le ia drept formule: dolarii rămân în text, iar controlul de la capăt oprește exportul, ca în rândul de deasupra, cu bucata de text și rândul ei din sursă. Când dolarii dubli stau singuri pe rândurile lor, deasupra și dedesubtul formulei, mesajul nu găsește rândul și scrie „rândul ?”. Scrieți formula între câte un singur dolar, `$…$`, pe un singur rând, ca formula recompensei din § 7.1 |
+| ``Exportul s-a oprit: blocul ```math nu e știut (rândul …)`` | GitHub desenează și formulele scrise într-un bloc de cod cu gardul `math`, dar exportul PDF nu: la primul astfel de bloc se oprește, înainte de a scrie ceva, și dă rândul gardului din sursă. Scrieți formula între câte un singur dolar, `$…$`, pe un singur rând |
 | `Exportul s-a oprit: legătura relativă … ar duce în PDF la un fișier de pe calculator` | documentul are o legătură către un fișier, scrisă cu o cale relativă; în PDF, ea ar trimite la un fișier de pe calculatorul pe care s-a făcut exportul. Scrieți calea ca text, între apostroafe inverse, ori dați adresa web întreagă. Legăturile către titlurile documentului și adresele web merg |
 | `Exportul s-a oprit: documentul are formule, iar fontul Cambria Math … lipsește din fonturile sistemului` | formulele se desenează cu fontul Cambria Math, care vine cu Windows; exportul îl caută în dosarul de fonturi al sistemului înainte de a porni Chrome. Faceți exportul pe un calculator cu Windows care are fontul |
 | `Nu am găsit Chrome sau Edge pentru tipărirea în PDF.` ori `Exportul s-a oprit: formulele cer Chrome … ori mai nou` | exportul tipărește PDF-ul cu Google Chrome ori, în lipsa lui, cu Microsoft Edge, căutate în locurile în care se instalează de obicei. Formulele cer Chrome 109 ori mai nou: de la această versiune, Chrome desenează MathML. Instalați navigatorul ori aduceți-l la zi |
@@ -6384,7 +6417,12 @@ mai sus se aplică în măsura în care asupra acestui conținut există dreptur
   `docs/prezentari/` și capturile vechi, eliminate din istoric și, cum a anunțat GitHub pe 9.11.2026, șterse
   și de pe GitHub (§ 12.5);
 * mărcile comerciale menționate;
-* subseturile de fonturi Microsoft încorporate în PDF-uri, a căror licență permite încorporarea;
+* subseturile de fonturi Microsoft încorporate în PDF-uri, a căror licență permite încorporarea. Exportul PDF al
+  documentației scrie textul cu Segoe UI, codul cu Consolas, formulele cu Cambria Math, iar etichetele diagramei
+  arhitecturii, tot cu Segoe UI; în `docs/DOCUMENTATIE.pdf` de acum sunt încorporate Segoe UI, Segoe UI Symbol,
+  Consolas și Arial. Toate vin cu Windows, iar depozitul nu are fișierele lor. Tabelul din `src/romana/doc_pdf.py`
+  cu lățimile literelor din Segoe UI, după care se așază etichetele diagramei, păstrează doar aceste măsuri, nu
+  desenul literelor;
 * bibliotecile terțe, care rămân sub licențele lor (§ 14.2) și nu sunt incluse în depozit.
 
 ### 14.2 Resursele folosite și licențele lor
@@ -6608,6 +6646,7 @@ corectură.
 | `sens_pietoni_28_indisciplinat.csv`, `sens_pietoni_28_normal.csv` | Sensibilitatea rezultatului la o fază de pietoni mai lungă (§ 9.10): planurile 12/14/18 și 36/28/18, pe aceleași scenarii și seed-uri ca testul din 28.10. Au fost rulate după test și se citesc împreună cu `test_28_*.csv`. | arborele curent | `romana.control.validare PLAN_12_14_18 PLAN_36_28_18 --seeds 1-10 --fara-alegere --fara-fix` |
 | `decizie_2026-10-28.json`, `decizie_2026-10-28_persoane_20.json` / `_40` / `_70` | Decizia după regula „cel mai bun câștigă” (§ 9.10): debitele și cazurile de trafic ale scenariilor, candidații cu testele lor statistice, primii doi, câștigătorul și varianta de program pentru geamănul în timp real. Celelalte trei fișiere fac același calcul pe măsura pe persoană, care socotește timpul pierdut de oameni, nu de vehicule, cu 20 / 40 / 70 de călători pe autobuz. Fișierele intermediare pe persoană nu sunt publicate; le reface `romana.control.ocupare`. | – (din fișierele de test) | `romana.control.decizie`, `romana.control.ocupare` |
 | `test_29_indisciplinat.csv`, `test_29_normal.csv` | Confirmarea pe joi 29.10 (§ 9.10): aceleași strategii și seed-uri ca testul din 28.10, cu pierderea de timp dată și pe tipuri de participanți. | arborele curent | `romana.control.validare --seeds 1-10 --fara-alegere` |
+| `teleportari_geaman_calibrat.csv` | Teleportările și vehiculele în coliziuni din geamănul calibrat, temeiul retragerii din 2.11 (§ 6.5): cele patru simulări din tabelul de acolo, reluate pe 20.11.2026, câte un rând pe simulare, cu vehiculele sosite, teleportările și vehiculele în coliziuni în ora de trafic și pe toată simularea, teleportările pe vehicul sosit și pierderea totală, egală cu cea din fișierul testului final numit în ultima coloană. | arborele curent | funcția `run_one` din `romana.control.evaluate`, care adună la fiecare pas `getStartingTeleportNumber` și `getCollidingVehiclesNumber` pe toată simularea; cifrele primei ore se numără cu argumentul ei `observator`, chemat la fiecare pas; scriptul rulării din 20.11.2026 nu e publicat |
 | `confirmare_2026-10-29.json` | Rezultatul confirmării (§ 9.10): debitele și cazurile de trafic ale scenariilor, comparația planului 12/14/12 cu programul realist, pe toate perechile la un loc și pe fiecare comportament, și verdictul. | – (din fișierele confirmării) | `romana.control.decizie --confirma PLAN_12_14_12` |
 | `decizie_2026-10-29.json`, `decizie_2026-10-29_persoane_20.json` / `_40` / `_70` | Decizia refăcută doar pe datele din 29.10, cu titlu informativ (§ 9.10), și pe măsura pe persoană. | – (din fișierele confirmării) | `romana.control.decizie`, `romana.control.ocupare` |
 | `validare_e14.csv` + `_alegere.json` | Validarea agentului E14 (§ 9.5) pe luni 26.10, cu ambele comportamente și seed-urile 11–15. În comparație intră planul fix, actuated, agentul oficial, E3, E13 și trei candidați E14: punctele intermediare de la +100 000 și +200 000 de pași de antrenare și modelul final. | arborele curent | `romana.control.validare`; dintre candidați e publicat doar modelul final, `ppo_romana_e14` |
