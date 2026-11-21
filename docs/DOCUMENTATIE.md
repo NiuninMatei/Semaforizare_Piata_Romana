@@ -3242,7 +3242,7 @@ depozit; un astfel de rând nu e niciodată „dovedit”.
 **Pentru specialiști.** Legăturile cifrelor cu fișierele stau, deocamdată, în două tabele:
 
 - `docs/rezultate/legaturi_cifre.csv` e citit de verificatorul de cifre
-  (`python -m romana.verifica_cifre --legaturi docs/rezultate/legaturi_cifre.csv`). Fiecare rând leagă o cifră a
+  (`python -m romana.verifica_cifre --legaturi docs/rezultate/legaturi_cifre.csv`, § 11.9). Fiecare rând leagă o cifră a
   documentației, din acest tabel ori din restul textului, de fișierul și de extragerea din care se reface.
 - `docs/rezultate/legaturi_tu.csv` are rândurile întocmite odată cu tabelul, câte unul pentru fiecare cifră a coloanei
   „Cifra” de atunci. Le păstrează și pe cele care nu au încă o extragere în forma verificatorului.
@@ -5164,7 +5164,8 @@ fie el profesor, student, inginer de trafic sau pur și simplu curios.
 
 Pașii urmează ordinea firească: pregătirea calculatorului și instalarea (§ 11.1, § 11.2), o verificare rapidă, de circa
 zece minute (§ 11.3), rularea completă (§ 11.4) și demonstrația în timp real (§ 11.5). Harta fișierelor, problemele
-frecvente și reproducerea exactă a rezultatelor (§ 11.6–11.8) se consultă la nevoie. Comenzile din tabele sunt scrise
+frecvente și reproducerea exactă a rezultatelor (§ 11.6–11.8) se consultă la nevoie, iar § 11.9 arată cum se verifică
+cifrele și trimiterile din text. Comenzile din tabele sunt scrise
 pentru fereastra de comandă Windows (`cmd.exe`), care se deschide scriind `cmd` în meniul Start.
 
 ### 11.1 Cerințe
@@ -5212,7 +5213,7 @@ fără a colecta date noi. Jurnalul de traiectorii păstrează drumurile vehicul
 
 | Pasul | Comanda | Ce trebuie să apară |
 |---|---|---|
-| Teste automate | `scripts\teste.bat`, la fel în fereastra de comandă și în PowerShell | mesajul `OK` la sfârșitul celor peste 1 000 de teste. Unele au nevoie de o unealtă în plus și, fără ea, sunt sărite: cele ale sondării folosesc Node.js și Chrome sau Edge, cele ale paginii dispeceratului, Chrome, iar cele ale pașilor din geamăn, SUMO. Testele verifică numărarea pe origine și destinație (O–D), pietonii, sensul de mers, renumărarea, statisticile pe perechi, validarea și comparația cu fișierele publicate, scenariile cu participanți indisciplinați, numărătoarea de referință, calibrarea camerei, recunoașterea prelucrării încetinite (`calitate`), veghea fluxului de cadre (`veghe`), paznicul colectării (`paznic`), fișa senzorului (`fisa_senzor`), starea senzorului (`senzor`), serverul și pagina dispeceratului (`dashboard`), cu ecranul simplu și pragurile lui, de cel mult 90 de cuvinte și 7 locuri de privit la prima vedere, camera din pagină (fotografia de arhivă, playerul și oblonul), umplerea ferestrei, „Detalii” pe lățime și un mod pornit din afara paginii, pașii schimbării de fază (`pasi`), anunțul „Ce urmează” și cele două intervenții (`urmeaza`), canalul lor (`canal`), serverul care le primește (`server_interventie`), geamănul care le citește, și în bucla cu SUMO (`live_twin_canal`, `live_twin_urmeaza`, `live_twin_bucla_interventii`), capturile prezentării și ale demonstrației bornei M4 (`capturi`), lacătul care ține geamănul într-un singur exemplar, programul real al semaforului (`program_real`), comparația geamănului cu camera și poarta (`valideaza_geaman`), lanțurile de noapte (`lant_zilnic`, `lant_cor`), verdele continuu pe treceri (`treceri`), golurile și intervalele excluse din `scenarii_zi` și exportul documentației în PDF, cu formulele și diagrama lui (`doc_pdf`) |
+| Teste automate | `scripts\teste.bat`, la fel în fereastra de comandă și în PowerShell | mesajul `OK` la sfârșitul celor peste 1 000 de teste. Unele au nevoie de o unealtă în plus și, fără ea, sunt sărite: cele ale sondării folosesc Node.js și Chrome sau Edge, cele ale paginii dispeceratului, Chrome, iar cele ale pașilor din geamăn, SUMO. Testele verifică numărarea pe origine și destinație (O–D), pietonii, sensul de mers, renumărarea, statisticile pe perechi, validarea și comparația cu fișierele publicate, scenariile cu participanți indisciplinați, numărătoarea de referință, calibrarea camerei, recunoașterea prelucrării încetinite (`calitate`), veghea fluxului de cadre (`veghe`), paznicul colectării (`paznic`), fișa senzorului (`fisa_senzor`), starea senzorului (`senzor`), serverul și pagina dispeceratului (`dashboard`), cu ecranul simplu și pragurile lui, de cel mult 90 de cuvinte și 7 locuri de privit la prima vedere, camera din pagină (fotografia de arhivă, playerul și oblonul), umplerea ferestrei, „Detalii” pe lățime și un mod pornit din afara paginii, pașii schimbării de fază (`pasi`), anunțul „Ce urmează” și cele două intervenții (`urmeaza`), canalul lor (`canal`), serverul care le primește (`server_interventie`), geamănul care le citește, și în bucla cu SUMO (`live_twin_canal`, `live_twin_urmeaza`, `live_twin_bucla_interventii`), capturile prezentării și ale demonstrației bornei M4 (`capturi`), lacătul care ține geamănul într-un singur exemplar, programul real al semaforului (`program_real`), comparația geamănului cu camera și poarta (`valideaza_geaman`), lanțurile de noapte (`lant_zilnic`, `lant_cor`), verdele continuu pe treceri (`treceri`), golurile și intervalele excluse din `scenarii_zi` și exportul documentației în PDF, cu formulele și diagrama lui (`doc_pdf`), și cele două verificatoare ale textului, cel al cifrelor și cel al trimiterilor (`verifica_cifre`, `verifica_trimiteri`, § 11.9) |
 | Simulare vizuală | `scripts\8_simulare_gui.bat` | fereastra grafică a simulatorului, SUMO-GUI, cu ora de vârf din 21.10.2026; semaforul pieței este condus de agentul IA |
 | Comparație vizuală | `scripts\8_simulare_gui.bat sumo\scenarios\zi_2026-10-21_varf.sumocfg --strategie fix_referinta` | aceeași oră, cu semaforul pe planul fix |
 | Comparația în geamăn | `scripts\9_demo_comparatie.bat` (~4 min) | vârful din 26.10, simulat cu planul de referință, cu planul observat, cu Presiune maximă, un algoritm clasic fără învățare, și cu agentul IA; rezultatele apar pe categorii de participanți. Arată cum se compară strategiile, nu care e mai bună: pe o singură oră și pe câteva seed-uri, diferențele dintre planurile apropiate nu spun nimic. Pentru altă oră se adaugă `--scenariu` |
@@ -5565,6 +5566,224 @@ date fără imagini: numărătorile adnotatorilor; traiectoriile vehiculelor din
 `referinta factori` dă exact factorii, intervalele de încredere și procentele din § 4.3, aceleași ca pe jurnalele
 complete ale clipurilor. La fel, `calibrare_camera potrivire` reface exact modelul camerei. Jurnalele complete, cu
 pietoni, sunt necesare doar pentru zebrele de pe Dacia est și rămân la autor, în `outputs\referinta\`.
+
+### 11.9 Verificarea cifrelor și a trimiterilor din text
+
+**Pe scurt.** Documentația are mii de cifre și mii de trimiteri: la secțiuni, figuri, note, fișiere, module și versiuni
+salvate în istoricul git. Două unelte le verifică mecanic. Verificatorul de cifre caută fiecare cifră a textului și, acolo
+unde ea are un rând în tabelul legăturilor, o scoate din fișierul public numit de rând și o compară cu ce scrie în
+frază. Verificatorul de trimiteri caută fiecare loc în care textul trimite la altceva și verifică dacă ținta există.
+Astfel, oricine are o copie a depozitului poate controla, fără nicio simulare, că o cifră din text iese dintr-un fișier
+publicat și că fiecare trimitere duce undeva. Amândouă doar citesc: nu schimbă niciun fișier al depozitului și scriu
+numai un raport, pe ecran și într-un fișier JSON local.
+
+**Comenzile.** Se dau din rădăcina depozitului, cu mediul instalat (§ 11.2), după `set PYTHONPATH=src`; în PowerShell,
+prima comandă este `$env:PYTHONPATH="src"` (§ 11.3).
+
+```bat
+.venv\Scripts\python -m romana.verifica_cifre
+.venv\Scripts\python -m romana.verifica_trimiteri
+```
+
+Fiecare se încheie în mai puțin de un minut. Prima citește `docs/DOCUMENTATIE.md` și `README.md`, tabelul legăturilor,
+`docs/rezultate/legaturi_cifre.csv`, și excepțiile ei, din `config/verificare_cifre.json`. A doua citește aceleași două
+documente, codul proiectului și istoricul git, cu excepțiile din `config/verificare_trimiteri.json`. Raportul întreg se
+scrie în dosarul local `outputs/verificare/`, pe care git nu-l urmărește: `outputs/verificare/verifica_cifre.json`, respectiv
+`outputs/verificare/trimiteri.json`. Opțiunea `--json` alege alt fișier; la verificatorul de cifre, `--json -` nu scrie niciun fișier.
+
+Verificatorul de cifre mai primește `--legaturi`, urmat de unul ori de mai multe tabele ori tipare, citite împreună, ca
+tabelul să poată fi împărțit, de pildă pe capitole; un id care apare în două tabele face rândul nevalid. Opțiunea
+`--arata` spune câte elemente din fiecare listă se scriu pe ecran, iar `--readme -` lasă README deoparte. Verificatorul
+de trimiteri primește `--ref`, ramura ai cărei strămoși trebuie să fie commit-urile citate, implicit `main`, și
+`--cere-strat`, care face din ținta straturilor, explicată mai jos, o condiție a codului de ieșire.
+
+**Raportul verificatorului de cifre**, de sus în jos:
+
+- pentru fiecare document, numărul rândurilor și al cifrelor socotite. Nu sunt socotite cifrele din blocurile de cod și
+  dintre apostroafe inverse, adresele, notele de subsol, datele, orele, anii scriși singuri, numerele de secțiune, de
+  figură, de tabel și de notă, codurile de commit, versiunile, numerotarea listelor și numerele lipite de litere, ca la
+  numele agenților ori la rândurile TU;
+- „Tabelul legăturilor: … de rânduri, … bune”. Un rând e bun când fraza lui s-a găsit, cifra e în ea, iar valoarea scoasă
+  din fișier se potrivește cu cifra după regula de rotunjire a rândului;
+- „Nepotriviri”: cifra din frază nu e cea din fișier. Rândul raportului dă ambele valori și abaterea îngăduită;
+- „Fișiere ori chei lipsă”: fișierul, cheia, coloana ori filtrul nu dau nicio valoare;
+- „Fraze negăsite”: secțiunea și primele cuvinte ale rândului nu mai duc la o frază cu acea cifră, de obicei fiindcă
+  textul s-a schimbat;
+- „Rânduri nevalide”: rândul nu respectă forma tabelului, de pildă o agregare necunoscută ori un id scris de două ori;
+- „Acoperirea”: pe începutul documentului, pe fiecare capitol și pe README, câte cifre are textul, câte sunt legate de un rând, câte sunt
+  exceptate și câte n-au legătură. Steluța marchează zonele obligatorii, numite în fișierul excepțiilor: azi, de la § 1
+  la § 11, Anexa A și README;
+- „Exceptate de regula …”: cifrele scoase din numărătoare de cele două reguli de la „Pentru specialiști”;
+- „Cifre fără legătură în zonele obligatorii”: cât din text nu e încă legat de un fișier; aici se citește numărul de
+  azi, urmat de primele astfel de cifre, fiecare cu rândul ei;
+- „Greșeli de formă”, de pildă punctul la mii, forma veche, „Posibil numere rupte pe două rânduri” și „Avertismente”,
+  între care o excepție declarată care nu mai găsește cifra ei: sunt de privit și nu schimbă codul de ieșire.
+
+Codul de ieșire e `0` când nu există nicio nepotrivire, niciun fișier ori cheie lipsă, nicio frază negăsită, niciun rând
+nevalid și nicio cifră fără legătură în zonele obligatorii; altfel e `1`, iar `2` înseamnă intrări care nu se pot citi:
+documentul lipsește, antetul tabelului nu e cel așteptat, un tipar nu prinde niciun tabel ori excepțiile sunt nevalide. Cât timp
+în zonele obligatorii rămân cifre fără legătură, codul e `1` chiar dacă toate rândurile tabelului sunt bune.
+
+**Raportul verificatorului de trimiteri** începe cu ramura de referință și cu numărul trimiterilor verificate și al
+celor rupte. Pentru fiecare document urmează trimiterile pe feluri: secțiunile, capitolele și anexele, figurile,
+rândurile tabelului din § 12.2, notele de subsol, legăturile și ancorele lor, imaginile, căile, modulele, opțiunile și
+codurile de commit. O ancoră `#…` trebuie să se potrivească cu un titlu după regula GitHub; o notă nu poate fi folosită
+fără definiție, definită fără folosire ori definită de două ori. Căile se împart pe stări: „da”, fișierul e urmărit de
+git; „da (după nume)” și „da (tipar)”, găsit după numele scurt ori după un tipar; „da (în commit)”, găsit în arborele
+commit-ului dintr-o comandă `git checkout` ori `git show`; „local”, sub `outputs/` ori în alt loc local declarat;
+„extern”; „excepție”; „nu”, adică ruptă. Numele scurte care se potrivesc cu mai multe fișiere apar la „ambigue”, de
+privit de un om. Commit-urile citate sunt numărate cu cele lipsă și cu cele care nu sunt strămoși ai ramurii de
+referință. Straturile sunt rândurile care mai poartă urmele unor rezultate schimbate pe parcurs, găsite după lista
+de cuvinte din fișierul excepțiilor și numărate pe secțiuni, în afara jurnalului și a anexei de istoric. La capăt stă lista
+trimiterilor rupte, fiecare cu documentul, rândul, secțiunea, felul și ținta.
+
+Codul de ieșire e `0` când nu e nicio trimitere ruptă, `1` când e cel puțin una ori, cu `--cere-strat`, când ținta
+straturilor nu e atinsă, și `2` la o eroare de folosire, de pildă când dosarul nu e un depozit git ori ramura de
+referință nu există. Pe documentul de acum, verificatorul de trimiteri iese cu `1`: câteva căi, de fișiere care nu
+sunt în depozit, sunt încă scrise ca și cum ar fi; lista lor e la capătul raportului.
+
+**Tabelul legăturilor.** Fișierul `docs/rezultate/legaturi_cifre.csv` e scris în UTF-8, cu „;” între coloane. Fiecare
+rând leagă o cifră, într-un singur loc din text, de fișierul din care se reface. Coloanele, în ordine:
+
+| Coloana | Rostul ei |
+|---|---|
+| `id` | numele rândului, `L-` urmat de patru cifre; fiecare id apare o singură dată |
+| `tu` | rândul tabelului unic din § 9, dacă cifra e un rezultat; altfel, gol |
+| `document` | `DOCUMENTATIE.md` ori `README.md` |
+| `sectiune` | titlul subsecțiunii, întocmai, fără „#”; cu „…” la capăt se potrivește după început |
+| `incipit` | primele cuvinte ale frazei cifrei, de obicei între șase și zece, care o găsesc în secțiune; numărul rândului din document nu se folosește, deci rândul rămâne bun când textul de deasupra se mută |
+| `cifra` | cifra, cum e scrisă în text, cu „≈”, cu minusul ori cu procentul ei |
+| `fisier` | calea fișierului, relativă la rădăcina depozitului; poate fi un tipar, ori o listă între acolade, ca la verificatorul de trimiteri, iar fișierele prinse se citesc împreună; gol la `calc:`, `const:` și `test:` |
+| `extragere` | ce se scoate din fișier (tabelul de la „Pentru specialiști”) |
+| `agregare` | cum se strâng valorile scoase într-una singură |
+| `rotunjire` | cum se compară valoarea din fișier cu cifra scrisă |
+| `stare` | starea rândului din tabelul unic, una dintre cele patru folosite acolo; gol, dacă cifra nu e în tabel |
+| `nota` | ce nu încape în celelalte coloane, de pildă de unde vine valoarea |
+
+Un rând adevărat din fișier:
+
+```text
+L-0002;;DOCUMENTATIE.md;4.6 Calitatea înregistrării: urmărirea sacadată din 21–22.10;În cele ≈336 de ore ale colectării;≈336;docs/rezultate/fisa_senzor_2026-11-15_0908.json;json:durata.ore;valoare;aprox;;fișa de închidere
+```
+
+Rândul spune: în § 4.6, fraza care începe cu `În cele ≈336 de ore ale colectării` are cifra `≈336`, care vine din fișa
+de închidere a senzorului, de la cheia `durata` › `ore`. Agregarea `valoare` cere o singură valoare, iar rotunjirea
+`aprox` o socotește egală cu cifra la precizia ultimei cifre scrise: aici, între `335,5` și `336,5`. Fișierul dă
+`336.07`, deci rândul e bun. Coloanele `tu` și `stare` sunt goale, fiindcă cifra nu e un rând al tabelului unic.
+
+Lângă el, `docs/rezultate/legaturi_tu.csv` păstrează rândurile întocmite odată cu tabelul unic (§ 9). Verificatorul nu-l
+citește.
+
+**Pentru specialiști.** Extragerea începe cu felul ei. La `json:`, `csv:` și `const:` se poate adăuga la capăt un
+factor, de pildă `*100`. Exemplele de mai jos sunt rânduri care ies bune pe documentul de acum.
+
+| Forma | Ce dă | Exemplu |
+|---|---|---|
+| `json:<cheie.cu.puncte>` | valoarea de la capătul căii; `*` ia toate elementele unei liste ori ale unui obiect, iar o cheie care are ea însăși puncte se scrie între paranteze drepte | `json:durata.ore`, `json:zile.*.mediana`, `json:tipuri.passenger.[GEH<5_%]` |
+| `csv:<filtru>/<coloana>/<agregare>` | o coloană a rândurilor care trec de filtru, strânsă cu agregarea; coloana `*` merge la `numar` | `csv:tip=pietoni/numar/suma` |
+| `calc:<formula>` | o socoteală pe alte rânduri, cu `+`, `−`, `*`, `/`, `**`, paranteze și `abs(…)`; un id ia valoarea din fișier a rândului lui | `calc:L-0004/L-0005*100` |
+| `const:<modul>.<NUME>` | o constantă din sursa unui modul | `const:romana.vision.veghe.PRAG_FPS` |
+| `const:<modul>.<NUME>[…]` | un element al ei: un indice ori o cheie text între apostroafe, ori câteva la rând | `const:romana.bridge.live_twin.PLAN_OBSERVAT[0]`, `const:romana.control.valideaza_geaman.PIERDERE_DETECTIE['magheru']` |
+| `const:<modul>.<functie>(<param>)` | valoarea implicită a unui parametru, și a unei metode: `<modul>.<Clasa>.<metoda>(<param>)` | `const:romana.control.signals.SignalController.__init__(max_green)` |
+| `const:<modul>(--<optiune>)` | valoarea `default=` a unei opțiuni din apelurile `add_argument` ale modulului; aceeași opțiune cu două valori diferite face rândul nevalid | `const:romana.control.train(--medii)` |
+| `test:<dosar ori fișier>` | numărul testelor, cu încărcătorul `unittest`, adică testele care se pot rula, nu funcțiile scrise | `test:` urmat de `tests/test_verifica_trimiteri.py` |
+
+La toate formele `const:`, valoarea se citește din arborele sintactic al sursei, fără import: un import ar rula codul
+modulului, cu efectele lui. O valoare care e numele unei constante a modulului se ia din constantă; orice altceva decât
+o valoare scrisă direct dă „lipsă”.
+
+Filtrul unei extrageri `csv:` are condiții despărțite prin virgulă; gol ori `*` înseamnă toate rândurile:
+
+```text
+col=val          col!=val          col=a..b (numeric, cu capetele)
+col=v1|v2        col~tipar (glob)
+```
+
+Un nume scris între paranteze drepte se ia întocmai, cu tot cu semnele din el, ca programul pe benzi de mai jos.
+
+Agregările pe o coloană:
+
+| Agregarea | Ce dă | Exemplu |
+|---|---|---|
+| `valoare` | singura valoare; mai multe fac rândul nevalid | `json:durata.ore` |
+| `suma`, `medie`, `mediana` | suma, media ori mediana valorilor | `json:profil_referinta.intrari_veh_h.*` (suma) |
+| `min-max` | capetele valorilor; un interval din text se compară capăt cu capăt, iar o singură cifră, cu marginea aleasă la rotunjire | `json:zile.*.mediana` |
+| `max`, `min` | capătul de sus, respectiv de jos | `json:zile.*.p10` (min, cel puțin) |
+| `numar` | câte valori, ori câte rânduri, cu coloana `*` | `json:zile.*.C0.intre_85_si_97_s` |
+| `abs` | mărimea unei singure valori, ca în „cu … mai puțin”; scrisă în coloana agregării, cu agregarea dorită în extragere, ia mărimea rezultatului acesteia | `const:romana.bridge.od_estimation.PRAG_INTUNERIC_GRADE`; o extragere care se încheie în `/tot` |
+| `raport` | doar la `csv:`, cu coloana `<A>:<B>`: suma lui A pe suma lui B, pe rândurile care au valoare la amândouă | `csv:*/teleportari_ora_1:sosite_ora_1/raport` |
+| `numar_adevarate` | câte valori sunt adevărate | `json:scenarii.*.trece` |
+| `distincte` | câte valori diferite; la `csv:`, celulele goale nu intră | `csv:*/model/distincte` |
+| `lungime` | doar la `json:`: câte elemente are lista ori obiectul de la capătul căii | `json:inainte_aratat_1536x730.locuri` |
+
+Un filtru ori o cale care nu prinde nimic nu dă un zero care s-ar putea potrivi: o numărare fără nicio valoare de numărat face rândul
+„lipsă”.
+
+Agregările pe perechi au coloana `<valoare>:<A>:<B>`, adică strategia A față de strategia B, cu benzile, la nevoie, într-o
+a patra parte. O pereche e aceeași simulare, cu același scenariu și același seed, rulată o dată cu A și o dată cu B;
+perechile în care una dintre ele n-are valoare nu intră. Statisticile se calculează cu funcțiile proiectului
+(`romana.control.analiza`, `romana.control.decizie` și `romana.control.validare`), nu cu o a doua socoteală.
+
+| Agregarea | Ce dă | Exemplu |
+|---|---|---|
+| `rel_pe_perechi` | media procentelor pe perechi, „media pe perechi” din Legendă | `csv:*/pierdere_h:PLAN_12_14_12:FIX/rel_pe_perechi` |
+| `tot` | raportul sumelor, „din pierderea totală” | `csv:seed=1..3/pierdere_h:ppo_e15:PLAN_72_48_3/tot` |
+| `mm` | media pe scenarii a raportului mediilor | `csv:scenariu=indisciplinat_zi_2026-10-22_linistit/pierdere_h:ppo_romana:FIX/mm` |
+| `alegere` | convenția alegerilor, mai jos | `csv:*/pierdere_h:romana_mix_500000_steps:FIX/alegere` |
+| `mai_bun` | k din „mai bun în k din n” | `csv:*/pierdere_h:PLAN_12_14_18:PLAN_36_28_18/mai_bun` |
+| `n_perechi` | n, perechile în care amândouă au valoare | `csv:*/pierdere_h:PLAN_12_14_18:PLAN_36_28_18/n_perechi` |
+| `ttest_rel` | valoarea p a testului t pe perechi | `csv:*/pierdere_h:ACTUATED:FIX/ttest_rel` |
+| `wilcoxon_nz` | valoarea p a testului Wilcoxon, fără perechile egale | `csv:*/pierdere_h:ppo_romana_zn3:FIX/wilcoxon_nz` |
+
+Trei convenții schimbă cifra și trebuie spuse în rând. O egalitate nu e „mai bun”: `mai_bun` numără doar perechile în
+care A pierde strict mai puțin timp decât B, iar `n_perechi` le numără pe toate cele cu valoare la amândouă. „Pe
+perechi” și „cu convenția alegerilor” sunt două socoteli diferite pe aceleași fișiere: `rel_pe_perechi` face media
+procentelor pereche cu pereche, pe când `alegere` urmează fișierele `_alegere.json` ale lui `romana.control.validare`,
+cu media pe seed-uri a fiecărui scenariu, diferența față de B și apoi media pe scenarii, fără perechi. De aceea, textul
+spune, lângă cifră, care dintre ele e. Pe strategii simple, fără rânduri repetate, `alegere` dă același număr ca `mm`.
+Un program alcătuit pe benzi se scrie în locul unei strategii, ca la opțiunea `--program` a lui `romana.control.analiza`:
+
+```text
+pierdere_h:[REALIST=lejer:ppo_romana,moderat:ppo_romana_zn3,greu:ppo_romana_zn3]:FIX
+```
+
+Regulile de rotunjire: `exact`; `zecimale=N`; `aprox`, egal la precizia ultimei cifre semnificative scrise, iar la o
+durată ca `3 h 23 min`, la unitatea ultimei bucăți; `interval`, fiecare capăt la precizia lui; marginile `cel_mult`
+(fișierul nu trece de cifră), `cel_putin`, `sub` și `peste`, alese de cel care scrie rândul.
+
+**Cifrele care nu sunt rezultate.** Două reguli le scot din numărătoarea „fără legătură”, iar raportul le numără, pe
+nume, la „Exceptate de regula …”. Numele de program sunt trei întregi legați prin „/”, ca `12/14/12` ori `72/48/3`, care
+sunt chiar numele unui program din coloana `model` ori `strategie` a fișierelor CSV din `docs/rezultate/`; o fracție,
+ca `19/40`, ori un șir de numere care nu e program nu intră. Etichetele de variantă sunt factorii scenariilor, ca `×0,8`
+ori `×1,2`, legați de sufixele `_x0_8` și `_x1_2` din coloana `scenariu`. Amândouă se opresc din fișierul excepțiilor,
+cu `"reguli": {"nume_de_program": {"activa": false}}`. Tot acolo stau zonele obligatorii, zonele scutite, fiecare cu
+motivul ei, etichetele ale căror numere nu sunt cifre, regula după care o cifră dintr-o sursă din afară trece prin
+nota ei de subsol, cea a măsurătorilor din jurnalele locale, îngăduite doar în § 12 și în anexa de istoric, și
+excepțiile declarate, fiecare cu cifra, locul și motivul ei.
+
+**Un rând nou** se scrie astfel: un id nefolosit; secțiunea, întocmai; primele cuvinte ale frazei, câte trebuie ca să
+fie unice în secțiune; cifra, cum e scrisă; fișierul, extragerea, agregarea și rotunjirea. Dacă aceeași cifră apare de
+două ori în același paragraf, a doua se leagă cu un incipit care începe imediat după prima: un incipit care o cuprinde
+pe prima o leagă tot pe ea. Rândurile noi se pot încerca întâi într-un tabel de probă, dat cu `--legaturi`: ele se
+verifică la fel, doar acoperirea iese mai mică. O nepotrivire arată așa:
+
+```text
+Nepotriviri: 1
+  {"id": "L-9506", ..., "cifra": "23", ..., "din_fisier": 24.0, "rotunjire": "exact", "problema": "în text 23, în fișier 24 (abaterea îngăduită 2.4e-08)"}
+```
+
+Testele celor două unelte sunt în `tests/test_verifica_cifre.py` și `tests/test_verifica_trimiteri.py` și se pornesc cu
+`scripts\teste.bat -p "test_verifica_*.py"`. Descrierea întreagă a formelor stă la începutul fișierului
+`src/romana/verifica_cifre.py`.
+
+**Ce nu verifică.** Uneltele verifică forma, nu înțelesul. Un rând bun spune că cifra din frază e cea din fișier, nu
+că fraza spune adevărul despre ea: că fișierul ales e cel potrivit, că o diferență e un câștig ori că o concluzie
+decurge din cifră se judecă tot citind. La fel, o trimitere care duce la o secțiune existentă, dar alta decât cea
+potrivită, trece. Cifrele din imagini, din figuri și din fișierele PDF nu sunt citite: nici `docs/DOCUMENTATIE.pdf`,
+făcut din același text, nici prezentările bornelor. Cifrele din blocurile de cod și dintre apostroafe inverse nu sunt
+socotite. Căile locale, de sub `outputs/`, nu se pot verifica de pe altă copie a depozitului. În sfârșit, o parte din
+cifrele zonelor obligatorii nu au încă un rând în tabel: numărul lor îl tipărește, la fiecare rulare, rândul „Cifre
+fără legătură în zonele obligatorii”.
 
 ## 12. Jurnalul proiectului
 
@@ -6661,3 +6880,4 @@ corectură.
 | `referinta/` | Numărătoarea de referință din 26.10 (§ 4.3): numărătorile adnotatorilor pe bucăți de 30 s, în `referinta_clip1.csv` și `referinta_clip2.csv`, cu coloanele `tinta, bucata, adnotator, numar`; traiectoriile vehiculelor din cele două clipuri, obținute cu detectorul la 1600 px, în `clip1/` și `clip2/`, și la 2560 px, în `clip1_2560/` și `clip2_2560/`, fără pietoni și fără imagini, sub licența ODbL 1.0 (§ 14.1); factorii de corecție, în `factori.json`; calibrarea camerei, în `corespondente_camera.json`, `model_camera.json` și `erori_camera.csv`. | – | `romana.vision.referinta factori` și `romana.vision.calibrare_camera potrivire` (§ 11.8) |
 | `evaluare_m1/probleme.csv`, `evaluare_m2/probleme_runda1.csv`, `evaluare_m2/probleme_runda2.csv` | Evaluarea dispeceratului cu evaluatori AI (§ 8), pe versiunea M1 și pe cele două versiuni reparate: câte un rând pe fiecare problemă rămasă după reunire, cu titlul, severitatea pe scara lui Nielsen, verdictul celor doi verificatori, evaluatorii care au găsit-o, euristicile încălcate, capturile, descrierea, dovada, recomandarea și motivele verificatorilor. | – (din capturile paginii și din codul ei) | `romana.dashboard.evaluare` (`trimite`, `reuneste`, `verifica`, `rezultat`), prin loturi la interfața de programare Claude; evaluatorii sunt modele de limbaj, deci o rulare nouă poate găsi alte probleme |
 | `sondare_m2.csv` | Rezultatele sondării cu oameni (§ 8), publicate o singură dată, după închiderea din 7.11, 18:00. Fișierul are doar rândurile colegilor, grupul `c`, singurul cu cel puțin trei texte numărate. Rândurile „x din 3” privesc sarcinile și întrebările din tabelul din § 8, pe fiecare dintre cele două variante ale dispeceratului: `m1`, cea de la borna M1, și `m2`, cea a bornei M2, înghețată pe 3.11. Numele din coloana `masura` sunt prescurtări: `culoarea pe Magheru` și `a văzut schimbarea` sunt întrebările de după sarcina 3, `a văzut cine conduce` e întrebarea de după sarcina 4, „Ați putut vedea în aplicație cine schimbă acum culorile?”, iar `ușor sau foarte ușor`, întrebarea „Cât de ușor v-a fost să folosiți această variantă?”. În ele, `persoane` spune câte persoane au trecut prin pas, iar `reusite`, câte au reușit sau au dat răspunsul numărat în § 8; `persoane_prima_runda` spune câte persoane au început cu acea variantă, iar `reusite_prima_runda` rămâne goală. În rândurile `varianta preferată`, `persoane` spune câte persoane au ales varianta din coloana `versiune`: `m1`, `m2` sau `la fel`. În rândul `a avut nevoie de ajutor la sarcini`, `persoane` spune câte au răspuns „Da, la înțelegerea sarcinilor”; celelalte răspunsuri nu se numără. Fișierul nu are coduri, ore, mărimi de ecran, timpi, apăsări sau text liber. Coloanele: `grup, masura, versiune, persoane, reusite, persoane_prima_runda, reusite_prima_runda`. | – (din textele trimise prin formular) | `romana.dashboard.sondare --publica`, o singură dată; fără textele primite, care nu sunt publice, fișierul nu se poate reface din depozit |
+| `legaturi_cifre.csv`, `legaturi_tu.csv` | Tabelul legăturilor dintre cifrele documentației și fișierele lor, citit de verificatorul de cifre: un rând pentru fiecare cifră legată, cu locul ei în text, fișierul, extragerea, agregarea și regula de rotunjire (§ 11.9); alături, rândurile întocmite odată cu tabelul unic din § 9, pe care verificatorul nu le citește. | – | `romana.verifica_cifre`, care citește doar `legaturi_cifre.csv` (§ 11.9) |
