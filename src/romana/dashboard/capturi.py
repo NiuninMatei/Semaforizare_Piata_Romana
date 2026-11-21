@@ -111,8 +111,8 @@ APLICAT = ('__muta(551); __st(__CAM,__P({timp_sim:551,faza:1,faza_nume:__FAZE[1]
            'pana_la_faza_s:[24,0,18,24,24],comanda_citita_ts:__ts})); await actualizeaza(); ')
 PREZENTARE = {"ecran": "", "comanda_citita": PASI_M3, "comanda_degajare": PASI_M3 + DEGAJARE, "comanda_galben": PASI_M3 + DEGAJARE + GALBEN,
               "comanda_aplicata": PASI_M3 + DEGAJARE + GALBEN + APLICAT}
-# Demonstrația de la M4 (--demonstratie), un pas pe stare, la 1536 × 730: geamănul fără cameră, pe profilul de referință (ipoteza din
-# calendar, § 9, M9), „Planul observat” cu cheia `urmeaza` ca în contractul canalului (cele 1 100 ms: butoanele se armează).
+# Demonstrația de la M4 (--demonstratie), un pas pe stare, la 1536 × 730: geamănul fără cameră, pe profilul de referință (o ipoteză declarată
+# a cererii de trafic), „Planul observat” cu cheia `urmeaza` ca în contractul canalului (cele 1 100 ms: butoanele se armează).
 # Întâi, „Detalii” e adus la starea fără cameră: încărcarea a desenat deja numerele lui __CAM (starea implicită din SIMULARI).
 DEMO_BAZA = ('areTrafic=false; pune($("debite"),`<tr><td colspan="3" class="sub">Nu sunt măsurători ale camerei de arătat aici.</td></tr>`); '
              'pune($("pietoni"),""); $("t-pietoni").hidden=true; '
@@ -240,7 +240,7 @@ def comanda_manuala() -> str:
             "".join(_stare_manual(s, u, "__tsD") for s, u in MANUAL["directie"]))
 
 
-# Pașii demonstrației, pe ecranul așezat din nou (17.11), înlănțuiți ca pe viu: pașii 3–6 pornesc fiecare din cel dinainte. În toți, camera e
+# Pașii demonstrației, pe ecranul de acum, înlănțuiți ca pe viu: pașii 3–6 pornesc fiecare din cel dinainte. În toți, camera e
 # în starea „arhivă” (fotografia publicată), în afară de pasul 7, unde e ascunsă. Niciun pas nu apasă „În direct”: playerul camerei nu se
 # fotografiază niciodată. Ce se vede:
 #   1. pornirea: „Planul observat”, verdele Daciei în ≈41 s, cu „Amână” și „Schimbă acum”;
@@ -290,7 +290,7 @@ FORMAT_CEAS = "%Y-%m-%d %H:%M:%S"
 # din script, fără maus, iar Chrome arată atunci focusul mutat de pagină (pe „Arată”, pe rândul rezultatului) ca la tastatură (:focus-visible),
 # cu chenar. Omul apasă cu mausul, iar după un clic de maus aceste elemente n-au chenar: fotografia se face cu focusul scos. Excepția e
 # confirmarea (#confirm): pagina îi dă focusul la deschidere, iar chenarul ei e pe :focus (.confirm:focus), deci omul îl vede și după un clic
-# de maus; ea își păstrează focusul și chenarul, ca pe viu (hotărârile din 18.11, § 4.2). Pagina nu ascultă pierderea focusului (nici
+# de maus; ea își păstrează focusul și chenarul, ca pe viu. Pagina nu ascultă pierderea focusului (nici
 # focusout, blur ori :focus-within), iar textul ei nu depinde de focus: starea capturată rămâne aceeași. Focusul se scoate după starea
 # pregătită și după cele 300 ms de așezare, înaintea fotografiei.
 FARA_FOCUS = 'document.activeElement&&document.activeElement.id!=="confirm"&&document.activeElement.blur(); '

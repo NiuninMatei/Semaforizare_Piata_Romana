@@ -265,7 +265,7 @@ def campuri(e: dict, *chei) -> tuple:
 
 
 class TestT03TineVerdele(unittest.TestCase):
-    """T3: „Ține verdele încă 15 s” la secunda 20, urmărit până la verdele Daciei."""
+    """T3: „Amână cu 15 s” la secunda 20, urmărit până la verdele Daciei."""
 
     def test_t03_amanarea_de_la_secunda_20(self):
         r = bucla(140, {20: interv("amana", 20)})
@@ -686,7 +686,7 @@ class TestT13DouaLocuri(unittest.TestCase):
         self.assertEqual(len(stari_cu(depasita, "interventie", stare="depasita")), C.ECOU_DEPASIT_S)
 
     def test_t13_duratele_se_numara_in_secunde_simulate(self):
-        # hotărârea de la obiecția S7: ecoul expiră după `timp_sim`, nu după ceas (aceeași durată la orice viteză a simulării)
+        # ecoul expiră după `timp_sim`, nu după ceas (aceeași durată la orice viteză a simulării)
         c = semafor_corectat()
         canal = C.Canal(CEAS0 - 5)
         canal.inainte({"tip": "amana", "timestamp": CEAS0 + 4.0}, c, PLAN_OBSERVAT, PLAN_CYCLE, *PLAN, 0, CEAS0 + 30)          # prea veche

@@ -73,7 +73,7 @@ __st(__CAM,__SIM); await actualizeaza();
 $("taste").checked=false; document.dispatchEvent(new KeyboardEvent("keydown",{key:"2"})); rez.taste_oprite=$("confirm").classList.contains("vizibil"); $("taste").checked=true;
 // ajutorul
 rez.ajutor_inainte=vizibil($("ajutor")); document.dispatchEvent(new KeyboardEvent("keydown",{key:"?"})); rez.ajutor=vizibil($("ajutor"));
-// cele găsite la a doua rundă cu evaluatori
+// cazuri de margine: legătura cu serverul pierdută, apoi refăcută, și cele de după ea
 __st(__CAM,__SIM); await actualizeaza();
 const stilul=(el,p)=>getComputedStyle(el,p||null);
 window.__netOK=false; await actualizeaza(); const inainte=text("deb-nota"); await new Promise(r=>setTimeout(r,3000));
@@ -269,7 +269,7 @@ faza(3).click(); await $("da").onclick();
 __st(__CAM,faraPasi({timp_sim:3306,faza:0,etapa:"yellow",faza_tinta:3,verde_s:46})); await actualizeaza(); rez.fara_pasi_spre_risc={galben:text("rezultat")};
 __st(__CAM,faraPasi({timp_sim:3309,faza:0,etapa:"red",faza_tinta:3,verde_s:46})); await actualizeaza(); rez.fara_pasi_spre_risc.rosu={rezultat:text("rezultat"),lumini:titluri()};
 __st(__CAM,faraPasi({timp_sim:3310,faza:0,etapa:"red",verde_s:46})); await actualizeaza(); rez.fara_pasi_spre_risc.fara_tinta=text("rezultat");   // fără faza_tinta, textul de până acum
-// runda a doua: nota traficului măsurat la începutul unui sfert de oră, capul tabelului pietonilor și textul rar, cerut în galbenul schimbării spre alta
+// nota traficului măsurat la începutul unui sfert de oră, capul tabelului pietonilor și textul rar, cerut în galbenul schimbării spre alta
 cerere=null; __st(Object.assign({},__CAM,{secunde_interval:180}),__SIM); await actualizeaza(); rez.nota_devreme=text("deb-nota");
 rez.pietoni_antet=[...$("t-pietoni").querySelectorAll("th")].map(x=>x.textContent); rez.titlu_ist=text("t-ist");
 __st(__CAM,cuPasi({timp_sim:3400,faza:0,verde_s:44,pas:"galben",pas_ramas_s:2,faza_tinta:1,pana_la_tinta_s:4,pana_la_faza_s:[60,4,60,60,60]})); await actualizeaza(); cerere=null;
@@ -278,7 +278,7 @@ __st(__CAM,cuPasi({timp_sim:3401,faza:0,verde_s:44,pas:"galben",pas_ramas_s:1,fa
 rez.rar={rezultat:text("rezultat"),urmarita:!!cerere};
 const s9=cuPasi({timp_sim:3402,faza:0,verde_s:44,pas:"rosu",pas_ramas_s:2,faza_tinta:1,pana_la_faza_s:[60,2,49,60,60],comanda_citita_ts:t8}); delete s9.pana_la_tinta_s;
 __st(__CAM,s9); await actualizeaza(); rez.rar.fara_tinta_s=text("rezultat");   // un geamăn fără pana_la_tinta_s: fără secunde
-// runda a treia: întâi se încheie schimbarea spre o fază cu risc; în bandă, doar numele ei scurt (întreg, sub fază)
+// întâi se încheie schimbarea spre o fază cu risc; în bandă, doar numele ei scurt (întreg, sub fază)
 __st(__CAM,cuPasi({timp_sim:3500,faza:0,verde_s:44,pas:"galben",pas_ramas_s:2,faza_tinta:4,pana_la_tinta_s:4,pana_la_faza_s:[60,60,60,60,4]})); await actualizeaza(); cerere=null;
 await clic(2); const t10=__ultimTs;
 __st(__CAM,cuPasi({timp_sim:3501,faza:0,verde_s:44,pas:"galben",pas_ramas_s:1,faza_tinta:4,pana_la_tinta_s:3,pana_la_faza_s:[60,60,50,60,3],comanda_citita_ts:t10})); await actualizeaza();
@@ -855,7 +855,7 @@ class TestPagina(unittest.TestCase):
 
     def test_schema_raspunde_unde_asteapta_cele_mai_multe(self):
         n = self.r["normal"]
-        self.assertEqual(n["coada_max"], "Cea mai lungă coadă: Dacia vest (21).")      # 18.11, § 6.2: textul scurt, pe un rând
+        self.assertEqual(n["coada_max"], "Cea mai lungă coadă: Dacia vest (21).")      # textul scurt, pe un rând
         self.assertIn("pe toate străzile", n["grafic"])
         self.assertIn("schema", n["grafic"])
         self.assertIn("intră în piață", self.r["text_detalii"])          # capul tabelului traficului măsurat, în „Detalii”
@@ -1012,7 +1012,7 @@ class TestPagina(unittest.TestCase):
             self.assertIn(lumina, r["lumini"])
         self.assertIn("Acum: roșu pentru toți.", v["fara_tinta"])      # un geamăn fără faza_tinta: textul de până acum
 
-    # runda a doua a reparațiilor (B1, B8, B11)
+    # numerele nedespărțite de unitatea lor, coloana pietonilor, textul rar și titlul graficului
     def test_numarul_nu_se_desparte_de_unitate(self):
         """Între număr și unitate, un spațiu care nu se rupe pe rânduri: în textul comenzii manuale, în bandă, sub fază și în nota traficului."""
         simplu = r"\d (s|min|h)\b"
@@ -2156,7 +2156,7 @@ class TestCeUrmeaza(unittest.TestCase):
                 self.assertEqual(s[nume + "_1s"]["dis"], ["false", "false"])
         self.assertEqual(s["in_curs"], {"vizibil": False, "rezultat": "Cerere primită: Comandă manuală. Așteptăm simularea…"})
         self.assertIn("n-a citit comanda „Comandă manuală”", s["necitita"]["rezultat"])
-        self.assertTrue(s["necitita"]["vizibil"], s["necitita"])           # din runda a șaptea: chiar la citirea care încheie comanda (TestIntoarcereaInPlan)
+        self.assertTrue(s["necitita"]["vizibil"], s["necitita"])           # chiar la citirea care încheie comanda (vezi TestIntoarcereaInPlan)
         self.assertTrue(s["necitita_stare"]["vizibil"], s["necitita_stare"])
         self.assertEqual(s["necitita_1s"]["dis"], ["false", "false"])
 
@@ -2511,7 +2511,7 @@ class TestCeUrmeazaMausAdevarat(unittest.TestCase):
                 self.assertEqual((f["inainte"], f["focus"], f["fv"], f["contur"], f["grup"]), ("cu-amana", "rezultat", False, "none", False), f)
 
 
-# Chenarul focusului (hotărârile din 18.11, § 2). La tastatură, fără maus (clicuri și focus din script, ca în celelalte scenarii): focusul
+# Chenarul focusului. La tastatură, fără maus (clicuri și focus din script, ca în celelalte scenarii): focusul
 # mutat de pagină pe rândul rezultatului și pe mesajul de blocare e :focus-visible și poartă chenarul paginii, nu pe cel al browserului, iar
 # chenarul nu e tăiat de niciun părinte. `contur(id)`: focusul, :focus-visible, chenarul calculat, părinții care l-ar tăia.
 FOCUS_TASTATURA = r"""
@@ -2625,7 +2625,7 @@ class TestChenarulFocusului(unittest.TestCase):
         self.assertTrue(f["rezultat"].startswith("Între timp a preluat „Plan de referință”"), f)
 
     def test_legatura_cu_mausul_fara_chenar(self):
-        """(18.11, § 4.3) O legătură apăsată cu mausul primește focusul, dar nu e :focus-visible și n-are chenar: regula nouă
+        """O legătură apăsată cu mausul primește focusul, dar nu e :focus-visible și n-are chenar: regula nouă
         (`a:focus-visible`) nu schimbă nimic la maus."""
         f = self.maus["legatura"]
         self.assertEqual((f["focus"], f["in_subsol"], f["fv"], f["stil"], f["pagina"]), ("A", True, False, "none", "file:"), f)
@@ -2633,7 +2633,7 @@ class TestChenarulFocusului(unittest.TestCase):
 
     def test_la_tastatura_chenarul_paginii(self):
         """(c3) Fără maus, focusul mutat pe #rezultat (după „Da”), pe #blocat (butonul în focus devine dezactivat) și pe legătura camerei
-        (18.11, § 4.3) e :focus-visible și are chenarul paginii: 3px, plin, culoarea lui --albastru, la 2px; niciun părinte nu-l taie și
+        e :focus-visible și are chenarul paginii: 3px, plin, culoarea lui --albastru, la 2px; niciun părinte nu-l taie și
         încape în fereastră."""
         r = self.taste
         self.assertEqual((r["confirm"], r["inainte_blocat"]), ("confirm", "b-alege"))
@@ -2650,7 +2650,7 @@ class TestChenarulFocusului(unittest.TestCase):
 
 @unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
 class TestDetaliiDupaReincarcare(unittest.TestCase):
-    """(S5, 19.11) Cu mausul adevărat, la 1536 × 730, pagina încărcată direct (file://): „Detalii” deschise rămân deschise după o reîncărcare a
+    """Cu mausul adevărat, la 1536 × 730, pagina încărcată direct (file://): „Detalii” deschise rămân deschise după o reîncărcare a
     aceleiași file (cu graficul desenat), închise rămân închise; camera ascunsă revine pe arhivă la reîncărcare (nu se ține), iar intrarea de istoric
     a filei are doar cheia `detalii`. Prima vedere a unei file noi (fiecare test pornește într-una) are „Detalii” închise: TestDetaliiPeLatime, măsura.
     La urmă, o încărcare cu aceeași intrare de istoric care nu e reîncărcare (tipul navigării, prefăcut înaintea paginii în „back_forward”, ca la
@@ -2773,8 +2773,8 @@ class TestCeUrmeazaSursa(unittest.TestCase):
         self.assertEqual(re.sub(r"<[^>]*>|\s", "", "".join(html_nou)), "")
 
     def test_legaturile_cu_drumul_comenzii_sunt_pazite(self):
-        """(K5) Cele patru locuri din care codul comenzii de la M3 cheamă „Ce urmează” prind orice eroare a lui (al patrulea, din runda a
-        șaptea: redesenarea de la încheierea unei comenzi urmărite)."""
+        """(K5) Cele patru locuri din care codul comenzii de la M3 cheamă „Ce urmează” prind orice eroare a lui (al patrulea e
+        redesenarea de la încheierea unei comenzi urmărite)."""
         sursa = C.VERSIUNI["curent"].read_text(encoding="utf-8")
         self.assertIn('try{ cuDeseneaza(s) }catch(e){ try{ $("banda").classList.remove("cu-vizibil","cu-fara-butoane","cu-tace") }catch(_){} }', sursa)
         self.assertIn('r.className=cls||""; try{ cuPaza() }catch(e){} }', sursa)
@@ -2791,7 +2791,7 @@ class TestCeUrmeazaSursa(unittest.TestCase):
         self.assertNotIn("#cu-anunt:focus{", sursa)
 
     def test_chenarul_rezultatului_si_al_blocarii_doar_la_tastatura(self):
-        """(18.11, § 2) #rezultat și #blocat, unde pagina mută focusul, au la tastatură chenarul paginii, ca butoanele și anunțul, și niciun
+        """#rezultat și #blocat, unde pagina mută focusul, au la tastatură chenarul paginii, ca butoanele și anunțul, și niciun
         chenar al lor pe `:focus` (care s-ar vedea și după un clic de maus)."""
         sursa = C.VERSIUNI["curent"].read_text(encoding="utf-8")
         self.assertIn("#rezultat:focus-visible,#blocat:focus-visible{outline:3px solid var(--albastru);outline-offset:2px}", sursa)
@@ -3308,7 +3308,7 @@ DETALII_LAT = CAM_UNELTE + r"""
   o.martor=[...__iframe_src]; rez.lat=o }
 """
 
-# Propoziția de sub titlul cartonașului „Semaforul, în cifre” (#faza-det), în formele ei (hotărârile din 18.11, § 5.1), cu „Detalii” deschise,
+# Propoziția de sub titlul cartonașului „Semaforul, în cifre” (#faza-det), în formele ei, cu „Detalii” deschise,
 # în starea cea mai înaltă a „Planului observat” (cinci comenzi în jurnal, banda în urmărire, cu rândul direcției aplicate) și în comanda
 # manuală: pentru fiecare formă, rândurile ei, cutiile din afara cartonașului, cutiile de sub propoziție, barele, derularea, „Ultimele comenzi”.
 # `rare`: pasul roșu de după o fază cu risc, singura formă cu cinci rânduri (își ține tot locul de afară; în cartonaș, un rând din istoric)
@@ -3357,7 +3357,7 @@ FRAZA_LOC = CAM_UNELTE + r"""
 """
 
 
-# Rândul celei mai lungi cozi (#max-coada; hotărârile din 18.11, § 6.2), cu „Detalii” deschise, în starea cea mai înaltă a „Planului observat”
+# Rândul celei mai lungi cozi (#max-coada), cu „Detalii” deschise, în starea cea mai înaltă a „Planului observat”
 # (cinci comenzi în jurnal, banda în urmărire): fiecare dintre cele patru străzi singură, cu 1, 9, 12, 99, 123 și 999 de vehicule oprite; două
 # egalități (una lungă, una scurtă), nicio coadă, date vechi. Pentru fiecare: textul, rândurile lui și cutiile lui, ale lui #sursa și ale
 # titlului „Ultimele comenzi”.
@@ -3389,7 +3389,7 @@ COADA_LOC = CAM_UNELTE + r"""
   $("b-detalii").click(); await asteapta(100); banda.classList.remove("urmarire"); rezultat(""); rez.coada=o }
 """
 
-# (S2, 19.11) Egalitățile din rândul celei mai lungi cozi, cu „Detalii” deschise, în starea cea mai înaltă a „Planului observat” (cinci comenzi,
+# Egalitățile din rândul celei mai lungi cozi, cu „Detalii” deschise, în starea cea mai înaltă a „Planului observat” (cinci comenzi,
 # banda în urmărire): fiecare stradă singură (1, 12, 999), toate egalitățile de două, trei și patru străzi (12, 99), apoi date vechi (o stradă, o
 # egalitate de două). Pentru fiecare: rândurile lui #max-coada; locul lui #sursa, al titlului „Ultimele comenzi” și al celorlalte rânduri, față de
 # capătul de sus al cartonașului; barele, derularea și rândurile listei (întregi, tăiate, ascunse).
@@ -3431,7 +3431,7 @@ EGALITATI_LOC = CAM_UNELTE + r"""
   $("b-detalii").click(); await asteapta(100); banda.classList.remove("urmarire"); rezultat(""); rez.egal=o }
 """
 
-# (S3, 19.11) Graficul cu date vechi, cu „Detalii” deschise, în starea cea mai înaltă a rândului de sus (banda în urmărire, rândul „Aplicat”, cinci
+# Graficul cu date vechi, cu „Detalii” deschise, în starea cea mai înaltă a rândului de sus (banda în urmărire, rândul „Aplicat”, cinci
 # comenzi): simularea nu mai trimite date (alerta de sus, comenzile blocate), cu istoricul cozii de
 # 10 minute și cu zero, una ori două schimbări de mod în el; pentru fiecare: barele cartonașelor, cât lipsește graficului, chenarul, înălțimile
 # copiilor lui, rândurile rezumatului, derularea.
@@ -3463,11 +3463,11 @@ DATE_VECHI = CAM_UNELTE + r"""
   schimbari.length=0; banda.classList.remove("urmarire"); rezultat(""); rez.vechi=o }
 """
 
-# (Runda a șasea, 19.11) Starea demonstrației de duminică, 22.11: pornită din depozitul principal, unde ultima măsurătoare a camerei (din
-# 15.11.2026) rămâne, pagina arată în „Detalii”, în cartonașul traficului, ultimele valori, în starea de date vechi (clasa `vechi`, nota
+# „Detalii” deschise cu ultimele valori ale camerei ca date vechi (starea demonstrației pornite după încheierea colectării, 15.11.2026, când
+# ultima măsurătoare a camerei rămâne): pagina arată în „Detalii”, în cartonașul traficului, ultimele valori, în starea de date vechi (clasa `vechi`, nota
 # „Ultimele valori, vechi de …”), cu simularea vie, în „Planul observat”. Camera are valori inventate, cu aceleași rânduri ca măsurătoarea
 # adevărată (patru intrări, șase ieșiri, două treceri de pietoni): numere de trei cifre peste tot („trei”) ori de patru cifre în patru celule
-# („patru”), vechi de 4 zile, de 7 zile și de 167 h 59 min (forma cea mai lungă a vârstei de duminică dimineață). Fiecare, în repaus, în
+# („patru”), vechi de 4 zile, de 7 zile și de 167 h 59 min (forma cea mai lungă a vârstei, aproape o săptămână). Fiecare, în repaus, în
 # urmărire (o comandă, banda în urmărire, rândul „Aplicat”) și cu cinci comenzi; starea de referință e cea fără date (cartonașul gol, ca în
 # captura m4_8, ca DEMO_BAZA din capturi.py). Orele din „Ultimele comenzi” sunt fixate (oreFixe). Pentru fiecare stare: cutiile din afara
 # cartonașului traficului, barele, derularea, cum se vede fiecare copil și fiecare rând al traficului (întreg, tăiat, ascuns, în zona
@@ -3526,7 +3526,7 @@ STARE_DUMINICA = CAM_UNELTE + r"""
   $("b-detalii").click(); await asteapta(100); banda.classList.remove("urmarire"); rezultat(""); rez.duminica=o }
 """
 
-# Etichetele schimbărilor de mod din grafic (hotărârile din 18.11, § 6.3): apelurile desenului (fillText, cu cutia măsurată a textului;
+# Etichetele schimbărilor de mod din grafic: apelurile desenului (fillText, cu cutia măsurată a textului;
 # moveTo / lineTo, cu culoarea și linia punctată; clearRect), prinse în ordinea lor, pentru stări cu schimbări la 20, 46 și 106 s una de alta,
 # trei în două minute, una de acum 5 s (lângă marginea din dreapta), una de acum 595 s (lângă marginea din stânga), patru dese și nume lungi.
 # Istoricul cozii acoperă 10 minute (`ACUM` = capătul lui); schimbările se dau direct listei paginii, iar graficul se desenează o dată pe stare.
@@ -3636,7 +3636,7 @@ UMPLERE = CAM_UNELTE + GOLURI_JS + r"""
   rez.umplere={goluri:o,stari:st,martor:[...__iframe_src],straine:straine()} }
 """
 
-# (S7a, 19.11) Bara camerei în starea cea mai scundă a cartonașului ei (confirmarea unei faze cu risc, cu lista deschisă: pagina se derulează, A4),
+# Bara camerei în starea cea mai scundă a cartonașului ei (confirmarea unei faze cu risc, cu lista deschisă: pagina se derulează, A4),
 # cu camera „În direct” (playerul de probă), „Se deschide…” (fără `load`) și în eșec; arhiva, doar măsurată. Cu pagina derulată jos: cutiile cartonașului,
 # ale barei, ale legăturii și ale celor două butoane; textul barei și felul în care stă în pagină.
 BARA_SCUNDA = CAM_UNELTE + r"""
@@ -3748,7 +3748,7 @@ class TestCameraSursa(unittest.TestCase):
             self.assertNotIn(urma, self.idx)
 
     def test_detalii_tinute_doar_in_fila(self):
-        """(S5, 19.11) Singurul lucru ținut peste o reîncărcare: „Detalii” deschise, în intrarea de istoric a filei, scrisă într-un singur loc, în try,
+        """Singurul lucru ținut peste o reîncărcare: „Detalii” deschise, în intrarea de istoric a filei, scrisă într-un singur loc, în try,
         și citită doar la o reîncărcare; nicio intrare nouă de istoric."""
         self.assertEqual(self.idx.count("history.replaceState"), 1)
         self.assertIn("try{ history.replaceState(Object.assign({},history.state,{detalii:v}),\"\") }catch(e){}", self.idx)
@@ -3916,7 +3916,7 @@ class TestOblonul(unittest.TestCase):
 
 @unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
 class TestBaraCameraScunda(unittest.TestCase):
-    """(S7a, 19.11) Cartonașul camerei în starea lui cea mai scundă (confirmarea unei faze cu risc, cu lista deschisă, pagina derulată jos), la
+    """Cartonașul camerei în starea lui cea mai scundă (confirmarea unei faze cu risc, cu lista deschisă, pagina derulată jos), la
     1536 × 730 și × 700: cu camera „În direct”, „Se deschide…” ori în eșec, bara încape întreagă în cartonaș, iar legătura spre sursă și cele două
     butoane se văd întregi; textul barei rămâne în pagină (cititorul de ecran îl găsește), scos doar din vedere. Înainte, bara (≈84 px) ieșea din
     cartonaș (52 px) și tăia legătura și butoanele. Arhiva și 1280 × 720 se măsoară, nu se cer."""
@@ -4098,7 +4098,7 @@ class TestDetaliiPeLatime(unittest.TestCase):
         """(A3) „Detalii” deschise după pașii demonstrației, cu cinci comenzi refăcute în „Ultimele comenzi”, camera veche și banda în
         urmărire, cu rândul direcției aplicate (starea cea mai înaltă de pe viu, T1): la 1536 × 730 și × 700, pagina nu se derulează, iar
         niciun cartonaș nu are bară de derulare; „Ultimele comenzi” arată, de la cea mai nouă, câte rânduri întregi încap (întregi în zona care se
-        vede din cartonaș, T1), cel puțin două (§ 5.5 din 18.11: propoziția de deasupra își ține locul de patru rânduri); cartonașul traficului
+        vede din cartonaș, T1), cel puțin două (propoziția de deasupra își ține locul de patru rânduri); cartonașul traficului
         păstrează o rezervă de cel puțin 8 px sub conținut (R1: un rând în plus nu-i aduce bara)."""
         for ecran in ((1536, 730), (1536, 700)):
             with self.subTest(ecran=ecran):
@@ -4122,11 +4122,11 @@ class TestDetaliiPeLatime(unittest.TestCase):
                 self.assertGreaterEqual(x["rezerva_deb"], 8, ({q["id"]: q for q in x["sectiuni"]}["p-deb"], x["banda"]))
 
     def test_nume_lungi_pe_doua_randuri(self):
-        """(T1) După pașii demonstrației, cu cinci comenzi manuale cu nume lungi (cele din fotografiile D5 „lungi”: la 1536 px, toate se rup pe
-        două rânduri, în afara celei mai noi), la 1536 × 730 și × 700: titlul întreg și cea mai nouă comandă întreagă (din 18.11, § 5.1,
-        propoziția de deasupra își ține locul de patru rânduri, deci aici încape de obicei doar ea), cele mai noi primele, niciun rând tăiat (o
+        """(T1) După pașii demonstrației, cu cinci comenzi manuale cu nume lungi (cele „lungi”: la 1536 px, toate se rup pe
+        două rânduri, în afara celei mai noi), la 1536 × 730 și × 700: titlul întreg și cea mai nouă comandă întreagă
+        (propoziția de deasupra își ține locul de patru rânduri, deci aici încape de obicei doar ea), cele mai noi primele, niciun rând tăiat (o
         comandă pe două rânduri de text e întreagă ori ascunsă), nicio bară în vreun cartonaș și pagina fără derulare. La 1280 × 720 nu se cere
-        nimic: barele de acolo sunt o limită cunoscută (hotărârile din 18.11, § 4.5)."""
+        nimic: barele de acolo sunt o limită cunoscută."""
         for ecran in ((1536, 730), (1536, 700)):
             with self.subTest(ecran=ecran):
                 x = self.r[ecran]["dupa_pasi_lungi"]
@@ -4161,7 +4161,7 @@ class TestDetaliiPeLatime(unittest.TestCase):
                     self.assertTrue(s.startswith(("data:", "about:")), s)
 
     def test_ora_fotografiei_cu_detalii(self):
-        """(S7b, 19.11) Cu „Detalii” deschise, fotografia stă în coloanele 5–7, într-un loc scund: e prinsă sus-dreapta (`100% 0`), deci ora
+        """Cu „Detalii” deschise, fotografia stă în coloanele 5–7, într-un loc scund: e prinsă sus-dreapta (`100% 0`), deci ora
         din colțul ei rămâne întreagă (înainte, locul scund o muta pe fâșia de la mijloc, `50% 60%`, și tăia ora); închise, ca înainte."""
         for ecran in ((1536, 730), (1536, 700)):
             with self.subTest(ecran=ecran):
@@ -4172,7 +4172,7 @@ class TestDetaliiPeLatime(unittest.TestCase):
 
 @unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
 class TestFrazaPeLoc(unittest.TestCase):
-    """(§ 5.1, 18.11) Cu „Detalii” deschise, la 1536 × 730 și × 700, propoziția de sub titlul cartonașului „Semaforul, în cifre” își ține locul
+    """Cu „Detalii” deschise, la 1536 × 730 și × 700, propoziția de sub titlul cartonașului „Semaforul, în cifre” își ține locul
     de patru rânduri, oricare i-ar fi forma: cea mai scurtă (două rânduri), câte una pentru fiecare pas (verde, degajare, galben, roșu, cu și
     fără „încă N s”), cea mai lungă din „Planul observat” (degajarea cu „încă 5 s” și 1 500 de vehicule) și cea mai lungă din comanda manuală
     (roșul de după o fază cu risc, pe patru rânduri; verdele cu „mai sunt N s până la schimbarea automată”). Nimic din afara cartonașului nu se
@@ -4242,10 +4242,10 @@ class TestFrazaPeLoc(unittest.TestCase):
 
 @unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
 class TestCoadaPeUnRand(unittest.TestCase):
-    """(§ 6.2, 18.11) Rândul celei mai lungi cozi, scurtat: „Cea mai lungă coadă: <strada> (<n>).”. Cu „Detalii” deschise, la 1536 × 730 și
+    """Rândul celei mai lungi cozi, scurtat: „Cea mai lungă coadă: <strada> (<n>).”. Cu „Detalii” deschise, la 1536 × 730 și
     × 700, în „Planul observat”: pentru fiecare dintre cele patru străzi singură, cu numere de una, două și trei cifre (până la 999), rândul are
     un singur rând de text, iar el, #sursa și titlul „Ultimele comenzi” stau pe loc (aceleași cutii, la pixel). O egalitate scurtă rămâne pe un
-    rând; cea lungă („Lascăr Catargiu, Dacia vest”) poate cere două; din 19.11, rândul își ține locul de două rânduri, deci nici atunci nu se
+    rând; cea lungă („Lascăr Catargiu, Dacia vest”) poate cere două; rândul își ține locul de două rânduri, deci nici atunci nu se
     mută nimic de sub el (TestEgalitatiPeLoc)."""
 
     ECRANE = ((1536, 730), (1536, 700))
@@ -4288,7 +4288,7 @@ class TestCoadaPeUnRand(unittest.TestCase):
 
 @unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
 class TestEgalitatiPeLoc(unittest.TestCase):
-    """(S2, 19.11) Cu „Detalii” deschise, la 1536 × 730 și × 700, în starea cea mai înaltă a „Planului observat”: rândul celei mai lungi cozi își
+    """Cu „Detalii” deschise, la 1536 × 730 și × 700, în starea cea mai înaltă a „Planului observat”: rândul celei mai lungi cozi își
     ține locul de două rânduri, deci la orice egalitate de două, trei ori patru străzi (cu 12 și 99), ca și la o stradă singură, #sursa și titlul
     „Ultimele comenzi” stau pe loc (±0,5 px față de capătul de sus al cartonașului); cartonașele n-au bară, pagina nu se derulează, iar lista arată
     cel puțin două comenzi întregi. Cu date vechi (alerta sus), #sursa, gol, își ține rândul: titlul listei nu urcă. Înainte, egalitățile cu Lascăr
@@ -4339,7 +4339,7 @@ class TestEgalitatiPeLoc(unittest.TestCase):
 
 @unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
 class TestDateVechiInDetalii(unittest.TestCase):
-    """(S3, 19.11) Cu date vechi (simularea nu mai trimite: alerta sus, comenzile blocate, rândul „Detaliilor” mai scund), cu „Detalii” deschise, la
+    """Cu date vechi (simularea nu mai trimite: alerta sus, comenzile blocate, rândul „Detaliilor” mai scund), cu „Detalii” deschise, la
     1536 × 730 și × 700, cu banda în urmărire și rândul „Aplicat” (starea în care, la 700, rândul „Detaliilor” scade la ≈299 px), cu zero, una ori
     două schimbări de mod în grafic, ori cu rezumatul cel mai lung (numere de trei cifre, 9 min 55 s de istoric): cartonașul graficului încape fără bară (chenarul punctat al datelor vechi
     are 1 px, iar rezumatul de sub grafic rândurile mai strânse), la fel cartonașul cifrelor, iar pagina nu se derulează. Traficul nu se cere (limită
@@ -4369,8 +4369,8 @@ class TestDateVechiInDetalii(unittest.TestCase):
 
 
 @unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
-class TestStareaDeDuminica(unittest.TestCase):
-    """(Runda a șasea, 19.11) Starea demonstrației de duminică, 22.11, pornită din depozitul principal: în „Detalii”, cartonașul traficului arată
+class TestDetaliiCuDateVechi(unittest.TestCase):
+    """„Detalii” deschise, cu ultimele valori ale camerei ca date vechi, la mărimea ferestrei de lucru: cartonașul traficului arată
     ultimele valori ale camerei, vechi de zile (STARE_DUMINICA). La 1536 × 730 și × 700, în repaus, în urmărire și cu cinci comenzi, cu valori
     de trei cifre peste tot ori de patru cifre în patru celule, vechi de 4 zile, de 7 zile și de 167 h 59 min: cartonașul are clasa datelor vechi,
     nota „Ultimele valori, vechi de …” pe un singur rând, cele șase rânduri ale intrărilor și ieșirilor și cele două ale pietonilor; tot ce e în el
@@ -4460,7 +4460,7 @@ class TestStareaDeDuminica(unittest.TestCase):
                     self.assertNotIn("taiat", x["li"], x["li"])
 
 
-# Întoarcerea în „Planul observat” (runda a șaptea, 19.11): citirile de fundal ale paginii sunt oprite, fiecare stare o dă scenariul, citire cu
+# Întoarcerea în „Planul observat”: citirile de fundal ale paginii sunt oprite, fiecare stare o dă scenariul, citire cu
 # citire. Pentru fiecare caz: repausul în plan, „Comandă manuală” și „Da”, starea manuală aplicată, „Reveniți la «Planul observat»” și „Da”,
 # o citire în care simularea încă n-a citit comanda, citirea cu „Aplicat …: Planul observat.” (A), citirea următoare (B) și repausul de după
 # (C). După fiecare pas: clasele panoului, anunțul, butoanele și notele „Ce urmează”, rândul rezultatului, cutiile panoului, ale camerei și ale
@@ -4547,13 +4547,13 @@ INTOARCERE_MAUS = r"""
 
 @unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
 class TestIntoarcereaInPlan(unittest.TestCase):
-    """(Runda a șaptea, 19.11) Întoarcerea în „Planul observat”, la 1536 × 730 și × 700 (INTOARCERE): la citirea în care rândul rezultatului
+    """Întoarcerea în „Planul observat”, la 1536 × 730 și × 700 (INTOARCERE): la citirea în care rândul rezultatului
     scrie „Aplicat …: Planul observat.”, „Ce urmează” e deja la locul lui (clasa, anunțul stării noi, butoanele ori nota lor), iar panoul,
     camera și imaginea ei au cutiile citirii următoare și ale repausului în plan (±0,5 px): între așezarea comenzii manuale și cea a planului
     nu apare a treia. „Aplicat” se scrie o singură dată, focusul rămâne pe #rezultat. La fel când întoarcerea cade într-o schimbare de fază
     (nota în locul butoanelor), când `primeste` e false (fără „Ce urmează”) și la celelalte încheieri ale unei comenzi cât conduce planul
     (necitită în 10 s, înlocuită). Cu maus adevărat (INTOARCERE_MAUS): la aceeași citire, focusul pe #rezultat, fără :focus-visible și fără
-    niciun chenar. (Proba a cincea pe viu, P6: un panou fără „Ce urmează” timp de ≈1 s, cu 67 px mai scund.)"""
+    niciun chenar. (Păzește o abatere văzută la o probă pe viu: un panou fără „Ce urmează” timp de ≈1 s, cu 67 px mai scund.)"""
 
     ECRANE = ((1536, 730), (1536, 700))
     CUTII = ("banda", "camera", "vedere")
@@ -4692,7 +4692,7 @@ class TestIntoarcereaInPlan(unittest.TestCase):
 
 @unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
 class TestEticheteleGraficului(unittest.TestCase):
-    """(§ 6.3, 18.11) Numele schimbărilor de mod din grafic stau pe două rânduri păstrate deasupra graficului: desenul are aceeași înălțime în
+    """Numele schimbărilor de mod din grafic stau pe două rânduri păstrate deasupra graficului: desenul are aceeași înălțime în
     toate stările (168 px, cu graficul propriu-zis tot de 116 px), etichetele nu se ating (cel puțin 4 px pe același rând), stau în desen,
     deasupra liniei de sus a graficului, nu trec peste cifrele axelor, fiecare lângă linia ei, iar cea a celei mai noi schimbări e mereu
     scrisă; o linie punctată nu trece peste un nume (locul lui e curățat după linii, înainte de text); descrierea le numește pe toate; cu o
@@ -4700,7 +4700,7 @@ class TestEticheteleGraficului(unittest.TestCase):
 
     ECRANE = ((1536, 730), (1536, 700), (700, 900))
     NUME = {"Planul observat", "Comandă manuală", "Agent IA", "Plan de referință", "Presiune maximă", "mod necunoscut"}
-    DOUA = ("d20", "d46", "d106", "acum5", "acum5_d20", "v595", "v595_d20", "proba3")   # două schimbări: amândouă se scriu (proba3: proba pe viu a treia)
+    DOUA = ("d20", "d46", "d106", "acum5", "acum5_d20", "v595", "v595_d20", "proba3")   # două schimbări: amândouă se scriu (proba3: cazul văzut la o probă pe viu, 54 s între ele)
 
     @classmethod
     def setUpClass(cls):
@@ -4808,7 +4808,7 @@ class TestEticheteleGraficului(unittest.TestCase):
                 self.assertEqual(e[0]["y"], max(toate))
 
     def test_linia_de_sus_neintrerupta(self):
-        """(S4, 19.11) Cu două schimbări (și cazul probei pe viu a treia, `proba3`: 54 s între ele, cea nouă aproape de „acum”), nicio linie
+        """Cu două schimbări (și cazul văzut la o probă pe viu, `proba3`: 54 s între ele, cea nouă aproape de „acum”), nicio linie
         punctată nu e întreruptă de locul curățat al altui nume: după linie, niciun `clearRect` nu-i acoperă x-ul între capătul ei de sus și
         linia de jos a graficului. Înainte, linia numelui de sus trecea prin numele de jos și era tăiată acolo."""
         for ecran, nume, x in self.stari():

@@ -157,7 +157,7 @@ def command():
     return jsonify({"ok": True, **cmd})
 
 
-# Intervențiile „Ce urmează” („Ține verdele încă 15 s”, „Schimbă acum”): alt drum decât al comenzii, cu fișierele lui.
+# Intervențiile „Ce urmează” („Amână cu 15 s”, „Schimbă acum”): alt drum decât al comenzii, cu fișierele lui.
 # Serverul doar validează cererea și o scrie; regula semaforului și modul le judecă geamănul (romana/control/canal.py).
 TIPURI_INTERVENTIE = ("amana", "schimba")     # ca romana.control.canal.TIPURI (un test le ține la fel, ca la MODES și MODURI_COMENZII)
 CERERE_INTERVENTIE_OCTETI_MAX = 1024

@@ -1,5 +1,5 @@
 """„Ce urmează”, cât conduce un plan fix: care stradă primește verde și în câte secunde, și ce ar schimba cele două
-intervenții plănuite pentru borna M4, „Ține verdele încă 15 s” și „Schimbă acum”.
+intervenții plănuite pentru borna M4, „Amână cu 15 s” și „Schimbă acum”.
 
 Modul pur: nu cheamă TraCI, nu citește și nu scrie fișiere. Secundele sunt secunde simulate, iar decizia planului se ia
 înaintea pasului de 1 s, ca în live_twin (convenția din pasi.py): starea geamănului se scrie după pas, deci „peste N
@@ -9,7 +9,7 @@ Anunțul nu se calculează cu o formulă: planul se rejoacă, secundă cu secund
 (`pas_plan`, apoi `tick()`), până apare verdele următor. Așa, secunda anunțată e cea pe care o va da controlerul, cu verdele
 lui minim, cu degajarea pietonilor, cu galbenul și cu roșul.
 
-Intervențiile mută doar momentul unei schimbări din plan, pe etapa de acum: „Ține verdele” o amână cu `PAS_AMANARE_S`
+Intervențiile mută doar momentul unei schimbări din plan, pe etapa de acum: „Amână” o împinge cu `PAS_AMANARE_S`
 secunde, „Schimbă acum” o cere în fiecare secundă, iar controlerul o primește când îi permite verdele minim. Starea lor e
 ori (`amanat_s` = n × 15, `devreme` fals), ori (0, adevărat): „Schimbă acum” șterge amânările de dinainte, iar după ce a
 fost primit nu se mai primește nimic până pornește schimbarea (`schimbare_ceruta`). Când schimbarea a pornit, intervențiile
@@ -17,7 +17,7 @@ se șterg, iar etapa următoare are iar durata planului. Plafonul de verde se ț
 planului, controlerul nu aplică verdele maxim (îl aplică doar când i se cere faza care e deja pe verde).
 
 O intervenție e primită (`ok`) doar când are un efect care se poate spune: după ea, verdele anunțat vine mai târziu
-(„Ține verdele”), respectiv mai devreme („Schimbă acum”), la o secundă numărată pe copia mută. Altfel e respinsă, cu
+(„Amână”), respectiv mai devreme („Schimbă acum”), la o secundă numărată pe copia mută. Altfel e respinsă, cu
 `fara_efect` ori cu `prea_departe`.
 
 Intervențiile se primesc doar pe etapele planului. Fazele 3 și 4 nu sunt ale lui; nici faza de pietoni adevărată, când
@@ -30,7 +30,7 @@ import copy
 
 from romana.control.pasi import pe_verde
 
-PAS_AMANARE_S = 15       # „Ține verdele încă 15 s”: cu atât se amână, la o apăsare, schimbarea etapei de acum
+PAS_AMANARE_S = 15       # „Amână cu 15 s”: cu atât se amână, la o apăsare, schimbarea etapei de acum
 PRAG_ORICUM_S = 5        # „Schimbă acum” nu are rost când planul pornește singur schimbarea în cel mult atâtea secunde
 LIMITA_REDARE_S = 400    # cât se rejoacă planul pe copia mută, cel mult; fără verde nou până atunci, nu se anunță nimic
 
@@ -161,7 +161,7 @@ _DE_REDAT = object()     # „redarea de bază n-a fost făcută încă”: None
 
 
 def _amanare(ctrl, durate, plan_cycle, amanat_s, devreme, baza=_DE_REDAT) -> tuple:
-    """„Ține verdele încă 15 s”, judecat acum: (codul, secundele până la verde după amânare ori None când nu e `OK`)."""
+    """„Amână cu 15 s”, judecat acum: (codul, secundele până la verde după amânare ori None când nu e `OK`)."""
     cod = _in_plan(ctrl, plan_cycle, durate)
     if cod != OK:
         return cod, None
@@ -200,7 +200,7 @@ def _schimbare(ctrl, durate, plan_cycle, amanat_s, devreme, baza=_DE_REDAT) -> t
 
 
 def poate_amana(ctrl, durate, plan_cycle, amanat_s=0, devreme=False) -> str:
-    """„Ține verdele încă 15 s” se poate aplica acum? Întoarce `OK` ori codul motivului, în ordinea: `schimbare_pornita`,
+    """„Amână cu 15 s” se poate aplica acum? Întoarce `OK` ori codul motivului, în ordinea: `schimbare_pornita`,
     `etapa_scurta`, `in_afara_planului`, `schimbare_ceruta`, `verde_maxim`, `prea_departe`, `fara_efect`.
     `in_afara_planului` e și faza de pietoni adevărată sub un plan cu etapă scurtă (`_in_plan`).
 
@@ -255,7 +255,7 @@ class Interventii:
         self.amanat_s, self.devreme = 0, False
 
     def tine(self, ctrl, durate, plan_cycle) -> str:
-        """„Ține verdele încă 15 s”: aplică intervenția, dacă se poate, și întoarce codul."""
+        """„Amână cu 15 s”: aplică intervenția, dacă se poate, și întoarce codul."""
         cod = poate_amana(ctrl, durate, plan_cycle, self.amanat_s, self.devreme)
         if cod == OK:
             self.amanat_s += PAS_AMANARE_S

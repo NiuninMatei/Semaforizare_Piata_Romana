@@ -7,7 +7,7 @@ secundă faza și pasul controlerului, culorile semaforului citite direct din SU
 `urmeaza` întreagă, așa cum se scrie în stare. Scenariile, în ordinea din rulare:
 
 - ciclul întâi, fără nicio intervenție (doar un fișier tăiat la mijloc și unul rămas dinaintea pornirii);
-- „Ține verdele încă 15 s” pe faza 0, în ciclul al doilea;
+- „Amână cu 15 s” pe faza 0, în ciclul al doilea;
 - „Schimbă acum” pe faza 0, apoi trei amânări pe faza 1 (a treia peste verdele maxim) și un „Schimbă acum” în galben, în al
   treilea;
 - o amânare primită, apoi o comandă manuală (o depășește), o amânare în timpul ei (respinsă), întoarcerea pe program, în al

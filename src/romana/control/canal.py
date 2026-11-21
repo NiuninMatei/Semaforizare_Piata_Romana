@@ -1,4 +1,4 @@
-"""Canalul intervențiilor „Ce urmează”: drumul unei intervenții a omului („Ține verdele încă 15 s”, „Schimbă acum”) de la
+"""Canalul intervențiilor „Ce urmează”: drumul unei intervenții a omului („Amână cu 15 s”, „Schimbă acum”) de la
 fișierul scris de server până la semafor și înapoi la pagină, ca ecou.
 
 Modul pur: nu citește și nu scrie fișiere, nu are ceas propriu și nu cheamă TraCI. Fișierul îl citește geamănul
@@ -33,7 +33,7 @@ import math
 
 from romana.control.urmeaza import OK, Interventii, anunt_plan
 
-TIPURI = ("amana", "schimba")               # „Ține verdele încă 15 s”, „Schimbă acum”
+TIPURI = ("amana", "schimba")               # „Amână cu 15 s”, „Schimbă acum”
 PRIMESTE = ("program", "plan_observat")     # (mod, mod_program) în care se primesc intervenții
 VARSTA_MAX_S = 10                           # o intervenție mai veche de atât (ceasul calculatorului) nu se mai aplică
 TOLERANTA_CEAS_S = 1.0                      # un timestamp cu cel mult atât înaintea ceasului geamănului se judecă normal

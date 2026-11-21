@@ -291,7 +291,7 @@ class TestPaginaArhiva(unittest.TestCase):
 class TestFaraFocusSursa(unittest.TestCase):
     """Fără Chrome: scoaterea focusului (FARA_FOCUS) stă în scriptul de încheiere al paginii capturate, după starea pregătită și după cele
     300 ms de așezare, o singură dată, și doar cu `fara_focus`; fără el, pagina e cea de până acum, pe toate versiunile. Confirmarea
-    (#confirm) își păstrează focusul (18.11, § 4.2): chenarul ei e pe :focus, deci omul îl vede și după un clic de maus."""
+    (#confirm) își păstrează focusul: chenarul ei e pe :focus, deci omul îl vede și după un clic de maus."""
 
     def test_doar_cu_fara_focus(self):
         self.assertEqual(capturi.FARA_FOCUS, 'document.activeElement&&document.activeElement.id!=="confirm"&&document.activeElement.blur(); ')
@@ -401,8 +401,8 @@ class TestFigura(Temporar):
 
 
 class TestDemonstratie(Temporar):
-    """--demonstratie, fără Chrome: pașii demonstrației de la M4 (DEMONSTRATIE), câte o stare pe pas, la 1536 × 730, pe ecranul așezat
-    din nou (17.11): camera în starea „arhivă”, în afară de pasul 7 (ascunsă); niciun pas nu deschide playerul camerei. Pașii 3–6 se
+    """--demonstratie, fără Chrome: pașii demonstrației de la M4 (DEMONSTRATIE), câte o stare pe pas, la 1536 × 730, pe ecranul de
+    acum: camera în starea „arhivă”, în afară de pasul 7 (ascunsă); niciun pas nu deschide playerul camerei. Pașii 3–6 se
     înlănțuie ca pe viu: fiecare pornește din cel dinainte."""
     NUME = ["m4_1_pornire", "m4_2_amana", "m4_3_schimba", "m4_4_manual_confirmare", "m4_5_manual_directie", "m4_6_revenire",
             "m4_7_camera_ascunsa", "m4_8_detalii"]

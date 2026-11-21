@@ -2813,7 +2813,7 @@ de 95 h 36 min.”, cu vârsta scrisă în ore. Primele patru probe se făcuser�
 gol. Înaintea probei, starea aceasta a fost măsurată în Chrome fără fereastră, la 1536 × 730 și la 1536 × 700, în repaus, cu
 o comandă în urmărire și cu cinci comenzi în listă, și cu numere de trei și de patru cifre: niciun cartonaș n-a avut bară,
 nimic n-a fost tăiat, pagina nu s-a derulat, iar în afara cartonașului traficului nimic nu s-a mutat față de cartonașul gol;
-sub tabel rămân 10,5 px liberi. Pagina n-a trebuit schimbată, iar patru teste noi țin această stare (`TestStareaDeDuminica`).
+sub tabel rămân 10,5 px liberi. Pagina n-a trebuit schimbată, iar patru teste noi țin această stare (`TestDetaliiCuDateVechi`).
 
 La a cincea probă, toți pașii demonstrației și „Ajutor” au mers la 1536 × 730, iar în cadrul de 1536 × 700, comanda manuală,
 cu cele două confirmări ale ei, și „Detalii”. „Amână cu 15 s” a dat „Aplicat la 08:42:12: «Amână», cu 15 s mai târziu decât

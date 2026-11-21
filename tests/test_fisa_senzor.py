@@ -1130,7 +1130,7 @@ class TestJurnaleReale(unittest.TestCase):
         self.assertEqual((f["minute"]["cu_cadre"], f["minute"]["intregi"], f["minute"]["fara_rand_veghe"]),
                          (19926, 20163, 105))
         self.assertEqual((f["opriri"]["anuntate"], f["opriri"]["caderi_neprevazute"], f["caderi_sursa"]["numar"]), (5, 0, 3))
-        # timpul cu cadre, din reuniunea opririlor, pauzelor și căderilor (recalculul independent din 16.11: 0,98621)
+        # timpul cu cadre, din reuniunea opririlor, pauzelor și căderilor (un recalcul independent: 0,98621)
         self.assertEqual(f["timp"]["pondere_cu_cadre"], 0.98621)
         self.assertEqual(f["lanturi"]["total"], {"asteptate": 26, "incheiate": 26})
         self.assertIsNone(fs.CALE_ABSOLUTA.search(json.dumps(f, ensure_ascii=False)))
