@@ -1294,6 +1294,270 @@ class TestRaport(CuDosar):
         self.assertEqual([x["id"] for x in vc.verifica(r)["randuri_nevalide"]], ["L-0001"])   # raport doar la csv:
 
 
+DOC_REPETATE = """# Documentația de probă
+
+## 4. Măsurători
+
+### 4.1 Rata
+
+Fișa: 26 din 26 de lanțuri au trecut, 6/6 opriri anunțate
+și 5 din 5 din 5 zile bune.
+
+Alt paragraf: 27 de lanțuri.
+"""
+
+
+class TestAparitiaRepetata(CuDosar):
+    """F2, felul 6: a doua ori a N-a apariție a aceleiași cifre într-un bloc se leagă fără sintaxă nouă: incipitul
+    începe imediat după apariția precedentă (cifra se caută de la începutul incipitului spre capătul blocului)."""
+
+    VALORI = {"docs/rezultate/r.json": {"l": 26, "o": 6, "z": 5, "a": 27, "gresit": 25}}
+
+    def _rez(self, randuri):
+        return vc.verifica(scrie(self.dosar, DOC_REPETATE, randuri, self.VALORI))
+
+    def _fara(self, rez):
+        return sorted((x["rand"], x["cifra"]) for x in rez["fara_legatura"])
+
+    def test_toate_aparitiile_legate(self):
+        f = "docs/rezultate/r.json"
+        rez = self._rez([rand("L-0001", "26", f, "json:l", incipit="Fișa: 26 din"),
+                         rand("L-0002", "26", f, "json:l", incipit="din 26 de lanțuri"),
+                         rand("L-0003", "6", f, "json:o", incipit="lanțuri au trecut, 6/6"),
+                         rand("L-0004", "6", f, "json:o", incipit="/6 opriri anunțate"),         # lipit prin „/”
+                         rand("L-0005", "5", f, "json:z", incipit="și 5 din"),                   # alt rând, același bloc
+                         rand("L-0006", "5", f, "json:z", incipit="din 5 din 5 zile"),           # a doua
+                         rand("L-0007", "5", f, "json:z", incipit="din 5 zile bune."),           # a treia
+                         rand("L-0008", "27", f, "json:a", incipit="Alt paragraf: 27 de")])
+        self.assertEqual((rez["nepotriviri"], rez["lipsa"], rez["fraze_negasite"], rez["randuri_nevalide"]),
+                         ([], [], [], []))
+        self.assertEqual(len(rez["bune"]), 8)
+        self.assertEqual(self._fara(rez), [])
+
+    def test_incipitul_care_cuprinde_prima_aparitie_leaga_tot_prima(self):
+        f = "docs/rezultate/r.json"
+        rez = self._rez([rand("L-0001", "26", f, "json:l", incipit="Fișa: 26 din"),
+                         rand("L-0002", "26", f, "json:l", incipit="Fișa: 26 din 26 de")])
+        self.assertEqual(len(rez["bune"]), 2)
+        self.assertEqual(self._fara(rez)[0], (7, "26"))                 # al doilea 26 rămâne fără legătură
+        self.assertEqual([c for _, c in self._fara(rez)], ["26", "6", "6", "5", "5", "5", "27"])
+
+    def test_pozitia_gasita(self):
+        d = vc.incarca_document("DOCUMENTATIE.md", DOC_REPETATE, [])
+        prima = DOC_REPETATE.index("26 din 26")
+        a_doua = prima + len("26 din ")
+        self.assertEqual(vc.gaseste_fraza(d, "4.1 Rata", "din 26 de lanțuri", "26")[0], (a_doua, a_doua + 2))
+        self.assertEqual(vc.gaseste_fraza(d, "4.1 Rata", "trecut, 26 din", "26"), (None, "primele cuvinte nu se mai găsesc"))
+        self.assertEqual(vc.gaseste_fraza(d, "4.1 Rata", "Fișa: 26 din", "26")[0], (prima, prima + 2))
+        z = DOC_REPETATE.index("5 din 5 din 5")
+        self.assertEqual(vc.gaseste_fraza(d, "4.1 Rata", "din 5 zile bune.", "5")[0], (z + 12, z + 13))
+
+    def test_cifra_gresita_cade_si_alt_paragraf_nu_se_atinge(self):
+        f = "docs/rezultate/r.json"
+        rez = self._rez([rand("L-0001", "26", f, "json:gresit", incipit="din 26 de lanțuri")])
+        self.assertEqual([x["id"] for x in rez["nepotriviri"]], ["L-0001"])
+        rez = self._rez([rand("L-0001", "27", f, "json:a", incipit="Fișa: 26 din")])   # 27 e în blocul următor
+        self.assertEqual([x["id"] for x in rez["fraze_negasite"]], ["L-0001"])
+        self.assertEqual(rez["bune"], [])
+
+
+class TestNumarari(CuDosar):
+    """F2, felul 4: numar_adevarate, lungime, distincte (la json:; numar_adevarate și distincte și la csv:)."""
+
+    JSON = {"scenarii": {"a": {"trece": True}, "b": {"trece": False}, "c": {"trece": True}},
+            "locuri": ["#a", "#b", "#c"], "goala": [], "texte": ["x", "y", "x"], "amestec": [1, 1.0, "1", True],
+            "numere": [1, 0], "pe_ecran": {"u": {"locuri": ["#a"]}, "v": {"locuri": ["#a", "#b"]}}}
+    CSV = "zi,trece,tip\n1,True,a\n2,False,b\n3,True,a\n4,,c\n"
+
+    def _j(self, cale, agregare):
+        r = scrie(self.dosar, DOC.format(cifra="1"), [], {"docs/rezultate/n.json": self.JSON})
+        return vc._numara(vc._json_noduri(r, {"fisier": "docs/rezultate/n.json"}, cale), agregare, cale)
+
+    def _c(self, spec, agregare):
+        r = scrie(self.dosar, DOC.format(cifra="1"), [], {"docs/rezultate/n.csv": self.CSV})
+        return vc._csv(r, {"fisier": "docs/rezultate/n.csv", "agregare": agregare}, spec)
+
+    def test_json(self):
+        self.assertEqual(self._j("scenarii.*.trece", "numar_adevarate"), 2.0)
+        self.assertEqual(self._j("locuri", "lungime"), 3.0)
+        self.assertEqual(self._j("goala", "lungime"), 0.0)           # lista există și e goală
+        self.assertEqual(self._j("scenarii", "lungime"), 3.0)        # un obiect: numărul cheilor
+        self.assertEqual(self._j("pe_ecran.*.locuri", "lungime"), 3.0)
+        self.assertEqual(self._j("texte", "distincte"), 2.0)
+        self.assertEqual(self._j("amestec", "distincte"), 3.0)       # 1 și 1,0 sunt aceeași valoare; „1” și true nu
+        for cale, agregare in (("numere", "numar_adevarate"),       # 1 și 0 nu sunt adevărat/fals
+                               ("goala", "numar_adevarate"), ("goala", "distincte"),
+                               ("texte.0", "lungime"), ("nu_e", "lungime"), ("scenarii.*.nu_e", "numar_adevarate")):
+            with self.assertRaises(vc.Lipsa, msg=(cale, agregare)):
+                self._j(cale, agregare)
+
+    def test_csv(self):
+        self.assertEqual(self._c("*/trece/numar_adevarate", "numar_adevarate"), 2.0)
+        self.assertEqual(self._c("zi=2..4/trece/numar_adevarate", "numar_adevarate"), 1.0)   # celula goală nu intră
+        self.assertEqual(self._c("*/tip/distincte", "distincte"), 3.0)
+        self.assertEqual(self._c("zi=1..3/tip/distincte", "distincte"), 2.0)
+        self.assertEqual(self._c("*/zi/distincte", "distincte"), 4.0)
+        for spec, agregare, eroare in (("zi=4/trece/numar_adevarate", "numar_adevarate", vc.Lipsa),   # doar celula goală
+                                       ("zi=9/tip/distincte", "distincte", vc.Lipsa),                 # filtru fără rânduri
+                                       ("*/tip/numar_adevarate", "numar_adevarate", vc.Lipsa),        # tip greșit
+                                       ("*/nu_e/distincte", "distincte", vc.Lipsa),
+                                       ("*/tip/lungime", "lungime", vc.Nevalid)):
+            with self.assertRaises(eroare, msg=spec):
+                self._c(spec, agregare)
+
+    def test_in_tabel(self):
+        for text, cifra, fisier, extragere, agregare, bune in (
+                ("2 din 3 ore", "2", "n.json", "json:scenarii.*.trece", "numar_adevarate", 1),
+                ("3 din 3 ore", "3", "n.json", "json:scenarii.*.trece", "numar_adevarate", 0),
+                ("3 locuri", "3", "n.json", "json:locuri", "lungime", 1),
+                ("4 locuri", "4", "n.json", "json:locuri", "lungime", 0),
+                ("2 texte", "2", "n.json", "json:texte", "distincte", 1),
+                ("3 texte", "3", "n.json", "json:texte", "distincte", 0),
+                ("2 zile", "2", "n.csv", "csv:*/trece/numar_adevarate", "numar_adevarate", 1),
+                ("1 zi", "1", "n.csv", "csv:*/trece/numar_adevarate", "numar_adevarate", 0)):
+            r = scrie(self.dosar, DOC.format(cifra=text),
+                      [rand("L-0001", cifra, "docs/rezultate/" + fisier, extragere, agregare)],
+                      {"docs/rezultate/n.json": self.JSON, "docs/rezultate/n.csv": self.CSV})
+            rez = vc.verifica(r)
+            self.assertEqual((len(rez["bune"]), len(rez["nepotriviri"]), rez["lipsa"], rez["randuri_nevalide"]),
+                             (bune, 1 - bune, [], []), text)
+        r = scrie(self.dosar, DOC.format(cifra="0 ore"),
+                  [rand("L-0001", "0", "docs/rezultate/n.json", "json:goala", "numar_adevarate")],
+                  {"docs/rezultate/n.json": self.JSON})
+        self.assertEqual([x["id"] for x in vc.verifica(r)["lipsa"]], ["L-0001"])   # o listă goală nu dă „0”
+
+
+MODUL_CONST = """import argparse
+from pathlib import Path
+
+Path(__file__).with_suffix(".rulat").write_text("modulul a rulat")   # n-are voie să se întâmple la verificare
+
+DURATA = 90
+PRAGURI = {"retea_plina": 600, "coada_mare": 150, "text": "x"}
+LISTA = [{"a": 1.8}]
+
+
+def porneste(x, pas=3.5, *, limita=-2, fara=None, prag=DURATA):
+    pass
+
+
+class Unealta:
+    def ruleaza(self, procese=8):
+        pass
+
+
+def main():
+    p = argparse.ArgumentParser()
+    q = argparse.ArgumentParser()
+    p.add_argument("--durata", type=float, default=0)
+    p.add_argument("-p", "--plafon", default=DURATA)
+    p.add_argument("--fara")
+    p.add_argument("--dublu", default=1)
+    q.add_argument("--dublu", default=2)
+    p.add_argument("--la-fel", default=5)
+    q.add_argument("--la-fel", default=5)
+    p.add_argument("--calculat", default=DURATA * 2)
+"""
+
+
+class TestConstExtinse(CuDosar):
+    """F2, felul 7: const: pe chei text, pe valorile implicite ale parametrilor și pe add_argument(default=…), din arborele
+    sintactic: modulul nu se importă (ar rula codul lui de la nivelul modulului)."""
+
+    def _v(self, spec):
+        r = scrie(self.dosar, DOC.format(cifra="1"), [], {"src/pachet/mod.py": MODUL_CONST})
+        try:
+            return vc._const(r, spec)
+        finally:
+            self.assertFalse((r / "src" / "pachet" / "mod.rulat").exists(), spec)
+
+    def test_valori(self):
+        for spec, asteptat in (("pachet.mod.DURATA", 90), ("pachet.mod.PRAGURI['retea_plina']", 600),
+                               ('pachet.mod.PRAGURI["coada_mare"]', 150), ("pachet.mod.LISTA[0]['a']", 1.8),
+                               ("pachet.mod.porneste(pas)", 3.5), ("pachet.mod.porneste(limita)", -2),
+                               ("pachet.mod.porneste(prag)", 90), ("pachet.mod.Unealta.ruleaza(procese)", 8),
+                               ("pachet.mod(--durata)", 0), ("pachet.mod(--plafon)", 90), ("pachet.mod(-p)", 90),
+                               ("pachet.mod(--la-fel)", 5)):
+            self.assertEqual(self._v(spec), asteptat, spec)
+
+    def test_margini(self):
+        for spec, eroare in (("pachet.mod.PRAGURI['nu_e']", vc.Lipsa), ("pachet.mod.PRAGURI['text']", vc.Lipsa),
+                             ("pachet.mod.PRAGURI[0]", vc.Lipsa), ("pachet.mod.porneste(x)", vc.Lipsa),
+                             ("pachet.mod.porneste(nu_e)", vc.Lipsa), ("pachet.mod.porneste(fara)", vc.Lipsa),
+                             ("pachet.mod.nu_e(pas)", vc.Lipsa), ("pachet.mod.Unealta.nu_e(procese)", vc.Lipsa),
+                             ("pachet.nu_e.porneste(pas)", vc.Lipsa), ("pachet.mod(--fara)", vc.Lipsa),
+                             ("pachet.mod(--nu-e)", vc.Lipsa), ("pachet.mod(--calculat)", vc.Lipsa),
+                             ("pachet.mod(--dublu)", vc.Nevalid), ("pachet.mod.PRAGURI[retea_plina]", vc.Nevalid),
+                             ("pachet.mod.porneste(pas=1)", vc.Nevalid), ("pachet.mod(--)", vc.Nevalid),
+                             ("PRAG", vc.Nevalid)):
+            with self.assertRaises(eroare, msg=spec):
+                self._v(spec)
+
+    def test_in_tabel(self):
+        for text, cifra, extragere, bune in (("pragul de 600 de vehicule", "600", "const:pachet.mod.PRAGURI['retea_plina']", 1),
+                                             ("pragul de 601 vehicule", "601", "const:pachet.mod.PRAGURI['retea_plina']", 0),
+                                             ("pasul de 3,5 s", "3,5", "const:pachet.mod.porneste(pas)", 1),
+                                             ("pasul de 3,6 s", "3,6", "const:pachet.mod.porneste(pas)", 0),
+                                             ("plafonul de 90 s", "90", "const:pachet.mod(--plafon)", 1),
+                                             ("plafonul de 91 s", "91", "const:pachet.mod(--plafon)", 0)):
+            r = scrie(self.dosar, DOC.format(cifra=text), [rand("L-0001", cifra, "", extragere)],
+                      {"src/pachet/mod.py": MODUL_CONST})
+            rez = vc.verifica(r)
+            self.assertEqual((len(rez["bune"]), len(rez["nepotriviri"]), rez["lipsa"], rez["randuri_nevalide"]),
+                             (bune, 1 - bune, [], []), text)
+            self.assertFalse((r / "src" / "pachet" / "mod.rulat").exists())
+
+    def test_abs_pe_constanta(self):
+        for text, cifra, agregare, bune in (("la 2° sub orizont", "2", "abs", 1), ("la 2° sub orizont", "2", "valoare", 0),
+                                            ("la 3° sub orizont", "3", "abs", 0)):
+            r = scrie(self.dosar, DOC.format(cifra=text),
+                      [rand("L-0001", cifra, "", "const:pachet.mod.porneste(limita)", agregare)],
+                      {"src/pachet/mod.py": MODUL_CONST})
+            rez = vc.verifica(r)
+            self.assertEqual((len(rez["bune"]), len(rez["nepotriviri"]), rez["lipsa"], rez["randuri_nevalide"]),
+                             (bune, 1 - bune, [], []), (text, agregare))
+
+
+class TestAbsPeAgregari(CuDosar):
+    """F2, felul 5 (rest): abs peste o agregare pe perechi (agregarea abs, agregarea dorită în extragere) și abs(…) în calc:."""
+
+    CSV = "model,scenariu,seed,pierdere_h\nA,S1,1,90\nB,S1,1,100\nA,S1,2,95\nB,S1,2,100\n"   # −10% și −5%
+
+    def test_valori(self):
+        r = scrie(self.dosar, DOC.format(cifra="1"), [], {"docs/rezultate/p.csv": self.CSV})
+        df = pd.read_csv(io.StringIO(self.CSV))
+        rel = vc.agregare_pe_perechi(df, "pierdere_h", "A", "B", "rel_pe_perechi")
+        self.assertAlmostEqual(rel, -7.5)
+        v = vc._csv(r, {"fisier": "docs/rezultate/p.csv", "agregare": "abs"}, "*/pierdere_h:A:B/rel_pe_perechi")
+        self.assertAlmostEqual(v, -rel)
+        self.assertEqual(vc._csv(r, {"fisier": "docs/rezultate/p.csv", "agregare": "abs"}, "*/pierdere_h/min"), 90.0)
+        with self.assertRaises(vc.Nevalid):                 # un interval n-are valoare absolută
+            vc._csv(r, {"fisier": "docs/rezultate/p.csv", "agregare": "abs"}, "*/pierdere_h/min-max")
+        with self.assertRaises(vc.Nevalid):                 # altă nepotrivire a agregărilor rămâne nevalidă
+            vc._csv(r, {"fisier": "docs/rezultate/p.csv", "agregare": "suma"}, "*/pierdere_h/medie")
+        self.assertEqual(vc._calc("abs(L-0001)*2", lambda _: -2.5), 5.0)
+        self.assertEqual(vc._calc("abs(L-0001-L-0002)", lambda rid: {"L-0001": 1.0, "L-0002": 4.0}[rid]), 3.0)
+        for formula in ("abs(L-0001, L-0002)", "max(L-0001)", "abs(x=L-0001)"):
+            with self.assertRaises(vc.Nevalid, msg=formula):
+                vc._calc(formula, lambda _: 1.0)
+
+    def test_in_tabel(self):
+        df = pd.read_csv(io.StringIO(self.CSV))
+        rel = abs(vc.agregare_pe_perechi(df, "pierdere_h", "A", "B", "rel_pe_perechi"))
+        bun = f"{rel:.1f}".replace(".", ",") + "%"
+        rau = f"{rel + 0.2:.1f}".replace(".", ",") + "%"
+        for text, cifra, extragere, agregare, bune in (
+                (f"cu {bun} mai puțin", bun, "csv:*/pierdere_h:A:B/rel_pe_perechi", "abs", 1),
+                (f"cu {rau} mai puțin", rau, "csv:*/pierdere_h:A:B/rel_pe_perechi", "abs", 0),
+                (f"cu −{bun} mai puțin", "−" + bun, "csv:*/pierdere_h:A:B/rel_pe_perechi", "abs", 0)):
+            r = scrie(self.dosar, DOC.format(cifra=text),
+                      [rand("L-0001", cifra, "docs/rezultate/p.csv", extragere, agregare, "zecimale=1")],
+                      {"docs/rezultate/p.csv": self.CSV})
+            rez = vc.verifica(r)
+            self.assertEqual((len(rez["bune"]), len(rez["nepotriviri"]), rez["lipsa"], rez["randuri_nevalide"]),
+                             (bune, 1 - bune, [], []), text)
+
+
 class TestTabelulDepozitului(unittest.TestCase):
     """Tabelul legăturilor și excepțiile din depozit: se citesc, rândurile sunt valide și trec pe documentația de acum."""
 

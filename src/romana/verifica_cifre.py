@@ -46,13 +46,33 @@ Tabelul legăturilor (UTF-8, „;” ca despărțitor; un rând = o cifră într
                 decizii (ca în `decizie.py`). Un scenariu a cărui bandă n-are strategie în program (ori care nu intră în
                 nicio bandă) face rândul „lipsă”, ca în `decizie.py`.
              calc:<formula pe alte id>      (+ − * / ** și paranteze; L-0001 ia valoarea din fișier a acelui rând)
-             const:<modul>.<NUME>[<index>]  (constanta se citește din sursă, fără import)
+             const:<modul>.<NUME>[<index>]  (constanta se citește din sursă, fără import; indicele e un număr ori o
+                                             cheie text între apostroafe: const:m.PRAGURI['retea_plina'], ori
+                                             câteva la rând: const:m.T['a'][0])
+             const:<modul>.<functie>(<param>)  valoarea implicită a parametrului unei funcții (ori a unei metode:
+                                             const:<modul>.<Clasa>.<metoda>(<param>)), din arborele sintactic
+             const:<modul>(--<optiune>)     valoarea default= a opțiunii din apelurile add_argument ale modulului
+                                             (aceeași opțiune cu două valori diferite e rând nevalid)
+             La const:, agregarea „abs” dă mărimea constantei (PRAG = -3.5 față de „3,5° sub orizont”); celelalte
+             agregări nu schimbă valoarea.
+             La toate formele const: valoarea se citește cu modulul ast, fără import și fără să ruleze nimic din proiect
+             (un import ar rula codul modulului, cu efectele lui); o valoare care e numele unei constante a modulului
+             (default=PRAG) se ia din constantă; orice altceva decât o literală e „lipsă”.
              test:<dosar ori fișier>        (numărul testelor, cu încărcătorul unittest)
              La json:, csv: și const: se poate adăuga la capăt un factor: „*100”.
   agregare   valoare, suma, medie, mediana, min-max, numar, max, min (o singură valoare: capătul de sus ori de jos),
              abs (valoarea absolută a unei singure valori: „cu 2,4% mai puțin” față de −2,4 în fișier),
              raport (doar la csv:, cu coloana <A>:<B>: suma lui A pe suma lui B, pe rândurile filtrate care au valoare
              la amândouă; cu factorul „*100”, partea în procente);
+             numărările: numar_adevarate (câte valori sunt adevărate: la json: valorile trebuie să fie true/false, la
+             csv: True/False ori „true”/„false”), distincte (câte valori diferite: texte, numere ori adevărat/fals; la
+             csv:, celulele goale nu intră), lungime (doar la json:: câte elemente are lista ori obiectul de la capătul
+             căii, adunate dacă „*” dă mai multe; o listă goală dă 0; la csv:, numărul rândurilor e „numar”, cu coloana
+             „*”). Fără nicio valoare de numărat (o cheie cu listă goală la numar_adevarate ori distincte, un filtru fără
+             rânduri), rândul e „lipsă”, nu 0: o cale ori un filtru greșit nu trebuie să dea un „0” care se potrivește;
+             abs peste altă agregare: cu „abs” în coloana agregării și agregarea dorită în extragere, valoarea absolută
+             a rezultatului („cu 5,7% mai puțin”: csv:<filtru>/<valoare>:<A>:<B>/rel_pe_perechi, agregarea abs); la
+             calc:, abs(…) e îngăduit în formulă;
              pe perechi: rel_pe_perechi (media procentelor pe perechi),
              mm (media pe scenarii a raportului mediilor, ca `scor_mediu_procent`), tot (raportul sumelor),
              wilcoxon_nz (p Wilcoxon cu perechile egale scoase, ca în `decizie.py`),
@@ -85,6 +105,15 @@ nume, la „exceptate_pe_reguli”; în excepții se opresc cu `"reguli": {"nume
                               două ori de patru numere, o fracție („19/40”, „≈1/3”) ori un N/N/N care nu e program nu intră;
   etichetă de variantă (×F)   „×0,8”, „×1,2”: „×” lipit de un număr cu zecimale care e factorul unei variante de scenariu
                               din aceleași fișiere (sufixul _x0_8, _x1_2 din coloana „scenariu”); „≈×3” ori „×1,86” nu intră.
+
+A doua (ori a N-a) apariție a aceleiași cifre în același bloc („26 din 26”, „6 din 6”) se leagă fără nicio sintaxă:
+cifra se caută de la începutul potrivirii incipitului spre capătul blocului, iar prima apariție întreagă e cea legată. De
+aceea incipitul unei apariții repetate ÎNCEPE imediat după apariția precedentă („din 26 de lanțuri; 852” leagă al doilea
+26), nu se încheie înaintea ei: un incipit care cuprinde prima apariție („căderi neprevăzute; 26 din”) leagă tot prima.
+Incipitul poate trece și în blocul următor. Dacă primele lui cuvinte apar și mai devreme în secțiune, se leagă prima
+potrivire al cărei bloc are cifra întreagă; atunci incipitul se lungește, de mână, până duce la fraza dorită. Proba pe
+documentația din 21.11.2026: 950 din cele 962 de apariții repetate se leagă așa cu 3–10 cuvinte; celelalte 12 cer un
+incipit mai lung (text repetat în secțiune).
 
 Tabelul legăturilor poate fi împărțit în mai multe fișiere (de pildă pe capitole): `--legaturi` primește mai multe căi ori
 tipare, citite împreună; un id care apare în două fișiere e rând nevalid.
@@ -125,7 +154,8 @@ JSON_IMPLICIT = "outputs/verificare/verifica_cifre.json"
 
 COLOANE = ["id", "tu", "document", "sectiune", "incipit", "cifra", "fisier", "extragere", "agregare", "rotunjire",
            "stare", "nota"]
-AGREGARI = {"valoare", "suma", "medie", "mediana", "min-max", "numar", "max", "min", "abs", "raport"}
+NUMARARI = {"numar_adevarate", "distincte", "lungime"}
+AGREGARI = {"valoare", "suma", "medie", "mediana", "min-max", "numar", "max", "min", "abs", "raport"} | NUMARARI
 PERECHI = {"rel_pe_perechi", "mm", "tot", "wilcoxon_nz", "ttest_rel", "mai_bun", "n_perechi"}
 DIN_COMPARE = {"rel_pe_perechi": "diferenta_medie_pct", "ttest_rel": "p_t", "mai_bun": "mai_bun", "n_perechi": "n"}
 REGULA_PROGRAM = "nume de program (N/N/N)"
@@ -825,8 +855,9 @@ def _agrega(valori, agregare: str):
     raise Nevalid(f"agregarea „{agregare}” nu se aplică aici")
 
 
-def _json(radacina: Path, rand: dict, cale: str):
-    valori = []
+def _json_noduri(radacina: Path, rand: dict, cale: str) -> list:
+    """Valorile de la capătul căii, din toate fișierele, așa cum sunt (o listă rămâne listă, un text rămâne text)."""
+    noduri = []
     for p in _fisiere(radacina, rand["fisier"]):
         try:
             obiect = json.loads(p.read_text(encoding="utf-8"))
@@ -856,15 +887,55 @@ def _json(radacina: Path, rand: dict, cale: str):
                 else:
                     raise Lipsa(f"cheia „{cale}” lipsește din {rand['fisier']} (lipsește „{cheie}”)")
             curente = urm
-        for v in curente:
-            if isinstance(v, list):
-                valori.extend(v)
-            else:
-                valori.append(v)
+        noduri.extend(curente)
+    return noduri
+
+
+def _json(radacina: Path, rand: dict, cale: str):
+    valori = []
+    for v in _json_noduri(radacina, rand, cale):
+        if isinstance(v, list):
+            valori.extend(v)
+        else:
+            valori.append(v)
     for v in valori:
         if isinstance(v, bool) or not isinstance(v, (int, float)):
             raise Lipsa(f"cheia „{cale}” din {rand['fisier']} nu e un număr: {v!r}")
     return valori
+
+
+def _cheie_distincta(v):
+    if isinstance(v, bool):
+        return ("adevărat/fals", v)
+    if isinstance(v, (int, float)):
+        return ("număr", float(v))
+    if isinstance(v, str) or v is None:
+        return ("text", v)
+    return ("json", json.dumps(v, sort_keys=True, ensure_ascii=False))
+
+
+def _numara(noduri: list, agregare: str, sursa: str) -> float:
+    """Numărările la json:: lungime pe nodurile întregi; numar_adevarate și distincte pe valorile lor (listele desfăcute)."""
+    if agregare == "lungime":
+        if not noduri:
+            raise Lipsa(f"{sursa}: nicio listă de măsurat")
+        for v in noduri:
+            if not isinstance(v, (list, dict)):
+                raise Lipsa(f"{sursa}: „lungime” cere o listă ori un obiect, nu {v!r}")
+        return float(sum(len(v) for v in noduri))
+    plate = []
+    for v in noduri:
+        plate.extend(v if isinstance(v, list) else [v])
+    if not plate:
+        raise Lipsa(f"{sursa}: nicio valoare de numărat")
+    if agregare == "numar_adevarate":
+        for v in plate:
+            if not isinstance(v, bool):
+                raise Lipsa(f"{sursa}: „numar_adevarate” cere valori adevărat/fals, nu {v!r}")
+        return float(sum(plate))
+    if agregare == "distincte":
+        return float(len({_cheie_distincta(v) for v in plate}))
+    raise Nevalid(f"agregarea „{agregare}” nu e o numărare")
 
 
 def _filtreaza(df, filtru: str):
@@ -1051,6 +1122,11 @@ def _csv(radacina: Path, rand: dict, spec: str):
         filtru, coloana, agr = parti[0], parti[1], rand["agregare"] or "valoare"
     elif len(parti) == 3:
         filtru, coloana, agr = parti
+        if rand["agregare"] == "abs" and agr != "abs":
+            v = _csv(radacina, {**rand, "agregare": agr}, spec)
+            if isinstance(v, tuple):
+                raise Nevalid("„abs” nu se aplică unui interval (min-max)")
+            return abs(v)
         if rand["agregare"] and agr != rand["agregare"]:
             raise Nevalid(f"agregarea din extragere („{agr}”) nu e cea din coloană („{rand['agregare']}”)")
     else:
@@ -1083,6 +1159,28 @@ def _csv(radacina: Path, rand: dict, spec: str):
             raise Lipsa(f"„raport”: suma lui {bucati[1]} e zero")
         return float(sus[m].sum()) / float(jos[m].sum())
     coloana = _literal(coloana)[0]
+    if agr in NUMARARI:
+        if agr == "lungime":
+            raise Nevalid("„lungime” e doar la json:; la csv:, numărul rândurilor e „numar”, cu coloana „*”")
+        if coloana not in df.columns:
+            raise Lipsa(f"coloana „{coloana}” lipsește din {rand['fisier']}")
+        serie = df[coloana].dropna()
+        if not len(serie):
+            raise Lipsa(f"filtrul „{filtru}” nu lasă nicio valoare în coloana „{coloana}”")
+        if agr == "distincte":
+            if pd.api.types.is_numeric_dtype(serie) and not pd.api.types.is_bool_dtype(serie):
+                return float(serie.astype(float).nunique())
+            return float(serie.astype(str).str.strip().nunique())
+        adevar = {"true": True, "false": False}
+        valori = []
+        for x in serie:
+            if isinstance(x, bool) or type(x).__name__ == "bool_":
+                valori.append(bool(x))
+            elif isinstance(x, str) and x.strip().lower() in adevar:
+                valori.append(adevar[x.strip().lower()])
+            else:
+                raise Lipsa(f"„numar_adevarate” cere în coloana „{coloana}” valori True/False, nu {x!r}")
+        return float(sum(valori))
     if agr == "numar" and coloana in ("*", ""):
         return float(len(df))
     if coloana not in df.columns:
@@ -1093,34 +1191,134 @@ def _csv(radacina: Path, rand: dict, spec: str):
     return _agrega(list(serie), agr)
 
 
-def _const(radacina: Path, spec: str):
-    m = re.fullmatch(r"([\w.]+)\.([A-Za-z_]\w*)((?:\[-?\d+\])*)", spec)
-    if not m:
-        raise Nevalid(f"const: „{spec}” nu are forma <modul>.<NUME>")
-    cale = radacina / "src" / Path(*m.group(1).split("."))
-    sursa = cale.with_suffix(".py")
-    if not sursa.is_file():
-        sursa = cale / "__init__.py"
-    if not sursa.is_file():
-        raise Lipsa(f"modulul {m.group(1)} lipsește")
-    arbore = ast.parse(sursa.read_text(encoding="utf-8"))
-    valoare = None
-    for nod in arbore.body:
+_LIPSESTE = object()
+_INDICE = re.compile(r"\[(-?\d+|'[^'\]]*'|\"[^\"\]]*\")\]")
+
+
+def _sursa_modulului(radacina: Path, modul: str) -> Path | None:
+    cale = radacina / "src" / Path(*modul.split("."))
+    for sursa in (cale.with_suffix(".py"), cale / "__init__.py"):
+        if sursa.is_file():
+            return sursa
+    return None
+
+
+def _arbore(radacina: Path, modul: str):
+    sursa = _sursa_modulului(radacina, modul)
+    if sursa is None:
+        raise Lipsa(f"modulul {modul} lipsește")
+    return ast.parse(sursa.read_text(encoding="utf-8"))
+
+
+def _constanta(corp: list, nume: str):
+    """Ultima atribuire de la nivelul corpului (modulul ori clasa) a numelui; nodul valorii ori _LIPSESTE."""
+    gasit = _LIPSESTE
+    for nod in corp:
         tinte = nod.targets if isinstance(nod, ast.Assign) else ([nod.target] if isinstance(nod, ast.AnnAssign) else [])
-        if any(isinstance(t, ast.Name) and t.id == m.group(2) for t in tinte) and nod.value is not None:
-            try:
-                valoare = ast.literal_eval(nod.value)
-            except ValueError:
-                raise Lipsa(f"{m.group(1)}.{m.group(2)} nu e o constantă literală") from None
-    if valoare is None:
-        raise Lipsa(f"constanta {m.group(2)} lipsește din {m.group(1)}")
-    for idx in re.findall(r"\[(-?\d+)\]", m.group(3)):
+        if any(isinstance(t, ast.Name) and t.id == nume for t in tinte) and nod.value is not None:
+            gasit = nod.value
+    return gasit
+
+
+def _literala(nod, arbore, unde: str):
+    """Valoarea unui nod: o literală (ast.literal_eval) ori numele unei constante literale a modulului. Nu rulează nimic."""
+    if isinstance(nod, ast.Name):
+        tinta = _constanta(arbore.body, nod.id)
+        if tinta is _LIPSESTE or isinstance(tinta, ast.Name):
+            raise Lipsa(f"{unde}: „{nod.id}” nu e o constantă literală a modulului")
+        nod = tinta
+    try:
+        return ast.literal_eval(nod)
+    except ValueError:
+        raise Lipsa(f"{unde} nu e o constantă literală") from None
+
+
+def _implicit_parametru(corp: list, functie: str, param: str, unde: str):
+    noduri = [n for n in corp if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == functie]
+    if not noduri:
+        return _LIPSESTE
+    a = noduri[-1].args
+    pozitionale = a.posonlyargs + a.args
+    perechi = list(zip(pozitionale[len(pozitionale) - len(a.defaults):], a.defaults))
+    perechi += [(x, d) for x, d in zip(a.kwonlyargs, a.kw_defaults) if d is not None]
+    for arg, implicit in perechi:
+        if arg.arg == param:
+            return implicit
+    if any(x.arg == param for x in pozitionale + a.kwonlyargs):
+        raise Lipsa(f"{unde}: parametrul „{param}” n-are valoare implicită")
+    raise Lipsa(f"{unde}: parametrul „{param}” lipsește")
+
+
+def _implicit_argparse(arbore, optiune: str, unde: str):
+    gasite = []
+    for nod in ast.walk(arbore):
+        if not (isinstance(nod, ast.Call) and isinstance(nod.func, ast.Attribute) and nod.func.attr == "add_argument"):
+            continue
+        if optiune not in [x.value for x in nod.args if isinstance(x, ast.Constant) and isinstance(x.value, str)]:
+            continue
+        implicit = [k.value for k in nod.keywords if k.arg == "default"]
+        if not implicit:
+            raise Lipsa(f"{unde}: add_argument(„{optiune}”) n-are default= scris")
+        gasite.append(_literala(implicit[0], arbore, unde))
+    if not gasite:
+        raise Lipsa(f"{unde}: niciun add_argument(„{optiune}”)")
+    if len({repr(g) for g in gasite}) > 1:
+        raise Nevalid(f"{unde}: opțiunea apare în mai multe add_argument, cu valori diferite: {gasite}")
+    return gasite[0]
+
+
+def _const(radacina: Path, spec: str):
+    m = re.fullmatch(r"([\w.]+?)(?:\(([^()]*)\))?((?:\[(?:-?\d+|'[^'\]]*'|\"[^\"\]]*\")\])*)", spec)
+    if not m:
+        raise Nevalid(f"const: „{spec}” nu are forma <modul>.<NUME>, <modul>.<functie>(<param>) ori <modul>(--<optiune>)")
+    cale, param, indici = m.group(1), m.group(2), m.group(3)
+    parti = cale.split(".")
+    if any(not re.fullmatch(r"[A-Za-z_]\w*", p) for p in parti):
+        raise Nevalid(f"const: „{spec}”: calea „{cale}” nu e un nume de modul cu puncte")
+    if param is not None and param.startswith("-"):
+        if not re.fullmatch(r"-{1,2}[A-Za-z0-9][\w-]*", param):
+            raise Nevalid(f"const: „{spec}”: opțiunea „{param}” nu e un nume de opțiune")
+        arbore = _arbore(radacina, cale)
+        valoare = _implicit_argparse(arbore, param, f"{cale}({param})")
+    elif param is not None:
+        if len(parti) < 2 or not re.fullmatch(r"[A-Za-z_]\w*", param):
+            raise Nevalid(f"const: „{spec}” nu are forma <modul>.<functie>(<param>)")
+        unde = f"{cale}({param})"
+        nod = _LIPSESTE
+        if _sursa_modulului(radacina, ".".join(parti[:-1])) is not None:
+            arbore = _arbore(radacina, ".".join(parti[:-1]))
+            nod = _implicit_parametru(arbore.body, parti[-1], param, unde)
+        if nod is _LIPSESTE and len(parti) >= 3 and _sursa_modulului(radacina, ".".join(parti[:-2])) is not None:
+            arbore = _arbore(radacina, ".".join(parti[:-2]))
+            clase = [n for n in arbore.body if isinstance(n, ast.ClassDef) and n.name == parti[-2]]
+            if clase:
+                nod = _implicit_parametru(clase[-1].body, parti[-1], param, unde)
+        if nod is _LIPSESTE:
+            if _sursa_modulului(radacina, ".".join(parti[:-1])) is None and (
+                    len(parti) < 3 or _sursa_modulului(radacina, ".".join(parti[:-2])) is None):
+                raise Lipsa(f"modulul lui {cale} lipsește")
+            raise Lipsa(f"funcția {cale} lipsește")
+        valoare = _literala(nod, arbore, unde)
+    else:
+        if len(parti) < 2:
+            raise Nevalid(f"const: „{spec}” nu are forma <modul>.<NUME>")
+        modul, nume = ".".join(parti[:-1]), parti[-1]
+        arbore = _arbore(radacina, modul)
+        nod = _constanta(arbore.body, nume)
+        if nod is _LIPSESTE:
+            raise Lipsa(f"constanta {nume} lipsește din {modul}")
         try:
-            valoare = valoare[int(idx)]
+            valoare = ast.literal_eval(nod)
+        except ValueError:
+            raise Lipsa(f"{modul}.{nume} nu e o constantă literală") from None
+    for idx in _INDICE.findall(indici):
+        cheie = idx[1:-1] if idx[0] in "'\"" else int(idx)
+        try:
+            valoare = valoare[cheie]
         except (IndexError, TypeError, KeyError):
-            raise Lipsa(f"indicele [{idx}] lipsește din {m.group(1)}.{m.group(2)}") from None
+            raise Lipsa(f"indicele [{idx}] lipsește din {cale}") from None
     if isinstance(valoare, bool) or not isinstance(valoare, (int, float)):
-        raise Lipsa(f"{m.group(1)}.{m.group(2)} nu e un număr")
+        raise Lipsa(f"{cale} nu e un număr")
     return valoare
 
 
@@ -1179,6 +1377,9 @@ def _calc(formula: str, valoare_rand) -> float:
             return _OPERATII[type(n.op)](ev(n.left), ev(n.right))
         if isinstance(n, ast.UnaryOp) and type(n.op) in _OPERATII:
             return _OPERATII[type(n.op)](ev(n.operand))
+        if (isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "abs" and len(n.args) == 1
+                and not n.keywords):
+            return abs(ev(n.args[0]))
         if isinstance(n, ast.Name) and n.id in nume:
             v = valoare_rand(nume[n.id])
             if isinstance(v, tuple):
@@ -1217,12 +1418,16 @@ class Extractor:
         spec, factor = _factor(rand["extragere"].strip())
         tip, _, rest = spec.partition(":")
         agr = rand["agregare"] or "valoare"
-        if tip == "json":
+        if tip == "json" and agr in NUMARARI:
+            v = _numara(_json_noduri(self.radacina, rand, rest), agr, f"{rand['fisier']} › {rest}")
+        elif tip == "json":
             v = _agrega(_json(self.radacina, rand, rest), agr)
         elif tip == "csv":
             v = _csv(self.radacina, rand, rest)
         elif tip == "const":
             v = float(_const(self.radacina, rest))
+            if agr == "abs":
+                v = abs(v)
         elif tip == "test":
             v = float(numara_teste(self.radacina, rest or rand["fisier"]))
         elif tip == "calc":
