@@ -5176,7 +5176,7 @@ Tabelul arată ce îi trebuie calculatorului.
 |---|---|
 | Sistem | Windows 10/11; testat pe Windows 11, pe un laptop Lenovo V15 G4 cu procesor i5-13420H, 16 GB RAM și fără placă grafică NVIDIA |
 | Python | versiunile 3.11–3.13; testat pe 3.12 |
-| SUMO | simulatorul de trafic, versiunea 1.28: fie instalarea oficială de pe https://sumo.dlr.de, cu variabila de mediu `SUMO_HOME` definită, **fie** pachetul `eclipse-sumo` din `requirements.txt`. Dacă `SUMO_HOME` arată spre un dosar care există, proiectul folosește acel SUMO în locul pachetului, oricare i-ar fi versiunea; când versiunea lui nu e 1.28, goliți variabila în fereastra din care porniți scripturile: `set SUMO_HOME=` în `cmd`, `Remove-Item Env:SUMO_HOME` în PowerShell |
+| SUMO | simulatorul de trafic, versiunea 1.28: fie instalarea oficială de pe https://sumo.dlr.de, cu variabila de mediu `SUMO_HOME` definită, **fie** pachetul `eclipse-sumo` din `requirements.txt`. Dacă `SUMO_HOME` arată spre un dosar care există, proiectul folosește acel SUMO în locul pachetului, oricare i-ar fi versiunea; când versiunea lui nu e 1.28, goliți variabila în fereastra din care porniți scripturile: `set SUMO_HOME=` în `cmd`, `Remove-Item Env:SUMO_HOME` în PowerShell. Golirea ajunge și în filele deschise de acolo cu `wt`, cum le deschide lansatorul demonstrației bornei M4: s-a probat o dată, pe 21.11.2026, cu Windows Terminal 1.25 și cu o fereastră de terminal deja deschisă |
 | Spațiu pe disc | ~4 GB, pentru mediul Python și pentru modele |
 | Internet | la instalare și pentru fluxul video al camerei |
 | Demonstrația bornei M4 | aplicația Windows Terminal și navigatorul Google Chrome. Lansatorul demonstrației, `scripts\M4_demonstratie.bat` (§ 11.5), deschide dispeceratul și geamănul în file ale unei ferestre Windows Terminal, cu comanda `wt`, iar prezentarea și dispeceratul, într-o fereastră nouă de Chrome, cu `start chrome`; Microsoft Edge nu ține aici locul lui Chrome. Fără Windows Terminal nu pornește nici dispeceratul, nici geamănul, iar lansatorul scrie, după ce a așteptat degeaba, că dispeceratul nu răspunde. Dacă lipsește, Windows Terminal se instalează din Microsoft Store |
@@ -5205,6 +5205,26 @@ această comandă nu merge, de pildă fără lansatorul `py`, cu `python` din PA
 cele din § 11.1, mediul se reface pe Python 3.12: `py -3.12 -m venv --clear .venv`, apoi
 `.venv\Scripts\python -m pip install -r requirements.txt`.
 
+Pe 21.11.2026, instalarea s-a probat pe o clonă curată a ramurii formei finale a proiectului, adusă cu `git clone`
+într-un dosar nou, pe calculatorul din § 11.1, cu Python 3.12.10. Scriptul s-a încheiat fără nicio eroare, în
+349 s, iar `pip check` n-a găsit nicio dependență nepotrivită între cele 63 de pachete ale mediului. Proba
+întreagă, cu testele din § 11.3, e în `docs/rezultate/proba_clona_curata_2026-11-21.json`.
+
+**Rutele candidate ale geamănului.** Geamănul alege drumurile participanților din patru fișiere de rute candidate,
+scrise în `sumo/demand/`: drumurile autoturismelor, cele pe brațele pieței, drumurile bicicletelor și traseele
+pietonilor. Fișierele nu intră în depozit, fiindcă se pot genera, deci lipsesc dintr-o clonă nouă. Geamănul le scrie
+singur la prima pornire, iar până atunci testele buclei lui sunt sărite (§ 11.3). Ele se pot scrie și dinainte, din
+rădăcina depozitului, după `set PYTHONPATH=src` (§ 11.3):
+
+```bat
+.venv\Scripts\python -m romana.bridge.build_demand --cerere demand_v2.json --doar-candidate
+```
+
+Comanda scrie doar fișierele care lipsesc, cu aceleași apeluri ca geamănul la pornire, și nu construiește niciun
+scenariu. Pe clona curată din 21.11.2026 le-a scris pe toate patru, cu aceeași mărime și cu același început al
+amprentei SHA-256 ca cele de pe calculatorul de lucru, iar după ea `git status` n-a arătat nicio schimbare: fișierele
+și dosarul de lucru `_tmp`, pe care comanda îl lasă lângă ele, sunt trecute în `.gitignore`.
+
 ### 11.3 Verificarea rapidă (fără cameră, ~10 minute)
 
 Pentru a vedea proiectul la lucru nu este nevoie de cameră. Depozitul proiectului de pe GitHub conține deja
@@ -5228,14 +5248,15 @@ Se poate porni și din alt director, dacă i se dă calea până la el. La sfâr
 se pornește dintr-o fereastră de comandă deschisă, ca rezultatul să rămână la vedere.
 
 Printre teste sunt și cele ale exportului PDF, din `tests/test_doc_pdf.py`, care nu cer Chrome (pasul 10 din § 11.4).
-Pe 20.11.2026, pe ramura formei finale a proiectului, suita întreagă a rulat 1 484 de teste în 478 s: 1 476 au trecut,
-8 au fost sărite și niciunul n-a căzut. Rularea s-a făcut pe calculatorul de lucru, într-o copie de lucru a
-depozitului, cu mediul Python deja instalat pe acel calculator. În copie lipseau rutele candidate ale geamănului, deci
-au fost sărite întregi și cele două clase cu bucla geamănului în SUMO, cu 15 teste, care nu intră în numărul celor
-rulate; de aceea, rularea scrie „OK (skipped=10)”. Cele 8 teste sărite cer jurnalele colectării, colectarea pornită, o măsură pornită anume ori fișiere care nu sunt în
-depozit. Rutele candidate, scrise în `sumo/demand/`, lipsesc și dintr-o clonă nouă: ele nu intră în depozit,
-fiindcă se pot genera, iar mesajul testelor sărite spune că le scrie `romana.bridge.build_demand`. Cifrele ramurii
-principale la borna M4, măsurate pe 19.11.2026 și într-o clonă proaspătă, sunt în § 8.
+Pe 21.11.2026, suita a rulat de două ori pe clona curată din § 11.2, la același commit al ramurii formei finale a
+proiectului. Pe clona proaspătă, din cele 1 537 de teste, 1 529 au trecut și 8 au fost sărite, iar niciunul
+n-a căzut. Tot atunci au stat deoparte, întregi, cele două clase cu bucla geamănului în SUMO, cu 15 teste, care cer
+rutele candidate: ele nu intră în numărul celor rulate, de aceea rularea scrie `OK (skipped=10)`, iar mesajul lor
+spune că lipsesc rutele candidate și dă comanda din § 11.2. După această comandă, din cele 1 552 de teste,
+1 544 au trecut și 8 au fost sărite, tot fără nicio cădere. Testele sărite cer lucruri care nu vin cu
+depozitul: jurnalele colectării ori alte fișiere rămase pe calculatorul care a colectat, colectarea pornită ori o
+măsură pornită anume. Cifrele, cu durata fiecărei rulări, sunt în `docs/rezultate/proba_clona_curata_2026-11-21.json`.
+Cifrele ramurii principale la borna M4, măsurate pe 19.11.2026 și într-o clonă proaspătă, sunt în § 8.
 
 Testele se pot porni și de mână, din rădăcina depozitului: `set PYTHONPATH=src`, apoi
 `.venv\Scripts\python -m unittest discover tests`. Comanda `set PYTHONPATH=src` îi arată lui Python unde se află
@@ -5404,6 +5425,7 @@ Tabelul adună problemele întâlnite cel mai des și soluția fiecăreia.
 |---|---|
 | `SUMO nu a fost găsit` | definiți variabila `SUMO_HOME` sau rulați `pip install eclipse-sumo==1.28.0` în `.venv` |
 | `DLL load failed ... _libsumo` | calea adăugată în PYTHONPATH de instalatorul SUMO are întâietate față de pachetul instalat cu pip. Proiectul ocolește automat problema (`control/env.py`). Dacă eroarea persistă: `set ROMANA_USE_TRACI=1`, varianta mai lentă |
+| testele buclei geamănului sunt sărite; rulate cu `-v`, rândurile lor scriu `lipsesc rutele candidate (…)` | rutele candidate ale geamănului nu sunt în depozit: într-o clonă nouă lipsesc până la prima pornire a geamănului, care le scrie singur. Ca testele să ruleze și înainte, scrieți-le cu `.venv\Scripts\python -m romana.bridge.build_demand --cerere demand_v2.json --doar-candidate`, după `set PYTHONPATH=src` (§ 11.2) |
 | viziunea prelucrează sub 2 cadre/s | fără placă grafică dedicată, verificați că în `config/camera.json` scrie `runtime: "openvino"`; cu placă grafică NVIDIA: `runtime: "pytorch"` și `--device 0` |
 | `Cannot use optimization (scipy not installed)` ori `No module named 'scipy'` | apare de regulă pe o instalare făcută înainte ca biblioteca `scipy` să fie adăugată în `requirements.txt`, la borna M4, ori după o instalare în care `pip` a afișat erori: rulați `.venv\Scripts\python -m pip install -r requirements.txt` |
 | camera nu răspunde | fluxul public al camerei poate fi temporar indisponibil, cum a fost pe 9, pe 10 și pe 13.11 (§ 4.6). Colectarea se reconectează singură, iar geamănul digital păstrează ultimele debite bune cel mult 20 de minute, apoi trece pe profilul de trafic de referință și scrie asta în starea lui; dispeceratul de la borna M4 scrie sursa traficului din `config/set_date.json` (§ 5.5). Veghea se oprește cu alerta „fără cadre” și nu mai pornește singură: după ce fluxul revine și merge 5 minute fără întrerupere, porniți-o din nou cu `scripts\2d_veghe.bat`, doar dacă nu rulează deja una (§ 4.6, pasul 2d din § 11.4). Până la borna M3, în dispecerat, starea senzorului arăta care verigă s-a oprit; colectarea proiectului s-a încheiat pe 15.11.2026 |
@@ -6881,3 +6903,4 @@ corectură.
 | `evaluare_m1/probleme.csv`, `evaluare_m2/probleme_runda1.csv`, `evaluare_m2/probleme_runda2.csv` | Evaluarea dispeceratului cu evaluatori AI (§ 8), pe versiunea M1 și pe cele două versiuni reparate: câte un rând pe fiecare problemă rămasă după reunire, cu titlul, severitatea pe scara lui Nielsen, verdictul celor doi verificatori, evaluatorii care au găsit-o, euristicile încălcate, capturile, descrierea, dovada, recomandarea și motivele verificatorilor. | – (din capturile paginii și din codul ei) | `romana.dashboard.evaluare` (`trimite`, `reuneste`, `verifica`, `rezultat`), prin loturi la interfața de programare Claude; evaluatorii sunt modele de limbaj, deci o rulare nouă poate găsi alte probleme |
 | `sondare_m2.csv` | Rezultatele sondării cu oameni (§ 8), publicate o singură dată, după închiderea din 7.11, 18:00. Fișierul are doar rândurile colegilor, grupul `c`, singurul cu cel puțin trei texte numărate. Rândurile „x din 3” privesc sarcinile și întrebările din tabelul din § 8, pe fiecare dintre cele două variante ale dispeceratului: `m1`, cea de la borna M1, și `m2`, cea a bornei M2, înghețată pe 3.11. Numele din coloana `masura` sunt prescurtări: `culoarea pe Magheru` și `a văzut schimbarea` sunt întrebările de după sarcina 3, `a văzut cine conduce` e întrebarea de după sarcina 4, „Ați putut vedea în aplicație cine schimbă acum culorile?”, iar `ușor sau foarte ușor`, întrebarea „Cât de ușor v-a fost să folosiți această variantă?”. În ele, `persoane` spune câte persoane au trecut prin pas, iar `reusite`, câte au reușit sau au dat răspunsul numărat în § 8; `persoane_prima_runda` spune câte persoane au început cu acea variantă, iar `reusite_prima_runda` rămâne goală. În rândurile `varianta preferată`, `persoane` spune câte persoane au ales varianta din coloana `versiune`: `m1`, `m2` sau `la fel`. În rândul `a avut nevoie de ajutor la sarcini`, `persoane` spune câte au răspuns „Da, la înțelegerea sarcinilor”; celelalte răspunsuri nu se numără. Fișierul nu are coduri, ore, mărimi de ecran, timpi, apăsări sau text liber. Coloanele: `grup, masura, versiune, persoane, reusite, persoane_prima_runda, reusite_prima_runda`. | – (din textele trimise prin formular) | `romana.dashboard.sondare --publica`, o singură dată; fără textele primite, care nu sunt publice, fișierul nu se poate reface din depozit |
 | `legaturi_cifre.csv`, `legaturi_tu.csv` | Tabelul legăturilor dintre cifrele documentației și fișierele lor, citit de verificatorul de cifre: un rând pentru fiecare cifră legată, cu locul ei în text, fișierul, extragerea, agregarea și regula de rotunjire (§ 11.9); alături, rândurile întocmite odată cu tabelul unic din § 9, pe care verificatorul nu le citește. | – | `romana.verifica_cifre`, care citește doar `legaturi_cifre.csv` (§ 11.9) |
+| `proba_clona_curata_2026-11-21.json` | Proba ghidului pe o clonă curată a ramurii formei finale, din 21.11.2026 (§ 11.2, § 11.3): sistemul; instalarea de la zero, cu commit-ul ei, codul, durata, numărul pachetelor și `pip check` (`instalare`); comanda care scrie rutele candidate ale geamănului și ce a arătat `git status` după ea; cele patru rute candidate, cu mărimea, amprenta și potrivirea cu cele de pe calculatorul de lucru (`rute_candidate`); cele două rulări ale suitei, fără și cu rutele candidate, cu testele rulate, trecute, sărite și căzute, clasele sărite întregi și durata (`suite`); limitele probei (`limite`). | – (o clonă a depozitului, fără simulări de evaluare) | `scripts\0_instalare.bat`, comanda din § 11.2 și `scripts\teste.bat`, pe o clonă nouă; fișierul s-a scris cu un script de lucru nepublicat |

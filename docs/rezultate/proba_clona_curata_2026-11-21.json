@@ -1,0 +1,93 @@
+{
+ "ce": "Proba ghidului pe o clonă curată a ramurii formei finale: instalarea de la zero, scrierea rutelor candidate ale geamănului și suita de teste, o dată fără rutele candidate și o dată cu toate.",
+ "data": "2026-11-21",
+ "sistem": {
+  "windows": "Windows 11 (10.0.26300)",
+  "python": "3.12.10"
+ },
+ "clona": "git clone într-un dosar nou, fără niciun fișier netrecut în git de pe calculatorul de lucru; înaintea pașilor de la capăt, git clean a scos tot ce nu e urmărit, afară de mediul .venv",
+ "instalare": {
+  "commit": "e252ada03ed443e8b35534839bd259d52921f607",
+  "script": "scripts\\0_instalare.bat",
+  "cod": 0,
+  "durata_s": 349,
+  "randuri_error": 0,
+  "pachete": 63,
+  "pip_check": "No broken requirements found."
+ },
+ "commit_masurat": "cec716edece1d424ac99641e308d7c90ec8c58d6",
+ "comanda_rute_candidate": "python -m romana.bridge.build_demand --cerere demand_v2.json --doar-candidate",
+ "dupa_comanda_rute": {
+  "cod": 0,
+  "git_status": [],
+  "ignorate_de_git": [
+   "sumo/demand/_tmp/",
+   "sumo/demand/candidate.rou.xml",
+   "sumo/demand/candidate_bicycle.rou.xml",
+   "sumo/demand/candidate_brate.rou.xml",
+   "sumo/demand/candidate_pietoni.rou.xml"
+  ]
+ },
+ "rute_candidate": [
+  {
+   "cale": "sumo/demand/candidate.rou.xml",
+   "octeti": 506309,
+   "sha256": "c3d905f8851ac57a3af59830cdd3d92121ec704b5c2b5c0cf650a99c0440feec",
+   "identic_cu_calculatorul_de_lucru": true
+  },
+  {
+   "cale": "sumo/demand/candidate_brate.rou.xml",
+   "octeti": 6242,
+   "sha256": "d07afdb9c20d93747b593a6e729bc664eb8c9fb2632c43db0cc4297e6428b942",
+   "identic_cu_calculatorul_de_lucru": true
+  },
+  {
+   "cale": "sumo/demand/candidate_bicycle.rou.xml",
+   "octeti": 4032356,
+   "sha256": "0f86daa307f9503c6ac8c9af4d1dc8ee3c20499d23060a2cc02c75c2e4c894f8",
+   "identic_cu_calculatorul_de_lucru": true
+  },
+  {
+   "cale": "sumo/demand/candidate_pietoni.rou.xml",
+   "octeti": 1729430,
+   "sha256": "98f3a1b79e4f88ad1d29e2eb14858813e3b891f9e7f1a87872d8f1888e57f633",
+   "identic_cu_calculatorul_de_lucru": true
+  }
+ ],
+ "suite": [
+  {
+   "stare": "clona proaspătă, fără rutele candidate",
+   "commit": "cec716edece1d424ac99641e308d7c90ec8c58d6",
+   "comanda": "scripts\\teste.bat",
+   "rulate": 1537,
+   "trecute": 1529,
+   "sarite": 8,
+   "cazute": 0,
+   "clase_sarite_intregi": 2,
+   "verdict": "OK (skipped=10)",
+   "durata_s": 446.829
+  },
+  {
+   "stare": "clona cu toate cele patru rute candidate",
+   "commit": "cec716edece1d424ac99641e308d7c90ec8c58d6",
+   "comanda": "scripts\\teste.bat",
+   "rulate": 1552,
+   "trecute": 1544,
+   "sarite": 8,
+   "cazute": 0,
+   "clase_sarite_intregi": 0,
+   "verdict": "OK (skipped=8)",
+   "durata_s": 470.832
+  }
+ ],
+ "limite": [
+  "O singură rulare a fiecărei stări, pe un singur calculator, cel pe care s-a lucrat la proiect: Python, SUMO (cu SUMO_HOME definit) și Chrome erau deja instalate pe el.",
+  "Instalarea s-a măsurat la commit-ul din „instalare”, cu câteva commit-uri înaintea celui din „commit_masurat”; între cele două, requirements.txt și dosarul scripts nu s-au schimbat (git diff --stat gol).",
+  "Durata instalării e a scriptului însuși, măsurată de unealta care pornește pașii doar cu calculatorul nefolosit, fără secundele în care unealta a așteptat; duratele suitelor sunt cele scrise de unittest.",
+  "Amprentele întregi din „rute_candidate” sunt ale fișierelor de pe calculatorul de lucru; pe clonă s-au comparat mărimea și primele 16 semne ale amprentei SHA-256, care s-au potrivit la toate patru.",
+  "Pe clonă, comanda rutelor candidate a pornit după scripts\\_mediu.bat, care pune PYTHONPATH și activează mediul .venv; forma din ghid (set PYTHONPATH=src, apoi .venv\\Scripts\\python -m …) pornește același modul, cu același interpretor, dar n-a rulat ca atare.",
+  "Lista „ignorate_de_git” s-a citit la capătul probei, după a doua rulare a suitei, cu git status --ignored, fără mediul .venv; sumo/demand/_tmp/ e dosarul de lucru al comenzii, cu fișiere purtând ora ei.",
+  "„trecute” este „rulate” minus „sarite”, cu verdictul OK; „clase_sarite_intregi” sunt clasele sărite din setUpClass, numărate pe rândul de rezultate al rulării, iar testele lor nu intră în „rulate”.",
+  "Rulările n-au avut -v, deci jurnalul nu spune ce test anume a fost sărit și de ce."
+ ]
+}
