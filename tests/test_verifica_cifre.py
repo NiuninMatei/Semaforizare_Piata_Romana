@@ -1015,6 +1015,285 @@ class TestConventiaAlegerilor(CuDosar):
         self.assertEqual(len(rez["bune"]), 5)
 
 
+PERECHI_K_CSV = ("model,scenariu,seed,pierdere_h\n"
+                 "B,S1,1,100\nA,S1,1,90\nB,S1,2,200\nA,S1,2,200\nB,S1,3,80\n"
+                 "B,S2,1,50\nA,S2,1,60\nB,S2,2,50\nA,S2,2,45\nA,S2,3,10\n")
+# perechile: (S1, 1) A mai bun; (S1, 2) egalitate; (S2, 1) A mai slab; (S2, 2) A mai bun; (S1, 3) fără A și (S2, 3) fără B
+A_K, B_K = [90, 200, 60, 45], [100, 200, 50, 50]
+
+
+class TestMaiBunSiTestulT(CuDosar):
+    """F2, felurile 1 și 2: „mai bun în k din n” (mai_bun, n_perechi) și p-ul testului t pe perechi (ttest_rel), chiar din
+    `analiza.compare`: egalitățile nu sunt „mai bun”, perechile cu o valoare lipsă nu intră nicăieri."""
+
+    def _df(self, text=PERECHI_K_CSV):
+        return pd.read_csv(io.StringIO(text))
+
+    def test_valori_de_mana(self):
+        from scipy import stats
+
+        from romana.control.analiza import compare
+
+        df = self._df()
+        self.assertEqual(vc.agregare_pe_perechi(df, "pierdere_h", "A", "B", "mai_bun"), 2.0)
+        self.assertEqual(vc.agregare_pe_perechi(df, "pierdere_h", "A", "B", "n_perechi"), 4.0)
+        self.assertEqual(vc.agregare_pe_perechi(df, "pierdere_h", "B", "A", "mai_bun"), 1.0)   # (S2, 1)
+        p = vc.agregare_pe_perechi(df, "pierdere_h", "A", "B", "ttest_rel")
+        self.assertAlmostEqual(p, float(stats.ttest_rel(A_K, B_K).pvalue), places=12)
+        sa, sb, _ = vc.perechi(df, "pierdere_h", "A", "B")
+        self.assertEqual(p, compare(sa, sb)["p_t"])
+        self.assertNotAlmostEqual(p, vc.agregare_pe_perechi(df, "pierdere_h", "A", "B", "wilcoxon_nz"), places=3)
+
+    def test_fisierul_mic_al_perechilor(self):
+        df = pd.read_csv(io.StringIO(PERECHI_CSV))
+        self.assertEqual(vc.agregare_pe_perechi(df, "pierdere_h", "A", "B", "mai_bun"), 3.0)    # 220 > 200 nu
+        self.assertEqual(vc.agregare_pe_perechi(df, "pierdere_h", "A", "B", "n_perechi"), 4.0)
+
+    def test_margini(self):
+        egale = "model,scenariu,seed,pierdere_h\nA,S,1,5\nB,S,1,5\nA,S,2,7\nB,S,2,7\n"
+        df = self._df(egale)
+        self.assertEqual(vc.agregare_pe_perechi(df, "pierdere_h", "A", "B", "mai_bun"), 0.0)
+        self.assertEqual(vc.agregare_pe_perechi(df, "pierdere_h", "A", "B", "ttest_rel"), 1.0)   # convenția proiectului
+        una = self._df("model,scenariu,seed,pierdere_h\nA,S,1,4\nB,S,1,5\n")
+        self.assertEqual(vc.agregare_pe_perechi(una, "pierdere_h", "A", "B", "mai_bun"), 1.0)
+        with self.assertRaises(vc.Lipsa):                    # testul t cere cel puțin două perechi
+            vc.agregare_pe_perechi(una, "pierdere_h", "A", "B", "ttest_rel")
+        fara = self._df("model,scenariu,seed,pierdere_h\nA,S,1,4\nB,S,2,5\n")
+        for agr in ("mai_bun", "n_perechi", "ttest_rel"):
+            with self.assertRaises(vc.Lipsa):
+                vc.agregare_pe_perechi(fara, "pierdere_h", "A", "B", agr)
+
+    def _in_tabel(self, text, k, n, p):
+        from scipy import stats
+
+        p_fisier = float(stats.ttest_rel(A_K, B_K).pvalue)
+        doc = DOC.format(cifra=text.format(p=f"{p_fisier:.2f}".replace(".", ",") if p is None else p))
+        randuri = [rand("L-0001", k, "docs/rezultate/k.csv", "csv:*/pierdere_h:A:B/mai_bun", "mai_bun"),
+                   rand("L-0002", n, "docs/rezultate/k.csv", "csv:*/pierdere_h:A:B/n_perechi", "n_perechi"),
+                   rand("L-0003", p or f"{p_fisier:.2f}".replace(".", ","), "docs/rezultate/k.csv",
+                        "csv:*/pierdere_h:A:B/ttest_rel", "ttest_rel", "zecimale=2")]
+        return vc.verifica(scrie(self.dosar, doc, randuri, {"docs/rezultate/k.csv": PERECHI_K_CSV}))
+
+    def test_in_tabel(self):
+        rez = self._in_tabel("A, mai bun în 2 din 4 perechi (p = {p})", "2", "4", None)
+        self.assertEqual((rez["nepotriviri"], rez["lipsa"], rez["randuri_nevalide"]), ([], [], []))
+        self.assertEqual(len(rez["bune"]), 3)
+        self.assertEqual(rez["cod_iesire"], 0)
+
+    def test_cifre_gresite_cad(self):
+        rez = self._in_tabel("A, mai bun în 3 din 5 perechi (p = 0,01)", "3", "5", "0,01")
+        self.assertEqual(sorted(x["id"] for x in rez["nepotriviri"]), ["L-0001", "L-0002", "L-0003"])
+
+    def test_cer_doua_strategii(self):
+        r = scrie(self.dosar, DOC.format(cifra="2"),
+                  [rand("L-0001", "2", "docs/rezultate/k.csv", "csv:*/pierdere_h/mai_bun", "mai_bun")],
+                  {"docs/rezultate/k.csv": PERECHI_K_CSV})
+        self.assertEqual([x["id"] for x in vc.verifica(r)["randuri_nevalide"]], ["L-0001"])
+
+
+class TestMaiBunPeFisierulAdevarat(unittest.TestCase):
+    """Felurile 1 și 2 pe TU-45 (§ 9.2): „p = 0,0003 la testul t … mai bun în 79 din 100 de simulări”."""
+
+    SPEC = ("scenariu~*2026-10-2[12]*/pierdere_totala_h:[SUS=lejer:rl_ppo_romana_lejer,moderat:rl_ppo_romana_zn3,"
+            "greu:plan_46_48_12]:fix_referinta/")
+
+    def _v(self, agr):
+        return vc._csv(vc.RADACINA, {"fisier": "docs/rezultate/rezultate_brute_marginea_de_sus.csv", "agregare": agr},
+                       self.SPEC + agr)
+
+    def test_tu_45(self):
+        self.assertEqual(self._v("mai_bun"), 79.0)
+        self.assertEqual(self._v("n_perechi"), 100.0)
+        self.assertEqual(round(self._v("ttest_rel"), 4), 0.0003)
+        self.assertEqual(round(self._v("rel_pe_perechi"), 1), -6.9)
+
+
+class TestFiltrulCuCeluleGoale(CuDosar):
+    """Defectul din valul 2b: pe o coloană cu celule goale, filtrul glob arunca TypeError (pandas 3 păstrează NaN după
+    astype(str)); acum o celulă goală e text gol, la „~”, „=” și „!=”."""
+
+    CSV = "a,detaliu,v\n1,,5\n2,xy,6\n3,,7\n4,xz,8\n"
+
+    def _v(self, filtru):
+        r = scrie(self.dosar, DOC.format(cifra="1"), [], {"docs/rezultate/g.csv": self.CSV})
+        return vc._csv(r, {"fisier": "docs/rezultate/g.csv", "agregare": "suma"}, f"{filtru}/v/suma")
+
+    def test_filtrele(self):
+        self.assertEqual(self._v("detaliu~x*"), 14.0)
+        self.assertEqual(self._v("detaliu~xy"), 6.0)
+        self.assertEqual(self._v("detaliu="), 12.0)          # celulele goale
+        self.assertEqual(self._v("detaliu!=xy"), 20.0)
+        self.assertEqual(self._v("detaliu~*"), 26.0)
+        with self.assertRaises(vc.Lipsa):
+            self._v("detaliu~q*")                             # niciun rând: „suma” n-are ce aduna
+
+    def test_in_tabel(self):
+        for cifra, bune in (("14", 1), ("15", 0)):
+            r = scrie(self.dosar, DOC.format(cifra=cifra),
+                      [rand("L-0001", cifra, "docs/rezultate/g.csv", "csv:detaliu~x*/v/suma", "suma")],
+                      {"docs/rezultate/g.csv": self.CSV})
+            rez = vc.verifica(r)
+            self.assertEqual((len(rez["bune"]), len(rez["nepotriviri"]), rez["lipsa"]), (bune, 1 - bune, []))
+
+
+class TestGrupaLipitaDeLitera(CuDosar):
+    """Defectul TU-02: „p10 123,6–125,5 s” se citea ca grupa de mii „10 123,6” lipită de „p” și se lăsa deoparte întreagă;
+    acum doar „10” e identificatorul, iar intervalul de după spațiu e cifră."""
+
+    def _cifre(self, text):
+        return vc.incarca_document("DOCUMENTATIE.md", "## 4. A\n\n" + text + "\n", [])
+
+    def test_tu_02(self):
+        d = self._cifre("Percentilele: p10 123,6–125,5 s și p90 147,0–149,4 s.")
+        self.assertEqual([c.text for c in d.cifre], ["123,6–125,5", "147,0–149,4"])
+        self.assertEqual(d.exclus["număr lipit de litere (identificator)"], 2)
+        self.assertEqual([c.text for c in vc.citeste_cifre("p10 123,6–125,5 s")], ["123,6–125,5"])
+
+    def test_ce_ramane_la_fel(self):
+        self.assertEqual([c.text for c in self._cifre("Agentul E15 a făcut 300 000 de pași.").cifre], ["300 000"])
+        self.assertEqual([c.text for c in self._cifre("Agentul E15 300 000 de pași.").cifre], ["300 000"])
+        self.assertEqual([c.a for c in self._cifre("Au trecut 20 579 de pietoni.").cifre], [20579.0])
+        self.assertEqual([c.text for c in self._cifre("Rândurile TU-30, E15 și p90, fără alte numere.").cifre], [])
+        self.assertEqual([c.text for c in self._cifre("Codul x12 34 nu e grupă de mii.").cifre], ["34"])
+
+    def test_in_tabel(self):
+        csv_text = "ora,ciclu\n6,123.6\n7,125.5\n"
+        for cifra, bune in (("123,6–125,5", 1), ("123,6–125,9", 0)):
+            doc = DOC.format(cifra=f"p10 {cifra} s")
+            r = scrie(self.dosar, doc, [rand("L-0001", cifra, "docs/rezultate/c.csv", "csv:*/ciclu/min-max", "min-max",
+                                             "interval")], {"docs/rezultate/c.csv": csv_text})
+            rez = vc.verifica(r)
+            self.assertEqual((len(rez["bune"]), len(rez["nepotriviri"]), rez["fraze_negasite"]), (bune, 1 - bune, []))
+
+
+PROGRAME_CSV = ("model,scenariu,seed,pierdere_h\nPLAN_12_14_12,zi_varf,1,10\nplan 46/48/12,zi_varf_x1_2,1,11\n"
+                "PLAN_72_48_3,zi_linistit_x0_8,1,12\n")
+DOC_PROGRAME = """# Proba
+
+## 4. Măsurători
+
+### 4.1 Planuri
+
+Planul 12/14/12 s și planul 46/48/12, la vârful ×1,2 și la liniștitul ×0,8, au dat 7 rezultate, iar 72/48/3 rămâne.
+Rândul TU-06 spune 41/28/16 s, fracția 19/40 și ≈1/3 rămân, la fel 12/14/12/5, 12/14 și ×1,86, ≈×1,2 ori 12/14/12,5.
+"""
+
+
+class TestNumeDeProgram(CuDosar):
+    """F2, felul 12: bucățile numelor de program (N/N/N, doar programele din fișierele de rezultate) și etichetele de
+    variantă (×0,8, ×1,2, doar factorii scenariilor) nu sunt rezultate: ies din „fără legătură” sub regula lor."""
+
+    def _rez(self, fisiere=None, exceptii=None):
+        return vc.verifica(scrie(self.dosar, DOC_PROGRAME, [], {"docs/rezultate/p.csv": PROGRAME_CSV}
+                                 if fisiere is None else fisiere, exceptii=exceptii))
+
+    def test_regula(self):
+        rez = self._rez()
+        self.assertEqual(rez["exceptate_pe_reguli"], {vc.REGULA_PROGRAM: 9, vc.REGULA_VARIANTA: 2})
+        self.assertEqual([x["cifra"] for x in rez["fara_legatura"]],
+                         ["7", "41", "28", "16", "19", "40", "≈1", "3", "12", "14", "12", "5", "12", "14", "1,86",
+                          "1,2", "12", "14", "12,5"])
+        self.assertEqual(rez["acoperire"]["DOCUMENTATIE.md › 4"]["exceptate"], 11)
+
+    def test_doar_programele_din_fisiere(self):
+        rez = self._rez({"docs/rezultate/p.csv": "model,scenariu,seed,pierdere_h\nPLAN_12_14_12,zi_varf,1,10\n"})
+        self.assertEqual(rez["exceptate_pe_reguli"], {vc.REGULA_PROGRAM: 3, vc.REGULA_VARIANTA: 0})
+        self.assertIn("46", [x["cifra"] for x in rez["fara_legatura"]])
+        rez = self._rez({"docs/rezultate/p.csv": "model,scenariu,seed,pierdere_h\nFIX,zi_varf,1,10\n"})   # fără programe
+        self.assertEqual(sum(rez["exceptate_pe_reguli"].values()), 0)
+
+    def test_regula_se_poate_opri(self):
+        ex = json.loads(json.dumps(EXCEPTII))
+        ex["reguli"]["nume_de_program"] = {"activa": False}
+        rez = self._rez(exceptii=ex)
+        self.assertEqual(sum(rez["exceptate_pe_reguli"].values()), 0)
+        self.assertEqual(len(rez["fara_legatura"]), 19 + 11)
+
+    def test_numele_din_fisiere(self):
+        r = scrie(self.dosar, DOC_PROGRAME, [], {"docs/rezultate/p.csv": PROGRAME_CSV,
+                                                 "docs/rezultate/sub/q.csv": "strategie,scenariu\nPLAN_1_2_3,a_x1_25\n",
+                                                 "docs/rezultate/r.csv": "model\nPLAN_2026_10_21\nzi_12_14_12_5\n"})
+        programe, variante = vc.programe_cunoscute(r)
+        self.assertEqual(programe, {(12, 14, 12), (46, 48, 12), (72, 48, 3), (1, 2, 3)})
+        self.assertEqual(variante, {0.8, 1.2, 1.25})
+
+
+class TestMaxMinAbs(CuDosar):
+    """F2, felul 5: max și min ca o singură valoare, abs pe o singură valoare (semnul spus în cuvinte)."""
+
+    CSV = "zi,v\n1,3.5\n2,9.27\n3,-5\n"
+
+    def _v(self, spec, agregare):
+        r = scrie(self.dosar, DOC.format(cifra="1"), [], {"docs/rezultate/m.csv": self.CSV,
+                                                          "docs/rezultate/j.json": {"x": -2.44, "l": [1, -7]}})
+        if spec.startswith("json:"):
+            return vc._agrega(vc._json(r, {"fisier": "docs/rezultate/j.json"}, spec[5:]), agregare)
+        return vc._csv(r, {"fisier": "docs/rezultate/m.csv", "agregare": agregare}, spec)
+
+    def test_valori(self):
+        self.assertEqual(self._v("*/v/max", "max"), 9.27)
+        self.assertEqual(self._v("*/v/min", "min"), -5.0)
+        self.assertEqual(self._v("zi=3/v/abs", "abs"), 5.0)
+        self.assertEqual(self._v("json:x", "abs"), 2.44)
+        self.assertEqual(self._v("json:l", "max"), 1.0)
+        with self.assertRaises(vc.Lipsa):              # abs cere un singur rând, ca „valoare”
+            self._v("*/v/abs", "abs")
+        with self.assertRaises(vc.Nevalid):            # și o singură valoare din JSON
+            self._v("json:l", "abs")
+        with self.assertRaises(vc.Lipsa):
+            self._v("zi=9/v/max", "max")
+
+    def test_in_tabel(self):
+        for text, cifra, extragere, agregare, rotunjire, bune in (
+                ("cu 2,4% mai puțin", "2,4%", "json:x", "abs", "zecimale=1", 1),
+                ("cu −2,4% mai puțin", "−2,4%", "json:x", "abs", "zecimale=1", 0),     # semnul nu se mai potrivește
+                ("cel mult 9,3", "9,3", "csv:*/v/max", "max", "zecimale=1", 1),
+                ("cel mult 9,2", "9,2", "csv:*/v/max", "max", "zecimale=1", 0),
+                ("cel puțin −5", "−5", "csv:*/v/min", "min", "exact", 1),
+                ("cel puțin −4", "−4", "csv:*/v/min", "min", "exact", 0)):
+            fisier = "docs/rezultate/j.json" if extragere.startswith("json:") else "docs/rezultate/m.csv"
+            r = scrie(self.dosar, DOC.format(cifra=text), [rand("L-0001", cifra, fisier, extragere, agregare, rotunjire)],
+                      {"docs/rezultate/m.csv": self.CSV, "docs/rezultate/j.json": {"x": -2.44, "l": [1, -7]}})
+            rez = vc.verifica(r)
+            self.assertEqual((len(rez["bune"]), len(rez["nepotriviri"]), rez["lipsa"], rez["randuri_nevalide"]),
+                             (bune, 1 - bune, [], []), text)
+
+
+class TestRaport(CuDosar):
+    """F2, felul 3: raport = suma unei coloane pe suma alteia, pe aceleași rânduri filtrate (cu valori la amândouă)."""
+
+    CSV = "tip,pietoni,total\na,10,40\nb,5,60\nc,,20\nd,0,0\n"
+
+    def _v(self, spec):
+        r = scrie(self.dosar, DOC.format(cifra="1"), [], {"docs/rezultate/r.csv": self.CSV})
+        return vc._csv(r, {"fisier": "docs/rezultate/r.csv", "agregare": "raport"}, spec)
+
+    def test_valori(self):
+        self.assertAlmostEqual(self._v("*/pietoni:total/raport"), 15 / 100)     # rândul c n-are pietoni: nu intră
+        self.assertAlmostEqual(self._v("tip=a/pietoni:total/raport"), 0.25)
+        self.assertAlmostEqual(self._v("tip=a|b/total:pietoni/raport"), 100 / 15)
+        with self.assertRaises(vc.Lipsa):
+            self._v("tip=d/pietoni:total/raport")       # împărțire la zero
+        with self.assertRaises(vc.Lipsa):
+            self._v("tip=c/pietoni:total/raport")       # niciun rând cu amândouă
+        with self.assertRaises(vc.Lipsa):
+            self._v("*/pietoni:nu_e/raport")
+        with self.assertRaises(vc.Nevalid):
+            self._v("*/pietoni/raport")
+
+    def test_in_tabel(self):
+        for cifra, bune in (("15%", 1), ("16%", 0)):
+            r = scrie(self.dosar, DOC.format(cifra=cifra),
+                      [rand("L-0001", cifra, "docs/rezultate/r.csv", "csv:*/pietoni:total/raport*100", "raport")],
+                      {"docs/rezultate/r.csv": self.CSV})
+            rez = vc.verifica(r)
+            self.assertEqual((len(rez["bune"]), len(rez["nepotriviri"]), rez["lipsa"], rez["randuri_nevalide"]),
+                             (bune, 1 - bune, [], []))
+        r = scrie(self.dosar, DOC.format(cifra="15%"),
+                  [rand("L-0001", "15%", "docs/rezultate/r.j", "json:x", "raport")], {"docs/rezultate/r.j": {"x": 1}})
+        self.assertEqual([x["id"] for x in vc.verifica(r)["randuri_nevalide"]], ["L-0001"])   # raport doar la csv:
+
+
 class TestTabelulDepozitului(unittest.TestCase):
     """Tabelul legăturilor și excepțiile din depozit: se citesc, rândurile sunt valide și trec pe documentația de acum."""
 
@@ -1034,6 +1313,17 @@ class TestTabelulDepozitului(unittest.TestCase):
         self.assertIn("21 382", [e["cifra"] for e in ex["exceptii"]])
         self.assertNotIn("21 382", [x["cifra"] for x in self.rez["fara_legatura"]])
         self.assertFalse([a for a in self.rez["avertismente"] if a.get("id", "").startswith("X-")])
+
+    def test_regula_numelor_de_program(self):
+        # TU-06 (41/28/16 s) nu e numele unui program din fișiere: rămâne de legat (felul 7); TU-02 se citește acum:
+        # cifra lui e ori fără legătură, ori legată și bună (rândurile L-3929, L-3930)
+        r = self.rez
+        self.assertGreater(r["exceptate_pe_reguli"][vc.REGULA_PROGRAM], 0)
+        self.assertGreater(r["exceptate_pe_reguli"][vc.REGULA_VARIANTA], 0)
+        tu = [x for x in r["fara_legatura"] if "TU-06" in x["context"]]
+        self.assertEqual([x["cifra"] for x in tu][:3], ["41", "28", "16"])
+        self.assertTrue(any(x["cifra"] == "123,6–125,5" and "TU-02" in x["context"] for x in r["fara_legatura"])
+                        or any(x["cifra"] == "123,6–125,5" for x in r["bune"]))
 
 
 if __name__ == "__main__":
