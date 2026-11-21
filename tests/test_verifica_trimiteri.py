@@ -621,8 +621,8 @@ class TestLegaturiMdSiLegende(Baza):
 
 @unittest.skipUnless((ROOT / "config" / "verificare_trimiteri.json").exists(), "fără configurare")
 class TestConfigurareaAdevarata(unittest.TestCase):
-    """Valul 2, § 2.1: nicio excepție nouă pentru căile rupte (ele rămân rupte, ca măsură); cele trei nume din afară rămân;
-    fiecare intrare are motivul ei."""
+    """O cale ruptă nu se ascunde cu o excepție: se îndreaptă în text ori primește un loc local, cu motiv; singurele excepții
+    sunt cele „după bornă”; cele trei nume din afară rămân; fiecare intrare are motivul ei."""
 
     def test_exceptiile(self):
         cfg = vt.citeste_config(ROOT / "config" / "verificare_trimiteri.json")

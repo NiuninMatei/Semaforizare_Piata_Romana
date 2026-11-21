@@ -4,7 +4,9 @@
     {"prefix": "outputs/", "motiv": "rezultatele de lucru și jurnalele rămân pe calculatorul pe care s-au făcut; dosarul e neurmărit"},
     {"prefix": "data/trajectories_brute", "motiv": "traiectoriile brute cuprind și pietonii: rămân doar locale (§ 4.5)"},
     {"prefix": ".claude/stare", "motiv": "starea de lucru a asistentului e locală și neversionată din 14.11.2026"},
-    {"prefix": ".venv", "motiv": "mediul virtual se creează la instalare (§ 11.2)"}
+    {"prefix": ".venv", "motiv": "mediul virtual se creează la instalare (§ 11.2)"},
+    {"prefix": "models/cand_", "motiv": "punctele intermediare ale antrenărilor rămân locale: .gitignore le lasă în afara depozitului, afară de cand_romana_cal3_100k (§ 11.8)"},
+    {"prefix": "sumo/demand/candidate", "motiv": "rutele candidate ale geamănului se generează la prima pornire ori cu romana.bridge.build_demand --doar-candidate și sunt trecute în .gitignore (§ 11.2)"}
   ],
   "externe": [
     {"nume": "routeSampler.py", "motiv": "unealtă a lui Eclipse SUMO, din instalarea SUMO"},
