@@ -71,7 +71,7 @@ trimitere la locul unde sunt prezentate în detaliu.
 | O–D | Origine–destinație: brațul pe care intră un vehicul și cel pe care iese. Matricea O–D arată câte vehicule merg de la fiecare intrare la fiecare ieșire. | § 4.3, § 5.1 |
 | veh/h | Vehicule pe oră, unitatea debitului; veh/h/bandă înseamnă vehicule pe oră pe o singură bandă. | § 5.4 |
 | h | Ore. Pierderea de timp se adună pentru toți participanții: 10 oameni care pierd câte 6 minute însumează 1 h. Orele adunate pe vehicule se mai numesc vehicul-ore, iar cele adunate pe oameni, ore-om. „h pe pereche” este media diferențelor în ore dintre două strategii, calculate pereche cu pereche. | § 7.5, § 9.1 |
-| % | Diferența față de strategia de comparație, de obicei planul de referință: un procent negativ înseamnă mai puțin timp pierdut, deci un câștig, iar unul pozitiv, timp pierdut în plus. „Din pierderea totală” compară sumele orelor pierdute. „Media pe perechi” și „media pe scenarii” sunt mediile diferențelor procentuale calculate pereche cu pereche, respectiv scenariu cu scenariu; ele dau unei ore de noapte aceeași greutate ca unei ore de vârf. | § 9.1, § 9.10 |
+| % | Diferența față de strategia de comparație, de obicei planul de referință: un procent negativ înseamnă mai puțin timp pierdut, deci un câștig, iar unul pozitiv, timp pierdut în plus. „Din pierderea totală” compară sumele orelor pierdute. „Media pe perechi” și „media pe scenarii” sunt mediile diferențelor procentuale calculate pereche cu pereche, respectiv scenariu cu scenariu; ele dau unei ore de noapte aceeași greutate ca unei ore de vârf. „Convenția alegerilor” e felul în care s-au calculat scorurile după care au fost aleși agenții (§ 9.5): pe fiecare scenariu se compară pierderea medie pe seed-uri a celor două strategii, apoi se face media acestor procente pe scenarii. | § 9.1, § 9.5, § 9.10 |
 | p | Rezultatul unui test statistic: cât de probabil ar fi să apară doar din întâmplare o diferență cel puțin la fel de mare, dacă strategiile ar fi de fapt la fel de bune. Sub 0,05, diferența se numește semnificativă. 7·10⁻⁸ înseamnă 0,00000007; „p (t / Wilcoxon)” dă valorile celor două teste, în această ordine. | § 9.1 |
 | mai bun în k din n, k / n | În câte dintre cele n perechi de simulări strategia a pierdut mai puțin timp decât cea cu care e comparată. | § 9.1 |
 | ×1,2 și ×0,8 | Scenariile de sensibilitate: aceeași oră, cu numărul de vehicule înmulțit cu 1,2 la vârf, respectiv cu 0,8 la ora liniștită; pietonii rămân aceiași. Ele trebuiau să acopere incertitudinea măsurării, dar pe unele brațe ea e mai mare: pe Dacia vest, la vârfurile zilelor lucrătoare, debitul real poate fi de ordinul 750–1 250 de vehicule pe oră (§ 6.5). | § 5.4 |
@@ -2268,7 +2268,7 @@ Comparația s-a rescris. Nu mai are un scor total, ci rânduri pe grupuri, iar u
 *Figura 6.2 – Vârful din luni 26.10, 14:30–15:30: câte vehicule trec, pe ciclu, la fiecare 10 s de la începutul valului de pe Magheru, în cameră și în geamăn (media celor 5 seed-uri), cu semaforul rejucat. Ieșirea spre Dacia est e dată ca parte din total, fiindcă ieșirile nu intră în cerere. Pe Dacia est, geamănul pornește cu ≈10 s mai devreme decât camera.*
 
 * *Se apropie.* Pe 8 din cele 12 ore, debitele de pe Magheru, Lascăr Catargiu și Dacia est sunt la cel mult 6,3% de cameră, toate vehiculele intră, iar teleportările și ciocnirile văzute de SUMO lipsesc sau sunt excepții. Trec toate orele de duminică, inclusiv cele două ținute deoparte, și două ore de luni, 26.10: vârful și ora liniștită.
-* *Nu se potrivește.* Dacia vest în zilele lucrătoare de antrenare: geamănul duce cel mult ≈590 de vehicule pe oră, fiindcă vehiculele trec prea încet chiar după linia de oprire, cum a arătat diagnoza din 4.11 (§ 9.11), iar camera, cu factorul de corecție, dă 766–1 063, deci rămân vehicule neintrate. De aceea pică poarta seara din 26.10 și vârful și prânzul din 2.11, ziua cu cel mai mult trafic pe Dacia vest; pe 2.11, la prânz, scade și Dacia est, cu 12%. Ora liniștită din 2.11 are 28 de teleportări pe rulare. Cauza s-a găsit pe 4.11 (§ 9.11): noaptea, valurile de pe Magheru sunt prea rare, iar programul rejucat ia drept ciclu o distanță mult prea lungă dintre ele, așa că vehiculele de pe Dacia stau 300 s la roșu și sunt teleportate. Refăcut pe ritmul intrărilor, programul nu mai dă teleportări într-o probă pe noaptea de 2.11; reparația ar fi ținut de o rundă nouă, după M3, cu zile noi, anulată pe 14.11.2026 (§ 9.11). Ziua de 2.11 nu trece pe nicio oră, deci, după regula din § 9.11, ar fi doar descriptivă. Tot la vârful din 26.10, virajul Magheru → Dacia est trece piața mai repede decât în cameră: mediana e 2,6 s față de 3,1 s, iar un sfert dintre vehicule au nevoie de peste 3,6 s, față de 5,9 s. Nu se potrivesc nici debitul de vârf pe 20 s de pe Dacia est (0,60 față de 0,74 vehicule pe secundă), histograma pietonilor și formele ieșirilor, iar ieșirea spre Dacia est din secundele 24–60 ale etapei N–S, 4,9 față de 6,1 vehicule pe etapă, rămâne nedecisă.
+* *Nu se potrivește.* Dacia vest în zilele lucrătoare de antrenare: geamănul duce cel mult ≈590 de vehicule pe oră, fiindcă vehiculele trec prea încet chiar după linia de oprire, cum a arătat diagnoza din 4.11 (§ 9.11), iar camera, cu factorul de corecție, dă 766–1 063 la orele încărcate, deci rămân vehicule neintrate. De aceea pică poarta seara din 26.10 și vârful și prânzul din 2.11, ziua cu cel mai mult trafic pe Dacia vest; pe 2.11, la prânz, scade și Dacia est, cu 12%. Ora liniștită din 2.11 are 28 de teleportări pe rulare. Cauza s-a găsit pe 4.11 (§ 9.11): noaptea, valurile de pe Magheru sunt prea rare, iar programul rejucat ia drept ciclu o distanță mult prea lungă dintre ele, așa că vehiculele de pe Dacia stau 300 s la roșu și sunt teleportate. Refăcut pe ritmul intrărilor, programul nu mai dă teleportări într-o probă pe noaptea de 2.11; reparația ar fi ținut de o rundă nouă, după M3, cu zile noi, anulată pe 14.11.2026 (§ 9.11). Ziua de 2.11 nu trece pe nicio oră, deci, după regula din § 9.11, ar fi doar descriptivă. Tot la vârful din 26.10, virajul Magheru → Dacia est trece piața mai repede decât în cameră: mediana e 2,6 s față de 3,1 s, iar un sfert dintre vehicule au nevoie de peste 3,6 s, față de 5,9 s. Nu se potrivesc nici debitul de vârf pe 20 s de pe Dacia est (0,60 față de 0,74 vehicule pe secundă), histograma pietonilor și formele ieșirilor, iar ieșirea spre Dacia est din secundele 24–60 ale etapei N–S, 4,9 față de 6,1 vehicule pe etapă, rămâne nedecisă.
 * *Gemenii greșiți dinadins.* Geamănul cu vehicule mai rapide se deosebește de cel de bază pe 15–33 de rânduri din fiecare oră, afară de ora liniștită din 2.11. Geamănul fără niciun pieton, în schimb, se deosebește pe cel mult 4 rânduri dintr-o oră, iar pe jumătate din ore pe niciunul. Comparația cu camera nu poate deci confirma pietonii din geamăn.
 
 **Ce spune geamănul despre planuri.** Planurile scurte nu duc traficul la orele încărcate: socoteala din cameră, de mai sus, dă pentru 12/14/12 cel mult ≈1 300 de vehicule pe oră pe Magheru, față de ≈2 600 numărate. Grila de după îngheț o confirmă, pe cele 8 ore ale zilelor de antrenare care trec poarta, cu variantele lor ×0,8 și ×1,2, adică pe 14 scenarii, și cu 3 seed-uri, pe toate cele 84 de perechi, cu orele liniștite cu tot: 12/14/12 pierde de ≈7,5 ori mai mult timp decât semaforul rejucat cu participanții disciplinați și de ≈5,7 ori mai mult cu cei indisciplinați, iar 36/28/12, cu ≈⅔ și, respectiv, cu ≈¼ mai mult. Planurile cu ciclul între ≈93 și ≈138 s se deosebesc între ele cu câteva procente, cât rezultatul retras, deci aici nu se dă niciun procent ca rezultat: grila a servit doar la alcătuirea listei de candidați a regulii din § 9.11. Rezultatele sunt în `docs/rezultate/grila_inghet_normal.csv` și `grila_inghet_indisciplinat.csv`, iar planurile 52/35/3 și 36/24/3 și agentul E15, încercați apoi doar pe orele care trec poarta, în `grila_inghet_ciclu.csv` și `grila_inghet_e15.csv`.
@@ -3275,7 +3275,7 @@ Numerele TU rămân aceleași și când textul se mută. Un număr scos din tabe
 | TU-15 | „Geamănul reproduce camera” (mesajul commit-ului d822a84, din 2.11) | – | retras | geamănul corectat | § 6.5 | – |
 | TU-16 | Poarta la îngheț, pe orele de antrenare | 8 din 12 ore; pe Magheru, Catargiu și Dacia est, abaterea debitelor de cel mult 6,3% | măsurat, fără comparație | geamănul corectat; setările s-au ales pe aceleași ore | § 6.5, § 9.11 | `poarta_geaman.json`, `praguri_geaman.json`, `validare_geaman.csv` |
 | TU-17 | Geamănul corectat nu e validat față de cameră (zilele noi) | ore care trec: 0 din 5 (3.11), 0 din 4 (4.11), 1 din 5 (5.11), 1 din 4 (6.11), 5 din 5 (7.11) | dovedit | geamănul corectat; rezultat negativ | § 9.11, § 10 | `poarta_cor_2026-11-0{3,4,5,6,7}.json`, `geaman_cor_2026-11-0{3,4,5,6,7}.csv` |
-| TU-18 | Pe Dacia vest, geamănul duce mai puțin decât camera | zile lucrătoare: cel mult ≈590 față de 766–1 063 veh/h; vârful din 26.10: 587 față de 766 (−23%); sâmbătă, 7.11: −28% la vârf, −26% la prânz | dovedit | geamănul corectat; un defect al lui | § 6.5, § 9.6, § 9.11 | `validare_geaman.csv`, `geaman_camera_2026-10-26.csv`, `geaman_cor_2026-11-07.csv` |
+| TU-18 | Pe Dacia vest, geamănul duce mai puțin decât camera | zile lucrătoare: cel mult ≈590 față de 766–1 063 veh/h la orele încărcate; vârful din 26.10: 587 față de 766 (−23%); sâmbătă, 7.11: −28% la vârf, −26% la prânz | dovedit | geamănul corectat; un defect al lui | § 6.5, § 9.6, § 9.11 | `validare_geaman.csv`, `geaman_camera_2026-10-26.csv`, `geaman_cor_2026-11-07.csv` |
 | TU-19 | Comparația cu camera nu poate confirma pietonii din geamăn | geamănul fără pietoni diferă de cel cu pietoni pe cel mult 4 rânduri | dovedit | geamănul corectat; rezultat negativ | § 6.5 | `validare_geaman.csv` |
 | TU-20 | Cât acoperă valurile măsurate semaforul rejucat | 78–95% la orele încărcate, 0–44% la cele liniștite | măsurat, fără comparație | camera | § 6.5 | `validare_geaman.csv` |
 | TU-21 | Diagnoza din 4.11: pe Dacia vest, geamănul descarcă prea încet după linia de oprire | ≈0,4 vehicule pe secundă de verde; 17–21 față de 33–37 pe ciclu | ipoteză | geamănul corectat; rata pe ciclu, fără fișier public | § 9.11 | `geaman_cor_2026-11-03.csv` (debitele); rata pe ciclu, fără fișier public |
@@ -3682,7 +3682,8 @@ cu teste statistice.
 
 > **Corectură, după retragerea din 2.11.2026.** Partea despre capacitatea calibrată stă pe geamănul cu coliziuni și
 > teleportări în masă (§ 6.5), deci nu mai e valabilă. Pe geamănul corectat, coada de pe Dacia vest nu dispare: în zilele
-> lucrătoare de antrenare, geamănul duce acolo cel mult ≈590 de vehicule pe oră, față de 766–1 063 în cameră, cu factorul de corecție
+> lucrătoare de antrenare, geamănul duce acolo cel mult ≈590 de vehicule pe oră, față de 766–1 063 în cameră la orele
+> încărcate, cu factorul de corecție
 > (§ 6.5), iar pe 3 și 4.11 nu trece poarta nicio oră, 0 din 5 și 0 din 4: orele încărcate pică mai ales din această cauză (§ 9.11). Coada de pe Calea
 > Victoriei venea din rutele simulării, care porneau de oriunde din rețea: ≈72% din traficul de pe Magheru pornea de pe
 > Calea Victoriei (§ 6.5). Textul rămâne ca istoric al lucrului.
@@ -3732,7 +3733,7 @@ Raportată la pierderea totală a tuturor participanților cu planul fix (§ 9.9
 Str. C. A. Rosetti × Bd. Magheru, sau un efect al felului în care simularea introduce vehiculele la marginea rețelei.
 Coada de pe Dacia vest, în schimb, părea o limită fizică; cu capacitatea calibrată părea să dispară, dar acel geamăn
 trecea traficul prin coliziuni și teleportări (§ 6.5). Nici geamănul corectat nu duce pe Dacia vest traficul zilelor
-lucrătoare, deși camera numără acolo 766–1 063 de vehicule pe oră (§ 6.5), deci frâna e a geamănului, nu a străzii:
+lucrătoare, deși camera numără acolo 766–1 063 de vehicule pe oră la orele încărcate (§ 6.5), deci frâna e a geamănului, nu a străzii:
 diagnoza din 4.11 o găsește chiar după linia de oprire, în primii ≈16 m (§ 9.11). Coada de pe Calea Victoriei, rămasă
 în geamănul cu capacitatea calibrată, se află la marginea zonei modelate, unde semaforul pieței are o influență mică. Pe 2.11 s-a văzut de
 unde venea: rutele simulării porneau de oriunde din rețea, așa că ≈72% din traficul de pe Magheru pornea de pe Calea
@@ -3779,7 +3780,7 @@ calibrat, ca și punctele 6 și 7, care rezumă testele din § 9.9–9.10, sunt 
    statistic (§ 9.4). Motivul: agenții se adaptează la blocaje pe care un plan fix nu le poate anticipa. Pe cererea
    calibrată, avantajul specialiștilor scade, iar E3 ajunge practic egal cu planul fix (§ 9.8–9.9). Agenții antrenați
    pe toate tipurile de trafic, oficialul și E13, păstrează în schimb ≈10% pe 26.10 (§ 9.9), dar doar ≈4–6% pe 28.10:
-   E13 obține −3,8%, iar oficialul −5,9% din pierderea totală cu participanți indisciplinați
+   E13 obține −3,8%, iar oficialul −5,8% din pierderea totală cu participanți indisciplinați
    (`test_28_indisciplinat.csv`).
 5. **La vârf, pe geamănul cu capacitate implicită, coada de pe Dacia vest domina timpul pierdut** (§ 9.6). Cu
    capacitatea calibrată, această coadă părea să dispară, dar rămânea alta, o coadă de intrare la marginea vestică a rețelei,
@@ -4263,7 +4264,7 @@ subcapitolului.
   | Cazul și ferestrele lui | Programul realist | Planul fix | 12/14/12 | `TOD_DEBIT` | E13 | Agentul oficial | 16/10/12 |
   |---|---|---|---|---|---|---|---|
   | lejer: noaptea, 44–56 veh/h, debit subestimat din cauza prelucrării încetinite | 30,2 | 32,5 | 32,4 | 33,0 | 30,7 | 30,2 | 33,0 |
-  | mediu: seara, 3 010 veh/h, și dimineața, 4 093 veh/h | 20 122 | 19 828 | 17 913 | 17 751 | 18 335 | 18 403 | 17 751 |
+  | mediu: seara, 3 010 veh/h, și dimineața, 4 093 veh/h | 20 122 | 19 828 | 17 913 | 17 751 | 18 334 | 18 403 | 17 751 |
   | intens: vârful, 4 934 veh/h, și vârful ×1,2 | 41 650 | 41 787 | 39 580 | 39 580 | 39 758 | 39 390 | 38 963 |
 
   Față de programul realist, planul 12/14/12 reduce pierderea cu 11,0% la trafic mediu și cu 5,0% la trafic intens.
@@ -4434,7 +4435,7 @@ schimbarea privește doar afișarea diferențelor în ore. Ferestrele zilelor 21
   | 28.10 | toate | 120 | 57 526 | −6,9% | 0,0013 | −6,7% | −7,2% |
   | 28.10 | fără seară | 100 | 46 605 | −5,3% | 0,086 | −4,9% | −6,5% |
   | 29.10 | toate | 140 | 80 612 | −7,0% | 7·10⁻⁸ | −7,0% | −6,1% |
-  | 29.10 | fără seară | 120 | 71 201 | −5,9% | 2·10⁻⁵ | −5,3% | −5,9% |
+  | 29.10 | fără seară | 120 | 71 201 | −5,9% | 1·10⁻⁵ | −5,3% | −5,9% |
 
   Seara dă 31% din câștigul față de programul realist: 3 245 din 10 354 h. Câștigul rămâne semnificativ pe zilele reunite,
   dar pe 28.10 fără seară nu mai este, iar acolo regula ar alege `TOD_DEBIT`. Planul 12/14/12 a rămas în geamăn
@@ -4830,8 +4831,8 @@ pornește de la planul ales pe 28 și 29.10, nu mai e adevărat: E15 pornește d
 **Ziua de 3.11, prelucrată pe 4.11, dimineața.** Ziua de 3.11, o marți, e ultima zi de antrenare și prima zi lucrătoare prelucrată cu
 măsurile înghețate, care nu s-au potrivit pe ea. Geamănul nu trece poarta pe niciuna dintre cele 5 ore, deci ziua e doar descriptivă:
 
-* La vârf, dimineața și la prânz, geamănul duce pe Dacia vest 410–510 vehicule pe oră, iar camera numără 820–920. La sfârșitul orei
-  mai așteaptă să intre 290–395 de vehicule, mai ales pe Dacia vest, iar 2,4–5,4% din vehicule nu intră sau nu ajung la destinație
+* La vârf, dimineața și la prânz, geamănul duce pe Dacia vest ≈410–510 vehicule pe oră, iar camera numără ≈820–920. La sfârșitul orei
+  mai așteaptă să intre ≈290–395 de vehicule, mai ales pe Dacia vest, iar 2,4–5,4% din vehicule nu intră sau nu ajung la destinație
   până la final, peste pragul de 2%. Dimineața, și pe Dacia est trec cu 12% mai puține vehicule decât în cameră.
 * În ora liniștită, noaptea, sunt 8,4 teleportări pe rulare, peste pragul de 5, iar pe Dacia est trec 38 de vehicule pe oră, față de
   35 în cameră, adică 10,5% în plus, la un prag de 10%.
@@ -5626,7 +5627,8 @@ laptopul funcționa în modul de economisire a energiei.
 
 **Etapa 3 – primele rezultate pe date reale (22.10).** Din două zile de trafic real s-au construit 10 scenarii și
 s-au rulat 300 de simulări. Rezultatul agentului AI: −4,6% timp pierdut față de planul fix, care are mereu aceleași
-durate de verde și servește drept referință. Autorul a făcut două corecturi: strada se numește Calea Dorobanți, iar
+durate de verde și servește drept referință (cifra raportată atunci; refăcută din fișierul public, § 9.5: −4,4% pe
+perechi și −4,7% cu convenția alegerilor). Autorul a făcut două corecturi: strada se numește Calea Dorobanți, iar
 intersecția Dacia × Polonă e sens unic de ieșire, deci nu intră în coridor. Patru experimente au ieșit negative:
 
 * un agent care vede și cozile din amonte, adică de pe străzile care duc spre piață;

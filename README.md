@@ -233,10 +233,10 @@ zilei, ora cu cel mai puțin trafic, a căzut tocmai peste acest interval. Făr�
 simulări. Protocolul cerea doar ca planul 12/14/12 să nu iasă semnificativ mai slab decât programul realist. A
 ieșit semnificativ mai bun: −7,0% din pierderea totală, adică 80 612 h față de 86 691 h. Era mai bun în ambele
 comportamente, cu participanți indisciplinați și disciplinați (p = 0,0007 / 0,00002), și avea cea mai mică pierdere
-totală dintre candidați. Doar programul `TOD_FIX`, raportat informativ, nu candidat, ieșea cu 0,6% mai jos, diferență
-nesemnificativă. Câștigul venea tot de la pietoni: −15% față de planul fix de referință, în timp ce vehiculele pierdeau
-puțin mai mult (+0,4…+0,6%). Pe ambele zile reunite, adică pe 260 de perechi, diferența era de −7,0%, cu
-p = 4·10⁻¹⁰. Din 2.11, după retragere, geamănul în timp real rulează planul observat, 72/48/3.
+totală dintre candidați. Doar programul `TOD_FIX`, raportat informativ, nu candidat, ieșea cu 0,6% mai jos la
+pierderea totală, diferență nesemnificativă. Câștigul venea tot de la pietoni: −15% față de planul fix de referință,
+în timp ce vehiculele pierdeau puțin mai mult (+0,4…+0,6%). Pe ambele zile reunite, adică pe 260 de perechi,
+diferența era de −7,0%, cu p = 4·10⁻¹⁰. Din 2.11, după retragere, geamănul în timp real rulează planul observat, 72/48/3.
 
 **Rezultatele obținute pe calibrările anterioare, depășite.** Ele stau pe geamănul de atunci, care putea trece mult mai
 puțin trafic decât trece piața în realitate (§ 6.4, § 9.2), în mare parte pe zilele subnumărate din 21–22.10 (§ 4.6), și
@@ -313,9 +313,9 @@ Alte rezultate, pe scurt:
   agentul oficial dădea +5,4% la marginea de sus și +3,8% la marginea de jos (§ 9.2). Duminică, la marginea de sus,
   agenții folosiți singuri, pe tot traficul, au câștigat −4,9…−6,5% (§ 9.3). Cu participanți indisciplinați, E3 singur
   dădea −14,1%, iar la vârf până la −28,0% (§ 9.4).
-- Agentul oficial dădea −4,6% cu zonele inițiale ale camerei și +5,2% pe datele renumărate. Agentul care comanda
-  piața împreună cu 4 intersecții vecine a dat +35,4%. Rezultatul e din 22.10, cu zonele inițiale, iar datele brute
-  sunt în commit-ul `6c69dae` (§ 9.5).
+- Agentul oficial dădea −4,4% (media pe perechi de simulări, § 9.5) cu zonele inițiale ale camerei și +5,2% pe
+  datele renumărate. Agentul care comanda piața împreună cu 4 intersecții vecine a dat +35,4%.
+  Rezultatul e din 22.10, cu zonele inițiale, iar datele brute sunt în commit-ul `6c69dae` (§ 9.5).
 - La vârf, pe geamănul cu capacitatea implicită, 50–78% din timpul vehiculelor oprite sau neintroduse în rețea venea
   din coada de pe Bd. Dacia vest, care nici nu încăpea în rețea. Cu capacitatea calibrată din § 6.4, această coadă
   dispărea, iar timpul total de oprire scădea de ≈12 ori la aceeași cerere (§ 9.6, `romana.control.localizare`).
@@ -323,7 +323,7 @@ Alte rezultate, pe scurt:
   intrare rămasă atunci pe Calea Victoriei ținea de rutele de atunci, care porneau de oriunde din rețea: ≈72% din
   traficul de pe Magheru pornea de pe Calea Victoriei. În geamănul corectat, rutele pornesc de pe bulevardul fiecărui
   braț, iar punctul slab e din nou Dacia vest: în zilele lucrătoare de antrenare, geamănul duce acolo cel mult ≈590 de vehicule pe
-  oră, față de 766–1 063 în cameră, cu factorul de corecție (§ 6.5, § 9.11).
+  oră, față de 766–1 063 în cameră la orele încărcate, cu factorul de corecție (§ 6.5, § 9.11).
 
 Datele brute sunt în `docs/rezultate/` (Anexa A).
 
