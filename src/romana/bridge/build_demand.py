@@ -15,6 +15,10 @@ Exemple:
   python -m romana.bridge.build_demand --profil referinta --nume referinta_varf
   python -m romana.bridge.build_demand --counts data/counts/numaratori_2026-10-21.csv \
          --de-la "2026-10-21 07:30" --pana-la "2026-10-21 08:30" --nume dimineata_2026-10-21
+  python -m romana.bridge.build_demand --cerere demand_v2.json --doar-candidate
+
+Cu „--doar-candidate” se scriu doar rutele candidate de care are nevoie geamănul (live_twin.py) și care lipsesc
+(fișierele din fisiere_candidate), fără niciun scenariu; „--nume” nu mai e cerut.
 """
 from __future__ import annotations
 
@@ -329,6 +333,44 @@ def pedestrians_treceri(recs: list[dict], cfg: dict, path: Path) -> int:
     return n
 
 
+def fisiere_candidate(cfg: dict) -> list[Path]:
+    """Rutele candidate de care are nevoie geamănul (live_twin.py) pentru cererea `cfg`, în ordinea în care le cere la pornire.
+
+    Sunt fișiere regenerabile, care nu intră în Git: rutele autoturismelor, rutele pe brațe (doar cu „rute_pe_brate”, adică
+    cu demand_v2.json), rutele bicicletelor și traseele pietonilor. Cu demand_v2.json sunt patru, cu demand.json, trei."""
+    rute = [candidates_file("passenger")]
+    if cfg.get("rute_pe_brate"):
+        rute.append(DEMAND_DIR / cfg["rute_pe_brate"]["fisier"])
+    return [*rute, candidates_file("bicycle"), DEMAND_DIR / "candidate_pietoni.rou.xml"]   # numele traseelor, ca în pedestrian_pool
+
+
+def scrie_candidate(cfg: dict, force: bool = False) -> list[tuple[Path, bool]]:
+    """Scrie rutele candidate care lipsesc, cu aceleași apeluri, în aceeași ordine și cu aceleași condiții ca geamănul la pornire
+    (live_twin.load_route_pool pentru autoturisme, apoi pentru biciclete, apoi pedestrian_pool). `force` are înțelesul lui
+    „--regenerare-candidate”: regenerează rutele autoturismelor și pe cele pe brațe. Întoarce, pentru fiecare fișier din
+    fisiere_candidate, dacă a fost scris acum."""
+    fisiere = fisiere_candidate(cfg)
+    existau = {p: p.exists() for p in fisiere}
+    fortate = set()
+    for vclass in ("passenger", "bicycle"):
+        fortat = force and vclass == "passenger"
+        if fortat or not candidates_file(vclass).exists():
+            write_vtypes()
+            build_candidates(cfg, force=fortat, vclass=vclass)
+        if fortat:
+            fortate.add(candidates_file(vclass))
+        if cfg.get("rute_pe_brate") and vclass == "passenger":
+            brate = DEMAND_DIR / cfg["rute_pe_brate"]["fisier"]
+            build_candidates_brate(cfg, brate, force=force)
+            if force:
+                fortate.add(brate)
+    pedestrian_pool(cfg)
+    lipsa = [p.name for p in fisiere if not p.exists()]
+    if lipsa:
+        raise SystemExit(f"[candidate] după generare lipsesc încă: {', '.join(lipsa)}")
+    return [(p, p in fortate or not existau[p]) for p in fisiere]
+
+
 def write_sumocfg(name: str, route_files: list[Path], dur: int, net: Path = NET, vtypes: Path = VTYPES, optiuni: dict | None = None) -> Path:
     SCEN_DIR.mkdir(parents=True, exist_ok=True)
     rel = lambda p: Path("..") / p.relative_to(SUMO_DIR)  # noqa: E731
@@ -357,18 +399,34 @@ def write_sumocfg(name: str, route_files: list[Path], dur: int, net: Path = NET,
 
 
 def main(argv=None) -> None:
+    # cu --doar-candidate, --nume nu mai e cerut; fără ea, --nume rămâne obligatoriu, ca înainte
+    doar = argparse.ArgumentParser(add_help=False)
+    doar.add_argument("--doar-candidate", action="store_true")
+    doar_candidate = doar.parse_known_args(argv)[0].doar_candidate
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--cerere", default="demand.json", help="fișierul de configurare a cererii, din config/ (măsura nouă: demand_v2.json)")
     ap.add_argument("--counts", nargs="*", help="fișiere CSV de numărători (implicit toate din data/counts)")
     ap.add_argument("--de-la", dest="start")
     ap.add_argument("--pana-la", dest="end")
     ap.add_argument("--profil", choices=["camera", "referinta"], default="camera")
-    ap.add_argument("--nume", required=True, help="numele scenariului (fișier .sumocfg)")
+    ap.add_argument("--nume", required=not doar_candidate, help="numele scenariului (fișier .sumocfg)")
     ap.add_argument("--fond", type=float, default=None, help="suprascrie fond_fractiune")
     ap.add_argument("--scala", type=float, default=1.0, help="multiplicator al volumelor (analize de sensibilitate)")
-    ap.add_argument("--regenerare-candidate", action="store_true")
+    ap.add_argument("--regenerare-candidate", action="store_true",
+                    help="regenerează rutele candidate ale autoturismelor și pe cele pe brațe, chiar dacă există")
+    ap.add_argument("--doar-candidate", action="store_true",
+                    help="scrie doar rutele candidate de care are nevoie geamănul (live_twin.py) și care lipsesc, apoi se oprește, "
+                         "fără niciun scenariu; „--nume” nu mai e cerut")
     args = ap.parse_args(argv)
     cfg = load_json(args.cerere)
+    if args.doar_candidate:
+        rezultat = scrie_candidate(cfg, force=args.regenerare_candidate)
+        for p, scris in rezultat:
+            print(f"[candidate] {p.name}: {'scris acum' if scris else 'exista deja'}")
+        k = sum(scris for _, scris in rezultat)
+        print(f"[OK] {len(rezultat)} fișiere candidate pentru geamăn ({args.cerere}): {k} scrise acum, {len(rezultat) - k} existau deja; "
+              "niciun scenariu scris")
+        return
     if args.fond is not None:
         cfg["fond_fractiune"] = args.fond
     random.seed(cfg["seed"])

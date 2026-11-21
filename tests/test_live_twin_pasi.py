@@ -120,8 +120,10 @@ class TestStarea(unittest.TestCase):
 
 
 def lipseste_pentru_geaman() -> str | None:
-    """Ce lipsește ca geamănul să pornească fără să genereze nimic în depozit: SUMO, TraCI sau rutele candidate (nu sunt în Git)."""
-    from romana.common import DEMAND_DIR, load_json, sumo_binary
+    """Ce lipsește ca geamănul să pornească fără să genereze nimic în depozit: SUMO, TraCI sau rutele candidate (nu sunt în Git;
+    lista lor vine din build_demand.fisiere_candidate)."""
+    from romana.bridge.build_demand import fisiere_candidate
+    from romana.common import load_json, sumo_binary
 
     try:
         sumo_binary("sumo")
@@ -129,12 +131,9 @@ def lipseste_pentru_geaman() -> str | None:
         return "SUMO nu e instalat aici"
     if importlib.util.find_spec("traci") is None:
         return "lipsește pachetul traci"
-    cfg = load_json("demand_v2.json")
-    rute = [DEMAND_DIR / "candidate.rou.xml", DEMAND_DIR / "candidate_bicycle.rou.xml", DEMAND_DIR / "candidate_pietoni.rou.xml"]
-    if cfg.get("rute_pe_brate"):
-        rute.append(DEMAND_DIR / cfg["rute_pe_brate"]["fisier"])
-    lipsa = [p.name for p in rute if not p.exists()]
-    return f"lipsesc rutele candidate ({', '.join(lipsa)}); se generează cu romana.bridge.build_demand" if lipsa else None
+    lipsa = [p.name for p in fisiere_candidate(load_json("demand_v2.json")) if not p.exists()]
+    return (f"lipsesc rutele candidate ({', '.join(lipsa)}); se generează cu "
+            "python -m romana.bridge.build_demand --cerere demand_v2.json --doar-candidate") if lipsa else None
 
 
 class TestBucla(unittest.TestCase):
