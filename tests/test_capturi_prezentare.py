@@ -8,6 +8,7 @@ pe viu, cu stările lui „Amână”, „Schimbă acum” și ale comenzii manu
 Stările evaluării din § 12.3 (STARI, ECRANE) trebuie să rămână cum au fost.
 """
 import contextlib
+import hashlib
 import io
 import json
 import math
@@ -235,6 +236,21 @@ class TestMain(Temporar):
         self.assertEqual(set(rezumat), {"versiune", "stari"})
         self.assertNotIn("senzor", capturi.STARI)                              # starea „senzor” a ieșit odată cu panoul
 
+    # amprenta stărilor din afara demonstrației, la commit-ul 46c2d9d: o schimbare a pașilor demonstrației nu le atinge
+    AMPRENTA_ALTE_STARI = "ae394f2e3e5357f7e9e3a453904d43368f9ae46904e511f28dfe5d869f6c6ded"
+
+    def test_celelalte_stari_raman_aceleasi(self):
+        """Stările evaluării (STARI, ECRANE), ale prezentării (PREZENTARE), simularea paginii (SIMULARI, cu __SIM),
+        figura și ceasul fixat au aceeași amprentă ca înainte: doar pașii demonstrației (DEMONSTRATIE) se schimbă.
+        Dacă una dintre ele se schimbă cu bună știință, amprenta se scrie din nou, odată cu schimbarea."""
+        d = {"SIMULARI": capturi.SIMULARI, "STARI": capturi.STARI, "ECRANE": [list(v) for v in capturi.ECRANE.items()],
+             "PREZENTARE": capturi.PREZENTARE, "FIGURA": capturi.FIGURA, "CEAS_FIX": capturi.CEAS_FIX,
+             "FARA_FOCUS": capturi.FARA_FOCUS, "TEXT_VIZIBIL": capturi.TEXT_VIZIBIL}
+        text = json.dumps(d, ensure_ascii=False, sort_keys=True).encode("utf-8")
+        self.assertEqual(hashlib.sha256(text).hexdigest(), self.AMPRENTA_ALTE_STARI)
+        vechi = "istoric_coada:Array.from({length:40},(_,i)=>[i*5,10+Math.round(8*Math.sin(i/4))])"   # __SIM
+        self.assertIn(vechi, capturi.SIMULARI)
+
     def test_fara_versiune_pagina_de_acum(self):
         """(P-015) Fără --versiune, capturile sunt ale paginii de acum („curent”), nu ale celei de la M1; --demonstratie
         merge și fără ea."""
@@ -426,8 +442,8 @@ class TestFigura(Temporar):
 
 class TestDemonstratie(Temporar):
     """--demonstratie, fără Chrome: pașii demonstrației de la M4 (DEMONSTRATIE), câte o stare pe pas, la 1536 × 730, pe ecranul de
-    acum: camera în starea „arhivă”, în afară de pasul 7 (ascunsă); niciun pas nu deschide playerul camerei. Pașii 3–6 se
-    înlănțuie ca pe viu: fiecare pornește din cel dinainte."""
+    acum: camera în starea „arhivă”, în afară de pasul 7 (ascunsă); niciun pas nu deschide playerul camerei.
+    Pașii 2–6 se înlănțuie ca pe viu: fiecare pornește din cel dinainte."""
     NUME = ["m4_1_pornire", "m4_2_amana", "m4_3_schimba", "m4_4_manual_confirmare", "m4_5_manual_directie", "m4_6_revenire",
             "m4_7_camera_ascunsa", "m4_8_detalii"]
     ruleaza = TestMain.ruleaza
@@ -460,29 +476,51 @@ class TestDemonstratie(Temporar):
         self.assertIn('includes("/api/interventie")', capturi.SIMULARI)
 
     def test_amana_si_schimba_arata_efectul(self):
-        """m4_2 și m4_3 nu se opresc după clic: urmează stările geamănului de după citirea intervenției (EFECT), în ordine."""
-        for nume, tip in (("m4_2_amana", "amana"), ("m4_3_schimba", "schimba")):
-            cod = capturi.DEMONSTRATIE[nume][len(capturi.DEMO_BAZA):]
-            self.assertEqual(cod, capturi.efect(tip))
+        """m4_2 și m4_3 nu se opresc după clic: urmează stările geamănului de după citirea intervenției (EFECT), în
+        ordine. m4_3 e m4_2 întreg, apoi clicul pe „Schimbă acum”, pe ultima stare a amânării (SCHIMBA_T), și stările
+        lui."""
+        amana = capturi.DEMONSTRATIE["m4_2_amana"][len(capturi.DEMO_BAZA):]
+        self.assertEqual(amana, capturi.efect("amana"))
+        schimba = capturi.DEMONSTRATIE["m4_3_schimba"][len(capturi.DEMO_BAZA):]
+        self.assertEqual(schimba, capturi.efect("schimba"))
+        self.assertTrue(schimba.startswith(amana))                             # pasul 3 pornește din pasul 2
+        # clicul pe „Amână”, pe starea de la EFECT_T
+        self.assertLess(amana.index('"timp_sim":588'), amana.index('$("cu-amana").click();'))
+        for tip, cod, ceas in (("amana", amana, "__C("), ("schimba", schimba[len(amana):], "__CI(")):
             clic = cod.index(f'$("cu-{tip}").click();')
-            self.assertLess(cod.index('"timp_sim":588'), clic)                 # clicul vine cât pagina arată starea de la EFECT_T
+            self.assertEqual(cod.count(f'$("cu-{tip}").click();'), 1, tip)
             dupa = cod[clic:]
-            self.assertEqual(dupa.count("await actualizeaza();"), len(capturi.EFECT[tip]))     # fiecare stare de după e citită de pagină
-            self.assertEqual(dupa.count("__C("), len(capturi.EFECT[tip]))
+            # fiecare stare de după e citită de pagină
+            self.assertEqual(dupa.count("await actualizeaza();"), len(capturi.EFECT[tip]), tip)
+            self.assertEqual(dupa.count(ceas), len(capturi.EFECT[tip]), tip)
             pozitii = [dupa.index(f'"timp_sim":{s["timp_sim"]},') for s, _ in capturi.EFECT[tip]]
-            self.assertEqual(pozitii, sorted(pozitii))
-            self.assertTrue(cod.endswith("await new Promise(r=>setTimeout(r,1100)); "))
-            self.assertNotIn("cu-" + ("schimba" if tip == "amana" else "amana") + '").click', cod)
-        # ecoul poartă timestamp-ul din răspunsul la clic: altfel pagina nu-și recunoaște intervenția
+            self.assertEqual(pozitii, sorted(pozitii), tip)
+            self.assertTrue(cod.endswith("await new Promise(r=>setTimeout(r,1100)); "), tip)
+        self.assertNotIn('$("cu-schimba").click', amana)
+        # clicul pe „Schimbă acum” vine pe ultima stare a amânării
+        self.assertEqual(capturi.EFECT["amana"][-1][0]["timp_sim"], capturi.SCHIMBA_T)
+        # pe pagină, ultima stare dinaintea clicului pe „Schimbă acum” e cea de la SCHIMBA_T
+        ultima = schimba[:len(amana)].rindex("__st(null,__E(")
+        self.assertTrue(schimba[ultima:].startswith(f'__st(null,__E({{"timp_sim":{capturi.SCHIMBA_T},'))
+        self.assertIn(capturi.SCHIMBA_JS, schimba[len(amana):schimba.index('$("cu-schimba").click();')])
+        # ecoul poartă timestamp-ul din răspunsul la clic: altfel pagina nu-și recunoaște intervenția; „Schimbă acum”,
+        # și pe cel al amânării înlocuite (`inlocuieste`), luat înaintea clicului
         self.assertIn("timestamp:__ultimTs", capturi.EFECT_JS)
         self.assertIn('v[k].stare=="aplicata"?{aplicat_la:__ultimTs+(v[k].aplicat_t-v[k].citit_t)}:{}', capturi.EFECT_JS)
+        self.assertTrue(capturi.SCHIMBA_JS.startswith("const __tsA=__ultimTs; "))
+        self.assertIn("v.interventie.inlocuieste=__tsA", capturi.SCHIMBA_JS)
+        with self.assertRaises(ValueError):
+            capturi.efect("manual")
 
     def test_pasii_cu_clic(self):
-        """Ce apasă fiecare pas: pașii 3–6 pornesc din cel dinainte, ca pe viu („Comandă manuală” pe verdele Daciei adus de „Schimbă acum”,
-        apoi „Da” și direcția, apoi „Revino…”); camera ascunsă și „Detalii”, din starea de bază."""
+        """Ce apasă fiecare pas: pașii 2–6 pornesc din cel dinainte, ca pe viu („Schimbă acum” după „Amână”, „Comandă
+        manuală” pe verdele Daciei adus de „Schimbă acum”, apoi „Da” și direcția, apoi „Revino…”); camera ascunsă și
+        „Detalii”, din starea de bază."""
         d, baza = capturi.DEMONSTRATIE, capturi.DEMO_BAZA
         self.assertEqual(d["m4_1_pornire"], baza)
+        self.assertEqual(d["m4_2_amana"], baza + capturi.efect("amana"))
         self.assertEqual(d["m4_3_schimba"], baza + capturi.efect("schimba"))
+        self.assertTrue(d["m4_3_schimba"].startswith(d["m4_2_amana"]))
         self.assertEqual(d["m4_4_manual_confirmare"], d["m4_3_schimba"] + '$("b-alege").click(); ')
         self.assertEqual(d["m4_5_manual_directie"], d["m4_4_manual_confirmare"] + capturi.comanda_manuala())
         self.assertEqual(d["m4_6_revenire"], d["m4_5_manual_directie"] + '$("revino").click(); ')
@@ -502,6 +540,11 @@ class TestDemonstratie(Temporar):
         for nume in ("__ecouS", "__M", "__tsP", "__tsD"):                   # numele comenzii manuale, o singură dată, doar în pașii 5 și 6
             for pas, cod in capturi.DEMONSTRATIE.items():
                 self.assertEqual(cod.count(f"const {nume}="), 1 if pas in ("m4_5_manual_directie", "m4_6_revenire") else 0, (pas, nume))
+        dupa_schimba = ("m4_3_schimba", "m4_4_manual_confirmare", "m4_5_manual_directie", "m4_6_revenire")
+        for nume in ("__tsA", "__CI"):                  # „Schimbă acum” după amânare: o dată, în pașii 3–6
+            for pas, cod in capturi.DEMONSTRATIE.items():
+                n = 1 if pas in dupa_schimba else 0
+                self.assertEqual(cod.count(f"const {nume}="), n, (pas, nume))
         self.assertNotIn("__muta", capturi.DEMONSTRATIE["m4_6_revenire"])     # pasul 6 nu mai pornește din comanda prezentării (PASI_M3)
 
     def test_niciun_pas_nu_deschide_camera(self):
@@ -592,6 +635,67 @@ class TestDemonstratiaSePotriveste(unittest.TestCase):
             self.assertLessEqual(t - ist[0][0], 600, t)            # toate punctele intră în „ultimele 10 minute” ale graficului
         self.assertEqual((min(v), max(v)), (33, 49))               # cifrele din pasul 8 (TestEfectulInChrome.test_detalii_cu_cozile_potrivite)
 
+    def test_istoricul_are_zece_minute(self):
+        """Graficul din „Detalii” arată 600 s (index.html, `grafic`), iar rândul de sub el spune durata de la primul
+        punct la ultimul: istoricul are puncte pe toată lățimea, la 5 s, deci „în ultimele 10 min”, nu „în ultimele
+        3 min 15 s”. Pe viu, cu istoricul plin, geamănul trimite aceleași clipe (live_twin.istoric_coada;
+        test_istoricul_e_cel_al_geamanului)."""
+        n, inapoi, pas, ampl, centru, imp = map(int, self.RE_ISTORIC.search(capturi.DEMO_BAZA).groups())
+        self.assertEqual((n, pas, inapoi, centru), (121, 5, 600, 120))
+        self.assertEqual((ampl, imp), (8, 4))                      # aceeași curbă ca înainte, doar mai lungă
+        pagina = sursa()
+        self.assertIn("acum=ist[ist.length-1][0], vedere=ist.filter(p=>acum-p[0]<=600)", pagina)
+        self.assertIn("în ultimele ${durata(Math.min(600,acum-vedere[0][0]))}", pagina)
+        _, total = self.coada()
+        t = capturi.EFECT_T
+        ist = [[t - inapoi + i * pas, total + rotunjeste_js(ampl * math.sin((i - centru) / imp))] for i in range(n)]
+        vedere = [p for p in ist if ist[-1][0] - p[0] <= 600]
+        self.assertEqual(vedere, ist)                              # niciun punct nu iese din grafic
+        self.assertEqual(ist[-1][0] - vedere[0][0], 600)           # durata(600) = „10 min”
+        v = [q for _, q in ist]
+        self.assertEqual((v[-1], min(v), max(v)), (41, 33, 49))
+
+    def test_istoricul_e_cel_al_geamanului(self):
+        """Clipele istoricului din captură sunt cele pe care geamănul le trimite cu istoricul plin, la aceeași secundă
+        simulată (live_twin.istoric_coada, după cel puțin zece minute de mers, cu un punct pe secundă), iar ultimul
+        punct trimis de geamăn e coada_total a acelei secunde, ca în captură."""
+        n, inapoi, pas, ampl, centru, imp = map(int, self.RE_ISTORIC.search(capturi.DEMO_BAZA).groups())
+        _, total = self.coada()
+        for t in self.secundele_starilor():
+            hist = [[s, 0] for s in range(t - 1000, t)]
+            _, trimis = L.istoric_coada(hist, t, total)
+            self.assertEqual([p[0] for p in trimis], [t - inapoi + i * pas for i in range(n)], t)
+            self.assertEqual(trimis[-1], [t, total], t)
+
+    def test_pasul_3_porneste_din_amanare(self):
+        """„Schimbă acum” vine după amânarea din pasul 2, pe ultima ei stare, și e citit la decizia acelei secunde
+        (SCHIMBA_T); verdele Daciei vine după degajare, galben și roșu (6 + 3 + 2 s). Pagina compune rândul
+        „Aplicat” din `fata_de_plan_s`, depărtarea față de verdele planului fără intervenții (cel anunțat în pasul 1,
+        „peste ≈41 s”), iar rândul „Se aplică”, din `mutat_s`, depărtarea față de verdele amânat (pasul 2, „peste
+        ≈55 s”)."""
+        s0, u0 = capturi.EFECT["inainte"]
+        sa, ua = capturi.EFECT["amana"][-1]
+        self.assertEqual(sa["timp_sim"], capturi.SCHIMBA_T)
+        self.assertEqual(capturi.SCHIMBA_T, capturi.EFECT_T + 1)
+        plan = s0["timp_sim"] + u0["anunt"]["pana_la_verde_s"]                   # 588 + 41 = 629
+        amanat = sa["timp_sim"] + ua["anunt"]["pana_la_verde_s"]                 # 589 + 55 = 644
+        self.assertEqual((plan, amanat, ua["interventie"]["promis_t"]), (629, 644, 644))
+        d = sa["durate_s"]
+        for s, u in capturi.EFECT["schimba"]:
+            e = u["interventie"]
+            self.assertEqual((e["tip"], e["citit_t"], e["plan_t"]), ("schimba", capturi.SCHIMBA_T, plan), s["timp_sim"])
+            self.assertEqual(e["promis_t"], capturi.SCHIMBA_T + d["degajare"] + d["galben"] + d["rosu"], s["timp_sim"])
+            self.assertEqual(e["mutat_s"], e["promis_t"] - amanat, s["timp_sim"])   # „Se aplică”: cu 44 s mai devreme
+            self.assertIsNone(e["inlocuieste"], s["timp_sim"])                   # ceasul amânării îl pune pagina (__CI)
+        e = capturi.EFECT["schimba"][-1][1]["interventie"]
+        self.assertEqual((e["stare"], e["aplicat_t"]), ("aplicata", e["promis_t"]))
+        self.assertEqual(e["fata_de_plan_s"], e["aplicat_t"] - plan)            # „Aplicat”: cu 29 s mai devreme
+        self.assertEqual((-e["fata_de_plan_s"], -e["mutat_s"]), (29, 44))
+        # starea de pe care pornește comanda manuală e ultima a pasului 3, cu 1 s de verde pe Dacia
+        sf = capturi.EFECT["schimba"][-1][0]
+        self.assertEqual((sf["timp_sim"], sf["faza"], sf["verde_s"]), (capturi.MANUAL_T, 1, 1))
+        self.assertEqual(capturi.DIRECTIE_T, capturi.MANUAL_T + 1)
+
     def test_toate_starile_trec_prin_D(self):
         """Fiecare stare dată paginii în pașii demonstrației trece prin __D (direct ori prin __E și __M), unde se pun istoricul și ceasul."""
         self.assertIn("return __D(", capturi.MANUAL_JS)
@@ -619,15 +723,18 @@ class TestDemonstratiaSePotriveste(unittest.TestCase):
                                         "daca_schimba_s": max(1, sec - 30)})
 
     def test_orele_nu_scad(self):
-        """Orele pe care le scrie pagina, cu ceasul dat C: „Aplicat la” lui „Schimbă acum” (pașii 3–4) = ora clicului (la EFECT_T, deci C)
-        plus secundele simulate până la aplicare; în pasul 5, „Da” la starea de la MANUAL_T, direcția pe starea de după preluare, iar
-        „Aplicat la” direcției, la primul verde cerut. Nu scad de la un pas la altul și încap într-o demonstrație de ≈4 minute."""
+        """Orele pe care le scrie pagina, cu ceasul dat C: „Aplicat la” lui „Schimbă acum” (pașii 3–4) = ora clicului
+        (pe ultima stare a amânării, SCHIMBA_T, deci C + 1 s) plus secundele simulate până la aplicare; în pasul 5,
+        „Da” la starea de la MANUAL_T, direcția pe starea de după preluare, iar „Aplicat la” direcției, la primul verde
+        cerut. Nu scad de la un pas la altul și încap într-o demonstrație de ≈4 minute."""
         self.assertIn(f"Date.now=()=>__N0()+(s.timp_sim-{capturi.EFECT_T})*1000;", capturi.DEMO_BAZA)
         self.assertIn("const __N0=Date.now;", capturi.DEMO_BAZA)
         ora = lambda t: CEAS + (t - capturi.EFECT_T)              # ceasul paginii la starea cu timp_sim t
-        self.assertEqual(capturi.EFECT["inainte"][0]["timp_sim"], capturi.EFECT_T)     # clicurile pașilor 2 și 3, chiar la ceasul dat
+        self.assertEqual(capturi.EFECT["inainte"][0]["timp_sim"], capturi.EFECT_T)     # clicul pasului 2, la ceasul dat
         e = capturi.EFECT["schimba"][-1][1]["interventie"]
-        schimba = ora(capturi.EFECT_T) + (e["aplicat_t"] - e["citit_t"])                   # EFECT_JS: aplicat_la = __ultimTs + (aplicat_t − citit_t)
+        clic = ora(capturi.EFECT["amana"][-1][0]["timp_sim"])     # „Schimbă acum”, pe ultima stare a amânării
+        self.assertEqual(e["citit_t"], capturi.EFECT["amana"][-1][0]["timp_sim"])
+        schimba = clic + (e["aplicat_t"] - e["citit_t"])     # EFECT_JS: aplicat_la = __ultimTs + (aplicat_t − citit_t)
         self.assertEqual(schimba, ora(e["aplicat_t"]))                                     # aceeași oră ca ceasul paginii la aplicare
         preluare = ora(capturi.EFECT["schimba"][-1][0]["timp_sim"])                       # „Da”, pe ultima stare a pasului 3
         directie_clic = ora(capturi.MANUAL["preluare"][-1][0]["timp_sim"])
@@ -643,8 +750,9 @@ class TestDemonstratiaSePotriveste(unittest.TestCase):
             self.assertLessEqual(max(inainte), min(dupa) if dupa != inainte else max(dupa))
         self.assertLessEqual(schimba, preluare)
         self.assertLessEqual(max(map(max, pe_pasi)) - CEAS, 240)
-        self.assertEqual([datetime.fromtimestamp(o).strftime("%H:%M:%S") for o in (schimba, preluare, directie_clic, directie)],
-                         ["08:30:11", "08:30:12", "08:30:13", "08:30:33"])     # TestEfectulInChrome
+        ore = (clic, schimba, preluare, directie_clic, directie)
+        self.assertEqual([datetime.fromtimestamp(o).strftime("%H:%M:%S") for o in ore],
+                         ["08:30:01", "08:30:12", "08:30:13", "08:30:14", "08:30:33"])     # TestEfectulInChrome
         timpi = self.secundele_starilor()
         self.assertTrue(all(t >= capturi.EFECT_T for t in timpi))   # nicio stare nu duce ceasul înaintea orei date
 
@@ -749,17 +857,23 @@ class TestCameraInDemonstratie(Temporar):
             self.assertIn("--camera", str(e.exception))
 
 
-# ceasul calculatorului din ecou: în capturi.EFECT e None, îl pune pagina simulată (EFECT_JS)
-CEAS_ECOU = ("timestamp", "citit_la", "aplicat_la")
+# ceasul calculatorului din ecou: în capturi.EFECT e None, îl pune pagina simulată (EFECT_JS; `inlocuieste`, SCHIMBA_JS)
+CEAS_ECOU = ("timestamp", "citit_la", "aplicat_la", "inlocuieste")
+# interventie.json, cum îl scrie serverul la pașii 2 și 3: „Amână” pe starea de la EFECT_T, apoi „Schimbă acum” pe
+# ultima stare a amânării (SCHIMBA_T), fiecare înaintea deciziei acelei secunde
+FISIER = {"amana": {capturi.EFECT_T: interv("amana", capturi.EFECT_T)},
+          "schimba": {capturi.EFECT_T: interv("amana", capturi.EFECT_T),
+                      capturi.SCHIMBA_T: interv("schimba", capturi.SCHIMBA_T)}}
 
 
 class TestEfectulInterventiilor(unittest.TestCase):
     """Stările din capturi.EFECT sunt cele pe care geamănul le scrie: bucla lui (hamul `bucla` din tests/test_canal.py, cu
-    canal.py, urmeaza.py și controlerul real, pe „Planul observat”), cu intervenția ajunsă înaintea deciziei secundei EFECT_T.
+    canal.py, urmeaza.py și controlerul real, pe „Planul observat”), cu „Amână” ajuns înaintea deciziei secundei
+    EFECT_T, iar „Schimbă acum” (pasul 3, după amânare), înaintea deciziei secundei SCHIMBA_T.
     Fiecare câmp se compară; o valoare aleasă de mână, care nu iese din calcul, face testul să cadă."""
 
     def real(self, tip, t: int):
-        r = bucla(t, fisier=None if tip is None else {capturi.EFECT_T: interv(tip, capturi.EFECT_T)})
+        r = bucla(t, fisier=None if tip is None else FISIER[tip])
         c = r.ctrl
         self.assertFalse(getattr(c, "scurta", False))
         self.assertEqual(capturi.fazele()[c.faza_afisata()], c.names[c.current])        # faza_nume (__FAZE), ca în geamăn
@@ -791,19 +905,35 @@ class TestEfectulInterventiilor(unittest.TestCase):
         a = urm["anunt"]
         self.assertEqual((a["amanare"], a["schimbare"]), ("ok", "ok"))      # amândouă butoanele se văd la clic
 
+    def test_schimba_vine_pe_starea_amanarii(self):
+        """„Schimbă acum” se apasă pe ultima stare a pasului 2, cu „Schimbă acum” încă pe ecran: geamănul o scrie la fel
+        ca fără el (se citește abia la decizia secundei SCHIMBA_T), iar butonul se poate folosi."""
+        sa, ua = capturi.EFECT["amana"][-1]
+        self.assertEqual(sa["timp_sim"], capturi.SCHIMBA_T)
+        sim, urm = self.real("schimba", capturi.SCHIMBA_T)
+        self.assertEqual((sim, urm), self.real("amana", capturi.SCHIMBA_T))
+        self.compara((sa, ua), sim, urm, "amana la SCHIMBA_T")
+        a = urm["anunt"]
+        self.assertEqual(a["schimbare"], "ok")
+        self.assertIsNotNone(a["daca_schimba_s"])
+
     def test_starile_de_dupa(self):
-        for tip in ("amana", "schimba"):
+        for tip, citit in (("amana", capturi.EFECT_T), ("schimba", capturi.SCHIMBA_T)):
             self.assertTrue(capturi.EFECT[tip])
             for k, pereche in enumerate(capturi.EFECT[tip]):
                 t = pereche[0]["timp_sim"]
                 sim, urm = self.real(tip, t)
                 self.compara(pereche, sim, urm, (tip, t))
-                self.assertEqual(urm["interventie"]["tip"], tip)
-                self.assertEqual(urm["interventie"]["citit_t"], capturi.EFECT_T)
-            self.assertEqual(capturi.EFECT[tip][0][0]["timp_sim"], capturi.EFECT_T + 1)   # prima stare scrisă după citire
+                e = urm["interventie"]
+                self.assertEqual((e["tip"], e["citit_t"]), (tip, citit), (tip, t))
+                # „Schimbă acum” înlocuiește amânarea primită: în ecou, timestamp-ul ei (pe pagină îl pune SCHIMBA_JS)
+                inlocuita = FISIER["amana"][capturi.EFECT_T]["timestamp"] if tip == "schimba" else None
+                self.assertEqual(e["inlocuieste"], inlocuita, (tip, t))
+            self.assertEqual(capturi.EFECT[tip][0][0]["timp_sim"], citit + 1)   # prima stare scrisă după citire
 
     def test_efectul_care_se_vede(self):
-        """Ce trebuie să arate cele două capturi: amânarea mută verdele cu 15 s, iar a doua nu se mai poate; „Schimbă acum” se încheie aplicat."""
+        """Ce trebuie să arate cele două capturi: amânarea mută verdele cu 15 s, iar a doua nu se mai poate; „Schimbă
+        acum” se încheie aplicat, cu 29 s mai devreme decât verdele planului (629 → 600)."""
         a0 = capturi.EFECT["inainte"][1]["anunt"]
         s, u = capturi.EFECT["amana"][-1]
         self.assertEqual((u["interventie"]["stare"], u["interventie"]["mutat_s"]), ("primita", 15))
@@ -811,7 +941,7 @@ class TestEfectulInterventiilor(unittest.TestCase):
         self.assertEqual(u["anunt"]["amanare"], "verde_maxim")
         s, u = capturi.EFECT["schimba"][-1]
         e = u["interventie"]
-        self.assertEqual((e["stare"], e["aplicat_t"], e["fata_de_plan_s"]), ("aplicata", e["promis_t"], -30))
+        self.assertEqual((e["stare"], e["aplicat_t"], e["fata_de_plan_s"]), ("aplicata", e["promis_t"], -29))
         self.assertEqual((s["faza"], s["pas"]), (e["verde"], "verde"))
         self.assertGreater(s["verde_s"], 0)
 
@@ -857,8 +987,9 @@ def bucla_cu_comenzi(dosar: Path, secunde: int, comenzi: dict, interventii: dict
 
 
 class TestComandaManualaDinDacia(unittest.TestCase):
-    """Stările din capturi.MANUAL (m4_5) sunt cele pe care geamănul le scrie când, după „Schimbă acum” de la EFECT_T, „Da” la preluare scrie
-    în command.json comanda manuală cu faza arătată în confirmare (Dacia), citită la decizia MANUAL_T, iar clicul pe „Verde pe Magheru și
+    """Stările din capturi.MANUAL (m4_5) sunt cele pe care geamănul le scrie când, după „Amână” de la EFECT_T și
+    „Schimbă acum” de la SCHIMBA_T, „Da” la preluare scrie în command.json comanda manuală cu faza arătată în
+    confirmare (Dacia), citită la decizia MANUAL_T, iar clicul pe „Verde pe Magheru și
     Lascăr Catargiu” scrie comanda manuală cu faza 0, citită la decizia DIRECTIE_T. Adevărul sunt rândurile buclei, rulate pe controlerul
     real. Fiecare câmp se compară, cu eticheta stării: o valoare scrisă din citirea codului, care nu iese din calcul, face testul să cadă și
     se vede care e."""
@@ -868,17 +999,18 @@ class TestComandaManualaDinDacia(unittest.TestCase):
         d = Path(tempfile.mkdtemp())
         cls.addClassCleanup(shutil.rmtree, d, True)
         # aceleași comenzi pe care le trimite pagina la pasul 5 (TestDemonstratiaM4.test_pasii_se_inlantuie): la preluare, faza arătată în
-        # confirmare (`fazaDePreluat` = `faza_tinta` a stării de la 600, Dacia), apoi direcția (DIRECTIE_FAZA)
+        # confirmare (`fazaDePreluat` = `faza_tinta` a stării de la MANUAL_T, Dacia), apoi direcția (DIRECTIE_FAZA)
         comenzi = {capturi.MANUAL_T: {"mod": "manual", "faza": capturi.EFECT["schimba"][-1][0]["faza_tinta"], "timestamp": TS_PRELUARE},
                    capturi.DIRECTIE_T: {"mod": "manual", "faza": capturi.DIRECTIE_FAZA, "timestamp": TS_DIRECTIE}}
-        cls.stari = bucla_cu_comenzi(d, SECUNDE_MANUAL, comenzi, {capturi.EFECT_T: interv("schimba", capturi.EFECT_T)})
+        cls.stari = bucla_cu_comenzi(d, SECUNDE_MANUAL, comenzi, FISIER["schimba"])
 
     def sim(self, t: int) -> dict:
         return {k: v for k, v in self.stari[t].items() if k not in FARA_SIM}
 
     def test_starea_de_la_care_porneste(self):
-        """Pasul 5 pornește din ultima stare a pasului 3 (EFECT["schimba"], la 600): bucla adevărată o scrie la fel ca hamul `bucla`
-        (TestEfectulInterventiilor), pe „Planul observat”; confirmarea preluării spune atunci „Rămâne faza de acum”, adică Dacia."""
+        """Pasul 5 pornește din ultima stare a pasului 3 (EFECT["schimba"], la MANUAL_T): bucla adevărată o scrie la
+        fel ca hamul `bucla` (TestEfectulInterventiilor), pe „Planul observat”; confirmarea preluării spune atunci
+        „Rămâne faza de acum”, adică Dacia."""
         s, u = capturi.EFECT["schimba"][-1]
         self.assertEqual(s["timp_sim"], capturi.MANUAL_T)
         self.assertEqual(self.sim(capturi.MANUAL_T), s)
@@ -994,7 +1126,10 @@ class TestEfectulInChrome(Temporar):
     def test_schimba(self):
         t = self.text("m4_3_schimba")
         self.comun(t)
-        self.assertIn("Aplicat la 08:30:11: „Schimbă acum”, cu 30\u00a0s mai devreme decât în plan.", t)   # ora clicului (ceasul fixat) + 11 s simulate, la viteza 1
+        # ora clicului pe „Schimbă acum” (ceasul fixat + 1 s, pe starea amânării) + 11 s simulate, la viteza 1;
+        # 29 s față de verdele planului (629), nu față de cel amânat
+        self.assertIn("Aplicat la 08:30:12: „Schimbă acum”, cu 29\u00a0s mai devreme decât în plan.", t)
+        self.assertNotIn("08:30:11", t)
         self.assertNotIn("Se aplică", t)
         self.assertIn("peste ≈60\u00a0s.", t)                                # anunțul de după: verdele următor, al Magheru–Catargiu
         self.assertIn("Amână cu 15\u00a0s", t)
@@ -1004,7 +1139,7 @@ class TestEfectulInChrome(Temporar):
         t = self.text("m4_4_manual_confirmare")
         self.comun(t)
         self.assertIn("Preluați comanda manuală de la „Planul observat”? Rămâne faza de acum, până alegeți alta.", t)
-        self.assertIn("Aplicat la 08:30:11: „Schimbă acum”", t)
+        self.assertIn("Aplicat la 08:30:12: „Schimbă acum”", t)
 
     def test_manual_directie(self):
         """Din pasul 4: „Da”, apoi direcția fără „● acum”: verdele pe Magheru și Lascăr Catargiu, aplicat la ceasul fixat plus secundele
@@ -1029,7 +1164,9 @@ class TestEfectulInChrome(Temporar):
         mult; verdele de acum e cel al stării de la EFECT_T, din care vine anunțul „peste ≈41 s”."""
         t = self.text("m4_8_detalii")
         self.comun(t)
-        self.assertIn("Acum: 41 de vehicule oprite în total, pe toate străzile; cel mai mult: 49, cel mai puțin: 33,", t)
+        self.assertIn("Acum: 41 de vehicule oprite în total, pe toate străzile; cel mai mult: 49, cel mai puțin: 33, "
+                      "în ultimele 10\u00a0min. Pentru fiecare stradă, vedeți schema.", t)    # zece minute
+        self.assertNotIn("3\u00a0min 15\u00a0s", t)
         self.assertIn("Vehicule oprite la semafor: Lascăr Catargiu 12 · Dacia est 5 · Magheru 3 · Dacia vest 21;", t)
         self.assertIn("Cea mai lungă coadă: Dacia vest (21).", t)
         self.assertIn("e verde de 36\u00a0s", t)

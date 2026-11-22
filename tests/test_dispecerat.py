@@ -5115,7 +5115,8 @@ class TestDemonstratiaM4(unittest.TestCase):
             self.assertIsNone(x["in_ecran"]["cu-amana"], x)      # butonul e ascuns (fără loc pe ecran), nu doar ieșit din vedere
         with self.subTest(stare="m4_3_schimba"):     # verdele cerut a venit: rândul „Aplicat la …” și numărătoarea verdelui următor, cu ambele butoane
             x = r["m4_3_schimba"]
-            self.assertRegex(x["rezultat"], r"^Aplicat la \d\d:\d\d:\d\d: „Schimbă acum”, cu 30\u00a0s mai devreme decât în plan\.$")
+            self.assertRegex(x["rezultat"], r"^Aplicat la \d\d:\d\d:\d\d: „Schimbă acum”, "
+                                            r"cu 29\u00a0s mai devreme decât în plan\.$")
             self.assertIn("≈60", x["anunt"])
             self.assertTrue(x["in_ecran"]["cu-amana"], x)
         with self.subTest(stare="m4_4_manual_confirmare"):
@@ -5171,9 +5172,11 @@ class TestDemonstratiaM4(unittest.TestCase):
         self.assertEqual(fara_ora(r6["rezultat"]), fara_ora(r5["rezultat"]))
         self.assertEqual((r4["urmarire"], r5["urmarire"], r6["urmarire"]), (False, True, True), (r4, r5, r6))
         # T4: comenzile trimise de pagină la pasul 5 sunt chiar cele rejucate pe controler în TestComandaManualaDinDacia (preluarea, cu faza
-        # arătată în confirmare, `faza_tinta` a stării de la 600; apoi direcția, C.DIRECTIE_FAZA); la pasul 6 nu pleacă nimic până la „Da”
-        s600 = C.EFECT["schimba"][-1][0]
-        self.assertEqual(r5["posts"][-2:], [{"mod": "manual", "faza": s600["faza_tinta"]}, {"mod": "manual", "faza": C.DIRECTIE_FAZA}], r5["posts"])
+        # arătată în confirmare, `faza_tinta` a ultimei stări din pasul 3, la MANUAL_T; apoi direcția,
+        # C.DIRECTIE_FAZA); la pasul 6 nu pleacă nimic până la „Da”
+        s3 = C.EFECT["schimba"][-1][0]
+        self.assertEqual(r5["posts"][-2:], [{"mod": "manual", "faza": s3["faza_tinta"]},
+                                            {"mod": "manual", "faza": C.DIRECTIE_FAZA}], r5["posts"])
         self.assertEqual(r6["posts"], r5["posts"])
 
 

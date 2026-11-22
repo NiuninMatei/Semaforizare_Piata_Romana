@@ -118,14 +118,21 @@ PREZENTARE = {"ecran": "", "comanda_citita": PASI_M3, "comanda_degajare": PASI_M
 # a cererii de trafic), „Planul observat” cu cheia `urmeaza` ca în contractul canalului (cele 1 100 ms: butoanele se armează).
 # Întâi, „Detalii” e adus la starea fără cameră (DEMO_GOLESTE): încărcarea a desenat deja numerele lui __CAM (starea implicită din SIMULARI).
 # Cu --camera, starea camerei vine din fișier și „Detalii” nu se golește (vezi `demonstratie`).
-# Starea de bază e chiar starea de la EFECT_T (EFECT["inainte"]: verde de 36 s pe Magheru–Catargiu, Dacia peste 41 s), din care pornesc
-# clicurile pașilor 2 și 3: altfel „Detalii” ar arăta „e verde de 9 s” lângă anunțul scris pentru verdele de 36 s.
-# Fiecare stare a demonstrației trece prin __D, care o potrivește ca în geamăn (live_twin): istoricul cozii ține același total în timp, deci
-# ultimul lui punct, la timp_sim, e coada_total de acum (suma celor patru brațe), iar curba trece pe sub și peste el. Ceasul: o singură
-# regulă, ca la geamănul pornit de lansator, la viteza 1: la starea cu timp_sim t, ceasul paginii arată ceasul dat (--ceas) plus
-# (t − EFECT_T) s. Clicurile de la EFECT_T poartă deci chiar ora dată, iar orele de pe ecran cresc odată cu secundele simulate, de la
-# un pas la altul („Aplicat la” 08:10:11 la pașii 3–4, 08:10:33 la pașii 5–6, cu ceasul 08:10:00); Date.now() se mută, nu se oprește:
-# fără ceas fixat, pagina are ceasul lui Chrome, mutat la fel.
+# Starea de bază e chiar starea de la EFECT_T (EFECT["inainte"]: verde de 36 s pe Magheru–Catargiu, Dacia peste
+# 41 s), din care pornește clicul pasului 2 (pasul 3 pornește din pasul 2): altfel „Detalii” ar arăta „e verde de
+# 9 s” lângă anunțul scris pentru verdele de 36 s.
+# Fiecare stare a demonstrației trece prin __D, care o potrivește ca în geamăn (live_twin): istoricul cozii ține
+# același total în timp, deci ultimul lui punct, la timp_sim, e coada_total de acum (suma celor patru brațe), iar
+# curba trece pe sub și peste el. Istoricul acoperă toată lățimea graficului din „Detalii” (600 s): 121 de puncte
+# la 5 s, de la timp_sim − 600 la timp_sim, deci rândul de sub el spune „în ultimele 10 min”. Sunt aceleași
+# clipe pe care le trimite geamănul cu istoricul plin, după zece minute de mers (live_twin.istoric_coada):
+# punctele se numără înapoi de la clipa de acum, deci „Acum: …” e totalul cozilor din schemă, pe viu ca în
+# captură.
+# Ceasul: o singură regulă, ca la geamănul pornit de lansator, la viteza 1: la starea cu timp_sim t, ceasul
+# paginii arată ceasul dat (--ceas) plus (t − EFECT_T) s. Clicul de la EFECT_T poartă deci chiar ora dată, iar
+# orele de pe ecran cresc odată cu secundele simulate, de la un pas la altul („Aplicat la” 08:10:12 la pașii 3–4,
+# 08:10:33 la pașii 5–6, cu ceasul 08:10:00); Date.now() se mută, nu se oprește: fără ceas fixat, pagina are
+# ceasul lui Chrome, mutat la fel.
 EFECT_T = 588
 _BAZA = {"timp_sim": EFECT_T, "verde_s": 36, "citire_peste_s": 2, "pana_la_faza_s": [0, 13, 7, 13, 13]}     # ce diferă de __SIM_PASI
 DEMO_GOLESTE = ('areTrafic=false; pune($("debite"),`<tr><td colspan="3" class="sub">Nu sunt măsurători ale camerei de arătat aici.</td></tr>`); '
@@ -135,16 +142,22 @@ DEMO_BAZA = (DEMO_GOLESTE +
              'amanare:"ok",schimbare:"ok",daca_amana_s:sec+15,daca_schimba_s:Math.max(1,sec-30)},primeste:true,interventie:null,respinsa:null}); '
              'const __N0=Date.now; '
              'const __D=(o,u)=>{ const s=Object.assign(JSON.parse(JSON.stringify(__SIM_PASI)),{sursa:"profil de referință (camera indisponibilă)"},o||{},{urmeaza:u}); '
-             's.istoric_coada=Array.from({length:40},(_,i)=>[s.timp_sim-195+i*5,s.coada_total+Math.round(8*Math.sin((i-39)/4))]); '
+             's.istoric_coada=Array.from({length:121},'
+             '(_,i)=>[s.timp_sim-600+i*5,s.coada_total+Math.round(8*Math.sin((i-120)/4))]); '
              f'Date.now=()=>__N0()+(s.timp_sim-{EFECT_T})*1000; return s }}; '
              f'__st(null,__D({json.dumps(_BAZA, separators=(",", ":"))},__U(1,41))); await actualizeaza(); await new Promise(r=>setTimeout(r,1100)); ')
-# „Amână” și „Schimbă acum”, cu efectul lor (m4_2, m4_3): stările scrise de geamăn, pe „Planul observat” (72/48/3), când intervenția vine pe starea
-# cu timp_sim EFECT_T (verde de 36 s pe Magheru–Catargiu: Dacia, în 41 s, ca în DEMO_BAZA) și ajunge la geamăn înaintea deciziei acelei secunde.
-# Fiecare pereche e (simularea: timp_sim, faza, etapa, verde_s și pașii din pasi.py; cheia `urmeaza`, din canal.py), cu valorile ieșite din bucla
-# geamănului rejucată pe controlerul real; tests/test_capturi_prezentare.py (TestEfectulInterventiilor) le reface câmp cu câmp. În ecou, ceasul
-# calculatorului (`timestamp`, `citit_la`, `aplicat_la`) e None aici și îl pune pagina simulată: `timestamp` e cel din răspunsul la clic, după
-# care pagina își recunoaște intervenția; `aplicat_la` vine după secundele simulate dintre citire și aplicare, ca la geamănul pornit de
-# lansator, la viteza 1 (timp real): „Aplicat la” arată ora clicului plus 11 s. EFECT_T e definit mai sus, lângă DEMO_BAZA.
+# „Amână” și „Schimbă acum”, cu efectul lor (m4_2, m4_3): stările scrise de geamăn, pe „Planul observat” (72/48/3).
+# „Amână” vine pe starea cu timp_sim EFECT_T (verde de 36 s pe Magheru–Catargiu: Dacia, în 41 s, ca în DEMO_BAZA) și
+# ajunge la geamăn înaintea deciziei acelei secunde. „Schimbă acum” vine după ea, ca pe viu: pe prima stare de după
+# amânare (SCHIMBA_T), citit la decizia acelei secunde; o înlocuiește pe cea primită (cheia `inlocuieste` a ecoului).
+# Fiecare pereche e (simularea: timp_sim, faza, etapa, verde_s și pașii din pasi.py; cheia `urmeaza`, din canal.py),
+# cu valorile ieșite din bucla geamănului rejucată pe controlerul real; tests/test_capturi_prezentare.py
+# (TestEfectulInterventiilor) le reface câmp cu câmp. În ecou, ceasul calculatorului (`timestamp`, `citit_la`,
+# `aplicat_la`, `inlocuieste`) e None aici și îl pune pagina simulată: `timestamp` e cel din răspunsul la clic, după
+# care pagina își recunoaște intervenția; `inlocuieste`, cel al amânării; `aplicat_la` vine după secundele simulate
+# dintre citire și aplicare, ca la geamănul pornit de lansator, la viteza 1 (timp real): „Aplicat la” arată ora
+# clicului pe „Schimbă acum” (cu 1 s după ora dată) plus 11 s. EFECT_T e definit mai sus, lângă DEMO_BAZA.
+SCHIMBA_T = EFECT_T + 1
 _PASI_PE_VERDE = {"pas": "verde", "pas_ramas_s": None, "pana_la_tinta_s": 0, "verde_max_s": 90, "cadenta_s": 5,
                   "durate_s": {"galben": 3, "rosu": 2, "degajare": 6}}
 _FARA_ECOU = {"anunt": None, "primeste": True, "interventie": None, "respinsa": None}
@@ -161,79 +174,108 @@ EFECT = {
                {**_FARA_ECOU, "anunt": {"verde_urmator": 1, "pana_la_pornire_s": 45, "pana_la_verde_s": 55, "amanat_s": 15, "devreme": False,
                                         "amanare": "verde_maxim", "schimbare": "ok", "daca_amana_s": None, "daca_schimba_s": 11},
                 "interventie": {**_ECOU, "tip": "amana", "promis_t": 644, "mutat_s": 15, "amanat_s": 15}})],
-    # „Schimbă acum”: la 589 a pornit degajarea; verdele Daciei vine la 599, la secunda promisă (aplicată, cu 30 s mai devreme decât în plan);
-    # captura se oprește la 600, cu 1 s de verde, ecoul aplicat rămânând în stare
-    "schimba": [({"timp_sim": 589, "faza": 0, "etapa": "green", "verde_s": 37, **_PASI_PE_VERDE, "pas": "degajare", "pas_ramas_s": 5,
-                  "faza_tinta": 1, "pana_la_tinta_s": 10, "verde_min_s": 10, "citire_peste_s": 1, "pana_la_faza_s": [32, 10, 26, 32, 32]},
-                 {**_FARA_ECOU, "anunt": {"verde_urmator": 1, "pana_la_pornire_s": 0, "pana_la_verde_s": 10, "amanat_s": 0, "devreme": False,
-                                          "amanare": "schimbare_pornita", "schimbare": "schimbare_pornita", "daca_amana_s": None, "daca_schimba_s": None},
-                  "interventie": {**_ECOU, "tip": "schimba", "promis_t": 599, "mutat_s": -30, "amanat_s": 0}}),
-                ({"timp_sim": 599, "faza": 1, "etapa": "green", "verde_s": 0, **_PASI_PE_VERDE, "faza_tinta": 1, "verde_min_s": 10,
-                  "citire_peste_s": 1, "pana_la_faza_s": [22, 0, 16, 22, 22]},
-                 {**_FARA_ECOU, "anunt": {"verde_urmator": 0, "pana_la_pornire_s": 43, "pana_la_verde_s": 61, "amanat_s": 0, "devreme": False,
-                                          "amanare": "ok", "schimbare": "ok", "daca_amana_s": 76, "daca_schimba_s": 29},
-                  "interventie": {**_ECOU, "tip": "schimba", "stare": "aplicata", "promis_t": 599, "mutat_s": -30, "amanat_s": 0, "aplicat_t": 599,
-                                  "fata_de_plan_s": -30}}),
-                ({"timp_sim": 600, "faza": 1, "etapa": "green", "verde_s": 1, **_PASI_PE_VERDE, "faza_tinta": 1, "verde_min_s": 10,
-                  "citire_peste_s": 0, "pana_la_faza_s": [21, 0, 15, 21, 21]},
-                 {**_FARA_ECOU, "anunt": {"verde_urmator": 0, "pana_la_pornire_s": 42, "pana_la_verde_s": 60, "amanat_s": 0, "devreme": False,
-                                          "amanare": "ok", "schimbare": "ok", "daca_amana_s": 75, "daca_schimba_s": 28},
-                  "interventie": {**_ECOU, "tip": "schimba", "stare": "aplicata", "promis_t": 599, "mutat_s": -30, "amanat_s": 0, "aplicat_t": 599,
-                                  "fata_de_plan_s": -30}})],
+    # „Schimbă acum”, după amânare, citit la SCHIMBA_T (589): la 590 a pornit degajarea; anunțul („Se aplică”) spune
+    # verdele Daciei cu 44 s mai devreme decât cel amânat (644 → 600); verdele vine la 600, la secunda promisă. Ecoul
+    # aplicat socotește depărtarea față de plan, adică față de verdele planului fără intervenții (629, anunțat în
+    # pasul 1, „peste ≈41 s”): cu 29 s mai devreme. Captura se oprește la 601, cu 1 s de verde, ecoul aplicat
+    # rămânând în stare
+    "schimba": [({"timp_sim": 590, "faza": 0, "etapa": "green", "verde_s": 38, **_PASI_PE_VERDE, "pas": "degajare",
+                  "pas_ramas_s": 5, "faza_tinta": 1, "pana_la_tinta_s": 10, "verde_min_s": 10, "citire_peste_s": 0,
+                  "pana_la_faza_s": [31, 10, 25, 31, 31]},
+                 {**_FARA_ECOU,
+                  "anunt": {"verde_urmator": 1, "pana_la_pornire_s": 0, "pana_la_verde_s": 10, "amanat_s": 0,
+                            "devreme": False, "amanare": "schimbare_pornita", "schimbare": "schimbare_pornita",
+                            "daca_amana_s": None, "daca_schimba_s": None},
+                  "interventie": {**_ECOU, "tip": "schimba", "citit_t": SCHIMBA_T, "promis_t": 600, "mutat_s": -44,
+                                  "amanat_s": 0}}),
+                ({"timp_sim": 600, "faza": 1, "etapa": "green", "verde_s": 0, **_PASI_PE_VERDE, "faza_tinta": 1,
+                  "verde_min_s": 10, "citire_peste_s": 0, "pana_la_faza_s": [21, 0, 15, 21, 21]},
+                 {**_FARA_ECOU,
+                  "anunt": {"verde_urmator": 0, "pana_la_pornire_s": 43, "pana_la_verde_s": 61, "amanat_s": 0,
+                            "devreme": False, "amanare": "ok", "schimbare": "ok", "daca_amana_s": 76,
+                            "daca_schimba_s": 29},
+                  "interventie": {**_ECOU, "tip": "schimba", "stare": "aplicata", "citit_t": SCHIMBA_T, "promis_t": 600,
+                                  "mutat_s": -44, "amanat_s": 0, "aplicat_t": 600, "fata_de_plan_s": -29}}),
+                ({"timp_sim": 601, "faza": 1, "etapa": "green", "verde_s": 1, **_PASI_PE_VERDE, "faza_tinta": 1,
+                  "verde_min_s": 10, "citire_peste_s": 4, "pana_la_faza_s": [20, 0, 14, 20, 20]},
+                 {**_FARA_ECOU,
+                  "anunt": {"verde_urmator": 0, "pana_la_pornire_s": 42, "pana_la_verde_s": 60, "amanat_s": 0,
+                            "devreme": False, "amanare": "ok", "schimbare": "ok", "daca_amana_s": 75,
+                            "daca_schimba_s": 28},
+                  "interventie": {**_ECOU, "tip": "schimba", "stare": "aplicata", "citit_t": SCHIMBA_T, "promis_t": 600,
+                                  "mutat_s": -44, "amanat_s": 0, "aplicat_t": 600, "fata_de_plan_s": -29}})],
 }
 # __E: starea simulării, cu numele fazei ca în geamăn; __C: ceasul ecoului (timestamp-ul răspunsului la clic; aplicarea, după secundele simulate)
 EFECT_JS = ('const __E=(s,u)=>__D(Object.assign({faza_nume:__FAZE[s.faza]},s),u); '
             'const __C=u=>{ const v=JSON.parse(JSON.stringify(u)); for(const k of ["interventie","respinsa"]) if(v[k]) '
             'Object.assign(v[k],{timestamp:__ultimTs,citit_la:__ultimTs},v[k].stare=="aplicata"?{aplicat_la:__ultimTs+(v[k].aplicat_t-v[k].citit_t)}:{}); return v }; ')
+# „Schimbă acum” după amânare: __tsA, timestamp-ul amânării (ultimul răspuns la clic dinaintea lui „Schimbă acum”);
+# __CI, ca __C, plus `inlocuieste` = __tsA, ca în ecoul geamănului, unde intervenția nouă o înlocuiește pe cea primită
+SCHIMBA_JS = ('const __tsA=__ultimTs; '
+              'const __CI=u=>{ const v=__C(u); if(v.interventie) v.interventie.inlocuieste=__tsA; return v }; ')
 
 
-def _stare_efect(sim: dict, urm: dict, cu_ceas: bool) -> str:
+def _stare_efect(sim: dict, urm: dict, ceas: str | None) -> str:
+    """O stare a geamănului dată paginii; `ceas`: funcția care pune ceasul ecoului (__C ori __CI), ori None."""
+    s = json.dumps(sim, ensure_ascii=False, separators=(",", ":"))
     u = json.dumps(urm, ensure_ascii=False, separators=(",", ":"))
-    return f'__st(null,__E({json.dumps(sim, ensure_ascii=False, separators=(",", ":"))},{f"__C({u})" if cu_ceas else u})); await actualizeaza(); '
+    return f'__st(null,__E({s},{f"{ceas}({u})" if ceas else u})); await actualizeaza(); '
 
 
 def efect(tip: str) -> str:
-    """Codul stării m4_2 ori m4_3, după DEMO_BAZA: starea de la EFECT_T, clicul (intervenția ajunge la geamăn înaintea deciziei secundei
-    EFECT_T), apoi stările geamănului de după citirea intervenției;
-    la sfârșit, 1 100 ms, ca butoanele reapărute să se armeze (CU_ARMARE_MS)."""
-    return (EFECT_JS + _stare_efect(*EFECT["inainte"], False) + f'$("cu-{tip}").click(); await new Promise(r=>setTimeout(r,60)); ' +
-            "".join(_stare_efect(s, u, True) for s, u in EFECT[tip]) + 'await new Promise(r=>setTimeout(r,1100)); ')
+    """Codul stării m4_2 ori m4_3, după DEMO_BAZA. „amana”: starea de la EFECT_T, clicul (intervenția ajunge la
+    geamăn înaintea deciziei secundei EFECT_T), apoi stările geamănului de după citirea ei. „schimba”: tot codul lui
+    „amana”, apoi clicul pe „Schimbă acum”, pe ultima stare a amânării (SCHIMBA_T), și stările de după citirea lui.
+    După fiecare clic, 1 100 ms, ca butoanele reapărute să se armeze (CU_ARMARE_MS)."""
+    if tip not in ("amana", "schimba"):
+        raise ValueError(f"efect: tip necunoscut „{tip}”")
+    asteapta = 'await new Promise(r=>setTimeout(r,1100)); '
+    amana = (EFECT_JS + _stare_efect(*EFECT["inainte"], None) +
+             '$("cu-amana").click(); await new Promise(r=>setTimeout(r,60)); ' +
+             "".join(_stare_efect(s, u, "__C") for s, u in EFECT["amana"]) + asteapta)
+    if tip == "amana":
+        return amana
+    return (amana + SCHIMBA_JS + '$("cu-schimba").click(); await new Promise(r=>setTimeout(r,60)); ' +
+            "".join(_stare_efect(s, u, "__CI") for s, u in EFECT["schimba"]) + asteapta)
 
 
-# Comanda manuală din Dacia spre Magheru și Lascăr Catargiu (m4_5), ca pe viu: după „Schimbă acum” (m4_3), verdele Daciei ține ≈48 s; pe starea
-# de la 600 (verde de 1 s) omul apasă „Comandă manuală” (m4_4) și, fără zăbavă, „Da”: serverul scrie în command.json comanda manuală cu faza
-# arătată în confirmare, Dacia (1), iar geamănul o citește la decizia MANUAL_T. Pe starea de după, omul apasă direcția fără „● acum”, „Verde pe
-# Magheru și Lascăr Catargiu” (0), citită la decizia DIRECTIE_T; comanda manuală cere faza la fiecare 5 s, deci schimbarea pornește la 610, după
-# verdele minim al Daciei (10 s), cu degajarea pietonilor (6 s), galbenul (3 s) și roșul (2 s): verdele cerut vine la 621. Captura se oprește la
-# 622, cu 1 s de verde, ca la APLICAT. Fiecare pereche e (simularea: timp_sim, faza, etapa, verde_s și pașii din pasi.py; cheia `urmeaza`), cu
-# valorile ieșite din citirea codului (live_twin, canal.py, faze.SemaforCuPietoni, pasi.py); tests/test_capturi_prezentare.py
-# (TestComandaManualaDinDacia) le reface câmp cu câmp, pe rândurile adevărate ale buclei geamănului, cu command.json scris la secundele date.
-# În comanda manuală nu conduce un plan fix: anunțul lipsește și nu se primesc intervenții, iar ecoul aplicat al lui „Schimbă acum” rămâne în
-# stare 30 de secunde simulate de la aplicare (canal.ECOU_APLICAT_S: până la 628), la fel ca în ultima stare din m4_3.
-MANUAL_T = 600
-DIRECTIE_T = 601
+# Comanda manuală din Dacia spre Magheru și Lascăr Catargiu (m4_5), ca pe viu: după „Amână” și „Schimbă acum” (m4_3),
+# verdele Daciei ține ≈48 s; pe starea de la 601 (verde de 1 s) omul apasă „Comandă manuală” (m4_4) și, fără zăbavă,
+# „Da”: serverul scrie în command.json comanda manuală cu faza arătată în confirmare, Dacia (1), iar geamănul o
+# citește la decizia MANUAL_T. Pe starea de după, omul apasă direcția fără „● acum”, „Verde pe Magheru și Lascăr
+# Catargiu” (0), citită la decizia DIRECTIE_T; comanda manuală cere faza la fiecare 5 s, deci schimbarea pornește la
+# 610, după verdele minim al Daciei (10 s, de la 600), cu degajarea pietonilor (6 s), galbenul (3 s) și roșul (2 s):
+# verdele cerut vine la 621. Captura se oprește la 622, cu 1 s de verde, ca la APLICAT. Fiecare pereche e (simularea:
+# timp_sim, faza, etapa, verde_s și pașii din pasi.py; cheia `urmeaza`), cu valorile ieșite din citirea codului
+# (live_twin, canal.py, faze.SemaforCuPietoni, pasi.py); tests/test_capturi_prezentare.py (TestComandaManualaDinDacia)
+# le reface câmp cu câmp, pe rândurile adevărate ale buclei geamănului, cu command.json scris la secundele date.
+# În comanda manuală nu conduce un plan fix: anunțul lipsește și nu se primesc intervenții, iar ecoul aplicat al lui
+# „Schimbă acum” rămâne în stare 30 de secunde simulate de la aplicare (canal.ECOU_APLICAT_S: până la 629), la fel
+# ca în ultima stare din m4_3.
+MANUAL_T = 601
+DIRECTIE_T = 602
 _IN_MANUAL = {"anunt": None, "primeste": False, "interventie": EFECT["schimba"][-1][1]["interventie"], "respinsa": None}
 MANUAL = {
     # preluarea citită: Dacia rămâne pe verde, în comandă manuală (pagina: „Aplicat la …: Comandă manuală.”)
-    "preluare": [({"timp_sim": 601, "faza": 1, "etapa": "green", "verde_s": 2, **_PASI_PE_VERDE, "faza_tinta": 1, "verde_min_s": 10,
-                   "citire_peste_s": 4, "pana_la_faza_s": [20, 0, 14, 20, 20]}, _IN_MANUAL)],
-    # direcția citită (602), degajarea pietonilor (611), galbenul (616), verdele cerut (621) și o secundă după el (622)
-    "directie": [({"timp_sim": 602, "faza": 1, "etapa": "green", "verde_s": 3, **_PASI_PE_VERDE, "faza_tinta": 1, "verde_min_s": 10,
-                   "citire_peste_s": 3, "pana_la_faza_s": [19, 0, 13, 19, 19]}, _IN_MANUAL),
-                 ({"timp_sim": 611, "faza": 1, "etapa": "green", "verde_s": 12, **_PASI_PE_VERDE, "pas": "degajare", "pas_ramas_s": 5,
-                   "faza_tinta": 0, "pana_la_tinta_s": 10, "verde_min_s": 35, "citire_peste_s": 4, "pana_la_faza_s": [10, 60, 54, 60, 60]},
-                  _IN_MANUAL),
-                 ({"timp_sim": 616, "faza": 1, "etapa": "yellow", "verde_s": 17, **_PASI_PE_VERDE, "pas": "galben", "pas_ramas_s": 3,
-                   "faza_tinta": 0, "pana_la_tinta_s": 5, "verde_min_s": 35, "citire_peste_s": 4, "pana_la_faza_s": [5, 55, 49, 55, 55]},
-                  _IN_MANUAL),
-                 ({"timp_sim": 621, "faza": 0, "etapa": "green", "verde_s": 0, **_PASI_PE_VERDE, "faza_tinta": 0, "verde_min_s": 35,
-                   "citire_peste_s": 4, "pana_la_faza_s": [0, 50, 44, 50, 50]}, _IN_MANUAL),
-                 ({"timp_sim": 622, "faza": 0, "etapa": "green", "verde_s": 1, **_PASI_PE_VERDE, "faza_tinta": 0, "verde_min_s": 35,
-                   "citire_peste_s": 3, "pana_la_faza_s": [0, 49, 43, 49, 49]}, _IN_MANUAL)],
+    "preluare": [({"timp_sim": 602, "faza": 1, "etapa": "green", "verde_s": 2, **_PASI_PE_VERDE, "faza_tinta": 1,
+                   "verde_min_s": 10, "citire_peste_s": 3, "pana_la_faza_s": [19, 0, 13, 19, 19]}, _IN_MANUAL)],
+    # direcția citită (603), degajarea pietonilor (611), galbenul (616), verdele cerut (621) și o secundă după el (622)
+    "directie": [({"timp_sim": 603, "faza": 1, "etapa": "green", "verde_s": 3, **_PASI_PE_VERDE, "faza_tinta": 1,
+                   "verde_min_s": 10, "citire_peste_s": 2, "pana_la_faza_s": [18, 0, 12, 18, 18]}, _IN_MANUAL),
+                 ({"timp_sim": 611, "faza": 1, "etapa": "green", "verde_s": 11, **_PASI_PE_VERDE, "pas": "degajare",
+                   "pas_ramas_s": 5, "faza_tinta": 0, "pana_la_tinta_s": 10, "verde_min_s": 35, "citire_peste_s": 4,
+                   "pana_la_faza_s": [10, 60, 54, 60, 60]}, _IN_MANUAL),
+                 ({"timp_sim": 616, "faza": 1, "etapa": "yellow", "verde_s": 16, **_PASI_PE_VERDE, "pas": "galben",
+                   "pas_ramas_s": 3, "faza_tinta": 0, "pana_la_tinta_s": 5, "verde_min_s": 35, "citire_peste_s": 4,
+                   "pana_la_faza_s": [5, 55, 49, 55, 55]}, _IN_MANUAL),
+                 ({"timp_sim": 621, "faza": 0, "etapa": "green", "verde_s": 0, **_PASI_PE_VERDE, "faza_tinta": 0,
+                   "verde_min_s": 35, "citire_peste_s": 4, "pana_la_faza_s": [0, 50, 44, 50, 50]}, _IN_MANUAL),
+                 ({"timp_sim": 622, "faza": 0, "etapa": "green", "verde_s": 1, **_PASI_PE_VERDE, "faza_tinta": 0,
+                   "verde_min_s": 35, "citire_peste_s": 3, "pana_la_faza_s": [0, 49, 43, 49, 49]}, _IN_MANUAL)],
 }
-# __ecouS: ecoul lui „Schimbă acum” din ultima stare arătată, cu ceasul pus de __C, copiat întocmai în stările comenzii manuale (în MANUAL,
-# ceasul lui e None, ca în EFECT); __M: o stare a geamănului în comanda manuală, cu `comanda_citita_ts` = timestamp-ul din răspunsul la clic,
-# după care pagina își recunoaște comanda
+# __ecouS: ecoul lui „Schimbă acum” din ultima stare arătată, cu ceasul pus de __CI, copiat întocmai
+# în stările comenzii manuale (în MANUAL, ceasul lui e None, ca în EFECT); __M: o stare a geamănului în comanda
+# manuală, cu `comanda_citita_ts` = timestamp-ul din răspunsul la clic, după care pagina își recunoaște comanda
 MANUAL_JS = ('const __ecouS=JSON.parse(JSON.stringify(window.__stare.simulare.urmeaza.interventie)); '
              'const __M=(s,u,ts)=>{ const v=JSON.parse(JSON.stringify(u)); if(v.interventie) v.interventie=JSON.parse(JSON.stringify(__ecouS)); '
              'return __D(Object.assign({faza_nume:__FAZE[s.faza],mod:"manual",mod_program:null,comanda_citita_ts:ts},s),v) }; ')
@@ -249,20 +291,22 @@ def _stare_manual(sim: dict, urm: dict, ts: str) -> str:
 
 
 def comanda_manuala() -> str:
-    """Codul pasului m4_5, după m4_4 (confirmarea preluării, deschisă pe starea de la 600): „Da”, starea de după citirea preluării, clicul pe
-    „Verde pe Magheru și Lascăr Catargiu” (direcția fără „● acum”), apoi stările geamănului până la verdele cerut și o secundă după el."""
+    """Codul pasului m4_5, după m4_4 (confirmarea preluării, deschisă pe starea de la 601): „Da”, starea de după
+    citirea preluării, clicul pe „Verde pe Magheru și Lascăr Catargiu” (direcția fără „● acum”), apoi stările
+    geamănului până la verdele cerut și o secundă după el."""
     return (MANUAL_JS + '$("da").click(); await new Promise(r=>setTimeout(r,20)); const __tsP=__ultimTs; ' +
             "".join(_stare_manual(s, u, "__tsP") for s, u in MANUAL["preluare"]) +
             DIRECTIE_CLIC + 'await new Promise(r=>setTimeout(r,20)); const __tsD=__ultimTs; ' +
             "".join(_stare_manual(s, u, "__tsD") for s, u in MANUAL["directie"]))
 
 
-# Pașii demonstrației, pe ecranul de acum, înlănțuiți ca pe viu: pașii 3–6 pornesc fiecare din cel dinainte. În toți, camera e
-# în starea „arhivă” (fotografia publicată), în afară de pasul 7, unde e ascunsă. Niciun pas nu apasă „În direct”: playerul camerei nu se
-# fotografiază niciodată. Ce se vede:
+# Pașii demonstrației, pe ecranul de acum, înlănțuiți ca pe viu: pașii 2–6 pornesc fiecare din cel dinainte.
+# În toți, camera e în starea „arhivă” (fotografia publicată), în afară de pasul 7, unde e ascunsă. Niciun pas nu
+# apasă „În direct”: playerul camerei nu se fotografiază niciodată. Ce se vede:
 #   1. pornirea: „Planul observat”, verdele Daciei peste ≈41 s, cu „Amână” și „Schimbă acum”;
 #   2. „Amână cu 15 s”: verdele Daciei, cu 15 s mai târziu; în locul butonului folosit, „Nu se mai poate amâna”;
-#   3. „Schimbă acum”: verdele Daciei a venit, „Aplicat la …: „Schimbă acum”, cu 30 s mai devreme decât în plan.”;
+#   3. din pasul 2, „Schimbă acum”: verdele Daciei a venit, „Aplicat la …: „Schimbă acum”, cu 29 s mai devreme
+#      decât în plan.” (față de verdele planului, cel anunțat în pasul 1, nu față de cel amânat);
 #   4. din pasul 3, „Comandă manuală”: confirmarea „Rămâne faza de acum” (Dacia), cu schema pe Dacia;
 #   5. din pasul 4, „Da”, apoi se apasă direcția fără „● acum”, „Verde pe Magheru și Lascăr Catargiu”: pașii schimbării, până la
 #      „Aplicat la …: Verde pe Magheru și Lascăr Catargiu.”, cu „Revino la „Planul observat”” în panou;
