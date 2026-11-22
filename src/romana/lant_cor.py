@@ -13,8 +13,11 @@ Rulare:
   python -m romana.lant_cor --zi 2026-11-03
   python -m romana.lant_cor --zi 2026-11-05 --desigileaza --reia --procese 3
   python -m romana.lant_cor --regula-finala                    # regula pe zilele de test reunite, după toate cele trei zile (§ 9.11)
-  python -m romana.lant_cor --bucla --ora 03:30 --pana-la "2026-11-08 12:00"
+  python -m romana.lant_cor --bucla --ora 03:30 --pana-la "2026-11-08 12:00"   # istoric
   python -m romana.lant_cor --zi 2026-11-03 --uscat            # doar arată comenzile
+
+Colectarea s-a încheiat pe 15.11.2026: fără --zi, lanțul se oprește și spune ultima zi a setului (config/set_date.json).
+Bucla rămâne doar ca istoric și cere --pana-la.
 """
 from __future__ import annotations
 
@@ -24,12 +27,13 @@ import os
 import subprocess
 import sys
 import time
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from romana.common import CONFIG_DIR, DEMAND_DIR, OUTPUT_DIR, ROOT, TRAJ_RAW_DIR
 from romana.control.validare import strategy_name
-from romana.lant_zilnic import DIR_LANT, PY, ROLURI, ROLURI_SIGILATE, SEEDURI_ROL, SEEDURI_TEST, Pas, _iso, _m, excluderi_zi, noteaza, prioritate_scazuta, ruleaza, uneste, zi_valida
+from romana.lant_zilnic import (DIR_LANT, PY, ROLURI, ROLURI_SIGILATE, SEEDURI_ROL, SEEDURI_TEST, Pas, _iso, _m, excluderi_zi,
+                                fara_zi, moment_valid, noteaza, prioritate_scazuta, ruleaza, uneste, zi_valida)
 
 DIR_COR = OUTPUT_DIR / "lant_cor"
 CANDIDATI = CONFIG_DIR / "candidati_v2.json"
@@ -285,9 +289,9 @@ def main(argv=None) -> int:
     ap.add_argument("--reia", action="store_true")
     ap.add_argument("--desigileaza", action="store_true", help="zile de test și de generalizare: rulează și strategiile, după rezultatul validării (§ 9.11)")
     ap.add_argument("--uscat", action="store_true", help="doar arată comenzile")
-    ap.add_argument("--bucla", action="store_true")
+    ap.add_argument("--bucla", action="store_true", help="istoric: în fiecare noapte, la --ora, ziua precedentă, până la --pana-la")
     ap.add_argument("--ora", default="03:30")
-    ap.add_argument("--pana-la", default=None, help="AAAA-LL-ZZ HH:MM")
+    ap.add_argument("--pana-la", type=moment_valid, default=None, help="obligatoriu cu --bucla: AAAA-LL-ZZ HH:MM")
     ap.add_argument("--procese", type=_numar_procese, default=None, help="procesele simulărilor de test (implicit 8; ziua, cât colectează camera, "
                     "cel mult 3); rezultatele nu depind de ele: fiecare simulare are seed-ul ei")
     ap.add_argument("--regula-finala", action="store_true", help="regula din § 9.11 pe zilele de test reunite, abia după toate cele trei zile; "
@@ -305,10 +309,14 @@ def main(argv=None) -> int:
         if a.uscat:
             return 0
         return subprocess.run(cmd, cwd=ROOT, env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONPATH": str(ROOT / "src")}).returncode
+    if a.bucla and not a.pana_la:
+        ap.error("--bucla cere --pana-la „AAAA-LL-ZZ HH:MM”: bucla e istorică, iar colectarea s-a încheiat")
     if a.bucla:
-        bucla(a.ora, datetime.strptime(a.pana_la, "%Y-%m-%d %H:%M"))
+        bucla(a.ora, a.pana_la)
         return 0
-    zi = a.zi or (date.today() - timedelta(days=1)).isoformat()
+    if not a.zi:
+        ap.error(fara_zi())
+    zi = a.zi
     if a.uscat:
         for p in pasi_inainte(zi, uneste([])):
             print(p.nume, " ".join(p.comanda[1:]))

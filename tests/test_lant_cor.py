@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 from romana import lant_cor as L
+from romana import lant_zilnic as LZ
 
 
 def comenzi(lista):
@@ -258,6 +259,64 @@ class Bucla(unittest.TestCase):
         with mock.patch.object(L, "lant_vechi_incheiat", lambda zi: True), mock.patch.object(L, "DIR_COR", Path(tempfile.mkdtemp())):
             L.bucla("03:30", datetime(2026, 11, 5, 12, 0), ceas=lambda: acum[0], dormi=dormi, rulare=rulare)
         self.assertEqual(rulate, ["2026-11-03", "2026-11-04"])
+
+    def test_fara_pana_la_se_opreste_inainte_de_bucla(self):
+        # înainte cădea cu TypeError, în strptime(None); bucla e istorică și cere capătul (TN-04)
+        err = io.StringIO()
+        with (mock.patch.object(L, "bucla") as b, contextlib.redirect_stderr(err),
+              self.assertRaises(SystemExit) as e):
+            L.main(["--bucla"])
+        self.assertEqual(e.exception.code, 2)
+        self.assertIn("--bucla cere --pana-la", err.getvalue().rpartition("error: ")[2])     # nu rândul de folosire
+        b.assert_not_called()
+
+    def test_cu_pana_la_bucla_primeste_momentul(self):
+        with mock.patch.object(L, "bucla") as b:
+            self.assertEqual(L.main(["--bucla", "--pana-la", "2026-11-08 12:00"]), 0)
+        b.assert_called_once_with("03:30", datetime(2026, 11, 8, 12, 0))
+
+    def test_pana_la_gresit_se_opreste_inainte_de_bucla(self):
+        # înainte cădea cu ValueError, în strptime; acum îl verifică argparse, ca în lanțul vechi
+        err = io.StringIO()
+        with (mock.patch.object(L, "bucla") as b, contextlib.redirect_stderr(err),
+              self.assertRaises(SystemExit) as e):
+            L.main(["--bucla", "--pana-la", "2026-11-08"])
+        self.assertEqual(e.exception.code, 2)
+        self.assertIn("formatul este „AAAA-LL-ZZ HH:MM”", err.getvalue().rpartition("error: ")[2])
+        b.assert_not_called()
+
+    def test_regula_finala_nu_cere_pana_la(self):
+        # --bucla fără --pana-la se oprește abia înaintea buclei: --regula-finala rulează ca înainte
+        with (mock.patch.object(L, "comanda_regula_finala", return_value="nimic de rulat") as c,
+              mock.patch.object(L, "bucla") as b, contextlib.redirect_stdout(io.StringIO()) as ecran):
+            self.assertEqual(L.main(["--regula-finala", "--bucla"]), 1)
+        c.assert_called_once_with()
+        b.assert_not_called()
+        self.assertEqual(ecran.getvalue(), "nimic de rulat\n")
+
+
+class FaraZi(unittest.TestCase):
+    def test_fara_zi_se_opreste_cu_ultima_zi_a_setului(self):
+        # colectarea s-a încheiat: ziua de ieri nu mai are date, deci lanțul nu mai pornește singur pe ea (TN-04)
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "set_date.json"
+            f.write_text(json.dumps({"ultima_zi": "2026-06-30"}), encoding="utf-8")
+            for argv in ([], ["--reia"], ["--uscat"], ["--procese", "3"]):
+                err, ecran = io.StringIO(), io.StringIO()
+                with (mock.patch.object(LZ, "SET_DATE", f), mock.patch.object(L, "lant") as lant,
+                      contextlib.redirect_stdout(ecran), contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as e):
+                    L.main(argv)
+                self.assertEqual(e.exception.code, 2, argv)
+                self.assertIn("setul se închide cu 2026-06-30", err.getvalue().rpartition("error: ")[2], argv)
+                lant.assert_not_called()
+                self.assertEqual(ecran.getvalue(), "", argv)        # nici --uscat nu mai arată comenzile zilei de ieri
+
+    def test_ultima_zi_vine_din_config(self):
+        ultima = json.loads((L.CONFIG_DIR / "set_date.json").read_text(encoding="utf-8"))["ultima_zi"]
+        with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit) as e:
+            L.main([])
+        self.assertEqual(e.exception.code, 2)
+        self.assertIn(f"setul se închide cu {ultima}", err.getvalue())
 
 
 if __name__ == "__main__":
