@@ -94,7 +94,7 @@ def nume_noi(cmd: list[str]) -> list[str]:
 
 
 class TestRoluri(unittest.TestCase):
-    """Rolurile zilelor noi (§ 9.11): ziua de validare are seed-urile ei, iar zilele de test rămân fără simulări până la desigilare."""
+    """Rolurile zilelor noi (§ 9.2): ziua de validare are seed-urile ei, iar zilele de test rămân fără simulări până la desigilare."""
 
     @staticmethod
     def _seeduri(zi, **kw):
@@ -1578,7 +1578,7 @@ class TestBucla(Cutie):
         self.assertEqual([z for z, _ in nopti], [ZI])
 
     def test_reia_sare_peste_zilele_inghetate(self):
-        # cu jurnal și fără „gata”, 28 și 29.10 ar intra la reluare; lanțul lor ar rescrie numărătorile publicate (§ 9.10)
+        # cu jurnal și fără „gata”, 28 și 29.10 ar intra la reluare; lanțul lor ar rescrie numărătorile publicate (Anexa B.10)
         for z in ("2026-10-28", "2026-10-29"):
             self.jurnal_sintetic(z)
         nopti, _ = self.ruleaza_bucla(datetime(2026, 11, 2, 2, 0), datetime(2026, 11, 2, 12, 0), reia=True,

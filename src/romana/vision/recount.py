@@ -13,7 +13,7 @@ Exemple:
   python -m romana.vision.recount --zi 2026-10-21 --directii        # verificarea sensului de mers pe zone
   python -m romana.vision.recount --flux cadru.jpg                   # câmpul de mișcare, pentru calibrarea zonelor
   python -m romana.vision.recount --zi 2026-10-26 --publica          # jurnalul publicabil (doar vehicule)
-  python -m romana.vision.recount --zi 2026-11-01 --camera camera_v2.json --pe-persoane --out data/counts_cor   # măsura nouă (§ 9.11)
+  python -m romana.vision.recount --zi 2026-11-01 --camera camera_v2.json --pe-persoane --out data/counts_cor   # măsura nouă (§ 9.2)
 """
 from __future__ import annotations
 
@@ -251,7 +251,7 @@ def main(argv=None) -> None:
     if args.interval is None:
         args.interval = cam.get("interval_s", 900)
     if (args.camera != "camera.json" or args.pe_persoane) and Path(args.out).resolve() == COUNTS_DIR.resolve():
-        raise SystemExit("Altă măsură nu se scrie peste data/counts, care e măsura veche (§ 9.11): dați un alt dosar cu --out.")
+        raise SystemExit("Altă măsură nu se scrie peste data/counts, care e măsura veche (§ 9.2): dați un alt dosar cu --out.")
     # pentru fiecare zi: jurnalul complet (local) are prioritate; fără el, jurnalul publicat (doar vehicule, deja reunit)
     days = sorted({f.name for d in (TRAJ_RAW_DIR, TRAJ_DIR) for f in d.glob("traiectorii_*.jsonl.gz")})
     if args.zi:

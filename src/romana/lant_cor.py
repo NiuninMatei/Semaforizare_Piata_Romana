@@ -1,18 +1,18 @@
-"""Lanțul măsurii noi (§ 6.5, § 9.11): dintr-o zi colectată, până la scenariile `cor_`, verdictul geamănului față de cameră și rezultatele strategiilor.
+"""Lanțul măsurii noi (§ 6.5, § 9.2): dintr-o zi colectată, până la scenariile `cor_`, verdictul geamănului față de cameră și rezultatele strategiilor.
 
 Măsura veche rămâne în `romana.lant_zilnic`, neschimbată, doar pentru istoric. Lanțul de aici pornește după ea, fiindcă ea a verificat deja jurnalul zilei și îi lasă prioritatea, și rulează aceiași pași cu fișierele măsurii noi:
   1. renumărarea, pe zonele din `config/camera_v2.json`, pe persoane (`data/counts_cor`);
   2. scenariile `cor_zi_<zi>_*` și variantele cu participanți indisciplinați;
   3. geamănul față de cameră (`valideaza_geaman`), pe orele observate, cu pragurile înghețate, dacă există; verdictul porții intră în `outputs/validare/poarta_cor_<zi>.json`;
-  4. dacă rolul zilei o cere, strategiile, cu seed-urile rolului (`validare`), pe ambele comportamente, și regula din § 9.11 (`decizie`), cu cele două referințe și cu poarta.
-Zilele de test și de generalizare se opresc înaintea pasului 4 până la --desigileaza. Lista candidaților stă în `config/candidati_v2.json`, cu commit până la termenul din § 9.11; fără ea, pasul de decizie se sare, iar pe zilele de antrenare rulează doar referințele și strategiile raportate.
+  4. dacă rolul zilei o cere, strategiile, cu seed-urile rolului (`validare`), pe ambele comportamente, și regula din § 9.2 (`decizie`), cu cele două referințe și cu poarta.
+Zilele de test și de generalizare se opresc înaintea pasului 4 până la --desigileaza. Lista candidaților stă în `config/candidati_v2.json`, cu commit până la termenul din § 9.2; fără ea, pasul de decizie se sare, iar pe zilele de antrenare rulează doar referințele și strategiile raportate.
 
 Ieșirile: outputs/lant_cor/<zi>/ (jurnal.txt, <pas>.txt, stare.json), outputs/validare/geaman_cor_<zi>.csv, poarta_cor_<zi>.json, cor_test_<zi>_{normal,indisciplinat}.csv, cor_decizie_<zi>.json. Nimic nu se copiază singur în docs/.
 
 Rulare:
   python -m romana.lant_cor --zi 2026-11-03
   python -m romana.lant_cor --zi 2026-11-05 --desigileaza --reia --procese 3
-  python -m romana.lant_cor --regula-finala                    # regula pe zilele de test reunite, după toate cele trei zile (§ 9.11)
+  python -m romana.lant_cor --regula-finala                    # regula pe zilele de test reunite, după toate cele trei zile (§ 9.2)
   python -m romana.lant_cor --bucla --ora 03:30 --pana-la "2026-11-08 12:00"   # istoric
   python -m romana.lant_cor --zi 2026-11-03 --uscat            # doar arată comenzile
 
@@ -39,18 +39,18 @@ DIR_COR = OUTPUT_DIR / "lant_cor"
 CANDIDATI = CONFIG_DIR / "candidati_v2.json"
 PRAGURI = ROOT / "docs" / "rezultate" / "praguri_geaman.json"
 REFERINTE = ("PLAN_72_48_3", "REAL")
-# decizia zilei de validare: pe zilele de test și de generalizare rulează doar candidații trecuți de ea (§ 9.11)
+# decizia zilei de validare: pe zilele de test și de generalizare rulează doar candidații trecuți de ea (§ 9.2)
 DECIZIE_VALIDARE = OUTPUT_DIR / "validare" / f"cor_decizie_{min(z for z, r in ROLURI.items() if r == 'validare')}.json"
 PROCESE_VALIDARE = "3"
 PROCESE_TEST = "8"
 SEEDURI_GEAMAN = "1,2,3,4,5"
 ASTEPTARE_LANT_VECHI_S = 5 * 3600.0     # cât așteaptă după lanțul vechi; după atât pornește oricum, renumărarea lui nu e o condiție
 PAS_ASTEPTARE_S = 60.0
-COPIE_DECIZIE_VALIDARE = ROOT / "docs" / "rezultate" / DECIZIE_VALIDARE.name   # copia comisă, cerută înaintea testului (§ 9.11)
+COPIE_DECIZIE_VALIDARE = ROOT / "docs" / "rezultate" / DECIZIE_VALIDARE.name   # copia comisă, cerută înaintea testului (§ 9.2)
 
 
 def lista_candidati(cale: Path = CANDIDATI) -> list[str]:
-    """Candidații din § 9.11, de la cel mai simplu la cel mai complex; lista lipsește până la termen."""
+    """Candidații din § 9.2, de la cel mai simplu la cel mai complex; lista lipsește până la termen."""
     if not cale.exists():
         return []
     return list(json.loads(cale.read_text(encoding="utf-8")).get("candidati", []))
@@ -154,7 +154,7 @@ def zile_cu_rol(rol: str) -> list[str]:
 
 
 def comanda_regula_finala() -> list[str] | str:
-    """Regula din § 9.11 pe zilele de test reunite: fișierele, porțile, ieșirea și candidații trecuți de validare, în ordinea listei, vin
+    """Regula din § 9.2 pe zilele de test reunite: fișierele, porțile, ieșirea și candidații trecuți de validare, în ordinea listei, vin
     din cod, ca nimic să nu se poată alege după rezultate. Un text = motivul pentru care nu se aplică încă."""
     if not COPIE_DECIZIE_VALIDARE.exists() or not DECIZIE_VALIDARE.exists() or COPIE_DECIZIE_VALIDARE.read_bytes() != DECIZIE_VALIDARE.read_bytes():
         return f"decizia validării nu e comisă: {COPIE_DECIZIE_VALIDARE} lipsește sau diferă de {DECIZIE_VALIDARE}"
@@ -166,7 +166,7 @@ def comanda_regula_finala() -> list[str] | str:
         f = DIR_COR / zi / "stare.json"
         rezultat = json.loads(f.read_text(encoding="utf-8")).get("rezultat") if f.exists() else None
         if rezultat != "gata":
-            return f"{zi}: simulările nu s-au încheiat (stare: {rezultat or 'fără stare'}); regula se aplică după toate cele trei zile (§ 9.11)"
+            return f"{zi}: simulările nu s-au încheiat (stare: {rezultat or 'fără stare'}); regula se aplică după toate cele trei zile (§ 9.2)"
     fisiere = [f"outputs/validare/cor_test_{z}_{c}.csv" for z in test for c in ("indisciplinat", "normal")]
     porti = [f"outputs/validare/poarta_cor_{z}.json" for z in test]
     lipsa = [f for f in (*fisiere, *porti) if not (ROOT / f).exists()]
@@ -287,14 +287,14 @@ def main(argv=None) -> int:
     ap.add_argument("--zi", type=zi_valida)
     ap.add_argument("--exclude", action="append", default=[], metavar="HH:MM-HH:MM")
     ap.add_argument("--reia", action="store_true")
-    ap.add_argument("--desigileaza", action="store_true", help="zile de test și de generalizare: rulează și strategiile, după rezultatul validării (§ 9.11)")
+    ap.add_argument("--desigileaza", action="store_true", help="zile de test și de generalizare: rulează și strategiile, după rezultatul validării (§ 9.2)")
     ap.add_argument("--uscat", action="store_true", help="doar arată comenzile")
     ap.add_argument("--bucla", action="store_true", help="istoric: în fiecare noapte, la --ora, ziua precedentă, până la --pana-la")
     ap.add_argument("--ora", default="03:30")
     ap.add_argument("--pana-la", type=moment_valid, default=None, help="obligatoriu cu --bucla: AAAA-LL-ZZ HH:MM")
     ap.add_argument("--procese", type=_numar_procese, default=None, help="procesele simulărilor de test (implicit 8; ziua, cât colectează camera, "
                     "cel mult 3); rezultatele nu depind de ele: fiecare simulare are seed-ul ei")
-    ap.add_argument("--regula-finala", action="store_true", help="regula din § 9.11 pe zilele de test reunite, abia după toate cele trei zile; "
+    ap.add_argument("--regula-finala", action="store_true", help="regula din § 9.2 pe zilele de test reunite, abia după toate cele trei zile; "
                     "fișierele, ordinea candidaților și ieșirea vin din cod")
     a = ap.parse_args(argv)
     if a.bucla and a.procese:

@@ -184,7 +184,7 @@ def build_candidates(cfg: dict, force: bool = False, vclass: str = "passenger") 
 
 
 def build_candidates_brate(cfg: dict, target: Path, force: bool = False) -> None:
-    """Măsura nouă (§ 9.11): câte o rută pe pereche intrare→ieșire, care pornește de pe bulevardul brațului de intrare.
+    """Măsura nouă (§ 9.2): câte o rută pe pereche intrare→ieșire, care pornește de pe bulevardul brațului de intrare.
 
     Rutele candidate vechi lasă routeSampler să aleagă orice drum care reproduce virajele din piață, iar camera nu vede ce e mai departe:
     pe 26.10, ≈72% din traficul de pe Magheru pornea de pe Calea Victoriei, prin 4 semafoare, și aproape tot traficul de pe Catargiu din
@@ -307,7 +307,7 @@ def pedestrians(recs: list[dict], cfg: dict, path: Path) -> int:
 
 
 def pedestrians_treceri(recs: list[dict], cfg: dict, path: Path) -> int:
-    """Măsura nouă (§ 9.11): fiecare pieton traversează o singură dată, pe un braț al pieței, de pe un trotuar pe celălalt.
+    """Măsura nouă (§ 9.2): fiecare pieton traversează o singură dată, pe un braț al pieței, de pe un trotuar pe celălalt.
 
     `pietoni_h` e numărul detectorului, pe toate zonele, ≈95% de pe Dacia est, înmulțit cu factorul de cerere ales și cu cel de extrapolare.
     Camera vede bine doar trecerea de pe Dacia est, care primește numărul detectorului × factorul de cerere; restul se împarte în mod egal

@@ -79,7 +79,7 @@ Definițiile (aceleași în JSON, în tabel și pe ecran):
     refăcut singur; căderile sursei nu se socotesc aici drept goluri.
   * lanțuri de noapte – `lant_zilnic` la 00:15 și `lant_cor` la 03:30 prelucrează ziua precedentă. Fiecare e așteptat
     pentru fiecare zi, de la prima zi cu stare.json (dar nu dinaintea începutului colectării) până la ultima noapte
-    programată înaintea tăieturii. Încheiat = rezultatul „gata” (sau „gata_fara_simulari”, la zilele sigilate, § 9.11), toți
+    programată înaintea tăieturii. Încheiat = rezultatul „gata” (sau „gata_fara_simulari”, la zilele sigilate, § 9.2), toți
     pașii cu codul 0 și ultimul pas încheiat înaintea tăieturii.
   * vehicule – rândurile `intrare` (vehicule intrate pe un braț: autoturisme, autobuze și troleibuze, camioane,
     motociclete, biciclete) din intervalele de 15 min încheiate în fereastră; o probă încheiată înaintea începutului nu
@@ -150,7 +150,7 @@ SFERT = 900              # s; intervalele numărătorilor (od_counter, interval_
 SFERT_INTREG_MIN = 14.5  # min; pragul din lant_zilnic.goluri_grila, doar pentru ultimul interval al încheierii (regula
 #                          întreagă a lanțului, cu sferturile de după goluri, nu se aplică aici)
 DUPA_INCHIDERE = 600     # s după încheiere în care nu trebuie să mai fie niciun rând al vegherii, nicio pornire, nicio repornire
-GATA = ("gata", "gata_fara_simulari")    # rezultatele unui lanț încheiat (zilele sigilate: fără simulări, § 9.11)
+GATA = ("gata", "gata_fara_simulari")    # rezultatele unui lanț încheiat (zilele sigilate: fără simulări, § 9.2)
 CLASE = {"passenger": "autoturisme", "bus": "autobuze și troleibuze", "truck": "camioane",
          "motorcycle": "motociclete", "bicycle": "biciclete"}
 ZILE_SAPTAMANA = ("lun.", "mar.", "mie.", "joi", "vin.", "sâm.", "dum.")

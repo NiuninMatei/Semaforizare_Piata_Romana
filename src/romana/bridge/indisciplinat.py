@@ -1,4 +1,4 @@
-"""Scenariile cu participanți indisciplinați (testul de robustețe, § 9.4), generate din scenariile zilei.
+"""Scenariile cu participanți indisciplinați (testul de robustețe, Anexa B.4), generate din scenariile zilei.
 
 Fiecare `indisciplinat_<scenariu>.sumocfg` este o copie a lui `<scenariu>.sumocfg` (aceeași rețea, aceeași
 cerere, același orizont) în care fișierul cu tipurile de participanți `vtypes.add.xml` din `additional-files`
@@ -10,7 +10,7 @@ Restul fișierului rămâne identic, octet cu octet. Scenariile fără `addition
 Același mecanism dă și variantele cu capacitatea calibrată (§ 6.4): `--vtypes vtypes_capacitate.add.xml --prefix
 capacitate_` (timpul de reacție al șoferilor 0,8 s) și `--vtypes vtypes_capacitate_indisciplinat.add.xml --prefix
 capacitate_indisciplinat_`. Din 28.10.2026 calibrarea e implicită în `vtypes.add.xml` și `vtypes_indisciplinat.add.xml`,
-deci variantele `capacitate_*` mai sunt necesare doar pentru reproducerea § 9.9.
+deci variantele `capacitate_*` mai sunt necesare doar pentru reproducerea rezultatelor din Anexa B.9.
 
 Variantele publicate nu se rescriu din greșeală: fără --scenarii, comanda doar compară (ca --verifica) variantele tuturor
 scenariilor sumo/scenarios/zi_*.sumocfg cu fișierele existente; se scrie numai cu --scenarii dat.

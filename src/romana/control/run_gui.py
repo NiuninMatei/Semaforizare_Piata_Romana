@@ -5,7 +5,7 @@ Exemple:
   python -m romana.control.run_gui --strategie max_pressure
   python -m romana.control.run_gui --scenariu sumo/scenarios/cor_zi_2026-10-26_varf.sumocfg
 
-Agenții PPO (`rl_ppo`, `rl_ppo_coridor`) sunt retrași (§ 9.11): rămân de ales doar ca istoric.
+Agenții PPO (`rl_ppo`, `rl_ppo_coridor`) sunt retrași (§ 9.2): rămân de ales doar ca istoric.
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def parser() -> argparse.ArgumentParser:
     ap.add_argument("--scenariu", default=str(ROOT / "sumo" / "scenarios" / "cor_zi_2026-10-26_varf.sumocfg"))
     ap.add_argument("--strategie", default="plan_observat", choices=STRATEGII,
                     help="implicit plan_observat (72/48/3, planul în vigoare); rl_ppo și rl_ppo_coridor: fiecare e un "
-                         "agent retras (§ 9.11), doar ca istoric")
+                         "agent retras (§ 9.2), doar ca istoric")
     return ap
 
 
@@ -47,7 +47,7 @@ def construieste_controler(strategie: str, sc: Path):
         return C.Actuated()
     if strategie == "max_pressure":
         return C.MaxPressure()
-    name = "coridor" if strategie == "rl_ppo_coridor" else "romana"      # agenți retrași (§ 9.11)
+    name = "coridor" if strategie == "rl_ppo_coridor" else "romana"      # agenți retrași (§ 9.2)
     from romana.control.train import NEIGHBORS
 
     return C.RLPolicy(MODELS_DIR / f"ppo_{name}.zip", controlled=["romana"] + (NEIGHBORS if name == "coridor" else []))

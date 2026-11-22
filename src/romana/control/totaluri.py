@@ -1,4 +1,4 @@
-"""Pierderea totală pe strategii, pe cazuri de trafic și pe tipuri de participanți (§ 9.10).
+"""Pierderea totală pe strategii, pe cazuri de trafic și pe tipuri de participanți (Anexa B.10).
 
 Regula „cel mai bun câștigă” (`romana.control.decizie`) judecă după pierderea totală pe toate perechile (scenariu ×
 seed, ambele comportamente). Modulul o desface pe comportamente, pe cazuri de trafic (după debitul echilibrat, cu

@@ -1,4 +1,4 @@
-"""Regula de decizie cu două referințe (§ 9.11): se bat amândouă, iar semaforul rejucat contează doar pe orele acoperite."""
+"""Regula de decizie cu două referințe (§ 9.2): se bat amândouă, iar semaforul rejucat contează doar pe orele acoperite."""
 import json
 import random
 import tempfile

@@ -89,11 +89,11 @@ ORE_NEATINSE = {"cor_zi_2026-11-01_seara", "cor_zi_2026-10-25_varf"}
 # Aici stau doar pragurile scrise de mână: abatere relativă sau valoare maximă pe rulare. Celelalte se calculează din reeșantionarea camerei și din zgomotul seed-urilor, pe braț,
 # iar autorul le fixează într-un fișier (--praguri) înaintea zilei de validare. „pietoni_detectie”: cât de bine prinde camera pietonii, pe zebra din prim-plan.
 PRAGURI = {"debit": 0.10, "timp_departe": 0.25, "pietoni_detectie": 0.10, "teleportari": 5, "ciocniri_vehicule": 5, "pieton_in_miscare_fractie": 0.01, "neintrate_fractie": 0.02}
-# Poarta din § 9.11: geamănul duce cererea orei, fără teleportări în masă. Dacia vest nu intră, fiindcă se știe că acolo nu trece (§ 6.5), dar lipsa de capacitate se vede la vehiculele neintrate.
+# Poarta din § 9.2: geamănul duce cererea orei, fără teleportări în masă. Dacia vest nu intră, fiindcă se știe că acolo nu trece (§ 6.5), dar lipsa de capacitate se vede la vehiculele neintrate.
 POARTA = ("debit, veh/h: magheru", "debit, veh/h: catargiu", "debit, veh/h: dacia_est", "teleportări", "ciocniri între vehicule văzute de SUMO", "vehicule neintrate sau nesosite la final, parte din vehicule", "pierdere de detecție pe întuneric")
 # Seara din 2.11, pe întuneric și pe asfalt ud: pe Dacia vest, referința e de ≈3 ori peste detector, deși ziua, pe ploaie, factorii rămân normali, iar debitul real nu scade (ieșirile din prim-plan
 # îl confirmă). Doar din cameră, fără simulare: X = ieșirile Dacia est fără virajul Magheru → Dacia est, V = intrările Dacia vest. Pe lumină, X/V e cel mult 1,44, iar pe 26.10 pe întuneric, cel mult 1,40;
-# pe 2.11, 17:00–20:00, 2,27–3,67. Pragul stă pe o singură seară dintre zilele permise, deci e o ipoteză declarată (§ 9.11). Ora marcată iese din decizie, cu variantele ei.
+# pe 2.11, 17:00–20:00, 2,27–3,67. Pragul stă pe o singură seară dintre zilele permise, deci e o ipoteză declarată (§ 9.2). Ora marcată iese din decizie, cu variantele ei.
 PIERDERE_DETECTIE = {"raport": 1.8, "magheru": 600, "x": 100}
 # Sub atâtea treceri în cameră, histograma pietonilor nu spune nimic: reeșantionarea dă valuri fără niciun pieton, iar pragul explodează
 MIN_TRECERI_HISTOGRAMA = 30
@@ -769,7 +769,7 @@ def fisiere_rute(cfg: Path) -> list[Path]:
 
 
 def pietoni_masurati(cfg: Path) -> set:
-    """Pietonii de pe rutele de pe Dacia est, singurii măsurați; pe celelalte brațe, numărul e extrapolat (§ 9.11)."""
+    """Pietonii de pe rutele de pe Dacia est, singurii măsurați; pe celelalte brațe, numărul e extrapolat (§ 9.2)."""
     capete = set(json.loads((CONFIG_DIR / "demand_v2.json").read_text(encoding="utf-8"))["pietoni_pe_treceri"]["dacia_est"])
     out = set()
     for p in fisiere_rute(cfg):
@@ -1510,7 +1510,7 @@ def stare_git(scenarii: list[str] | None = None) -> dict:
     return {"commit": commit, "git_curat": not lista, "schimbate": lista}
 
 
-# Pe rândul pierderii de detecție, ziua („fără obiect”) și noaptea cu trafic sub minim („nejudecabil”) nu opresc ora: acolo rândul nu poate spune nimic, iar § 9.11 o declară
+# Pe rândul pierderii de detecție, ziua („fără obiect”) și noaptea cu trafic sub minim („nejudecabil”) nu opresc ora: acolo rândul nu poate spune nimic, iar § 9.2 o declară
 POARTA_FARA_JUDECATA = {"pierdere de detecție pe întuneric": ("fără obiect", "nejudecabil")}
 
 
@@ -1571,7 +1571,7 @@ def main(argv=None) -> None:
     ap.add_argument("--out", default=None, help="CSV, cu commitul, factorii și data rulării pe fiecare rând")
     ap.add_argument("--profile", action="store_true", help="afișează și profilele pe ciclu")
     ap.add_argument("--figura", default=None, help="PNG cu profilele primului scenariu")
-    ap.add_argument("--poarta", default=None, help="scrie aici, pe fiecare scenariu, verdictul porții din § 9.11, pentru `decizie --poarta`")
+    ap.add_argument("--poarta", default=None, help="scrie aici, pe fiecare scenariu, verdictul porții din § 9.2, pentru `decizie --poarta`")
     ap.add_argument("--orizont", type=int, default=None, help="doar pentru încercarea codului: oprește simularea mai devreme; rândurile nu se mai pot judeca")
     ap.add_argument("--fara-geometrie", action="store_true", help="doar pentru măsurarea costului: fără atingerile geometrice")
     a = ap.parse_args(argv)
@@ -1625,7 +1625,7 @@ def main(argv=None) -> None:
             print(x)
         print(tabel_text(baza, probe))
         porti[s] = poarta(baza)
-        print("Poarta din § 9.11: " + ("trece" if porti[s]["trece"] else "NU trece: " + "; ".join(f"{m}: {v}" for m, v in porti[s]["randuri"].items() if v != "în prag")))
+        print("Poarta din § 9.2: " + ("trece" if porti[s]["trece"] else "NU trece: " + "; ".join(f"{m}: {v}" for m, v in porti[s]["randuri"].items() if v != "în prag")))
         if probe:
             print(rezumat_probe(probe, len(seeds_proba), len(seeds)))
         if a.profile:

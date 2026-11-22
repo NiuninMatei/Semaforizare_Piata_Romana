@@ -1,4 +1,4 @@
-"""Măsura nouă (§ 9.11): factorii după lumină și cotele fixe de viraj, fără să schimbe nimic pentru măsura veche.
+"""Măsura nouă (§ 9.2): factorii după lumină și cotele fixe de viraj, fără să schimbe nimic pentru măsura veche.
 
 Rulare:  set PYTHONPATH=src && python -m unittest tests.test_masura_noua
 """

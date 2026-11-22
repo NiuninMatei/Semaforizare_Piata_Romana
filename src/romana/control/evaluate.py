@@ -279,7 +279,7 @@ def main(argv=None) -> None:
         report(pd.read_csv(EVAL_DIR / "rezultate.csv"))
         print(f"[OK] {DOCS_RES / 'rezultate.md'}")
         return
-    from romana.lant_zilnic import ROLURI, ROLURI_SIGILATE     # § 9.11: zilele sigilate nu se simulează din greșeală
+    from romana.lant_zilnic import ROLURI, ROLURI_SIGILATE     # § 9.2: zilele sigilate nu se simulează din greșeală
     sigilate = [z for z, r in ROLURI.items() if r in ROLURI_SIGILATE]
     implicite = [s for s in sorted(glob.glob(str(ROOT / "sumo/scenarios/*.sumocfg"))) if not any(z in Path(s).name for z in sigilate)]
     scen = [Path(s) for s in (args.scenarii or implicite)]

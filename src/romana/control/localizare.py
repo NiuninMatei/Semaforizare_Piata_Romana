@@ -1,4 +1,4 @@
-"""Unde se pierde timpul la vârf (§ 9.6): localizarea vehiculelor oprite și a celor neintroduse în rețea.
+"""Unde se pierde timpul la vârf (Anexa B.6): localizarea vehiculelor oprite și a celor neintroduse în rețea.
 
 La fiecare 10 s de simulare (planul fix actual, programul „0”), fiecare vehicul oprit (viteză < 0,1 m/s) se
 atribuie uneia dintre zonele:

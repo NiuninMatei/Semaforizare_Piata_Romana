@@ -1,4 +1,4 @@
-"""Verdele pe fiecare trecere de pietoni a semaforului pieței, pentru planuri fixe date (§ 9.10).
+"""Verdele pe fiecare trecere de pietoni a semaforului pieței, pentru planuri fixe date (Anexa B.10).
 
 Pentru fiecare trecere comandată de controlerul `romana`: lungimea, fazele în care are verde (din
 `sumo/net/network_info.json`, aceleași stări ca în simulare) și cel mai lung verde continuu pe ciclu. Fazele verzi

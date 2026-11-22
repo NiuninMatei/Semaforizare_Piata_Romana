@@ -120,7 +120,7 @@ def alege_ferestre(prof: pd.DataFrame, zi: str) -> dict[str, tuple[pd.Timestamp,
 
 
 EXCLUDERI_COR = CONFIG_DIR / "excluderi_cor.json"
-# zilele măsurii vechi ale căror scenarii sunt publicate (decizia și confirmarea, § 9.10): nu se refac sub același nume
+# zilele măsurii vechi ale căror scenarii sunt publicate (decizia și confirmarea, Anexa B.10): nu se refac sub același nume
 ZILE_INGHETATE = ("2026-10-28", "2026-10-29")
 
 
@@ -149,10 +149,10 @@ def main(argv=None) -> None:
                     help="exclude din ferestre sferturile de oră dintre cele două ore (de ex. o oprire a colectării); "
                          "se poate repeta")
     ap.add_argument("--masura", choices=("veche", "cor"), default="veche",
-                    help="cor = măsura nouă (§ 9.11): numărătorile din data/counts_cor, config/demand_v2.json, scenarii cu prefixul cor_")
+                    help="cor = măsura nouă (§ 9.2): numărătorile din data/counts_cor, config/demand_v2.json, scenarii cu prefixul cor_")
     args = ap.parse_args(argv)
     if args.masura == "veche" and args.zi in ZILE_INGHETATE and not args.doar_analiza:
-        raise SystemExit(f"scenarii_zi: scenariile zi_{args.zi}_* sunt publicate și nu se refac sub același nume (§ 9.10); "
+        raise SystemExit(f"scenarii_zi: scenariile zi_{args.zi}_* sunt publicate și nu se refac sub același nume (Anexa B.10); "
                          "pentru profil și ferestre, dați --doar-analiza")
     prefix, cerere = ("cor_", ["--cerere", "demand_v2.json"]) if args.masura == "cor" else ("", [])
     path = (COUNTS_COR_DIR if args.masura == "cor" else COUNTS_DIR) / f"numaratori_{args.zi}.csv"
@@ -163,7 +163,7 @@ def main(argv=None) -> None:
         df = df[df["sfarsit"] > df["inceput"]]
     prof = exclude(hourly_profile(df), dublate)
     profil = prof["echilibrat_veh_h"].dropna()        # profilul complet, pentru rezumat (debitele ferestrelor)
-    if args.masura == "cor":            # măsura nouă nu folosește ferestre prelucrate încetinit (§ 9.11)
+    if args.masura == "cor":            # măsura nouă nu folosește ferestre prelucrate încetinit (§ 9.2)
         from romana.vision.calitate import PRAG_PAS_MEDIAN
         incet = intervale_incetinite(args.zi, PRAG_PAS_MEDIAN)
     else:

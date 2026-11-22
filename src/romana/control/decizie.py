@@ -1,4 +1,4 @@
-"""Regula „cel mai bun câștigă” (§ 9.9): alege, dintr-o listă de candidați fixată dinainte, strategia geamănului live.
+"""Regula „cel mai bun câștigă” (Anexa B.9): alege, dintr-o listă de candidați fixată dinainte, strategia geamănului live.
 
 Cazurile de trafic se definesc după debitul echilibrat al fiecărui scenariu, adică media dintre intrările și ieșirile
 numărate de cameră, ca în `scenarii_zi` și ca în geamănul live: lejer sub 2 400 veh/h, intens peste 4 100 veh/h,
@@ -13,17 +13,17 @@ candidați eligibili nu se deosebesc semnificativ (p ≥ 0,05), câștigă cel m
 listă (planul fix, programul din planuri fixe, agentul). Fără niciun candidat eligibil, rămâne strategia în vigoare.
 Cu --confirma X, pe o zi nouă se verifică doar dacă X e semnificativ mai slab decât strategia în vigoare.
 
-Cu mai multe referințe (`--in-vigoare PLAN_72_48_3 REAL`, regula din § 9.11), condițiile (a) și (b) se cer față de fiecare; dacă nu trece
+Cu mai multe referințe (`--in-vigoare PLAN_72_48_3 REAL`, regula din § 9.2), condițiile (a) și (b) se cer față de fiecare; dacă nu trece
 nimeni, rămâne prima. Semaforul rejucat, REAL, se compară doar pe orele unde cel puțin `--acoperire-minima` din oră vine din valuri
 măsurate: în rest e în cea mai mare parte presupus și nu i se spune „semaforul real”.
 
-Cu `--poarta F` (scris de `valideaza_geaman --poarta`), orele la care geamănul nu trece poarta din § 9.11 nu intră în decizie, nici variantele lor ×0,8 și ×1,2. Dacă trec sub jumătate din ore, ziua rămâne
+Cu `--poarta F` (scris de `valideaza_geaman --poarta`), orele la care geamănul nu trece poarta din § 9.2 nu intră în decizie, nici variantele lor ×0,8 și ×1,2. Dacă trec sub jumătate din ore, ziua rămâne
 descriptivă: nu se poate schimba nimic, oricât de bine ar ieși un candidat.
 
 Exemple:
   python -m romana.control.decizie outputs/validare/test_28_indisciplinat.csv outputs/validare/test_28_normal.csv
   python -m romana.control.decizie outputs/validare/test_29_*.csv --confirma TOD_DEBIT
-  python -m romana.lant_cor --regula-finala      # pe zilele de test reunite (§ 9.11): fișierele, ordinea candidaților și --out vin din cod
+  python -m romana.lant_cor --regula-finala      # pe zilele de test reunite (§ 9.2): fișierele, ordinea candidaților și --out vin din cod
 """
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ from romana.control.analiza import add_program, load_results, parse_program, piv
 from romana.control.validare import strategy_name
 
 PRAGURI = (2400.0, 4100.0)
-# Istoric: PROGRAME, CANDIDATI și IN_VIGOARE sunt regulile din 28–29.10 (§ 9.9–9.10), retrase pe 2.11. Rămân implicite doar
+# Istoric: PROGRAME, CANDIDATI și IN_VIGOARE sunt regulile din 28–29.10 (Anexa B.9–B.10), retrase pe 2.11. Rămân implicite doar
 # ca lanțul vechi să refacă docs/rezultate/decizie_2026-10-2[89].json și confirmare_2026-10-29.json. Măsura nouă dă explicit
 # referințele și candidații (`lant_cor`: referințele din `REFERINTE`, candidații din `config/candidati_v2.json`); programele
 # de aici nu intră în regula ei: ies goale când componentele lor n-au rulat (`analiza.add_program`).
@@ -59,7 +59,7 @@ RE_SC = re.compile(r"(?P<masura>cor_)?zi_(?P<zi>\d{4}-\d{2}-\d{2})_(?P<fereastra
 def debite(scenarii) -> dict[str, float]:
     """Debitul echilibrat (veh/h) al fiecărui scenariu: media profilului de 15 min pe fereastra lui, din rezumatul
     măsurii lui, scris de `scenarii_zi`, înmulțită cu scara scenariilor de sensibilitate (×1,2 / ×0,8). Scenariile unei
-    decizii vin dintr-o singură măsură (§ 9.11)."""
+    decizii vin dintr-o singură măsură (§ 9.2)."""
     rezumate, out = {}, {}
     for sc in scenarii:
         m = RE_SC.search(sc)
@@ -73,7 +73,7 @@ def debite(scenarii) -> dict[str, float]:
         prof = pd.Series({pd.Timestamp(k): float(v) for k, v in rez["profil"].items()})
         out[sc] = float(prof[(prof.index >= t0) & (prof.index < t1)].mean()) * (float(f"{a}.{b}") if a else 1.0)
     if len({n.startswith("cor_") for n in rezumate}) > 1:
-        raise ValueError("scenarii din măsuri diferite: rezultatele nu se adună (§ 9.11)")
+        raise ValueError("scenarii din măsuri diferite: rezultatele nu se adună (§ 9.2)")
     return out
 
 
@@ -152,7 +152,7 @@ def main(argv=None) -> None:
         porti = [json.loads(Path(f).read_text(encoding="utf-8")) for f in args.poarta]
         trec, nu_trec = ore_care_trec(p.index.get_level_values(0).unique(), {o: v for x in porti for o, v in x["scenarii"].items()})
         descriptiv = len(trec) < len(nu_trec)
-        print(f"poarta din § 9.11: trec {len(trec)} din {len(trec) + len(nu_trec)} ore; nu trec: {sorted(nu_trec)}" + (" → ziua e doar descriptivă" if descriptiv else ""))
+        print(f"poarta din § 9.2: trec {len(trec)} din {len(trec) + len(nu_trec)} ore; nu trec: {sorted(nu_trec)}" + (" → ziua e doar descriptivă" if descriptiv else ""))
         poarta_rez = {"trec": sorted(trec), "nu_trec": sorted(nu_trec), "descriptiv": descriptiv,
                      "commit_validare": porti[0].get("commit") if len(porti) == 1 else [x.get("commit") for x in porti]}
         if trec:
@@ -239,6 +239,7 @@ def main(argv=None) -> None:
                   f"indisc. {i['dif_medie_h']:+.2f} h (p = {i['p_wilcoxon']:.4f}), "
                   f"disc. {d['dif_medie_h']:+.2f} h (p = {d['p_wilcoxon']:.4f}) → {'eligibil' if e['eligibil'] else 'nu'}")
         if descriptiv:
+            # textul intră în deciziile publicate (docs/rezultate/cor_decizie_*.json): „§ 9.11” de atunci e § 9.2 de azi
             castig, motiv = ref, "geamănul trece poarta din § 9.11 pe sub jumătate din ore: ziua e doar descriptivă"
         elif not eligibili:
             castig, motiv = ref, "niciun candidat nu e semnificativ mai bun decât strategia în vigoare"
@@ -258,7 +259,7 @@ def main(argv=None) -> None:
         if castig not in VARIANTA_LIVE:
             print(f"atenție: {castig} nu are un nume în geamănul în timp real (VARIANTA_LIVE); live_twin l-ar refuza la pornire")
         print(f"\ncâștigător: {castig} ({motiv}) → VARIANTA_PROGRAM = \"{rez['varianta_live']}\" "
-              "(doar după regula pe zilele de test reunite, § 9.11)")
+              "(doar după regula pe zilele de test reunite, § 9.2)")
     out = Path(args.out or f"outputs/validare/decizie_{'_'.join(rez['zi'])}.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(rez, ensure_ascii=False, indent=1), encoding="utf-8")

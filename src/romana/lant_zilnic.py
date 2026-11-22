@@ -1,4 +1,4 @@
-"""Lanțul zilnic de prelucrare: dintr-o zi colectată, până la rezultatele strategiilor pe ziua aceea (§ 9.9, § 9.10).
+"""Lanțul zilnic de prelucrare: dintr-o zi colectată, până la rezultatele strategiilor pe ziua aceea (Anexa B.9, Anexa B.10).
 
 Generalizează lanțul de confirmare din noaptea de 30.10, care a rulat toți pașii cu cod 0 între 00:15 și 03:20. Pașii, cu
 aceleași argumente ca atunci (în afară de zi și de numele ieșirilor):
@@ -8,7 +8,7 @@ aceleași argumente ca atunci (în afară de zi și de numele ieșirilor):
   3. scenariile zilei (`romana.bridge.scenarii_zi`) și variantele cu participanți indisciplinați
      (`romana.bridge.indisciplinat`);
   4. testul: `romana.control.validare` pe ambele comportamente, seed-urile 1–10, 11–15 pe ziua de validare; zilele de test
-     și de generalizare se opresc înaintea acestui pas până la --desigileaza (§ 9.11); aceleași strategii ca pe 28–29.10;
+     și de generalizare se opresc înaintea acestui pas până la --desigileaza (§ 9.2); aceleași strategii ca pe 28–29.10;
   5. statisticile (`romana.control.analiza`), confirmarea planului ales (`decizie --confirma PLAN_12_14_12`), regula
      aplicată și pe ziua aceasta (informativ), măsura pe persoană (`ocupare`, autobuz cu 20 / 40 / 70 de persoane, cu decizia
      ei) și totalurile (`romana.control.totaluri`, Anexa A).
@@ -68,7 +68,7 @@ Exemple:
 
 Colectarea s-a încheiat pe 15.11.2026, deci ziua de ieri nu mai are date: fără --zi, lanțul se oprește și spune ultima zi
 a setului (`ultima_zi` din config/set_date.json). Bucla rămâne doar ca istoric și cere --pana-la.
-Zilele 28 și 29.10.2026 sunt înghețate (§ 9.10): lanțul le refuză; comenzile lor se văd cu --uscat.
+Zilele 28 și 29.10.2026 sunt înghețate (Anexa B.10): lanțul le refuză; comenzile lor se văd cu --uscat.
 
 Bucla ține minte în outputs/lant/bucla.json prima zi de care răspunde (sau --de-la); cu --reia, la pornire reia în ordine
 toate zilele de atunci cu jurnal și fără rezultatul „gata”, mai puțin cele înghețate, deci și nopțile în care n-a rulat.
@@ -110,13 +110,13 @@ TOD_DEBIT = "TOD_DEBIT=lejer:PLAN_16_10_12,moderat:PLAN_16_10_12,greu:PLAN_12_14
 STRATEGII = ["ACTUATED", "models/ppo_romana.zip", "models/ppo_romana_zn3.zip", "models/ppo_romana_cal.zip", "PLAN_12_14_12",
              "PLAN_16_10_12"]
 RAPORTATE = {"strategii": ["PLAN_12_14_12", "PLAN_16_10_12"],   # strategiile raportate, planurile fixe din grila pe geamănul
-             "programe": ["TOD_FIX=lejer:PLAN_16_10_12,moderat:PLAN_16_10_12,greu:PLAN_12_14_12"],   # calibrat (§ 9.9)
+             "programe": ["TOD_FIX=lejer:PLAN_16_10_12,moderat:PLAN_16_10_12,greu:PLAN_12_14_12"],   # calibrat (Anexa B.9)
              "referinte": ["PLAN_12_14_12", "TOD_FIX"]}
-CONFIRMATA = "PLAN_12_14_12"            # strategia aleasă pe 28.10 și confirmată pe 29.10 (§ 9.10)
+CONFIRMATA = "PLAN_12_14_12"            # strategia aleasă pe 28.10 și confirmată pe 29.10 (Anexa B.10)
 OCUPARI_AUTOBUZ = (20, 40, 70)
 BENZI = "<benzi_analiza din decizie>"   # se află abia după pasul „decizie”; se completează la rulare
 
-# Rolurile zilelor noi, scrise înainte de date (§ 9.11). Ziua de validare merge pe seed-urile ei. Zilele de test și de
+# Rolurile zilelor noi, scrise înainte de date (§ 9.2). Ziua de validare merge pe seed-urile ei. Zilele de test și de
 # generalizare se prelucrează fără simulări până există un candidat fixat pe validare; atunci, --desigileaza, zi cu zi.
 ROLURI = {"2026-11-01": "antrenare", "2026-11-02": "antrenare", "2026-11-03": "antrenare", "2026-11-04": "validare",
           "2026-11-05": "test", "2026-11-06": "test", "2026-11-07": "generalizare"}
@@ -166,13 +166,13 @@ def _m(modul: str, *arg: str) -> list[str]:
 
 
 def comanda_scenarii(zi: str, exclude=()) -> list[str]:
-    # pe zilele care decid, sferturile încetinite nu intră în alegerea ferestrelor (§ 9.11)
+    # pe zilele care decid, sferturile încetinite nu intră în alegerea ferestrelor (§ 9.2)
     rol = ["--fara-incetinite"] if ROLURI.get(zi, "antrenare") != "antrenare" else []
     return _m("romana.bridge.scenarii_zi", "--zi", zi, *rol, *[x for e in exclude for x in ("--exclude", e)])
 
 
 def sigilata(zi: str) -> bool:
-    # o zi de după ultimul rol poate primi un rol mutat (§ 9.11): rămâne fără simulări până îl primește
+    # o zi de după ultimul rol poate primi un rol mutat (§ 9.2): rămâne fără simulări până îl primește
     return ROLURI.get(zi) in ROLURI_SIGILATE or (zi not in ROLURI and zi > max(ROLURI))
 
 
@@ -240,7 +240,7 @@ def pasi(zi: str, exclude=(), fara_simulari: bool = False, desigilat: bool = Fal
                          depinde=teste, iesiri=(pers,)))
         lista.append(Pas(f"decizie_persoane_{b}", _m("romana.control.decizie", pers, "--out", dec_pers),
                          depinde=(f"ocupare_{b}",), iesiri=(dec_pers,)))
-    lista.append(Pas("totaluri", _m("romana.control.totaluri", *toate), depinde=teste))   # tabelele § 9.10 (Anexa A)
+    lista.append(Pas("totaluri", _m("romana.control.totaluri", *toate), depinde=teste))   # tabelele din Anexa B.10 (Anexa A)
     return lista
 
 
@@ -718,7 +718,7 @@ def _lant(zi: str, exclude, reia: bool, fara_simulari: bool, note, desigilat: bo
     note(f"pornit lanțul zilei {zi}" + (", reluare" if reia else "") + (", fără simulări" if fara_simulari else ""))
     note(text)
     if zi in ROLURI:
-        note(f"rolul zilei (§ 9.11): {ROLURI[zi]}" + (", fără simulări până la desigilare" if sigilata(zi) and not desigilat else ""))
+        note(f"rolul zilei (§ 9.2): {ROLURI[zi]}" + (", fără simulări până la desigilare" if sigilata(zi) and not desigilat else ""))
     stare_veche = citeste_stare(zi, note)
     pasi_vechi = stare_veche.get("pasi", {})
     vechi = pasi_vechi if reia else {}
@@ -910,7 +910,7 @@ def zile_restante(prima: str, t: datetime, ora: ora_din_zi, pana_la: datetime | 
                 note(f"ziua {zi}: fără jurnal, nu e de prelucrat")
         elif zi_inghetata(zi, fara_simulari):
             if note:
-                note(f"ziua {zi}: înghețată, nu se reia (scenariile ei sunt publicate, § 9.10)")
+                note(f"ziua {zi}: înghețată, nu se reia (scenariile ei sunt publicate, Anexa B.10)")
         elif citeste_stare(zi).get("rezultat") not in ({"gata", "gata_fara_simulari"} if fara_simulari or sigilata(zi) else {"gata"}):
             out.append(zi)
         z += timedelta(days=1)
@@ -993,7 +993,7 @@ def uscat(zi: str, exclude=(), fara_simulari: bool = False, planificata: bool = 
     except Exception as e:              # de obicei, CSV-ul zilei nu există încă
         print(f"grila numărătorilor nu se poate citi acum ({type(e).__name__}); lanțul o citește după renumărare")
     if zi in ROLURI:
-        print(f"rolul zilei (§ 9.11): {ROLURI[zi]}" + (", fără simulări până la desigilare" if sigilata(zi) and not desigilat else ""))
+        print(f"rolul zilei (§ 9.2): {ROLURI[zi]}" + (", fără simulări până la desigilare" if sigilata(zi) and not desigilat else ""))
     for p in pasi(zi, ex, fara_simulari, desigilat):
         print(f"[{p.nume}] {subprocess.list2cmdline(p.comanda)}")
     return 0
@@ -1049,7 +1049,7 @@ def zi_inghetata(zi: str, fara_simulari: bool = False, desigilat: bool = False) 
     if zi not in ZILE_INGHETATE or "scenarii" not in [p.nume for p in pasi(zi, (), fara_simulari, desigilat)]:
         return None
     return (f"ziua {zi} e înghețată: scenariile zilelor {' și '.join(ZILE_INGHETATE)} sunt publicate și nu se refac sub "
-            "același nume (§ 9.10), iar lanțul nu pornește, ca „recount” și „publica” să nu rescrie numărătorile și "
+            "același nume (Anexa B.10), iar lanțul nu pornește, ca „recount” și „publica” să nu rescrie numărătorile și "
             "jurnalul publicat al zilei; comenzile se pot vedea cu --uscat")
 
 
@@ -1065,7 +1065,7 @@ def main(argv=None) -> int:
                     help="sferturile de oră scoase din ferestrele scenariilor, pe lângă excluderi.json și reporniri")
     ap.add_argument("--fara-simulari", action="store_true", help="se oprește după scenarii, fără validare și analize")
     ap.add_argument("--desigileaza", action="store_true", help="cu --zi: rulează simulările unei zile de test sau de generalizare, "
-                                                               "după ce un candidat e fixat pe validare (§ 9.11)")
+                                                               "după ce un candidat e fixat pe validare (§ 9.2)")
     ap.add_argument("--uscat", action="store_true", help="afișează comenzile, fără să ruleze nimic")
     ap.add_argument("--reia", action="store_true", help="sare peste pașii încheiați cu cod 0 (după o repornire)")
     ap.add_argument("--bucla", action="store_true", help="istoric: doarme până la --ora și prelucrează ziua precedentă, noapte de "

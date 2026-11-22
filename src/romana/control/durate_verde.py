@@ -1,4 +1,4 @@
-"""Duratele de verde folosite de agenții RL pe piață (diagnostic, § 9.9).
+"""Duratele de verde folosite de agenții RL pe piață (diagnostic, Anexa B.9).
 
 Pentru fiecare agent și scenariu se înregistrează secundă cu secundă faza și etapa controlerului pieței
 (`SignalController`). Rezultă, pe fază (N–S, E–V, pietoni), mediana duratei verdelui și numărul de verzi, plus

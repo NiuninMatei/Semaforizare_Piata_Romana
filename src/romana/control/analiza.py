@@ -13,7 +13,7 @@ seed), numai pe perechile în care ambele au un rezultat:
 Programul pe tipuri de trafic alege, pentru fiecare scenariu, strategia benzii lui de trafic. Benzile
 se dau prin tipare glob pe numele scenariului, verificate în ordine (prima potrivire câștigă), iar
 scenariile nepotrivite cad în ultima bandă dată fără tipar (implicit: lejer = *linistit*,
-moderat = *pranz*, greu = restul, ca în § 9.2 și § 9.8).
+moderat = *pranz*, greu = restul, ca în Anexa B.2 și Anexa B.8).
 
 Intrarea: unul sau mai multe CSV-uri, fie din `control.validare` (model, scenariu, seed, pierdere_h), fie
 din `control.evaluate` (strategie, scenariu, seed, pierdere_totala_h); la rânduri dublate se păstrează

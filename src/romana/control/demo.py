@@ -2,7 +2,7 @@
 
 Rulează în paralel (câte un proces pe simulare) scenariul ales cu planul de referință 36/28/12, planul observat și
 Presiune maximă, pe aceleași seed-uri (aceleași vehicule, aceiași pietoni), și afișează comparația pe categorii de
-participanți. Agentul PPO e retras (§ 9.11): intră în comparație doar cu `--cu-agent`, ca istoric. Nu modifică
+participanți. Agentul PPO e retras (§ 9.2): intră în comparație doar cu `--cu-agent`, ca istoric. Nu modifică
 rezultatele oficiale (outputs/eval, docs/rezultate): fișierele temporare merg în outputs/demo. Evaluarea completă
 rămâne `python -m romana.control.evaluate` (vezi § 9).
 
@@ -22,7 +22,7 @@ from pathlib import Path
 from romana.common import MODELS_DIR, OUTPUT_DIR, ROOT
 
 PLAN_OBSERVAT = [72.0, 48.0, 3.0]
-# comparația implicită: planul în vigoare și referințele; agentul retras (§ 9.11) intră doar cu --cu-agent
+# comparația implicită: planul în vigoare și referințele; agentul retras (§ 9.2) intră doar cu --cu-agent
 STRATEGII = {"fix_referinta": "Plan de referință", "plan_observat": "Planul observat", "max_pressure": "Presiune maximă"}
 AGENT = {"rl_ppo": "Agent IA (retras)"}
 COLOANE = [("pierdere_totala_h", "Pierdere totală, toți participanții (h)", 1),
@@ -70,7 +70,7 @@ def parser() -> argparse.ArgumentParser:
     ap.add_argument("--scenariu", default=str(ROOT / "sumo" / "scenarios" / "cor_zi_2026-10-26_varf.sumocfg"))
     ap.add_argument("--seeds", type=int, default=5)
     ap.add_argument("--cu-agent", action="store_true",
-                    help="adaugă în comparație agentul PPO retras (§ 9.11), doar ca istoric")
+                    help="adaugă în comparație agentul PPO retras (§ 9.2), doar ca istoric")
     ap.add_argument("--model", default=str(MODELS_DIR / "ppo_romana_cal.zip"),
                     help="agentul folosit cu --cu-agent (implicit ppo_romana_cal.zip, retras)")
     return ap
@@ -108,7 +108,7 @@ def main(argv=None) -> None:
         v = medie[s]["pierdere_totala_h"]
         print(f"\n{cine} față de planul observat: {(v - baza) / baza * 100:+.1f}% timp pierdut de toți participanții "
               f"({abs(baza - v):.1f} ore-om {'câștigate' if v < baza else 'pierdute'} în această oră de trafic).", end="")
-    print("\nNotă: cu puține seed-uri rezultatul variază; regulile de alegere și evaluarea completă sunt în § 9.11.")
+    print("\nNotă: cu puține seed-uri rezultatul variază; regulile de alegere și evaluarea completă sunt în § 9.2.")
 
 
 if __name__ == "__main__":

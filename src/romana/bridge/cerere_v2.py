@@ -1,4 +1,4 @@
-"""Cererea măsurii noi (§ 9.11): `config/demand_v2.json`, scris din `config/demand.json`, care rămâne neatins, și din factorii din `config/factori_v2.json`.
+"""Cererea măsurii noi (§ 9.2): `config/demand_v2.json`, scris din `config/demand.json`, care rămâne neatins, și din factorii din `config/factori_v2.json`.
 
 Ca să se poată reface din depozit: fișierul generat și generatorul se schimbă împreună, iar explicațiile fiecărei valori stau lângă ea.
 
@@ -14,6 +14,8 @@ from romana.common import CONFIG_DIR, load_json
 def cerere(baza: dict, factori: dict) -> dict:
     cfg = dict(baza)
     cfg["factor_corectie_detectie"] = factori["factor_corectie_detectie"]
+    # Textele de mai jos intră întocmai în config/demand_v2.json, fișier înghețat, deci își păstrează numerotarea de la
+    # scrierea lui: „§ 9.11” de atunci e § 9.2 de azi (istoricul evaluărilor s-a mutat în Anexa B).
     cfg["_factor_corectie_detectie"] = ("Măsura nouă (§ 9.11): referință / numărătoarea automată pe zonele din camera_v2.json, pe clipuri de zi și de noapte. Referința, pe foi de contact și felii "
                                         "timp-spațiu; la Lascăr Catargiu, fără inelul dinspre est. Un braț poate avea un factor pentru zi și altul pentru întuneric (după înălțimea Soarelui). Sursa valorilor: config/factori_v2.json.")
     cfg["factor_extrapolare_pietoni"] = factori["factor_extrapolare_pietoni"]

@@ -1,4 +1,4 @@
-"""Pierderea de timp pe persoană (§ 9.9): ponderează pierderea fiecărui tip de participant cu o ocupare declarată.
+"""Pierderea de timp pe persoană (Anexa B.9): ponderează pierderea fiecărui tip de participant cu o ocupare declarată.
 
 Camera nu poate vedea câte persoane sunt într-un vehicul, iar pentru liniile STB din piață nu există date publice de
 ocupare: doar vehiculele noi au numărătoare automate de călători (TPBI), iar restul se estimează din sondaje. De aceea

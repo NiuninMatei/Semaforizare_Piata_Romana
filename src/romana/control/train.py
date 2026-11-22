@@ -1,6 +1,6 @@
 """Borna 4 – Antrenarea agentului PPO pentru semaforizarea Pieței Romane.
 
-ISTORIC: agenții PPO sunt retrași (§ 9.11) și antrenarea nu se reia. Scenariile se dau explicit, cu --scenarii;
+ISTORIC: agenții PPO sunt retrași (§ 9.2) și antrenarea nu se reia. Scenariile se dau explicit, cu --scenarii;
 fără ele, comanda se oprește.
 
 Exemple:
@@ -95,7 +95,7 @@ def main(argv=None) -> None:
                     help="continuă antrenarea modelului existent models/ppo_<nume>.zip (pașii se adună)")
     args = ap.parse_args(argv)
     if not args.scenarii:      # oprire înaintea oricărui import greu: fără listă, ar intra și scenariile măsurii vechi
-        ap.error("lipsește --scenarii: dați explicit fișierele .sumocfg de antrenare (antrenarea e istorică, § 9.11)")
+        ap.error("lipsește --scenarii: dați explicit fișierele .sumocfg de antrenare (antrenarea e istorică, § 9.2)")
 
     from functools import partial
 

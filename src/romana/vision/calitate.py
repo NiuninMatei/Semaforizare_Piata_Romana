@@ -39,7 +39,7 @@ from romana.vision.repara import citeste_inregistrari
 MISCARE_MIN = 0.02      # deplasarea netă minimă (coordonate normalizate) a unui vehicul „în mișcare”
 PAS_LUNG = 0.5          # s; un pas mai lung între două puncte înseamnă cadre pierdute (normal ≈0,17–0,2 s)
 PRAG_PASI_LUNGI = 0.4   # încetinit: cel puțin 40% dintre pași mai lungi de PAS_LUNG
-PRAG_PAS_MEDIAN = 0.22  # măsura nouă (§ 9.11): de la 0,22 s pasul median în sus, numărătoarea pe Magheru scade mult înainte să apară pași lungi (pe 26.10: 380–420 de vehicule pe sfert la pas ≤0,22 s, 292 la 0,22–0,26 s, 146 peste)
+PRAG_PAS_MEDIAN = 0.22  # măsura nouă (§ 9.2): de la 0,22 s pasul median în sus, numărătoarea pe Magheru scade mult înainte să apară pași lungi (pe 26.10: 380–420 de vehicule pe sfert la pas ≤0,22 s, 292 la 0,22–0,26 s, 146 peste)
 
 
 def inregistrari(path: Path):

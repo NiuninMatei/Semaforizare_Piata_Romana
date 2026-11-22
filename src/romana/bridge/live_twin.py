@@ -40,27 +40,27 @@ from romana.control.urmeaza import anunt_plan, pas_plan
 
 LIVE = OUTPUT_DIR / "live"
 SUBPASI = 5          # pași de simulare pe secundă (0,2 s): mișcare fluentă în SUMO-GUI
-# programul pe cazuri de trafic (docs/DOCUMENTATIE.md § 9.9; doar la variantele retrase de mai jos): cazul se alege după
+# programul pe cazuri de trafic (docs/DOCUMENTATIE.md, Anexa B.9; doar la variantele retrase de mai jos): cazul se alege după
 # debitul echilibrat măsurat de cameră (media dintre intrări și ieșiri, veh/h): lejer sub PRAG_LEJER, intens peste PRAG_GREU,
 # mediu între ele.
 # Pragurile vin din ziua de validare, luni, 26.10, înregistrată continuu (cele vechi, 1 300 / 2 000, veneau din zilele
 # subnumărate 21–22.10, iar cu debitele de acum ar fi pus aproape toată ziua la „intens”)
 PRAG_LEJER, PRAG_GREU = 2400, 4100
 # varianta programului: geamănul rulează "plan_observat", programul în vigoare (niciun plan nou nu e dovedit mai bun,
-# § 9.11). Celelalte variante sunt retrase, istoric: rămân doar pentru legătura cu decizie.py (VARIANTA_LIVE) și cu
+# § 9.2). Celelalte variante sunt retrase, istoric: rămân doar pentru legătura cu decizie.py (VARIANTA_LIVE) și cu
 # testele; nu le alege nicio opțiune, nicio comandă și niciun fișier, ci doar o schimbare a lui VARIANTA_PROGRAM în sursă.
 #   "plan_observat" – în vigoare: planul observat, 72/48/3, dedus din cameră la vârful zilei de luni, 26.10 (§ 6.5), în
 #                     geamănul corectat;
 #   "plan_scurt"   – retrasă, istoric: planul fix 12/14/12, cel mai bun plan unic din grila pe geamănul calibrat; câștigătorul
-#                    testului pe miercuri 28.10 (§ 9.10): egal cu "tod_debit" și cu E13 – rezultat retras pe 2.11, fiindcă
+#                    testului pe miercuri 28.10 (Anexa B.10): egal cu "tod_debit" și cu E13 – rezultat retras pe 2.11, fiindcă
 #                    geamănul avea teleportări în masă (§ 6.5);
-#   "realist"      – retrasă, istoric: agentul oficial la trafic lejer, E3 la mediu și intens (în vigoare până pe 29.10, § 9.4);
-#   "e13"          – retrasă, istoric: agentul E13 singur (oficialul reantrenat pe cererea calibrată, § 9.5);
+#   "realist"      – retrasă, istoric: agentul oficial la trafic lejer, E3 la mediu și intens (în vigoare până pe 29.10, Anexa B.4);
+#   "e13"          – retrasă, istoric: agentul E13 singur (oficialul reantrenat pe cererea calibrată, Anexa B.5);
 #   "tod_debit"    – retrasă, istoric: planuri fixe pe cazuri: 16/10/12 la trafic lejer și mediu, 12/14/12 la trafic intens;
-#   "marginea_sus" – retrasă, istoric: participanți disciplinați: E9 / E3 / planul 46/48/12 (§ 9.2);
+#   "marginea_sus" – retrasă, istoric: participanți disciplinați: E9 / E3 / planul 46/48/12 (Anexa B.2);
 #   "plan_60_40", "plan_45_30" – retrase, istoric: planurile 60/40/3 și 45/30/3, candidați pe zilele noi, în geamănul
-#                    corectat, fără câștig dovedit (§ 9.11);
-#   "e15"          – retrasă, istoric: agentul E15, antrenat pe geamănul înghețat (§ 9.5, § 9.11).
+#                    corectat, fără câștig dovedit (§ 9.2);
+#   "e15"          – retrasă, istoric: agentul E15, antrenat pe geamănul înghețat (Anexa B.5, § 9.2).
 # Un nume din afara listei oprește geamănul la pornire, ca să nu ruleze pe tăcute alt program. Pe ecranul dispeceratului
 # apare tot „Planul observat”; ce rulează de fapt nu se mai scrie pe ecran (doar anunțul pentru cititorul de ecran, la o
 # schimbare), iar „Ce urmează” se arată doar pe `plan_observat`.
@@ -74,9 +74,9 @@ PLAN_60_40, PLAN_45_30 = (60, 40, 3), (45, 30, 3)
 PLANURI_FIXE = {"plan_lung": PLAN_LUNG, "plan_scurt": PLAN_SCURT, "plan_mediu": PLAN_MEDIU, "plan_observat": PLAN_OBSERVAT,
                 "plan_60_40": PLAN_60_40, "plan_45_30": PLAN_45_30}   # verde N–S, E–V, pietoni (s)
 MODEL_PRANZ = MODELS_DIR / "ppo_romana_zn3.zip"   # agentul E3, cel mai bun la trafic moderat (prânz)
-MODEL_LEJER = MODELS_DIR / "ppo_romana_lejer.zip"  # agentul E9, specialistul de trafic lejer (§ 9.2)
-MODEL_E13 = MODELS_DIR / "ppo_romana_cal.zip"     # agentul E13, oficialul reantrenat pe cererea calibrată (§ 9.5)
-MODEL_E15 = MODELS_DIR / "ppo_e15.zip"            # agentul E15, antrenat pe geamănul înghețat (§ 9.11)
+MODEL_LEJER = MODELS_DIR / "ppo_romana_lejer.zip"  # agentul E9, specialistul de trafic lejer (Anexa B.2)
+MODEL_E13 = MODELS_DIR / "ppo_romana_cal.zip"     # agentul E13, oficialul reantrenat pe cererea calibrată (Anexa B.5)
+MODEL_E15 = MODELS_DIR / "ppo_e15.zip"            # agentul E15, antrenat pe geamănul înghețat (§ 9.2)
 
 
 def load_route_pool(cfg: dict, vclass: str = "passenger") -> dict[tuple[str, str], list[list[str]]]:
@@ -279,7 +279,7 @@ def main(argv=None) -> None:
                 [sumo_binary("sumo"), "-n", str(retea),
                  "--additional-files", f"{tipuri},{actuated}",
                  "--no-step-log", "--no-warnings", "--time-to-teleport", "300", "--step-length", str(1 / SUBPASI), *optiuni])
-    # pe geamănul corectat, fiecare pieton traversează o singură dată, pe un braț (§ 9.11)
+    # pe geamănul corectat, fiecare pieton traversează o singură dată, pe un braț (§ 9.2)
     treceri = cfg.get("pietoni_pe_treceri")
     trasee_treceri: dict[tuple[str, str], list[str]] = {}
     if treceri:
@@ -302,7 +302,7 @@ def main(argv=None) -> None:
         rl = RLPolicy(Path(args.model))
         rl.reset(traci)
         rl.ctrls = [ctrl]           # aceeași instanță de controler pentru toate modurile
-    rl_pranz = rl_lejer = rl_e13 = None   # componentele programului pe cazuri de trafic (§ 9.2, § 9.9)
+    rl_pranz = rl_lejer = rl_e13 = None   # componentele programului pe cazuri de trafic (Anexa B.2, Anexa B.9)
     if Path(MODEL_PRANZ).exists():
         rl_pranz = RLPolicy(Path(MODEL_PRANZ))
         rl_pranz.reset(traci)
@@ -408,10 +408,10 @@ def main(argv=None) -> None:
             mode = cmd.get("mod", "ai")
             sub = None
             if mode == "program":
-                # programul în vigoare (VARIANTA_PROGRAM); cazurile de trafic după debit (§ 9.9) țin doar de variantele retrase
+                # programul în vigoare (VARIANTA_PROGRAM); cazurile de trafic după debit (Anexa B.9) țin doar de variantele retrase
                 tot = debit
                 if VARIANTA_PROGRAM == "realist":
-                    # participanți reali, indisciplinați (§ 9.4): agentul oficial la trafic lejer, E3 la mediu și intens
+                    # participanți reali, indisciplinați (Anexa B.4): agentul oficial la trafic lejer, E3 la mediu și intens
                     sub = (("ai" if rl is not None else "fix") if tot < PRAG_LEJER else
                            "ai_pranz" if rl_pranz is not None else "fix")
                 elif VARIANTA_PROGRAM == "e13":
@@ -424,7 +424,7 @@ def main(argv=None) -> None:
                     sub = "ai_e15"
                 elif VARIANTA_PROGRAM == "tod_debit":
                     sub = "plan_mediu" if tot <= PRAG_GREU else "plan_scurt"
-                else:   # "marginea_sus" (alt nume oprește geamănul la pornire): participanți disciplinați, cererea = media intrări/ieșiri (§ 9.2)
+                else:   # "marginea_sus" (alt nume oprește geamănul la pornire): participanți disciplinați, cererea = media intrări/ieșiri (Anexa B.2)
                     sub = (("ai_lejer" if rl_lejer is not None else "ai" if rl is not None else "fix") if tot < PRAG_LEJER else
                            ("ai_pranz" if rl_pranz is not None else "fix") if tot < PRAG_GREU else "plan_lung")
             efectiv = sub or mode
