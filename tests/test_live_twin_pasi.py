@@ -5,6 +5,7 @@ Rulare:  set PYTHONPATH=src && python -m unittest tests.test_live_twin_pasi
 """
 import contextlib
 import importlib.util
+import inspect
 import io
 import json
 import shutil
@@ -119,6 +120,51 @@ class TestStarea(unittest.TestCase):
         self.assertEqual((st["pas"], st["faza_tinta"]), ("verde", 0))
 
 
+def istoricul_dupa(secunde: int) -> tuple[list, list]:
+    """Istoricul păstrat și cel trimis după primele `secunde` secunde de mers, ca în bucla geamănului (t de la 1,
+    coada = 2t)."""
+    hist, trimis = [], []
+    for t in range(1, secunde + 1):
+        hist, trimis = L.istoric_coada(hist, t, 2 * t)
+    return hist, trimis
+
+
+class TestIstoricul(unittest.TestCase):
+    """Istoricul cozii totale trimis dispeceratului (`istoric_coada`): pagina ia „acum” de la ultimul punct și scrie
+    „în ultimele …” de la primul până la el (index.html, `grafic`), deci ultimul punct trebuie să fie cel de acum, iar
+    cu istoricul plin punctele acoperă zece minute întregi."""
+
+    def test_plin_are_zece_minute_intregi(self):
+        for secunde in (601, 602, 1800, 1803):
+            _, trimis = istoricul_dupa(secunde)
+            self.assertEqual(len(trimis), 121, secunde)
+            self.assertEqual(trimis[-1], [secunde, 2 * secunde])     # „Acum: …” = coada_total a aceleiași stări
+            self.assertEqual(trimis[0][0], secunde - 600)            # „în ultimele 10 min”, nu „9 min 55 s”
+            self.assertEqual({b[0] - a[0] for a, b in zip(trimis, trimis[1:])}, {5})
+
+    def test_neincheiat_se_incheie_tot_la_acum(self):
+        hist = []
+        for t in range(1, 601):
+            hist, trimis = L.istoric_coada(hist, t, 2 * t)
+            self.assertEqual(trimis[-1], [t, 2 * t], t)
+            primul = (t - 1) % 5 + 1                                  # cel mai vechi punct care cade pe pasul de 5 s
+            self.assertEqual([p[0] for p in trimis], list(range(primul, t + 1, 5)), t)
+
+    def test_memoria_are_cel_mult_601_puncte(self):
+        for secunde in (1, 300, 600, 601, 602, 2000):
+            hist, _ = istoricul_dupa(secunde)
+            self.assertEqual(len(hist), min(secunde, 601), secunde)
+            self.assertEqual((hist[0][0], hist[-1][0]), (max(1, secunde - 600), secunde), secunde)
+        hist, _ = L.istoric_coada([[k, 0] for k in range(700)], 700, 3)    # unul nou intră, cei mai vechi ies
+        self.assertEqual((len(hist), hist[0], hist[-1]), (601, [100, 0], [700, 3]))
+
+    def test_bucla_trimite_istoricul_functiei(self):
+        sursa = inspect.getsource(L.main)
+        self.assertEqual(sursa.count("hist, ist_trimis = istoric_coada(hist, t, q_tot)"), 1)
+        self.assertEqual(sursa.count('"istoric_coada": ist_trimis}'), 1)
+        self.assertNotIn("hist[::5]", sursa)
+
+
 def lipseste_pentru_geaman() -> str | None:
     """Ce lipsește ca geamănul să pornească fără să genereze nimic în depozit: SUMO, TraCI sau rutele candidate (nu sunt în Git;
     lista lor vine din build_demand.fisiere_candidate)."""
@@ -207,6 +253,11 @@ class TestBucla(unittest.TestCase):
         self.assertIn(st["pas"], ("verde", "degajare", "galben", "rosu"))
         self.assertEqual(len(st["pana_la_faza_s"]), 5)
         self.assertEqual(st["comanda_citita_ts"], 3.0)
+
+    def test_istoricul_scris_se_incheie_la_acum(self):
+        ist = self.final["istoric_coada"]
+        self.assertEqual(ist[-1], [250, self.final["coada_total"]])          # ultimul punct e starea de acum
+        self.assertEqual([p[0] for p in ist], list(range(5, 251, 5)))       # 250 s de mers: de la 5 la 250, la 5 s
 
 
 if __name__ == "__main__":

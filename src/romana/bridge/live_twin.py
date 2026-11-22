@@ -173,6 +173,18 @@ def stare_urmeaza(ctrl, durate, plan_cycle, amanat_s=0, devreme=False) -> dict |
         return None
 
 
+ISTORIC_S, ISTORIC_PAS_S = 600, 5   # istoricul cozii totale: cât acoperă (s) și la câte secunde pleacă un punct
+
+
+def istoric_coada(hist: list, t: int, coada: int) -> tuple[list, list]:
+    """Istoricul cozii totale după secunda t (un punct pe secundă): cel păstrat, de cel mult ISTORIC_S + 1 puncte (de la
+    t − ISTORIC_S la t), și cel trimis dispeceratului (`istoric_coada`), un punct la ISTORIC_PAS_S secunde, numărate
+    înapoi de la t. Ultimul punct trimis e deci mereu cel de acum (`coada_total`), iar cu istoricul plin graficul din
+    „Detalii” acoperă zece minute întregi."""
+    hist = [*hist[-ISTORIC_S:], [t, coada]]
+    return hist, hist[::-ISTORIC_PAS_S][::-1]
+
+
 def turning_ratios(cfg: dict, observed: dict[str, int]) -> dict[str, dict[str, float]]:
     """Proporții de viraj: virajele observate de cameră + distribuția a priori ca regularizare."""
     w = cfg.get("pondere_prior", 2.0)
@@ -479,8 +491,7 @@ def main(argv=None) -> None:
                         arms_q[g[len("intrare_"):]] += traci.lane.getLastStepHaltingNumber(ln)
                 arms_q["pietoni"] = sum(ctrl.ped_waiting())
                 q_tot = sum(traci.lane.getLastStepHaltingNumber(ln) for ln in ctrl.in_lanes)
-                hist.append([t, q_tot])
-                hist = hist[-600:]
+                hist, ist_trimis = istoric_coada(hist, t, q_tot)   # ultimul punct trimis e cel de acum, la t
                 state = {"timestamp": time.time(), "timp_sim": t, "mod": mode, "mod_program": sub, "sursa": src,
                          "faza": ctrl.faza_afisata() if hasattr(ctrl, "faza_afisata") else ctrl.current, "faza_nume": ctrl.nume_scurta if getattr(ctrl, "scurta", False) else ctrl.names[ctrl.current], "etapa": ctrl.stage,
                          **stare_pasi(ctrl, t, cmd),       # pas, faza_tinta, pana_la_faza_s și celelalte (pasi.py), plus comanda_citita_ts
@@ -491,7 +502,7 @@ def main(argv=None) -> None:
                          "vehicule_in_retea": traci.vehicle.getIDCount(), "vehicule_injectate": n_veh,
                          "pietoni_in_retea": traci.person.getIDCount(), "pietoni_injectati": n_ped,
                          "debite_folosite": rates, "debit_echilibrat_veh_h": round(debit), "pietoni_h_folositi": round(ped_rate),
-                         "istoric_coada": hist[::5]}
+                         "istoric_coada": ist_trimis}
                 scrie_stare(LIVE, state)       # cu reîncercări, cât serverul citește fișierul; nu aruncă
     except (KeyboardInterrupt, traci.exceptions.FatalTraCIError):
         pass
