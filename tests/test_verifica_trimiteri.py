@@ -25,7 +25,8 @@ CONFIG = {
     "exceptii": [{"cale": "docs/prezentari/Prezentare_M9.pdf", "fel": "după bornă", "motiv": "se publică după bornă"},
                  {"cale": "docs/prezentari/Nefolosita.pdf", "fel": "după bornă", "motiv": "nu e citată"}],
     "strat": {"cuvinte": ["Corectur", "Completare", "retras", "inițial"], "grele": ["Corectur", "Completare"],
-              "scutite": ["12", "Anexa B"], "retras_ingaduit_titluri": ["Ce e dovedit"]},
+              "scutite": ["12", "Anexa B"], "retras_ingaduit_titluri": ["Ce e dovedit"],
+              "retras_ingaduit_trimiteri": ["tabelul unic", "Ce e dovedit, ce e retras, ce e ipoteză"]},
 }
 
 SCHELET = """# Proba – documentația
@@ -174,7 +175,7 @@ class TestSubsectiuniAleAnexelor(Baza):
         scrie(self.rad, "docs/DOCUMENTATIE.md", SCHELET.format(
             patru="În Anexa B.9 și în Anexa B.8; lista Anexa B.9 și B.10; intervalul Anexa B.9–B.11; textul Anexei B.9 "
                   "și Anexa A. [t](#b9-testul) [u](#b8-lipsa)", noua="Nimic.", doisprezece="Nimic.")
-            + "\n## Anexa B. Istoricul evaluărilor\n\n### B.9 Testul\n\nCorectură din 3.11, ca istoric.\n\n"
+            + "\n## Anexa B. Istoricul evaluărilor\n\n### B.9 Testul\n\n**Corectură din 3.11.** Ca istoric.\n\n"
               "### B.10 Confirmarea\n\nNimic.\n")
         r = self.verifica()
         x = rupte(r)
@@ -347,7 +348,7 @@ class TestStraturi(Baza):
     """TN-11b, 5 și critic-014: „Corectură” în § 4 se numără, în § 12 nu."""
 
     def test_corectura_in_4_numarata_in_12_nu(self):
-        self.doc(patru="Corectură din 3.11: altfel.", doisprezece="Corectură din 3.11, în jurnal.")
+        self.doc(patru="**Corectură din 3.11.** Altfel.", doisprezece="> **Corectură din 3.11.** În jurnal.")
         r = self.verifica()
         d = r["documentatie"]
         self.assertEqual(d["strat_randuri"], 1)
@@ -375,6 +376,154 @@ class TestStraturi(Baza):
                          {next(i for i, x in enumerate(
                              (self.rad / "docs/DOCUMENTATIE.md").read_text(encoding="utf-8").splitlines(), 1)
                              if x == "A fost retras.")})
+
+
+class TestMarciDeCaseta(Baza):
+    """Un cuvânt greu se numără doar ca marcă de casetă (lipit de „*”, „**” ori de ghilimele), nu ca subșir."""
+
+    def grele(self, patru):
+        self.doc(patru=patru)
+        return self.verifica()["documentatie"]["strat_grele_randuri"]
+
+    def test_marca_adevarata_ramane_grea(self):
+        self.assertEqual(self.grele("**Corectură din 3.11.** Altfel."), 1)
+        self.assertEqual(self.grele("> **Completare din 4.11.** Altfel."), 1)
+        self.assertEqual(self.grele("*Corecturile din 28.10.* Zonele s-au schimbat."), 1)
+        self.assertEqual(self.grele("A stat aici o casetă „Corectură importantă, 2.11.2026”."), 1)
+
+    def test_cuvantul_in_fraza_nu_mai_e_greu(self):
+        self.assertEqual(self.grele("| Factorul de corectură | 0,98 | cât contează |"), 0)
+        self.assertEqual(self.grele("Autorul a făcut două corecturi.\nCorectura schimbă doar pietonii."), 0)
+        self.assertEqual(self.grele("Completarea listei a durat o zi."), 0)
+        self.assertEqual(self.grele("O *corectură* scrisă în cursivă, cu literă mică."), 0)
+
+    def test_marca_din_jurnal_ramane_scutita(self):
+        self.doc(doisprezece="> **Corectură din 2.11.2026.** Istoric.\n\nPrima corectură a fost greșită.")
+        d = self.verifica()["documentatie"]
+        self.assertEqual((d["strat_grele_randuri"], d["strat_randuri_scutite"]), (0, 1))  # doar marca
+
+
+class TestRetrasCuTrimitere(Baza):
+    """„retras” e îngăduit în afara tabelului unic doar într-o bucată (paragraf, rând de tabel, element de listă) care
+    citează un rând din tabel cu starea „retras” ori care numește tabelul; un titlu, împreună cu prima bucată de sub
+    el."""
+
+    TABEL = ("| TU | Ce spune | Starea |\n|---|---|---|\n| TU-30 | Testul din 28–29.10 | retras |\n"
+             "| TU-07 | Planul nu duce vârful | dovedit |")
+
+    def judeca(self, patru):
+        self.doc(patru=patru, noua=self.TABEL)
+        r = self.verifica()
+        randuri = (self.rad / "docs/DOCUMENTATIE.md").read_text(encoding="utf-8").splitlines()
+        sectiune_4 = randuri.index("## 4. Viziune")
+        return {randuri[s["r"] - 1]: s.get("temei", "") for s in r["documentatie"]["strat"]
+                if s["cuvant"] == "retras" and s["r"] > sectiune_4
+                and randuri[s["r"] - 1] not in self.TABEL.splitlines()}, r
+
+    def test_paragraf_cu_cod_tu_care_exista(self):
+        rez, r = self.judeca("Testul a fost retras\npe 2.11 (TU-30).")
+        self.assertEqual(rez, {"Testul a fost retras": "TU-30"})
+        self.assertTrue(r["strat_tinta"]["atinsa"])
+
+    def test_cod_tu_care_nu_e_in_tabel(self):
+        rez, r = self.judeca("Testul a fost retras (TU-77).")
+        self.assertEqual(rez, {"Testul a fost retras (TU-77).": ""})
+        self.assertEqual(r["strat_tinta"]["retras_in_afara_locurilor_ingaduite"], 1)
+
+    def test_fara_nicio_trimitere(self):
+        rez, r = self.judeca("Testul a fost retras pe 2.11.")
+        self.assertEqual(rez, {"Testul a fost retras pe 2.11.": ""})
+        self.assertFalse(r["strat_tinta"]["atinsa"])
+
+    def test_paragraf_care_numeste_tabelul(self):
+        rez, _ = self.judeca("Testul a fost retras; starea lui\ne în Tabelul unic.")
+        self.assertEqual(rez, {"Testul a fost retras; starea lui": "tabelul unic"})
+
+    def test_paragraf_care_citeaza_titlul_tabelului(self):
+        rez, _ = self.judeca("Testul a fost retras; vezi „Ce e dovedit, ce e retras, ce e ipoteză”.")
+        self.assertEqual(rez, {"Testul a fost retras; vezi „Ce e dovedit, ce e retras, ce e ipoteză”.":
+                               "ce e dovedit, ce e retras, ce e ipoteză"})
+
+    def test_cod_tu_al_unui_rand_cu_alta_stare(self):
+        rez, r = self.judeca("Testul a fost retras (TU-07).")
+        self.assertEqual(rez, {"Testul a fost retras (TU-07).": ""})
+        self.assertEqual(r["strat_tinta"]["retras_in_afara_locurilor_ingaduite"], 1)
+        rez, _ = self.judeca("Testul a fost retras (TU-07, TU-30).")
+        self.assertEqual(rez, {"Testul a fost retras (TU-07, TU-30).": "TU-30"})
+        rez, _ = self.judeca("Testul a fost retras (TU-07); starea lui e în tabelul unic.")
+        self.assertEqual(rez, {"Testul a fost retras (TU-07); starea lui e în tabelul unic.": "tabelul unic"})
+
+    def test_titlul_cu_prima_bucata_care_trimite(self):
+        rez, r = self.judeca("### 4.1 Testul retras\n\nA fost scos din uz pe 2.11\n(TU-30, § 9).")
+        self.assertEqual(rez, {"### 4.1 Testul retras": "TU-30"})
+        self.assertTrue(r["strat_tinta"]["atinsa"])
+        rez, _ = self.judeca("### 4.1 Testul retras\n- Scos din uz (TU-30).\n- Altul.")
+        self.assertEqual(rez, {"### 4.1 Testul retras": "TU-30"})
+        rez, _ = self.judeca("### 4.1 Testul retras\n\n| R1 | scos din uz, vezi tabelul unic |")
+        self.assertEqual(rez, {"### 4.1 Testul retras": "tabelul unic"})
+
+    def test_titlul_fara_trimitere_in_prima_bucata(self):
+        rez, r = self.judeca("### 4.1 Testul retras\n\nPrima bucată, fără trimitere.\n\nA doua, în TU-30.")
+        self.assertEqual(rez, {"### 4.1 Testul retras": ""})
+        self.assertFalse(r["strat_tinta"]["atinsa"])
+        rez, _ = self.judeca("### 4.1 Testul retras\n- Scos din uz.\n- Altul (TU-30).")
+        self.assertEqual(rez, {"### 4.1 Testul retras": ""})
+        rez, _ = self.judeca("### 4.1 Testul retras\n\n#### 4.1.1 Altul\n\nScos din uz (TU-30).")
+        self.assertEqual(rez, {"### 4.1 Testul retras": ""})
+        rez, _ = self.judeca("### 4.1 Testul retras\n\n#### 4.1.1 Altul (TU-30)\n\nScos din uz.")
+        self.assertEqual(rez, {"### 4.1 Testul retras": ""})  # subtitlul nu e prima bucată
+        rez, _ = self.judeca("### 4.1 Testul retras\n\nScos din uz (TU-07).")
+        self.assertEqual(rez, {"### 4.1 Testul retras": ""})
+
+    def test_prima_bucata_nu_ia_trimiterea_titlului(self):
+        rez, _ = self.judeca("### 4.1 Testul din TU-30\n\nA fost retras pe 2.11.")
+        self.assertEqual(rez, {"A fost retras pe 2.11.": ""})
+
+    def test_readme_foloseste_codurile_tabelului_din_documentatie(self):
+        self.doc(noua=self.TABEL, readme="# Proba\n\nAgentul, retras (TU-30).\n")
+        strat = self.verifica()["readme"]["strat"]
+        self.assertEqual([(s["cuvant"], s.get("temei", "")) for s in strat], [("retras", "TU-30")])
+
+    def test_paragraful_vecin_nu_ajunge(self):
+        rez, _ = self.judeca("Testul a fost retras.\n\nAltul e în TU-30.")
+        self.assertEqual(rez, {"Testul a fost retras.": ""})
+
+    def test_randul_de_tabel_se_judeca_singur(self):
+        rez, _ = self.judeca("| R1 | testul a fost retras |\n| R2 | altul (TU-30) |\n| R3 | retras (TU-30) |")
+        self.assertEqual(rez, {"| R1 | testul a fost retras |": "", "| R3 | retras (TU-30) |": "TU-30"})
+
+    def test_elementul_de_lista_se_judeca_singur(self):
+        rez, _ = self.judeca("- Testul a fost retras.\n- Altul (TU-30).\n- Și acesta, retras\n  pe 2.11 (TU-30).")
+        self.assertEqual(rez, {"- Testul a fost retras.": "", "- Și acesta, retras": "TU-30"})
+
+    def test_bucata_unui_rand(self):
+        randuri = ["Început", "de paragraf", "", "- element", "  continuat", "- altul", "| a | b |", "> citat", "> dus"]
+        self.assertEqual(vt.bucata(randuri, 1), "Început\nde paragraf")
+        self.assertEqual(vt.bucata(randuri, 4), "- element\n  continuat")
+        self.assertEqual(vt.bucata(randuri, 5), "- altul")
+        self.assertEqual(vt.bucata(randuri, 6), "| a | b |")
+        self.assertEqual(vt.bucata(randuri, 8), "> citat\n> dus")
+        citat = ["> - element", ">   continuat", "> - altul"]
+        self.assertEqual(vt.bucata(citat, 1), "> - element\n>   continuat")
+
+    def test_bucata_cu_titlul(self):
+        randuri = ["### Titlul", "", "", "Primul", "paragraf", "", "Al doilea"]
+        self.assertEqual(vt.bucata_cu_titlul(randuri, 0), "### Titlul\nPrimul\nparagraf")
+        self.assertEqual(vt.bucata_cu_titlul(randuri, 4), "Primul\nparagraf")
+        self.assertEqual(vt.bucata_cu_titlul(["### T", "| a | b |", "| c | d |"], 0), "### T\n| a | b |")
+        self.assertEqual(vt.bucata_cu_titlul(["### T", "", "#### U", "text"], 0), "### T")
+        self.assertEqual(vt.bucata_cu_titlul(["### T", "", "```", "cod TU-30", "```"], 0), "### T")
+        self.assertEqual(vt.bucata_cu_titlul(["### T", ""], 0), "### T")
+
+    def test_coduri_retrase(self):
+        randuri = ["| TU | Ce spune | Cifra | Starea | Pe ce |", "|---|---|---|---|---|",
+                   "| TU-01 | ciclul | ≈125–155 s | dovedit | camera, retras din altă parte |",
+                   "| TU-02 | testul `a \\| b` | 3% | retras | geamănul |",
+                   "| TU-03 | două stări | 1 | dovedit / retras | testele |",
+                   "| TU-04 | ipoteza | – | ipoteză | – |", "",
+                   "| TU-05 | fără cap de tabel | 1 | retras | – |", "",
+                   "| TU | Ce spune | Pe ce |", "|---|---|---|", "| TU-06 | fără coloana stării | retras |"]
+        self.assertEqual(vt.coduri_retrase(randuri), {"TU-02", "TU-03"})
 
 
 class TestOptiuniSiModule(Baza):
@@ -460,7 +609,7 @@ class TestComanda(Baza):
         self.assertIn("(§ 4) | secțiune | § 7.9", text)
 
     def test_cere_strat(self):
-        self.doc(patru="Corectură: altfel.")
+        self.doc(patru="**Corectură.** Altfel.")
         self.assertEqual(self.ruleaza_main()[0], 0)
         self.assertEqual(self.ruleaza_main("--cere-strat")[0], 1)
 

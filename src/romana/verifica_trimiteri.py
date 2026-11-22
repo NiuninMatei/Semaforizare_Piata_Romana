@@ -65,6 +65,14 @@ FIGURA = re.compile(r"\b[Ff]igur(?:a|ii|ile|ilor)\s+(\d+\.\d+)((?:\s*(?:,|și|�
 LEGENDA = re.compile(r"^\*Figura\s+(\d+\.\d+)")
 RAND_12_2 = re.compile(r"\b([OPC])(\d{1,2})(?:\s*[–-]\s*[OPC]?(\d{1,2}))?\b")
 CELULA_12_2 = re.compile(r"^\|\s*([OPC])(\d{1,2})(?:\s*[–-]\s*[OPC]?(\d{1,2}))?\s*\|")
+# straturile: rândul tabelului unic („| TU-30 | …”), granița dintre celule, starea „retras” din celula ei, un cod TU
+# citat în text, începutul unui element de listă
+RAND_TU = re.compile(r"^\|\s*(TU-\d+)\s*\|")
+SEPARATOR_CELULE = re.compile(r"(?<!\\)\|")
+STARE_RETRAS = re.compile(r"\bretras\b")
+COD_TU = re.compile(r"\bTU-\d+\b")
+ELEMENT_LISTA = re.compile(r"^(?:[-*+]|\d+[.)])\s+")
+CITAT_MD = re.compile(r"^(?:\s*>)+")
 NOTA_DEFINITA = re.compile(r"^\[\^([^\]]+)\]:")
 NOTA_FOLOSITA = re.compile(r"\[\^([^\]]+)\](?!:)")
 LEGATURA = re.compile(r"(!?)\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
@@ -184,6 +192,72 @@ def nume_sectiune(m: re.Match) -> str:
 
 def fara_cod(rand: str) -> str:
     return COD_IN_RAND.sub(lambda m: " " * len(m.group(0)), rand)
+
+
+def _fel_rand(rand: str) -> str:
+    """Felul unui rând, pentru împărțirea în bucăți: gol, tabel, titlu, listă (începutul unui element) ori text."""
+    s = CITAT_MD.sub("", rand).strip()
+    if not s or GARD.match(s):
+        return "gol"
+    if s.startswith("|"):
+        return "tabel"
+    if TITLU_ORICE.match(s):
+        return "titlu"
+    return "listă" if ELEMENT_LISTA.match(s) else "text"
+
+
+def bucata(randuri: list[str], k: int) -> str:
+    """Bucata de text din care face parte rândul `k` (numărat de la 0), pentru măsura straturilor. Un rând de tabel
+    și un titlu stau singure; un element de listă ține de la începutul lui până la rândul gol, la elementul următor,
+    la un tabel ori la un titlu; altfel, bucata e paragraful dintre două rânduri goale. Semnul de citat („>”) de
+    la început nu contează."""
+    fel = _fel_rand(randuri[k])
+    if fel in ("gol", "tabel", "titlu"):
+        return randuri[k]
+    inceput = k
+    if fel == "text":
+        while inceput > 0 and _fel_rand(randuri[inceput - 1]) == "text":
+            inceput -= 1
+        if inceput > 0 and _fel_rand(randuri[inceput - 1]) == "listă":
+            inceput -= 1  # rândul continuă un element de listă
+    sfarsit = k + 1
+    while sfarsit < len(randuri) and _fel_rand(randuri[sfarsit]) == "text":
+        sfarsit += 1
+    return "\n".join(randuri[inceput:sfarsit])
+
+
+def bucata_cu_titlul(randuri: list[str], k: int) -> str:
+    """Ca `bucata`, dar un titlu se judecă împreună cu prima bucată de text de sub el: primul paragraf, element de
+    listă ori rând de tabel de după titlu, peste rândurile goale. Sub un titlu urmat direct de alt titlu ori de un
+    bloc de cod nu e nicio bucată; a doua bucată de sub titlu nu contează."""
+    if _fel_rand(randuri[k]) != "titlu":
+        return bucata(randuri, k)
+    j = k + 1
+    while j < len(randuri) and not CITAT_MD.sub("", randuri[j]).strip():
+        j += 1
+    if j == len(randuri) or _fel_rand(randuri[j]) in ("gol", "titlu"):  # „gol” e aici începutul unui bloc de cod
+        return randuri[k]
+    return randuri[k] + "\n" + bucata(randuri, j)
+
+
+def coduri_retrase(randuri: list[str]) -> set[str]:
+    """Codurile TU-nn ale rândurilor tabelului unic care au starea „retras”: celula din coloana „Starea”, găsită în
+    capul tabelului (rândul „| TU | … | Starea | …”), cuprinde cuvântul „retras”, singur ori lângă altă stare."""
+    rez: set[str] = set()
+    coloana = None
+    for r in randuri:
+        s = r.strip()
+        if not s.startswith("|"):
+            coloana = None  # tabelul s-a încheiat
+            continue
+        celule = [c.strip() for c in SEPARATOR_CELULE.split(s)[1:]]
+        if celule and celule[0] == "TU":
+            coloana = celule.index("Starea") if "Starea" in celule else None
+            continue
+        m = RAND_TU.match(s)
+        if m and coloana is not None and coloana < len(celule) and STARE_RETRAS.search(celule[coloana]):
+            rez.add(m.group(1))
+    return rez
 
 
 def numere_lista(cap: str, coada: str) -> list[str]:
@@ -366,14 +440,30 @@ class Verificator:
     # --- documentul
 
     def analizeaza(self, cale_rel: str, sectiuni: set[str], legende: set[str], randuri_12_2: set[str],
-                   ancore: dict[str, set[str]], cu_note: bool = True) -> dict:
+                   ancore: dict[str, set[str]], cu_note: bool = True, coduri_tu: set[str] | None = None) -> dict:
         randuri = (self.radacina / cale_rel).read_text(encoding="utf-8").splitlines()
         baza = posixpath.dirname(cale_rel)
         st = self.config.get("strat", {})
-        cuvinte = st.get("cuvinte", [])
         grele = set(st.get("grele", []))
+        cuvinte = [w for w in st.get("cuvinte", []) if w not in grele]
+        # un cuvânt greu se numără doar ca marcă de casetă: lipit de „*” ori „**” (în „**Corectură din 2.11.2026.**”)
+        # ori de ghilimelele de deschidere, ca în titlul citat al unei casete („„Corectură importantă, 2.11.2026””),
+        # cu litera mare
+        marci = {w: re.compile(r"[*„]" + re.escape(w)) for w in st.get("grele", [])}
         scutite = st.get("scutite", [])
         retras_titluri = st.get("retras_ingaduit_titluri", [])
+        retras_trimiteri = [x.lower() for x in st.get("retras_ingaduit_trimiteri", [])]
+        coduri_tu = coduri_tu if coduri_tu is not None else coduri_retrase(randuri)
+
+        def temei_retras(k: int) -> str:
+            """De ce e îngăduit „retras” pe rândul `k` (de la 0) din afara locurilor lui: bucata lui (la un titlu,
+            titlul cu prima bucată de sub el) citează un rând al tabelului unic cu starea „retras” ori numește
+            tabelul; „” = nimic."""
+            text = bucata_cu_titlul(randuri, k)
+            tu = sorted(c for c in set(COD_TU.findall(text)) if c in coduri_tu)
+            if tu:
+                return ", ".join(tu)
+            return next((x for x in retras_trimiteri if x in text.lower()), "")
         numarate = Counter()
         probleme: list[dict] = []
         paragrafe_lipsa: list[dict] = []
@@ -657,16 +747,20 @@ class Verificator:
                 elif not incepe_cu_optiune:
                     modul_rand = None  # opțiunile se leagă doar de modulul scris chiar lângă ele
             # straturile
-            gasite = [w for w in cuvinte if w.lower() in rand.lower()]
+            gasite = [w for w, m in marci.items() if m.search(rand)] + [w for w in cuvinte if w.lower() in rand.lower()]
             if gasite:
                 scutit = any(sectiune == s or sectiune.startswith(s + ".") for s in scutite)
                 if scutit:
                     strat_scutit += 1
                 else:
-                    ingaduit = any(x in titlu_sectiune for x in retras_titluri)
                     for w in gasite:
+                        temei = ""
+                        if w == "retras":
+                            temei = "titlul secțiunii" if any(x in titlu_sectiune for x in retras_titluri) \
+                                else temei_retras(i - 1)
                         strat.append({"r": i, "loc": sectiune, "cuvant": w, "greu": w in grele,
-                                      "retras_ingaduit": w == "retras" and ingaduit, "text": rand.strip()[:140]})
+                                      "retras_ingaduit": bool(temei), **({"temei": temei} if temei else {}),
+                                      "text": rand.strip()[:140]})
         if in_gard:  # un bloc deschis până la capătul fișierului
             trateaza_bloc(limba, bloc_randuri)
         rez = {
@@ -737,9 +831,11 @@ class Verificator:
                 b = int(m.group(3)) if m.group(3) else a
                 randuri_12_2.update(f"{m.group(1)}{k}" for k in range(a, b + 1))
         ancore = {doc: ancore_fisier(rd)}
-        iesire = {"ref": self.ref, "documentatie": self.analizeaza(doc, sectiuni, legende, randuri_12_2, ancore)}
+        coduri_tu = coduri_retrase(rd)  # rândurile tabelului unic cu starea „retras”
+        iesire = {"ref": self.ref, "documentatie": self.analizeaza(doc, sectiuni, legende, randuri_12_2, ancore,
+                                                                    coduri_tu=coduri_tu)}
         if (self.radacina / readme).exists():
-            iesire["readme"] = self.analizeaza(readme, sectiuni, legende, randuri_12_2, ancore)
+            iesire["readme"] = self.analizeaza(readme, sectiuni, legende, randuri_12_2, ancore, coduri_tu=coduri_tu)
         probleme = [p for k in ("documentatie", "readme") if k in iesire for p in iesire[k]["probleme"]]
         iesire["rupte_pe_fel"] = dict(Counter(p["fel"] for p in probleme))
         iesire["rupte_total"] = len(probleme)

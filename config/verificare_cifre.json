@@ -75,6 +75,41 @@
       "incipit": "Pe zonele vechi se numără mai puțini pietoni",
       "cifra": "21 382",
       "motiv": "Același total ca la X-01, în celula „Pe ce” a rândului TU-69 din tabelul unic: renumărarea zilei de 26.10 cu trecerile corectate nu se publică, iar celula spune deschis că 21 382 vine doar din renumărarea locală, lângă cele 20 579 din fișierul publicat (H-8)."
+    },
+    {
+      "id": "X-03",
+      "document": "README.md",
+      "incipit": "Proiectul cere Windows 10/11",
+      "cifra": "10",
+      "motiv": "Versiunea sistemului de operare cerut de instalare (Windows 10 ori 11), ca în tabelul cerințelor din § 11.1: o cerință, nu un rezultat, deci nu are fișier din care să se refacă."
+    },
+    {
+      "id": "X-04",
+      "document": "README.md",
+      "incipit": "Proiectul cere Windows 10/11",
+      "cifra": "11",
+      "motiv": "Aceeași frază: sistemul cerut (Windows 10 ori 11) și cel pe care a fost testat (Windows 11), ca în § 11.1; versiuni, nu rezultate."
+    },
+    {
+      "id": "X-05",
+      "document": "README.md",
+      "incipit": "O comparație în geamăn, pe vârful din 26.10",
+      "cifra": "15",
+      "motiv": "Câte simulări pornește scripts\\9_demo_comparatie.bat: 3 strategii × 5 seed-uri (romana.control.demo, --seeds 5), ca în § 11.3; descrierea unei comenzi, nu un rezultat."
+    },
+    {
+      "id": "X-06",
+      "document": "README.md",
+      "incipit": "Capturile publicate anterior au fost eliminate",
+      "cifra": "17",
+      "motiv": "Numărul de ordine al commit-ului de la care codurile s-au schimbat la rescrierea istoricului din 14.11.2026, ca în § 12.3 și § 12.5; un număr de ordine în istoricul git, nu un rezultat."
+    },
+    {
+      "id": "X-07",
+      "document": "README.md",
+      "incipit": "Pe 27.10.2026, Webcam România și-a dat acordul",
+      "cifra": "1–2",
+      "motiv": "Condiția acordului scris al Webcam România, din § 14.1: se pot publica 1–2 capturi cu persoanele estompate; o condiție a sursei, nu un rezultat."
     }
   ]
 }

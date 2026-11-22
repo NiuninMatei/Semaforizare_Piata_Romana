@@ -26,10 +26,11 @@
   ],
   "nu_sunt_commituri": [],
   "strat": {
-    "_despre": "Măsura straturilor: rândurile care mai poartă urmele unei corecturi. Se numără fără deosebire de litere mari și mici, ca subșir. Ținta formei finale: niciun rând cu un cuvânt greu în afara secțiunilor scutite și „retras” doar în secțiunile scutite, în tabelul unic și în Anexa A, unde e marca fișierelor retrase; celelalte cuvinte se citesc de mână, după listă.",
+    "_despre": "Măsura straturilor: rândurile care mai poartă urmele unei corecturi. Cuvintele grele se numără doar ca mărci de casetă: scrise cu litera mare și lipite de „*” ori „**” (ca în „**Corectură din 2.11.2026.**”) ori de ghilimelele românești de deschidere, ca în titlul citat al unei casete, deci „Factorul de actualizare” nu se numără. Celelalte cuvinte se numără ca subșir, fără deosebire de litere mari și mici. Ținta formei finale: niciun rând cu un cuvânt greu în afara secțiunilor scutite, iar „retras” doar în secțiunile scutite, sub titlurile din „retras_ingaduit_titluri” (tabelul unic și Anexa A, unde e marca fișierelor retrase) ori într-o bucată de text care trimite la tabelul unic. Bucata e un rând de tabel, judecat singur, un element de listă, cu rândurile care îl continuă, ori un paragraf; un titlu se judecă împreună cu prima bucată de text de sub el, iar a doua nu contează; sub un titlu urmat direct de alt titlu ori de un bloc de cod, titlul se judecă singur. Bucata trimite la tabel când citează codul TU-nn al unui rând din tabel care are, în coloana „Starea”, cuvântul „retras” ori când numește tabelul, cu una dintre formele din „retras_ingaduit_trimiteri”. Celelalte cuvinte se citesc de mână, după listă.",
     "cuvinte": ["Corectur", "Completare", "Actualizare", "Notă din", "între timp", "ulterior", "inițial", "greșit", "eronat", "retras", "nu mai e valabil", "la data"],
     "grele": ["Corectur", "Completare", "Actualizare", "Notă din"],
     "scutite": ["12", "Anexa B"],
-    "retras_ingaduit_titluri": ["Ce e dovedit", "Anexa A"]
+    "retras_ingaduit_titluri": ["Ce e dovedit", "Anexa A"],
+    "retras_ingaduit_trimiteri": ["tabelul unic", "Ce e dovedit, ce e retras, ce e ipoteză"]
   }
 }
