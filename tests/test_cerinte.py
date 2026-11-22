@@ -135,6 +135,18 @@ class TestScripturi(unittest.TestCase):
         self.assertLess(text.index("where wt"), text.index("del /q"))
         self.assertLess(text.index("where curl"), text.index("del /q"))
 
+    def test_lansatorul_cauta_intai_prezentarea_m5(self):
+        """Fila 1 deschide `Prezentare_M5.pdf`, iar dacă lipsește, `Prezentare_M4.pdf`."""
+        text = (ROOT / "scripts" / "M4_demonstratie.bat").read_text(encoding="ascii")
+        m5 = 'set "PDF=%RAD%\\docs\\prezentari\\Prezentare_M5.pdf"'
+        m4 = 'if not exist "%PDF%" set "PDF=%RAD%\\docs\\prezentari\\Prezentare_M4.pdf"'
+        self.assertIn("Prezentare_M5.pdf", text)
+        self.assertIn("Prezentare_M4.pdf", text)
+        self.assertEqual(text.count(m5), 1)
+        self.assertEqual(text.count(m4), 1)
+        self.assertLess(text.index(m5), text.index(m4))
+        self.assertLess(text.index(m4), text.index('set "PDF=%PDF:\\=/%"'))
+
     def test_instalarea(self):
         text = (ROOT / "scripts" / "0_instalare.bat").read_text(encoding="ascii")
         self.assertNotIn("python -m venv", text)

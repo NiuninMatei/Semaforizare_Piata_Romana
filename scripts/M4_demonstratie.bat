@@ -1,6 +1,7 @@
 @echo off
-rem Borna M4 (22.11.2026): demonstratia ecranului simplu. Porneste DOAR dispeceratul si geamanul (fara --gui), in file numite ale
-rem Windows Terminal, apoi, cand raspunde dispeceratul, o fereastra noua de Chrome, marita: fila 1 = prezentarea M4
+rem Borna M4 (22.11.2026), lansatorul demonstratiei si la M5 (6.12.2026): demonstratia ecranului simplu. Porneste DOAR
+rem dispeceratul si geamanul (fara --gui), in file numite ale Windows Terminal, apoi, cand raspunde dispeceratul, o fereastra
+rem noua de Chrome, marita: fila 1 = prezentarea M5 (docs\prezentari\Prezentare_M5.pdf) ori, daca ea lipseste, prezentarea M4
 rem (docs\prezentari\Prezentare_M4.pdf), incadrata in pagina; fila 2 = dispeceratul. Adresa e 127.0.0.1, ca serverul.
 rem Fara camera: colectarea s-a incheiat pe 15.11.2026 si nu se reporneste (lacatul outputs\live\fara_repornire). Geamanul ruleaza
 rem pe profilul de referinta, o ipoteza, nu o masuratoare (dispeceratul o scrie in subsol: "Trafic: profil de referinta (ipoteza).").
@@ -19,8 +20,10 @@ for %%I in ("%~dp0..") do set "RAD=%%~fI"
 set "ADRESA=http://127.0.0.1:8050/"
 where wt >nul 2>&1 || (echo Lipseste Windows Terminal, comanda wt: in filele lui pornesc dispeceratul si geamanul. & exit /b 4)
 where curl >nul 2>&1 || (echo Lipseste curl: cu el vede lansatorul daca dispeceratul raspunde. & exit /b 4)
-set "PDF=%RAD%\docs\prezentari\Prezentare_M4.pdf"
-if not exist "%PDF%" echo Atentie: lipseste docs\prezentari\Prezentare_M4.pdf: prima fila din Chrome va fi goala.
+set "PDF=%RAD%\docs\prezentari\Prezentare_M5.pdf"
+if not exist "%PDF%" set "PDF=%RAD%\docs\prezentari\Prezentare_M4.pdf"
+if not exist "%PDF%" echo Atentie: lipsesc docs\prezentari\Prezentare_M5.pdf si Prezentare_M4.pdf: prima fila din Chrome va fi goala.
+if exist "%PDF%" echo Prezentarea din fila 1: %PDF%
 set "PDF=%PDF:\=/%"
 if exist "%RAD%\outputs\live\interventie.json" del /q "%RAD%\outputs\live\interventie.json"
 set "PYTHONPATH=%RAD%\src"
