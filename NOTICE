@@ -7,7 +7,7 @@ Cod sursă: https://github.com/NiuninMatei/Semaforizare_Piata_Romana
 Proiectul are MAI MULTE LICENȚE, PE CĂI, pentru că sursele folosite impun regimuri diferite.
 Licența din fișierul LICENSE (GNU AGPL v3) se aplică NUMAI părților marcate mai jos cu
 AGPL-3.0-or-later. Harta citibilă automat a acelorași reguli se găsește în REUSE.toml, iar textele
-integrale ale licențelor în LICENSE și în directorul LICENSES/. Motivarea: docs/DOCUMENTATIE.md, § 14.1.
+integrale ale licențelor, în LICENSE și în directorul LICENSES/. Motivarea: docs/DOCUMENTATIE.md, § 14.1.
 
 
 1. LICENȚELE PROIECTULUI, PE CĂI
@@ -81,24 +81,30 @@ Fără garanție: vezi AGPL-3.0 §15–16, ODbL 1.0 §7–8 și CC BY 4.0 §5.
 - Baza de date (ODbL 1.0, cu notificarea de mai sus): data/osm/romana_bbox.osm.xml.gz, extras prin
   Overpass API cu osmWebWizard.py (Eclipse SUMO 1.28.0) pe 18.10.2026, bbox 26,0637–26,1296 E /
   44,4328–44,4551 N. Nota ODbL din fișier se păstrează intactă.
-- Baze de date derivate (ODbL 1.0, share-alike): rețeaua sumo/net/** (generată de
-  src/romana/network/build_network.py cu netconvert), cererea sumo/demand/** (rute pe muchiile OSM,
-  calibrate pe numărătorile din data/counts), scenariile sumo/scenarios/** și scenariul ciornei
-  legacy/google_ai_draft/osm*. Notificarea se află în sumo/LICENTA.txt și data/LICENTA.txt; fișierele
-  XML generate de build_network.py și build_demand.py o primesc și ca comentariu XML, începând cu
-  următoarea regenerare (ODbL §4.2 b, d).
+- Baze de date derivate (ODbL 1.0, share-alike): rețeaua sumo/net/** (generată cu netconvert de
+  src/romana/network/build_network.py și, pentru geamănul corectat, de src/romana/network/retea_v2.py),
+  cererea sumo/demand/** (rute pe muchiile OSM, calibrate pe numărătorile din data/counts), scenariile
+  sumo/scenarios/** și scenariul ciornei legacy/google_ai_draft/osm*. Notificarea se află în
+  sumo/LICENTA.txt și data/LICENTA.txt (ODbL §4.2 b, d). Fișierele XML generate de
+  src/romana/bridge/build_demand.py o primesc și ca comentariu XML, din 26.10.2026; rețeaua geamănului
+  corectat, sumo/net/romana_v2.net.xml, generată de src/romana/network/retea_v2.py, are și ea
+  comentariul. sumo/net/romana.net.xml nu îl are: a rămas neschimbată din 21.10.2026, dinainte ca
+  build_network.py să scrie comentariul. Nici programele semaforului acționat, sumo/net/tls_actuated.add.xml
+  și sumo/net/tls_actuated_v2.add.xml, nu au comentariul; notificarea lor e cea din sumo/LICENTA.txt și din
+  acest fișier.
 - Lucrări produse (ODbL §4.3, aceeași notificare): rezultatele simulărilor (docs/rezultate/**,
   docs/antrenare/**), graficele și tabelele din documentație, modelele models/** (antrenate în
   simulări pe rețeaua derivată) și dispeceratul (schema pieței). Tabelele generate
   docs/rezultate/**/rezultate.md poartă notificarea și în capul fișierului.
 - ODbL §4.6: baza derivată (sumo/net/**, sumo/demand/**, sumo/scenarios/**) și metoda prin care a fost
-  obținută (src/romana/network/build_network.py, config/network.json) sunt publicate gratuit în acest
+  obținută (src/romana/network/build_network.py, config/network.json și, pentru rețeaua geamănului
+  corectat, src/romana/network/retea_v2.py, config/retea_v2.json) sunt publicate gratuit în acest
   depozit. Versiunile exacte ale scenariilor folosite pentru fiecare model sau rezultat se găsesc în
   istoricul git al depozitului https://github.com/NiuninMatei/Semaforizare_Piata_Romana (scenariile de
   antrenare sunt listate în models/*.json).
-- config/network.json, config/demand.json, config/demand_v2.json și config/retea_v2.json conțin câțiva identificatori, coordonate și nume de stradă din OSM. Aceasta
-  este o parte nesubstanțială, deci nu intră sub share-alike, dar se atribuie: © OpenStreetMap
-  contributors.
+- config/network.json, config/demand.json, config/demand_v2.json și config/retea_v2.json conțin câțiva
+  identificatori, coordonate și nume de stradă din OSM. Aceasta este o parte nesubstanțială, deci nu
+  intră sub share-alike, dar se atribuie: © OpenStreetMap contributors.
 - Versiunile din istoricul git ale fișierelor osm_bbox.osm.xml.gz, osm.net.xml.gz și osm.poly.xml.gz
   (rădăcina depozitului, commiturile 7bf0f4b–2de3b4f, 18–20.10.2026) sunt date OSM sau derivate din
   OSM: ODbL 1.0, © OpenStreetMap contributors.
@@ -146,8 +152,8 @@ P. A. Lopez et al., „Microscopic Traffic Simulation using SUMO”, IEEE ITSC 2
 doi:10.1109/ITSC.2018.8569938.
 
 
-5. ALTE COMPONENTE FOLOSITE (neincluse; instalate din requirements.txt)
------------------------------------------------------------------------
+5. ALTE COMPONENTE FOLOSITE (cele mai multe, neincluse și instalate din requirements.txt)
+-----------------------------------------------------------------------------------------
 
 Componentă (versiunea testată) – licență – sursă:
 - Stable-Baselines3 2.9.0 – MIT – https://github.com/DLR-RM/stable-baselines3
@@ -172,16 +178,18 @@ Componentă (versiunea testată) – licență – sursă:
 - anthropic 2.3.0 (biblioteca Python pentru Claude; doar pentru loturile de adnotare și de evaluare, instalată
   separat, nu din requirements.txt) – Apache-2.0 – https://github.com/anthropics/anthropic-sdk-python
 - pyproj 3.8.0 (neimportat direct în src/; îl cere sumolib la conversia coordonatelor geografice ale rețelei, în
-  src/romana/bridge/build_demand.py) – MIT – https://github.com/pyproj4/pyproj
-- httpx 0.28.1 – BSD-3-Clause – https://github.com/encode/httpx
-- nvidia-ml-py 13.615.71 – BSD – https://pypi.org/project/nvidia-ml-py/
+  src/romana/bridge/build_demand.py, src/romana/network/build_network.py și src/romana/vision/calibrare_camera.py) –
+  MIT – https://github.com/pyproj4/pyproj
+- httpx 0.28.1 (dependență a ultralytics, prin ultralytics-platform) – BSD-3-Clause –
+  https://github.com/encode/httpx
+- nvidia-ml-py 13.615.71 (dependență a ultralytics) – BSD – https://pypi.org/project/nvidia-ml-py/
 - Fonturile Barlow și Barlow Semi Condensed (J. Tribby, The Barlow Project Authors) – SIL OFL 1.1, text în
   LICENSES/OFL-1.1.txt; incluse în src/romana/dashboard/static/fonturi și docs/sondare/fonturi, subseturile latin
   și latin-ext, de la Google Fonts – https://fonts.google.com/specimen/Barlow
 - Python 3.12 – PSF-2.0 – https://docs.python.org/3/license.html
 
 Dependențele tranzitive (lap, Pillow, PyYAML, polars, requests, certifi etc.) au licențe permisive
-(MIT, BSD, Apache-2.0, BSL-1.0), cu excepția certifi (MPL-2.0, compatibilă prin clauza „Secondary
+(MIT, BSD, Apache-2.0, BSL-1.0), cu excepția lui certifi (MPL-2.0, compatibilă prin clauza „Secondary
 Licenses”) și a componentelor Ultralytics (AGPL-3.0; ultralytics-platform: AGPL-3.0-only).
 
 
@@ -198,9 +206,10 @@ Webcam România și-a dat acordul scris (e-mail, 27.10.2026) pentru analiza auto
 academic și necomercial, cu indicarea sursei („Webcam România – https://webcamromania.ro”), și pentru
 publicarea a 1–2 capturi ale camerei, cu persoanele estompate. Orice altă utilizare cere un acord nou.
 Fluxul a fost analizat în memorie până la încheierea colectării, pe 15.11.2026; pentru previzualizarea
-locală se suprascria continuu un singur cadru estompat; capturile și clipurile de calibrare se păstrează
-local, temporar, și nu se publică. În limitele acordului, documentația conține două imagini dintr-un singur
-cadru (28.10.2026, 09:30): vederea camerei și zonele de numărare (docs/imagini/camera_*.jpg), cu persoanele,
+locală se suprascria continuu un singur cadru estompat; capturile și clipurile de calibrare au fost
+păstrate doar local și șterse după folosire, iar clipurile de verificare din 1–7.11, păstrate tot doar
+local, au fost șterse pe 22.11.2026; nimic din ele nu s-a publicat. În limitele acordului, documentația
+conține două imagini dintr-un singur cadru (28.10.2026, 09:30): vederea camerei și zonele de numărare (docs/imagini/camera_*.jpg), cu persoanele,
 plăcuțele tuturor vehiculelor și textul publicitar suprapus de cameră estompate și cu sursa indicată pe
 imagine. Pagina dispeceratului arată prima dintre ele, decupată la afișare, dintr-o copie identică, octet
 cu octet (src/romana/dashboard/static/imagini/camera_arhiva.jpg), cu sursa scrisă sub imagine.
