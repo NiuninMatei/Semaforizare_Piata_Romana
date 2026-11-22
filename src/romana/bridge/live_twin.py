@@ -1,27 +1,30 @@
-"""Geamănul digital live: camera → SUMO în timp real → semafor controlat de AI.
+"""Geamănul digital în timp real: SUMO pe profilul de referință, cu semaforul pieței pe „Planul observat” (72/48/3).
 
-Procesul citește în fiecare secundă starea publicată de modulul de viziune
-(outputs/live/state.json – debite pe brațe, viraje observate, pietoni pe treceri) și
-injectează în SUMO vehicule pe brațele Pieței Romane, cu aceleași debite și aceleași
-proporții de viraj (proces Poisson, rute realiste din setul candidat; bicicliștii pe rute
-permise bicicletelor), plus pietoni pe traseele care trec prin piață (debitul de pe trecerile
-vizibile × factor_extrapolare_pietoni). Semaforul pieței este condus de strategia aleasă din
-dispecerat: implicit „Planul observat” (planul fix 72/48/3, dedus din cameră la vârful zilei de luni 26.10,
-§ 6.5), apoi agentul RL, planul fix de referință (N–S / E–V / pietoni), Max-Pressure sau comanda manuală.
+Procesul injectează în fiecare secundă, în SUMO, vehicule pe brațele Pieței Romane (proces Poisson, rute realiste din setul
+candidat; bicicliștii pe rute permise bicicletelor), plus pietoni pe traseele care trec prin piață. Colectarea de la cameră
+s-a încheiat pe 15.11.2026, deci debitele vin din profilul de referință (`profil_referinta` din cerere). Citirea stării
+camerei (outputs/live/state.json – debite pe brațe, viraje observate, pietoni pe treceri) a rămas în cod, ca istoric: o
+stare mai nouă de 60 s s-ar folosi, cu aceleași debite și aceleași proporții de viraj (pietonii: debitul de pe trecerile
+vizibile × factor_extrapolare_pietoni), iar ultimele debite bune s-ar păstra până la 20 de minute, înainte de întoarcerea
+pe profilul de referință, pe care dispeceratul o spune.
 
-O stare a camerei mai veche de 60 s nu se folosește. Până la 20 de minute de la ultima citire bună se
-păstrează ultimele debite ale camerei; abia apoi se trece pe profilul de referință, iar dispeceratul o spune.
+Semaforul pieței e condus implicit de „Planul observat” (planul fix 72/48/3, dedus din cameră la vârful zilei de luni, 26.10,
+§ 6.5), programul în vigoare; din dispecerat se poate cere și comanda manuală. Agentul RL, planul fix de referință
+(N–S / E–V / pietoni) și Max-Pressure sunt retrase, istoric: le mai pot cere doar paginile istorice ale dispeceratului.
 
 Starea publicată arată și pașii unei schimbări de fază (src/romana/control/pasi.py): verdele, degajarea pietonilor, galbenul
 și roșul, cu secundele rămase, ținta și, pentru fiecare fază, în câte secunde simulate ar ajunge verdele ei. Cu ele și cu
-`comanda_citita_ts`, dispeceratul urmărește o comandă pas cu pas, până la verdele cerut.
+`comanda_citita_ts`, dispeceratul urmărește o comandă pas cu pas, până la verdele cerut. Starea se scrie în fiecare secundă
+în outputs/live/sim_state.json (`scrie_stare`).
 
-Rulare:  python -m romana.bridge.live_twin [--gui] [--model models/ppo_romana.zip]
+Rulare:  python -m romana.bridge.live_twin [--gui]
+(`--model`, implicit models/ppo_romana.zip, e agentul retras, istoric: conduce semaforul doar la o comandă „ai”.)
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import random
 import time
 import xml.etree.ElementTree as ET
@@ -37,22 +40,27 @@ from romana.control.urmeaza import anunt_plan, pas_plan
 
 LIVE = OUTPUT_DIR / "live"
 SUBPASI = 5          # pași de simulare pe secundă (0,2 s): mișcare fluentă în SUMO-GUI
-# programul pe cazuri de trafic (docs/DOCUMENTATIE.md § 9.9): cazul se alege după debitul echilibrat măsurat de
-# cameră (media dintre intrări și ieșiri, veh/h): lejer sub PRAG_LEJER, intens peste PRAG_GREU, mediu între ele.
-# Pragurile vin din ziua de validare, luni 26.10, înregistrată continuu (cele vechi, 1 300 / 2 000, veneau din zilele
+# programul pe cazuri de trafic (docs/DOCUMENTATIE.md § 9.9; doar la variantele retrase de mai jos): cazul se alege după
+# debitul echilibrat măsurat de cameră (media dintre intrări și ieșiri, veh/h): lejer sub PRAG_LEJER, intens peste PRAG_GREU,
+# mediu între ele.
+# Pragurile vin din ziua de validare, luni, 26.10, înregistrată continuu (cele vechi, 1 300 / 2 000, veneau din zilele
 # subnumărate 21–22.10, iar cu debitele de acum ar fi pus aproape toată ziua la „intens”)
 PRAG_LEJER, PRAG_GREU = 2400, 4100
-# varianta programului (aleasă după testul din § 9.9, regula „cel mai bun câștigă”):
-#   "plan_scurt"   – planul fix 12/14/12, cel mai bun plan unic din grila pe geamănul calibrat; câștigătorul testului
-#                    pe miercuri 28.10 (§ 9.10): egal cu "tod_debit" și cu E13 – rezultat retras pe 2.11, fiindcă geamănul avea
-#                    teleportări în masă (§ 6.5); varianta rămâne doar ca istoric;
-#   "realist"      – agentul oficial la trafic lejer, E3 la mediu și intens (în vigoare până pe 29.10, § 9.4);
-#   "e13"          – agentul E13 singur (oficialul reantrenat pe cererea calibrată, § 9.5);
-#   "tod_debit"    – planuri fixe pe cazuri: 16/10/12 la trafic lejer și mediu, 12/14/12 la trafic intens;
-#   "marginea_sus" – participanți disciplinați: E9 / E3 / planul 46/48/12 (§ 9.2, istoric)
-#   "plan_observat" – planul observat, 72/48/3, dedus din cameră la vârful zilei de luni 26.10 (§ 6.5), în geamănul corectat
-#   "plan_60_40", "plan_45_30" – planurile 60/40/3 și 45/30/3, candidați pe zilele noi (§ 9.11), în geamănul corectat
-#   "e15"          – agentul E15, antrenat pe geamănul înghețat (§ 9.5, § 9.11)
+# varianta programului: geamănul rulează "plan_observat", programul în vigoare (niciun plan nou nu e dovedit mai bun,
+# § 9.11). Celelalte variante sunt retrase, istoric: rămân doar pentru legătura cu decizie.py (VARIANTA_LIVE) și cu
+# testele; nu le alege nicio opțiune, nicio comandă și niciun fișier, ci doar o schimbare a lui VARIANTA_PROGRAM în sursă.
+#   "plan_observat" – în vigoare: planul observat, 72/48/3, dedus din cameră la vârful zilei de luni, 26.10 (§ 6.5), în
+#                     geamănul corectat;
+#   "plan_scurt"   – retrasă, istoric: planul fix 12/14/12, cel mai bun plan unic din grila pe geamănul calibrat; câștigătorul
+#                    testului pe miercuri 28.10 (§ 9.10): egal cu "tod_debit" și cu E13 – rezultat retras pe 2.11, fiindcă
+#                    geamănul avea teleportări în masă (§ 6.5);
+#   "realist"      – retrasă, istoric: agentul oficial la trafic lejer, E3 la mediu și intens (în vigoare până pe 29.10, § 9.4);
+#   "e13"          – retrasă, istoric: agentul E13 singur (oficialul reantrenat pe cererea calibrată, § 9.5);
+#   "tod_debit"    – retrasă, istoric: planuri fixe pe cazuri: 16/10/12 la trafic lejer și mediu, 12/14/12 la trafic intens;
+#   "marginea_sus" – retrasă, istoric: participanți disciplinați: E9 / E3 / planul 46/48/12 (§ 9.2);
+#   "plan_60_40", "plan_45_30" – retrase, istoric: planurile 60/40/3 și 45/30/3, candidați pe zilele noi, în geamănul
+#                    corectat, fără câștig dovedit (§ 9.11);
+#   "e15"          – retrasă, istoric: agentul E15, antrenat pe geamănul înghețat (§ 9.5, § 9.11).
 # Un nume din afara listei oprește geamănul la pornire, ca să nu ruleze pe tăcute alt program. Pe ecranul dispeceratului
 # apare tot „Planul observat”; ce rulează de fapt nu se mai scrie pe ecran (doar anunțul pentru cititorul de ecran, la o
 # schimbare), iar „Ce urmează” se arată doar pe `plan_observat`.
@@ -201,6 +209,32 @@ def ia_lacatul(dosar: Path = LIVE):
     return fh
 
 
+SCRIERE_INCERCARI, SCRIERE_PAUZA_S = 3, 0.01
+_inlocuieste, _doarme = os.replace, time.sleep     # ca în server.py: testele le pot înlocui fără să atingă `os` și `time`
+
+
+def scrie_stare(dosar: Path, stare: dict) -> bool:
+    """Scrie starea pentru dispecerat în `sim_state.json` din `dosar`, prin `sim_tmp.json`, înlocuit dintr-o mișcare: serverul
+    vede ori starea veche, ori pe cea nouă, niciodată una pe jumătate scrisă. Pe Windows, înlocuirea eșuează cât timp serverul
+    citește chiar atunci fișierul: se încearcă de cel mult `SCRIERE_INCERCARI` ori, cu `SCRIERE_PAUZA_S` între încercări
+    (pauza intră în secunda reală, nu în cea simulată). Întoarce False dacă nu s-a putut: `sim_state.json` rămâne cel de
+    dinainte, iar `sim_tmp.json` rămâne și se rescrie la secunda următoare. Nu aruncă: bucla geamănului nu prinde excepțiile,
+    deci una de aici l-ar opri."""
+    tmp = dosar / "sim_tmp.json"
+    try:
+        tmp.write_text(json.dumps(stare, ensure_ascii=False), encoding="utf-8")
+        for incercare in range(SCRIERE_INCERCARI):
+            try:
+                _inlocuieste(tmp, dosar / "sim_state.json")
+                return True
+            except OSError:
+                if incercare + 1 < SCRIERE_INCERCARI:
+                    _doarme(SCRIERE_PAUZA_S)
+    except Exception:
+        pass
+    return False
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--gui", action="store_true", help="deschide sumo-gui")
@@ -298,12 +332,13 @@ def main(argv=None) -> None:
     good_cam, good_t = None, 0.0
     hist = []
     LIVE.mkdir(parents=True, exist_ok=True)
-    print("[geamăn digital] pornit. Moduri: ai / fix / max_pressure / manual / program (din dashboard)")
+    print(f"[geamăn digital] pornit; programul în vigoare: {VARIANTA_PROGRAM}; din dispecerat se poate cere și "
+          "comanda manuală (modurile ai / fix / max_pressure sunt retrase, istoric)")
     try:
         while not args.durata or t < args.durata:
             t0 = time.time()
             cam = read_json(LIVE / "state.json", max_age=60)
-            # fără o comandă din dispecerat, geamănul rulează programul pe cazuri de trafic (varianta aleasă, § 9.9)
+            # fără o comandă din dispecerat, geamănul rulează programul în vigoare (VARIANTA_PROGRAM, „plan_observat”)
             cmd = citeste_comanda(LIVE / "command.json", cmd)
             if cam and cam.get("intrari_veh_h") and cam.get("secunde_interval", 0) >= 60:
                 good_cam, good_t = cam, time.time()
@@ -373,7 +408,7 @@ def main(argv=None) -> None:
             mode = cmd.get("mod", "ai")
             sub = None
             if mode == "program":
-                # programul pe cazuri de trafic (§ 9.9), după debitul echilibrat măsurat de cameră
+                # programul în vigoare (VARIANTA_PROGRAM); cazurile de trafic după debit (§ 9.9) țin doar de variantele retrase
                 tot = debit
                 if VARIANTA_PROGRAM == "realist":
                     # participanți reali, indisciplinați (§ 9.4): agentul oficial la trafic lejer, E3 la mediu și intens
@@ -457,12 +492,7 @@ def main(argv=None) -> None:
                          "pietoni_in_retea": traci.person.getIDCount(), "pietoni_injectati": n_ped,
                          "debite_folosite": rates, "debit_echilibrat_veh_h": round(debit), "pietoni_h_folositi": round(ped_rate),
                          "istoric_coada": hist[::5]}
-                tmp = LIVE / "sim_tmp.json"
-                tmp.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
-                try:   # pe Windows eșuează cât timp dashboard-ul citește fișierul: următoarea scriere reușește
-                    tmp.replace(LIVE / "sim_state.json")
-                except PermissionError:
-                    pass
+                scrie_stare(LIVE, state)       # cu reîncercări, cât serverul citește fișierul; nu aruncă
     except (KeyboardInterrupt, traci.exceptions.FatalTraCIError):
         pass
     finally:
