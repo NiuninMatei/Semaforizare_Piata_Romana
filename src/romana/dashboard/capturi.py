@@ -10,9 +10,10 @@ Cu --prezentare, ceasul paginii e fixat la clipa pornirii (ori la --ceas "AAAA-L
 mari. A doua versiune se rulează cu ceasul celei dintâi, scris în stari.json:
          python -m romana.dashboard.capturi --versiune m2 --prezentare --ceas "2026-11-10 16:00:00"
 Demonstrația de la M4, pas cu pas, la 1536 × 730:  python -m romana.dashboard.capturi --versiune curent --demonstratie
-Cu --camera (doar cu --demonstratie), pagina primește în toți pașii starea camerei din fișier, așa cum a scris-o colectarea, cu vârsta pe care
-i-ar da-o serverul la ceasul paginii, iar „Detalii” arată traficul ei, ca pe calculatorul care a colectat:
-         python -m romana.dashboard.capturi --versiune curent --demonstratie --camera outputs/live/state.json --ceas "2026-12-06 08:10:00"
+Geamănul de acum trimite în stare și cererea pe care o folosește (cheia `cerere`, src/romana/bridge/cerere_zi.py): în capturi, sfertul zilei
+redate în care cade ceasul paginii, socotit cu aceleași funcții ca geamănul (`cerere_capturii`); cu --ceas "2026-12-06 08:10:00", sfertul
+08:00–08:15 din 8.11.2026. Opțiunea --camera (starea camerei din fișierul colectării) s-a retras la M5: „Detalii” arată cererea folosită în
+simulare, nu starea camerei.
 Figura 8.1 a documentației (pagina de acum, la 1536 × 730, fără fotografia camerei; ceasul, ca la --demonstratie):
          python -m romana.dashboard.capturi --versiune curent --figura docs/imagini/dispecerat_m5.jpg --ceas "2026-12-06 08:10:00"
 Nicio captură nu iese în rețea: Chrome pornește fără proxy și cu numele de gazdă nerezolvate, iar playerul camerei primește about:blank.
@@ -29,7 +30,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from romana.common import CONFIG_DIR, OUTPUT_DIR
+from romana.bridge import cerere_zi as CZ
+from romana.common import CONFIG_DIR, OUTPUT_DIR, load_json
 
 RADACINA = Path(__file__).resolve().parents[3]
 STATIC = Path(__file__).resolve().parent / "static"
@@ -63,9 +65,11 @@ const __SIM={_varsta_s:0.5,timp_sim:500,mod:"program",mod_program:"plan_observat
   coada_brate:{magheru:3,catargiu:12,dacia_est:5,dacia_vest:21,pietoni:4},coada_total:41,vehicule_in_retea:123,pietoni_in_retea:8,
   istoric_coada:Array.from({length:40},(_,i)=>[i*5,10+Math.round(8*Math.sin(i/4))])};
 // geamănul de acum publică și pașii schimbării de fază (src/romana/control/pasi.py): __SIM_PASI e __SIM cu ei, cu valorile controlerului real
-// (faze.SemaforCuPietoni) la timp_sim 500, după 9 s de verde pe Magheru–Catargiu. __SIM rămâne fără ei, ca un geamăn mai vechi: așa îl folosesc testele (teste-15)
+// (faze.SemaforCuPietoni) la timp_sim 500, după 9 s de verde pe Magheru–Catargiu, și cererea pe care o folosește (cheia `cerere`, __CERERE: sfertul
+// zilei redate în care cade ceasul capturii, ca în geamăn; cerere_capturii). __SIM rămâne fără ei, ca un geamăn mai vechi: așa îl folosesc testele (teste-15)
+const __CERERE=%CERERE%;
 const __SIM_PASI=Object.assign(JSON.parse(JSON.stringify(__SIM)),{pas:"verde",pas_ramas_s:null,faza_tinta:0,pana_la_tinta_s:0,verde_min_s:35,verde_max_s:90,cadenta_s:5,
-  citire_peste_s:0,pana_la_faza_s:[0,41,35,41,41],durate_s:{galben:3,rosu:2,degajare:6},comanda_citita_ts:1000});
+  citire_peste_s:0,pana_la_faza_s:[0,41,35,41,41],durate_s:{galben:3,rosu:2,degajare:6},comanda_citita_ts:1000,cerere:JSON.parse(JSON.stringify(__CERERE))});
 const __pasi=o=>{ const s=Object.assign(JSON.parse(JSON.stringify(__SIM_PASI)),o); s.etapa={verde:"green",degajare:"green",galben:"yellow",rosu:"red"}[s.pas]; return s };   // etapa, din pas, ca în geamăn
 // setul de date închis, ca în config/set_date.json (serverul trimite doar aceste trei câmpuri)
 const __SET={sursa_trafic:"profil de referință (ipoteză)",ultima_zi:"2026-11-14",colectare_incheiata:"2026-11-15T09:08"};
@@ -114,10 +118,10 @@ APLICAT = ('__muta(551); __st(__CAM,__P({timp_sim:551,faza:1,faza_nume:__FAZE[1]
            'pana_la_faza_s:[24,0,18,24,24],comanda_citita_ts:__ts})); await actualizeaza(); ')
 PREZENTARE = {"ecran": "", "comanda_citita": PASI_M3, "comanda_degajare": PASI_M3 + DEGAJARE, "comanda_galben": PASI_M3 + DEGAJARE + GALBEN,
               "comanda_aplicata": PASI_M3 + DEGAJARE + GALBEN + APLICAT}
-# Demonstrația de la M4 (--demonstratie), un pas pe stare, la 1536 × 730: geamănul fără cameră, pe profilul de referință (o ipoteză declarată
-# a cererii de trafic), „Planul observat” cu cheia `urmeaza` ca în contractul canalului (cele 1 100 ms: butoanele se armează).
-# Întâi, „Detalii” e adus la starea fără cameră (DEMO_GOLESTE): încărcarea a desenat deja numerele lui __CAM (starea implicită din SIMULARI).
-# Cu --camera, starea camerei vine din fișier și „Detalii” nu se golește (vezi `demonstratie`).
+# Demonstrația (--demonstratie), un pas pe stare, la 1536 × 730: geamănul fără cameră, pe cererea zilei redate din numărătorile camerei
+# (cheia `cerere` a lui __SIM_PASI, sfertul ceasului capturii; `sursa`, scrisă din ea, ca în live_twin.cererea_secundei), „Planul observat”
+# cu cheia `urmeaza` ca în contractul canalului (cele 1 100 ms: butoanele se armează). „Detalii” arată cererea folosită în simulare, din
+# starea simulării; starea camerei nu mai intră în pagină.
 # Starea de bază e chiar starea de la EFECT_T (EFECT["inainte"]: verde de 36 s pe Magheru–Catargiu, Dacia peste
 # 41 s), din care pornește clicul pasului 2 (pasul 3 pornește din pasul 2): altfel „Detalii” ar arăta „e verde de
 # 9 s” lângă anunțul scris pentru verdele de 36 s.
@@ -135,13 +139,12 @@ PREZENTARE = {"ecran": "", "comanda_citita": PASI_M3, "comanda_degajare": PASI_M
 # ceasul lui Chrome, mutat la fel.
 EFECT_T = 588
 _BAZA = {"timp_sim": EFECT_T, "verde_s": 36, "citire_peste_s": 2, "pana_la_faza_s": [0, 13, 7, 13, 13]}     # ce diferă de __SIM_PASI
-DEMO_GOLESTE = ('areTrafic=false; pune($("debite"),`<tr><td colspan="3" class="sub">Nu sunt măsurători ale camerei de arătat aici.</td></tr>`); '
-                'pune($("pietoni"),""); $("t-pietoni").hidden=true; ')
-DEMO_BAZA = (DEMO_GOLESTE +
-             'const __U=(k,sec)=>({anunt:{verde_urmator:k,pana_la_pornire_s:Math.max(1,sec-10),pana_la_verde_s:sec,amanat_s:0,devreme:false,'
+DEMO_BAZA = ('const __U=(k,sec)=>({anunt:{verde_urmator:k,pana_la_pornire_s:Math.max(1,sec-10),pana_la_verde_s:sec,amanat_s:0,devreme:false,'
              'amanare:"ok",schimbare:"ok",daca_amana_s:sec+15,daca_schimba_s:Math.max(1,sec-30)},primeste:true,interventie:null,respinsa:null}); '
              'const __N0=Date.now; '
-             'const __D=(o,u)=>{ const s=Object.assign(JSON.parse(JSON.stringify(__SIM_PASI)),{sursa:"profil de referință (camera indisponibilă)"},o||{},{urmeaza:u}); '
+             'const __SURSA=__CERERE.sursa=="zi"?`cererea zilei ${__CERERE.zi}, sfertul ${__CERERE.inceput}–${__CERERE.sfarsit}`'
+             ':__CERERE.motiv=="sfert lipsă"?`profil de referință (sfert lipsă în ${__CERERE.zi})`:"profil de referință"; '
+             'const __D=(o,u)=>{ const s=Object.assign(JSON.parse(JSON.stringify(__SIM_PASI)),{sursa:__SURSA},o||{},{urmeaza:u}); '
              's.istoric_coada=Array.from({length:121},'
              '(_,i)=>[s.timp_sim-600+i*5,s.coada_total+Math.round(8*Math.sin((i-120)/4))]); '
              f'Date.now=()=>__N0()+(s.timp_sim-{EFECT_T})*1000; return s }}; '
@@ -326,35 +329,32 @@ DEMONSTRATIE = {
     "m4_7_camera_ascunsa": DEMO_BAZA + '$("cam-ascunde").click(); ',
     "m4_8_detalii": DEMO_BAZA + '$("b-detalii").click(); ',
 }
-# --camera: starea camerei, în toți pașii (__CAMV), în locul camerei indisponibile (null) din __st; „Detalii” nu se mai golește
-CAMERA_JS = "const __CAMV=%CAMERA%; "
+RETRASA_CAMERA = ("--camera s-a retras: din M5, „Detalii” arată cererea folosită în simulare (cheia cerere a stării), "
+                  "nu starea camerei.")
 
 
-def starea_camerei(cale: Path, ceas: float) -> dict:
-    """Starea camerei din fișier (un obiect JSON, ca outputs/live/state.json), cu `_varsta_s` socotit ca în server (_read):
-    clipa citirii minus mtime-ul fișierului, la o zecime de secundă; aici, clipa citirii e ceasul paginii."""
-    try:
-        d = json.loads(cale.read_bytes())          # din octeți, ca serverul: UTF-8, cu ori fără BOM, UTF-16, UTF-32
-        mtime = cale.stat().st_mtime
-    except (OSError, ValueError) as e:
-        raise SystemExit(f"--camera: fișierul „{cale}” nu se poate citi ca JSON ({e}).") from None
-    if not isinstance(d, dict):
-        raise SystemExit(f"--camera: „{cale}” nu e un obiect JSON, cum scrie colectarea starea camerei.")
-    return {**d, "_varsta_s": round(ceas - mtime, 1)}
+# fără ceas dat, cererea capturii e cea de la această oră (ca la prezentarea M5, --ceas "2026-12-06 08:10:00"), nu cea a ceasului
+# calculatorului: altfel aceleași teste ar da altă pagină dimineața (de la 08:30, cifre de patru cifre) decât seara
+ORA_FARA_CEAS = (8, 10)
 
 
-def demonstratie(camera: dict | None = None) -> dict[str, str]:
-    """Pașii demonstrației. Fără `camera`, DEMONSTRATIE întocmai. Cu ea, fiecare pas primește starea camerei la /api/state, în locul
-    camerei indisponibile, iar „Detalii” nu se mai golește (DEMO_GOLESTE lipsește): pagina arată traficul măsurat, ca pe viu; restul rămâne."""
-    if camera is None:
-        return dict(DEMONSTRATIE)
-    cam = json.dumps(camera, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")     # fără „</script>” în scriptul stării
-    out = {}
-    for nume, cod in DEMONSTRATIE.items():
-        if not cod.startswith(DEMO_GOLESTE):
-            raise SystemExit(f"Pasul {nume} nu mai pornește de la DEMO_GOLESTE: actualizați capturi.py.")
-        out[nume] = CAMERA_JS.replace("%CAMERA%", cam) + cod[len(DEMO_GOLESTE):].replace("__st(null,", "__st(__CAMV,")
-    return out
+def cerere_capturii(ceas: float | None = None) -> dict:
+    """Cheia `cerere` a geamănului de acum, pentru capturi: sfertul zilei redate (config/redare_zi.json și tabelul publicat) în care cade
+    ceasul capturii (`ceas`, secunde de la 1970; fără el, ORA_FARA_CEAS), cu aceleași funcții ca live_twin: ora din fereastră, altfel
+    începutul ei (`secunda_de_pornire`, fără --ora-zilei), banda ferestrei cu profilul de referință din config/demand_v2.json, apoi
+    `stare_zi`; la un sfert lipsă, profilul de referință cu motivul „sfert lipsă”, ca live_twin.cererea_secundei."""
+    redare = CZ.incarca()
+    clipa = datetime(2026, 12, 6, *ORA_FARA_CEAS) if ceas is None else datetime.fromtimestamp(ceas)
+    secunda = CZ.secunda_de_pornire(redare.fereastra, None, clipa)
+    ref = load_json("demand_v2.json")["profil_referinta"]
+    banda_f = CZ.banda(redare.tabel, redare.fereastra, sum(ref["intrari_veh_h"].values()))
+    sfert = CZ.cerere_sfert(redare.tabel, secunda / 60)
+    if sfert is not None:
+        return CZ.stare_zi(redare, sfert, secunda, banda_f)
+    from romana.bridge.live_twin import turning_ratios            # doar aici: live_twin aduce și modulele controlului
+    intrari = {k: float(v) for k, v in ref["intrari_veh_h"].items()}
+    return CZ.stare_profil(intrari, turning_ratios(load_json("demand_v2.json"), {}), float(ref.get("pietoni_h", 0)), "sfert lipsă",
+                           redare, secunda, banda_f)
 
 
 # numele stării → lățimea ferestrei, dacă nu e cea implicită
@@ -407,7 +407,8 @@ def pagina(sursa: str, cod_stare: str, ceas: float | None = None, fara_focus: bo
     Cu `fara_focus`, după starea pregătită focusul rămâne doar pe confirmare, dacă ea îl are (FARA_FOCUS); fără el, scriptul stării rămâne cum era."""
     fonturi = (STATIC / "fonturi" / "fonturi.css").as_uri()
     foto = "data:image/jpeg;base64," + base64.b64encode(FOTOGRAFIE.read_bytes()).decode("ascii")
-    simulari = SIMULARI.replace("%FAZE%", json.dumps(fazele(), ensure_ascii=False))
+    cerere = json.dumps(cerere_capturii(ceas), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")     # fără „</script>”
+    simulari = SIMULARI.replace("%FAZE%", json.dumps(fazele(), ensure_ascii=False)).replace("%CERERE%", cerere)
     if ceas is not None:
         simulari = CEAS_FIX.replace("%CEAS%", str(round(ceas * 1000))) + simulari
     if "<script>\nconst NUME=" not in sursa:
@@ -480,17 +481,15 @@ def main(argv=None) -> None:
     ap.add_argument("--ceas", default=None, help="cu --prezentare, --demonstratie ori --figura pe pagina de acum: ceasul paginii, „AAAA-LL-ZZ HH:MM:SS”; implicit, clipa pornirii. A doua versiune "
                                                  "se rulează cu ceasul celei dintâi (cheia „ceas” din stari.json)")
     ap.add_argument("--scara", type=int, choices=(1, 2, 3), default=1, help="cu --prezentare ori --demonstratie: capturi de atâtea ori mai mari, cu același așezat al paginii")
-    ap.add_argument("--camera", default=None, metavar="FIȘIER.json", help="doar cu --demonstratie: starea camerei, cum a scris-o colectarea (de pildă "
-                                                                         "outputs/live/state.json), dată paginii în toți pașii, cu vârsta socotită la ceasul paginii")
+    ap.add_argument("--camera", default=None, metavar="FIȘIER.json", help="retrasă la M5: „Detalii” arată cererea folosită în simulare, "
+                                                                         "nu starea camerei")
     a = ap.parse_args(argv)
+    if a.camera is not None:
+        raise SystemExit(RETRASA_CAMERA)
     if a.prezentare and a.demonstratie:
         raise SystemExit("--prezentare și --demonstratie nu merg împreună.")
     if a.demonstratie and a.versiune != "curent":
         raise SystemExit("--demonstratie merge doar cu --versiune curent: paginile M1 și M2 n-au „Ce urmează”.")
-    if a.camera is not None and not a.demonstratie:
-        raise SystemExit("--camera merge doar cu --demonstratie: celelalte capturi rămân cum au fost.")
-    if a.camera is not None and a.figura:
-        raise SystemExit("--camera nu merge cu --figura: figura din documentație rămâne fără starea camerei.")
     ceas = None
     figura_noua = bool(a.figura) and a.versiune == "curent"     # figura 8.1: pagina de acum, la 1536 × 730, cu ceasul fixat
     if not (a.prezentare or a.demonstratie) and (a.scara != 1 or (a.ceas is not None and not figura_noua)):
@@ -502,9 +501,6 @@ def main(argv=None) -> None:
         acum = time.time()
         ceas = citeste_ceasul(a.ceas) if a.ceas is not None else float(int(acum))     # o singură clipă pentru toată rularea, la secundă
         print(f"ceasul paginii: {datetime.fromtimestamp(ceas).strftime(FORMAT_CEAS)}")
-    camera = starea_camerei(Path(a.camera), ceas) if a.camera is not None else None
-    if camera is not None:
-        print(f"starea camerei: {a.camera}, veche de {camera['_varsta_s']} s la ceasul paginii")
     implicit = OUTPUT_DIR / "prezentare" / "surse_m4" / f"capturi_{a.versiune}" if a.prezentare else OUTPUT_DIR / "evaluare" / a.versiune
     if a.demonstratie:
         implicit = OUTPUT_DIR / "prezentare" / "surse_m4" / "demonstratie"
@@ -527,7 +523,7 @@ def main(argv=None) -> None:
         print(f"figura: {a.figura}")
         return
     if a.demonstratie:
-        lista = [(n, 1536, cod, 730) for n, cod in demonstratie(camera).items()]
+        lista = [(n, 1536, cod, 730) for n, cod in DEMONSTRATIE.items()]
     elif a.prezentare:
         lista = [(n, 1366, cod, a.inaltime) for n, cod in PREZENTARE.items()]
     else:
@@ -548,8 +544,6 @@ def main(argv=None) -> None:
     rezumat = {"versiune": a.versiune, "stari": html.escape(", ".join(n for n, *_ in lista))}
     if a.prezentare or a.demonstratie:           # ceasul, în forma lui --ceas, ca a doua versiune să fie rulată cu același
         rezumat.update(ceas=datetime.fromtimestamp(ceas).strftime(FORMAT_CEAS), scara=a.scara)
-    if camera is not None:                       # doar cu --camera: fișierul și vârsta date paginii
-        rezumat.update(camera=a.camera, varsta_camerei_s=camera["_varsta_s"])
     (dosar / "stari.json").write_text(json.dumps(rezumat, ensure_ascii=False), encoding="utf-8")
 
 

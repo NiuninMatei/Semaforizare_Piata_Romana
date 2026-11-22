@@ -1513,11 +1513,12 @@ class TestPraguri(unittest.TestCase):
         # după încheierea lanțului vechi, măsura nouă îl vede la următoarea ei verificare: marja trebuie s-o cuprindă
         self.assertGreater(SZ.MARJA_LANT_S, lant_cor.PAS_ASTEPTARE_S)   # (copia lui lant_vechi_incheiat: TestNoaptea)
 
-    def test_pragurile_camerei_sunt_cele_din_pagina(self):
-        """Din ecranul simplu (borna M4), pagina nu mai are alerta camerei (CAMERA_ALERTA_S, CAMERA_ROSU_S): rămâne
-        pragul de „proaspăt” al tabelului de debite din „Detalii”, iar pragurile serverului se păzesc aici."""
+    def test_pragurile_camerei_nu_mai_sunt_in_pagina(self):
+        """Din ecranul simplu (borna M4), pagina nu mai are alerta camerei (CAMERA_ALERTA_S, CAMERA_ROSU_S), iar de la M5 nici
+        tabelul debitelor camerei din „Detalii”, cu pragul lui de „proaspăt”: acolo stă cererea folosită în simulare, din
+        starea geamănului. Pragurile serverului se păzesc aici."""
         pagina = PAGINA.read_text(encoding="utf-8")
-        self.assertRegex(pagina, rf"_varsta_s\s*<\s*{SZ.CAMERA_PROASPATA_S}\b")
+        self.assertNotRegex(pagina, rf"_varsta_s\s*<\s*{SZ.CAMERA_PROASPATA_S}\b")
         self.assertEqual((SZ.CAMERA_PROASPATA_S, SZ.CAMERA_ALERTA_S, SZ.CAMERA_ROSU_S), (15, 180, 600))
 
     def test_memorarea_e_mai_scurta_decat_ritmul_paginii(self):

@@ -15,7 +15,49 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from romana.bridge import cerere_zi as CZ
+from romana.bridge.live_twin import turning_ratios
+from romana.common import load_json
 from romana.dashboard import capturi as C
+
+
+def _cereri() -> dict:
+    """Cheile `cerere` ale geamănului de acum (schema din src/romana/bridge/cerere_zi.py), fixate pentru pagină, din aceleași fișiere și
+    cu aceleași funcții ca geamănul: ziua redată la 08:10 (sfertul 08:00–08:15), la 08:14:59 și la 08:15:00 (marginea sfertului), la
+    ultima secundă a ferestrei din config (ultimul ei sfert) și la secunda de după (reluarea: 07:00, cu ceasul redării, `ceas_redarii`); profilul de referință
+    cu --trafic profil (fără zi, fără fereastră) și la un sfert lipsă (11:05, în afara ferestrei, deci fără bara „acum”)."""
+    redare = CZ.incarca()
+    cfg = load_json("demand_v2.json")
+    ref = cfg["profil_referinta"]
+    banda_f = CZ.banda(redare.tabel, redare.fereastra, sum(ref["intrari_veh_h"].values()))
+
+    def zi(secunda: int) -> dict:
+        return CZ.stare_zi(redare, CZ.cerere_sfert(redare.tabel, secunda / 60), secunda, banda_f)
+
+    intrari = {k: float(v) for k, v in ref["intrari_veh_h"].items()}
+    viraje, pietoni = turning_ratios(cfg, {}), float(ref.get("pietoni_h", 0))
+    capat = redare.fereastra[1] - 1                  # ultima secundă a ferestrei din config/redare_zi.json (capătul nu intră)
+    return {"zi": zi(8 * 3600 + 10 * 60), "zi_1459": zi(8 * 3600 + 14 * 60 + 59), "zi_1500": zi(8 * 3600 + 15 * 60),
+            "capat": zi(CZ.ceas_redarii(0, capat, redare.fereastra)), "reluare": zi(CZ.ceas_redarii(1, capat, redare.fereastra)),
+            "profil": CZ.stare_profil(intrari, viraje, pietoni, "--trafic profil"),
+            "lipsa": CZ.stare_profil(intrari, viraje, pietoni, "sfert lipsă", redare, 11 * 3600 + 5 * 60, banda_f)}
+
+
+CERERI = _cereri()
+# fereastra redării, din config/redare_zi.json (capătul îl pune poarta): textele așteptate se compun din ea, nu se scriu de mână
+_A, _B = CZ.incarca().fereastra
+FER = f"{CZ._hhmm(_A)}–{CZ._hhmm(_B)}"                 # „07:00–09:30” înaintea porții
+N_SFERTURI = (_B - _A) // 900
+ULTIMUL = f"{CZ._hhmm(_B - 900)}–{CZ._hhmm(_B)}"
+CERERI_JS = "const __CER=" + json.dumps(CERERI, ensure_ascii=False).replace("</", "<\\/") + ";\n"
+NUME_BRATE = {"magheru": "Magheru", "catargiu": "Lascăr Catargiu", "dacia_est": "Dacia est", "dacia_vest": "Dacia vest",
+              "mendeleev": "Mendeleev", "caderea_bastiliei": "Căderea Bastiliei"}     # în ordinea tabelului din „Detalii”
+
+
+def nr_ro(v) -> str:
+    """Un număr întreg cum îl scrie pagina (`nr`, ro-RO): cu punctul miilor."""
+    return f"{round(v):,}".replace(",", ".")
+
 
 SCENARII = r"""
 const rez={};
@@ -36,8 +78,42 @@ __st(__CAM,nou(s=>{s.model_ai=false})); await actualizeaza(); rez.fara_ai=instan
 __st(__CAM,__SIM); await actualizeaza();
 // B13: eticheta schemei, pentru cititorul de ecran, acordă numărul: „1 vehicul oprit”, „20 de vehicule oprite”
 __st(__CAM,nou(s=>{s.coada_brate.magheru=1;s.coada_brate.dacia_vest=20})); await actualizeaza(); rez.eticheta_cozi=$("svg-schema").getAttribute("aria-label"); __st(__CAM,__SIM); await actualizeaza();
-__st(Object.assign({},__CAM,{_varsta_s:40}),__SIM); await actualizeaza(); rez.camera_40=instantaneu();
-__st(Object.assign({},__CAM,{_varsta_s:200}),__SIM); await actualizeaza(); rez.camera_200=instantaneu();
+// M5: „Detalii” arată cererea folosită în simulare, din cheia `cerere` a geamănului de acum (__SIM_PASI); __SIM, geamănul mai vechi, n-o are.
+// Cererile fixate (__CER, din CERERI_JS): ziua redată la 08:10, la marginea sfertului, la capătul ferestrei și la reluare; profilul (--trafic
+// profil); un sfert lipsă (11:05, în afara ferestrei: fără bara „acum”)
+const cuCerere=(c,o)=>Object.assign(JSON.parse(JSON.stringify(__SIM_PASI)),{cerere:JSON.parse(JSON.stringify(c))},o||{});
+const bandaC=()=>{ const b=$("banda-cerere"), r=[...b.querySelectorAll("rect")], l=b.querySelector("line");
+  return {ascunsa:b.hasAttribute("hidden"),bare:r.length,acum:r.findIndex(x=>x.getAttribute("fill")=="#1d5fa8"),lipsa:r.map((x,i)=>x.getAttribute("height")=="1"?i:-1).filter(i=>i>=0),
+    linie:l?{y1:+l.getAttribute("y1"),y2:+l.getAttribute("y2"),x1:+l.getAttribute("x1"),x2:+l.getAttribute("x2"),dash:l.getAttribute("stroke-dasharray")}:null,
+    etichete:[...b.querySelectorAll("text")].map(x=>({t:x.textContent,x:+x.getAttribute("x"),y:+x.getAttribute("y"),ancora:x.getAttribute("text-anchor")||"start",marime:x.getAttribute("font-size"),culoare:x.getAttribute("fill")})),
+    bare_cutii:r.map(x=>({x:+x.getAttribute("x"),y:+x.getAttribute("y"),w:+x.getAttribute("width"),h:+x.getAttribute("height"),culoare:x.getAttribute("fill")})),
+    aria:b.getAttribute("aria-label"),html:b.innerHTML} };
+const detalii=()=>({titlu:text("t-deb"),sfert:text("deb-sfert"),debite:[...$("debite").querySelectorAll("tr")].map(r=>[...r.cells].map(c=>c.textContent)),
+  pietoni:[...$("pietoni").querySelectorAll("tr")].map(r=>[...r.cells].map(c=>c.textContent)),pietoni_ascuns:$("t-pietoni").hidden,
+  pietoni_antet:[...$("t-pietoni").querySelectorAll("th")].map(x=>x.textContent),banda:bandaC(),vechi:$("p-deb").classList.contains("vechi"),
+  nesigur:$("p-deb").classList.contains("nesigur"),nota:text("deb-nota"),subsol:text("sursa-trafic"),subsol_ascuns:$("sursa-trafic").hidden,
+  ajutor:text("ajutor-trafic"),eticheta:$("t-deb").getAttribute("data-eticheta"),camera:!$("deb-camera").hidden});
+rez.cerere={};
+for(const [k,c] of [["zi",__CER.zi],["profil",__CER.profil],["lipsa",__CER.lipsa],["capat",__CER.capat],["reluare",__CER.reluare]]){ __st(__CAM,cuCerere(c)); await actualizeaza(); rez.cerere[k]=detalii() }
+const cuGol=JSON.parse(JSON.stringify(__CER.zi)); cuGol.fereastra.sferturi[2].veh_h=null; __st(__CAM,cuCerere(cuGol)); await actualizeaza(); rez.cerere.bara_lipsa=detalii();
+const laCapat=JSON.parse(JSON.stringify(__CER.capat)); laCapat.fereastra.sferturi[0].veh_h=9000; __st(__CAM,cuCerere(laCapat)); await actualizeaza(); rez.cerere.inalta=detalii();   // o bară peste profil: scara o urmează
+__st(__CAM,cuCerere({sursa:"zi",zi:"8.11",inceput:"8:00",sfarsit:"8:15",intrari:{magheru:1}})); await actualizeaza(); rez.cerere.stricata=detalii();
+__st(__CAM,cuCerere(Object.assign(JSON.parse(JSON.stringify(__CER.zi)),{inceput:"8:00",sfarsit:"8:15"}))); await actualizeaza(); rez.cerere.ore_stricate=detalii();
+for(const [k,f] of [["banda_text",q=>q.veh_h="abc"],["banda_fara_cheie",q=>delete q.veh_h],["banda_negativa",q=>q.veh_h=-5]]){
+  const c=JSON.parse(JSON.stringify(__CER.zi)); f(c.fereastra.sferturi[3]); __st(__CAM,cuCerere(c)); await actualizeaza(); rez.cerere[k]=detalii() }
+__st(__CAM,cuCerere(null)); await actualizeaza(); rez.cerere.nula=detalii();   // ramura istorică „camera live” a geamănului: cerere null
+__st(__CAM,cuCerere(__CER.zi)); await actualizeaza(); __st(__CAM,__SIM); await actualizeaza(); rez.cerere.geaman_vechi=detalii();   // după o cerere, geamănul fără ea
+__st(__CAM,cuCerere(__CER.zi),{set_date:null}); await actualizeaza(); rez.cerere.fara_set=detalii();   // subsolul vine din cerere, nu din setul de date
+__st(__CAM,__SIM,{set_date:null}); await actualizeaza(); rez.cerere.fara_nimic=detalii();
+// subsolul trece singur la sfertul următor: aceeași stare, cu cererea de la 08:14:59, apoi cu cea de la 08:15:00
+__st(__CAM,cuCerere(__CER.zi_1459)); await actualizeaza(); const t1459=document.body.innerText.split("\n"), s1459=text("sursa-trafic");
+__st(__CAM,cuCerere(__CER.zi_1500)); await actualizeaza(); const t1500=document.body.innerText.split("\n");
+rez.cerere.sfert_urmator={inainte:s1459,dupa:text("sursa-trafic"),randuri:[t1459.length,t1500.length],schimbate:t1459.map((x,i)=>x!==t1500[i]?[x,t1500[i]]:null).filter(Boolean)};
+// cu simularea veche ori fără legătură: ultimele valori, ca date vechi, cu vechimea lor
+__st(__CAM,cuCerere(__CER.zi,{_varsta_s:40})); await actualizeaza(); rez.cerere_40=Object.assign(instantaneu(),{detalii:detalii()});
+__st(__CAM,cuCerere(__CER.profil,{_varsta_s:200})); await actualizeaza(); rez.cerere_200=Object.assign(instantaneu(),{detalii:detalii()});
+__st(__CAM,cuCerere(__CER.zi)); await actualizeaza(); window.__netOK=false; await actualizeaza(); rez.server_cerere=detalii(); window.__netOK=true;
+__st(__CAM,__SIM); await actualizeaza();
 __st(__CAM,Object.assign({},__SIM,{_varsta_s:50})); await actualizeaza(); rez.geaman_50=instantaneu();
 __st(__CAM,__SIM); await actualizeaza();
 window.__netOK=false; await actualizeaza(); rez.server=instantaneu(); window.__netOK=true; await actualizeaza(); rez.revenit=instantaneu();
@@ -66,7 +142,8 @@ document.querySelector('[data-faza="3"]').click(); rez.faza_risc={text:text("con
 __st(__CAM,nou(s=>{s.mod="manual";s.mod_program=null;s.faza=1;s.etapa="green";s.verde_s=70})); await actualizeaza(); rez.verde_lung=instantaneu();
 // cele găsite la a doua evaluare
 bt("program").click(); rez.buton_da=text("da"); $("nu").click();   // simularea e pe manual: „Revino…” e la vedere
-__st(null,__SIM); await actualizeaza(); rez.fara_camera={vechi:$("p-deb").classList.contains("vechi"),nota:text("deb-nota")};
+__st(null,cuCerere(__CER.zi)); await actualizeaza(); rez.fara_camera={vechi:$("p-deb").classList.contains("vechi"),nota:text("deb-nota"),titlu:text("t-deb")};   // fără cameră: „Detalii” arată tot cererea simulării, la zi
+__st(null,__SIM); await actualizeaza();
 __st(Object.assign({},__CAM,{_varsta_s:40}),__SIM); await actualizeaza(); __st(__CAM,__SIM); await actualizeaza();
 __st(__CAM,nou(s=>{s.mod="manual";s.mod_program=null;s.etapa="yellow";s.faza_tinta=2})); await actualizeaza(); rez.faza_urmeaza=document.querySelector('[data-faza="2"]').className;
 __st(__CAM,__SIM); await actualizeaza();
@@ -74,18 +151,19 @@ $("taste").checked=false; document.dispatchEvent(new KeyboardEvent("keydown",{ke
 // ajutorul
 rez.ajutor_inainte=vizibil($("ajutor")); document.dispatchEvent(new KeyboardEvent("keydown",{key:"?"})); rez.ajutor=vizibil($("ajutor"));
 // cazuri de margine: legătura cu serverul pierdută, apoi refăcută, și cele de după ea
-__st(__CAM,__SIM); await actualizeaza();
+__st(__CAM,cuCerere(__CER.zi)); await actualizeaza();   // vechimea din „Detalii” e a cererii primite odată cu simularea
 const stilul=(el,p)=>getComputedStyle(el,p||null);
 window.__netOK=false; await actualizeaza(); const inainte=text("deb-nota"); await new Promise(r=>setTimeout(r,3000));
 rez.fara_legatura={inainte,dupa:text("deb-nota"),blocat:text("blocat"),faza:text("faza"),revino_blocat:$("revino").disabled}; window.__netOK=true; await actualizeaza(); rez.fara_legatura.revino_dupa=$("revino").disabled;
+__st(__CAM,__SIM); await actualizeaza();
 const retea=window.fetch, raspunde=(parte,raspuns)=>{ window.fetch=async(u,o)=>String(u).includes(parte)?raspuns:retea(u,o) };
 raspunde("/api/state",{ok:false,status:500,json:async()=>({})}); await actualizeaza(); rez.eroare_500=instantaneu(); rez.eroare_500.tehnic=document.querySelector(".alerta details").textContent; window.fetch=retea; await actualizeaza();
 raspunde("/api/command",{ok:false,status:400,json:async()=>({eroare:"mod necunoscut"})}); bt("manual").click(); await $("da").onclick(); window.fetch=retea; rez.refuzata=instantaneu(); rez.refuzata.istoric=text("istoric-lista"); rez.refuzata.urmarita=!!cerere;
 bt("manual").click(); __st(__CAM,nou(s=>{s.mod="max_pressure";s.mod_program=null})); await actualizeaza(); rez.confirmare_depasita=instantaneu(); __st(__CAM,__SIM); await actualizeaza();
 __st(__CAM,Object.assign({},__SIM,{_varsta_s:50})); await actualizeaza(); rez.simulare_veche=instantaneu();
 Object.assign(rez.simulare_veche,{eticheta:$("svg-schema").getAttribute("aria-label"),opacitate:[".schema svg","#grafic","#faza"].map(q=>stilul(document.querySelector(q)).opacity),contur:stilul(document.querySelector(".schema")).borderTopStyle,semne:$("schema").innerHTML}); __st(__CAM,__SIM); await actualizeaza();
-__st(Object.assign({},__CAM,{conectat:false}),__SIM); await actualizeaza();
-rez.reconectare={nesigur:$("p-deb").classList.contains("nesigur"),nota:text("deb-nota")}; __st(__CAM,__SIM); await actualizeaza();
+__st(Object.assign({},__CAM,{conectat:false}),cuCerere(__CER.zi)); await actualizeaza();   // starea camerei nu mai intră în „Detalii”
+rez.reconectare={nesigur:$("p-deb").classList.contains("nesigur"),vechi:$("p-deb").classList.contains("vechi"),nota:text("deb-nota")}; __st(__CAM,__SIM); await actualizeaza();
 __st(Object.assign({},__CAM,{_varsta_s:200}),Object.assign({},__SIM,{_varsta_s:50})); await actualizeaza(); rez.ambele=document.body.innerText;
 await actualizeaza(); cheieAlerte=""; alerte(); rez.ambele_din_nou={text:document.body.innerText,alerte:document.querySelectorAll(".alerta").length};   // aceeași alertă, desenată din nou
 __st(__CAM,__SIM); await actualizeaza();
@@ -273,9 +351,9 @@ faza(3).click(); await $("da").onclick();
 __st(__CAM,faraPasi({timp_sim:3306,faza:0,etapa:"yellow",faza_tinta:3,verde_s:46})); await actualizeaza(); rez.fara_pasi_spre_risc={galben:text("rezultat")};
 __st(__CAM,faraPasi({timp_sim:3309,faza:0,etapa:"red",faza_tinta:3,verde_s:46})); await actualizeaza(); rez.fara_pasi_spre_risc.rosu={rezultat:text("rezultat"),lumini:titluri()};
 __st(__CAM,faraPasi({timp_sim:3310,faza:0,etapa:"red",verde_s:46})); await actualizeaza(); rez.fara_pasi_spre_risc.fara_tinta=text("rezultat");   // fără faza_tinta, textul de până acum
-// nota traficului măsurat la începutul unui sfert de oră, capul tabelului pietonilor și textul rar, cerut în galbenul schimbării spre alta
-cerere=null; __st(Object.assign({},__CAM,{secunde_interval:180}),__SIM); await actualizeaza(); rez.nota_devreme=text("deb-nota");
-rez.pietoni_antet=[...$("t-pietoni").querySelectorAll("th")].map(x=>x.textContent); rez.titlu_ist=text("t-ist");
+// nota cererii vechi de minute, capul tabelului pietonilor și textul rar, cerut în galbenul schimbării spre alta
+cerere=null; __st(__CAM,cuCerere(__CER.zi,{_varsta_s:200})); await actualizeaza(); rez.nota_devreme=text("deb-nota");
+rez.pietoni_antet=[...$("t-pietoni").querySelectorAll("th")].map(x=>x.textContent); rez.titlu_ist=text("t-ist"); __st(__CAM,__SIM); await actualizeaza();
 __st(__CAM,cuPasi({timp_sim:3400,faza:0,verde_s:44,pas:"galben",pas_ramas_s:2,faza_tinta:1,pana_la_tinta_s:4,pana_la_faza_s:[60,4,60,60,60]})); await actualizeaza(); cerere=null;
 await clic(2); const t8=__ultimTs;
 __st(__CAM,cuPasi({timp_sim:3401,faza:0,verde_s:44,pas:"galben",pas_ramas_s:1,faza_tinta:1,pana_la_tinta_s:3,pana_la_faza_s:[60,3,50,60,60],comanda_citita_ts:t8})); await actualizeaza();
@@ -329,7 +407,6 @@ rez.banda={parinte:banda.parentElement.tagName,primul:banda.parentElement.firstE
 rez.agent={moduri:MODURI.ai.text}; cere("ai"); rez.agent.confirmare=text("confirm-text"); $("nu").click();
 rez.durate=[75,89,90,120,3599,3600,3629,3630,7170,7199,7200,7320].map(durata);
 rez.durate_jos=[0.4,59.99,89.6,3659.9,7199.9,-3].map(durata);   // și secundele cu zecimale se rotunjesc în jos
-rez.varste=[3630,172799,172800,345600,604740,604800,1727999,1728000,1814400].map(varstaMasurata);   // P-b
 }catch(e){ rez.__eroare=String(e&&e.stack||e) }   // o eroare ajunge în rezultat, cu locul ei, iar ruleaza_pagina o arată
 const pre=document.createElement("pre"); pre.id="rez"; pre.textContent=JSON.stringify(rez); document.body.appendChild(pre);
 """
@@ -550,7 +627,7 @@ class TestPagina(unittest.TestCase):
     def setUpClass(cls):
         cls.d = Path(tempfile.mkdtemp())
         cls.addClassCleanup(shutil.rmtree, cls.d, True)      # și când scenariul eșuează în setUpClass
-        cls.r = ruleaza_pagina(cls.d, C.pagina(C.VERSIUNI["curent"].read_text(encoding="utf-8"), SCENARII))
+        cls.r = ruleaza_pagina(cls.d, C.pagina(C.VERSIUNI["curent"].read_text(encoding="utf-8"), CERERI_JS + SCENARII))
 
     def test_la_preluare_se_trimite_o_faza_care_se_poate_cere(self):
         self.assertEqual(self.r["preluare"], [0, 0, 1, 2])      # din etapa scurtă și spre ea: N–S; în tranziție, ținta; altfel, faza de acum
@@ -590,16 +667,163 @@ class TestPagina(unittest.TestCase):
     def test_faza_de_pietoni_are_explicatie(self):
         self.assertIn("pietoni", self.r["pietoni"]["faza"])
 
-    def test_camera_veche_nu_pare_proaspata(self):
-        """Traficul măsurat de cameră (în „Detalii”) se arată ca vechi, cu vechimea lui; colectarea s-a încheiat, deci nicio alertă de cameră."""
-        s = self.r["camera_40"]
+    def test_cererea_veche_nu_pare_proaspata(self):
+        """Cererea din „Detalii” vine odată cu simularea: cu simularea veche, ultimele valori se arată ca vechi, cu vechimea lor (ca #faza-det);
+        cu ea la zi, fără chenar și fără notă. Nicio alertă de cameră: alerta e a simulării."""
+        s = self.r["cerere_40"]
         self.assertTrue(s["debite_vechi"])
-        self.assertEqual(s["alerte"], [])
-        self.assertIn("vechi de 40\u00a0s", s["nota"])           # numărul și unitatea, nedespărțite pe rânduri
-        l = self.r["camera_200"]
+        self.assertEqual(s["detalii"]["nota"], "Ultimele valori, vechi de 40\u00a0s.")      # numărul și unitatea, nedespărțite pe rânduri
+        self.assertEqual(s["detalii"]["titlu"], "Trafic din numărătorile camerei, folosit în simulare")   # titlul rămâne al cererii
+        l = self.r["cerere_200"]
         self.assertTrue(l["debite_vechi"])
-        self.assertEqual(l["alerte"], [])
-        self.assertIn("vechi de 3\u00a0min 20\u00a0s", l["nota"])
+        self.assertEqual(l["detalii"]["nota"], "Ultimele valori, vechi de 3\u00a0min 20\u00a0s.")
+        self.assertEqual(l["detalii"]["titlu"], "Trafic folosit în simulare: profil de referință")
+        for x in (s, l):
+            self.assertEqual(len(x["alerte"]), 1, x["alerte"])
+            self.assertIn("Simularea nu mai trimite date", x["alerte"][0])
+            self.assertNotIn("camer", x["alerte"][0].lower())
+        z = self.r["cerere"]["zi"]
+        self.assertEqual((z["vechi"], z["nesigur"], z["nota"]), (False, False, ""))
+        # subsolul urmează ultima stare primită, și când e veche ori legătura a căzut: tot cererea zilei, nu setul de date
+        for x in (s["detalii"], self.r["server_cerere"]):
+            self.assertEqual((x["subsol"], x["subsol_ascuns"]), ("Trafic: după numărătorile camerei, 8.11.2026, 08:00–08:15.", False))
+        self.assertEqual(l["detalii"]["subsol"], "Trafic: profil de referință (ipoteză).")
+
+    def test_cererea_zilei_in_detalii(self):
+        """Cu ziua redată: titlul, nota sfertului, cele șase brațe în ordinea schemei (intrările și ieșirile cererii, „doar ieșire” la
+        Mendeleev și Căderea Bastiliei), pietonii pe toate trecerile, subsolul și „Ajutor”-ul cu ziua și fereastra."""
+        z, c = self.r["cerere"]["zi"], CERERI["zi"]
+        self.assertEqual(z["titlu"], "Trafic din numărătorile camerei, folosit în simulare")
+        self.assertEqual(z["sfert"], "Sfertul 08:00–08:15 din 8.11.2026, cu factorii de corecție. Simularea nu e validată față de cameră.")
+        self.assertEqual(z["debite"], [[NUME_BRATE[b], "doar ieșire" if b in ("mendeleev", "caderea_bastiliei") else nr_ro(c["intrari"][b]),
+                                        nr_ro(c["iesiri"][b])] for b in NUME_BRATE])
+        self.assertEqual((z["pietoni"], z["pietoni_ascuns"]), ([["pe toate trecerile", nr_ro(c["pietoni_h"])]], False))
+        self.assertEqual(z["pietoni_antet"], ["Pietoni în simulare", "pe oră"])
+        self.assertEqual((z["subsol"], z["subsol_ascuns"]), ("Trafic: după numărătorile camerei, 8.11.2026, 08:00–08:15.", False))
+        self.assertEqual(z["ajutor"], f"e cererea estimată din numărătorile camerei din 8.11.2026, fereastra {FER}, reluată; "
+                                      "simularea nu e validată față de cameră.")
+        self.assertTrue(z["camera"])                                          # „Numărătorile: camera …”, doar cu ziua redată
+        self.assertIsNone(z["eticheta"])                                      # eticheta „până pe …” a ieșit odată cu traficul camerei
+        for nu in ("traficul real", "reproduce", "traficul de acum", "Numărări brute"):
+            self.assertNotIn(nu, json.dumps(z, ensure_ascii=False))
+
+    def test_profilul_si_sfertul_lipsa(self):
+        """Profilul de referință: cu --trafic profil, fără zi și fără bandă; la un sfert lipsă al redării, tot profilul, cu banda ferestrei
+        (fără „acum”: sfertul de acum nu e în ea). Titlul, nota și subsolul spun că e o ipoteză; „Ajutor”, textul static."""
+        p, lipsa = self.r["cerere"]["profil"], self.r["cerere"]["lipsa"]
+        ref = load_json("demand_v2.json")["profil_referinta"]
+        for x in (p, lipsa):
+            self.assertEqual(x["titlu"], "Trafic folosit în simulare: profil de referință")
+            self.assertEqual(x["sfert"], "Profilul de referință e o ipoteză, nu o numărătoare a camerei.")
+            self.assertEqual(x["subsol"], "Trafic: profil de referință (ipoteză).")
+            self.assertEqual(x["ajutor"], "e un profil de referință, o ipoteză, nu o numărătoare a camerei.")
+            self.assertFalse(x["camera"])                                     # cifrele profilului nu vin de la cameră
+            self.assertEqual([r[1] for r in x["debite"][:4]], [nr_ro(round(ref["intrari_veh_h"][b])) for b in list(NUME_BRATE)[:4]])
+            self.assertEqual(x["pietoni"], [["pe toate trecerile", nr_ro(round(ref.get("pietoni_h", 0)))]])
+            self.assertFalse(x["vechi"])
+        self.assertTrue(p["banda"]["ascunsa"])
+        self.assertEqual((p["banda"]["bare"], p["banda"]["aria"]), (0, None))
+        self.assertFalse(lipsa["banda"]["ascunsa"])
+        self.assertEqual((lipsa["banda"]["bare"], lipsa["banda"]["acum"]), (N_SFERTURI, -1))
+        self.assertEqual([e["t"] for e in lipsa["banda"]["etichete"]], [FER, "profilul"])
+        self.assertEqual(lipsa["banda"]["aria"], f"Cererea pe sferturi de oră, {FER}: profilul de referință: {nr_ro(2060)}.")
+
+    def test_banda_cererii(self):
+        """Banda din „Detalii”: o bară pe sfertul ferestrei din config (10, pe 07:00–09:30), sfertul de acum în albastru (al cincilea, la 08:10), linia
+        punctată a profilului pe toată lățimea, trei etichete de 10 px, înăuntrul desenului, și `aria-label` cu cifrele."""
+        b, f = self.r["cerere"]["zi"]["banda"], CERERI["zi"]["fereastra"]
+        self.assertFalse(b["ascunsa"])
+        self.assertEqual((b["bare"], b["acum"], b["lipsa"]), (N_SFERTURI, 4, []))
+        self.assertEqual([x["culoare"] for x in b["bare_cutii"]], ["#c9cec7"] * 4 + ["#1d5fa8"] + ["#c9cec7"] * (N_SFERTURI - 5))
+        self.assertEqual(b["linie"]["dash"], "3 3")
+        self.assertEqual((b["linie"]["x1"], b["linie"]["x2"], b["linie"]["y1"]), (0, 240, b["linie"]["y2"]))
+        self.assertEqual([e["t"] for e in b["etichete"]], [FER, "acum", "profilul"])
+        self.assertEqual({e["marime"] for e in b["etichete"]}, {"10"})
+        self.assertEqual(b["etichete"][1]["culoare"], "#1d5fa8")
+        acum = b["bare_cutii"][4]
+        self.assertAlmostEqual(b["etichete"][1]["x"], acum["x"] + acum["w"] / 2, delta=1.01)    # „acum”, centrat deasupra barei ei
+        self.assertLess(b["etichete"][1]["y"], acum["y"])
+        self.assertEqual(b["aria"], f"Cererea pe sferturi de oră, {FER}: acum 08:00–08:15, {nr_ro(f['sferturi'][4]['veh_h'])} vehicule/oră; "
+                                    f"profilul de referință: {nr_ro(2060)}.")
+        vmax = 1.05 * max(f["profil_veh_h"], *(q["veh_h"] for q in f["sferturi"]))
+        for q, x in zip(f["sferturi"], b["bare_cutii"]):
+            self.assertAlmostEqual(x["y"] + x["h"], 28, delta=0.11)          # baza comună
+            self.assertAlmostEqual(x["h"], 17 * q["veh_h"] / vmax, delta=0.11)   # înălțimea, după vmax
+            self.assertAlmostEqual(x["w"], round(240 / N_SFERTURI - 2, 1), delta=0.01)   # 240 / n, cu 2 px mai îngustă
+        self.assertAlmostEqual(b["linie"]["y1"], 28 - 17 * 2060 / vmax, delta=0.11)
+        for k in ("zi", "capat", "reluare", "lipsa", "bara_lipsa", "inalta"):
+            for e in self.r["cerere"][k]["banda"]["etichete"]:
+                self.assertTrue(9 <= e["y"] <= 39 and 0 <= e["x"] <= 240, (k, e))   # înăuntrul desenului de 240 × 40
+            for x in self.r["cerere"][k]["banda"]["bare_cutii"]:
+                self.assertTrue(x["y"] >= 0 and x["y"] + x["h"] <= 28.11 and 0 <= x["x"] and x["x"] + x["w"] <= 240, (k, x))
+        for k in ("banda_text", "banda_fara_cheie", "banda_negativa"):        # un veh_h care nu e număr ≥ 0 ori null: banda se ascunde
+            x = self.r["cerere"][k]["banda"]
+            self.assertEqual((x["ascunsa"], x["bare"], x["aria"], x["html"]), (True, 0, None, ""), k)
+            self.assertEqual(self.r["cerere"][k]["titlu"], "Trafic din numărătorile camerei, folosit în simulare", k)   # tabelul rămâne
+        g = self.r["cerere"]["bara_lipsa"]["banda"]                           # un sfert fără date: doar linia de bază, gri
+        self.assertEqual((g["lipsa"], g["bare_cutii"][2]["culoare"], g["bare_cutii"][2]["y"]), ([2], "#5d6873", 27))
+        self.assertNotIn("NaN", json.dumps(self.r["cerere"], ensure_ascii=False))
+        self.assertNotIn(chr(160), b["html"])
+
+    def test_profilul_nu_se_scrie_peste_bare(self):
+        """Eticheta „profilul” stă la capătul cu barele mai scunde (la 08:10, în stânga: 07:00 și 07:15 sunt sub profil), la dreapta când
+        sfertul de acum e unul dintre primele două și la stânga când e unul dintre ultimele două; niciodată deasupra sfertului de acum, iar
+        barele de sub ea nu urcă în ea (dacă trec de linie, eticheta urcă deasupra lor, cel mult până la 9)."""
+        for k, partea in (("zi", "start"), ("capat", "start"), ("reluare", "end"), ("inalta", "start")):
+            b = self.r["cerere"][k]["banda"]
+            (p,) = [e for e in b["etichete"] if e["t"] == "profilul"]
+            self.assertEqual(p["ancora"], partea, k)
+            # „profilul” are ≈36 px la 10 px: de la x spre dreapta (start) ori spre stânga (end)
+            st, dr = (p["x"], p["x"] + 38) if partea == "start" else (p["x"] - 38, p["x"])
+            if b["acum"] >= 0:
+                acum = b["bare_cutii"][b["acum"]]
+                self.assertTrue(dr <= acum["x"] or st >= acum["x"] + acum["w"], (k, p, acum))
+            sub = [x for x in b["bare_cutii"] if x["x"] < dr and x["x"] + x["w"] > st]
+            self.assertTrue(p["y"] == 9 or all(x["y"] >= p["y"] + 1 - 0.11 for x in sub), (k, p, sub))
+            self.assertLessEqual(p["y"], b["linie"]["y1"] - 2 + 0.11, k)       # deasupra liniei profilului
+
+    def test_reluarea_ferestrei(self):
+        """La ultima secundă a ferestrei din config, ultimul sfert; o secundă mai târziu, redarea se reia de la 07:00: subsolul și bara „acum” o urmează."""
+        a, b = self.r["cerere"]["capat"], self.r["cerere"]["reluare"]
+        self.assertEqual(a["subsol"], f"Trafic: după numărătorile camerei, 8.11.2026, {ULTIMUL}.")
+        self.assertEqual(b["subsol"], "Trafic: după numărătorile camerei, 8.11.2026, 07:00–07:15.")
+        self.assertEqual((a["banda"]["acum"], b["banda"]["acum"]), (N_SFERTURI - 1, 0))
+        self.assertIn("Sfertul 07:00–07:15 din 8.11.2026", b["sfert"])
+        self.assertEqual(a["ajutor"], b["ajutor"])
+
+    def test_subsolul_trece_singur_la_sfertul_urmator(self):
+        """Două stări, la 08:14:59 și la 08:15:00: în textul vizibil se schimbă un singur rând, subsolul."""
+        s = self.r["cerere"]["sfert_urmator"]
+        self.assertEqual(s["inainte"], "Trafic: după numărătorile camerei, 8.11.2026, 08:00–08:15.")
+        self.assertEqual(s["dupa"], "Trafic: după numărătorile camerei, 8.11.2026, 08:15–08:30.")
+        self.assertEqual(s["randuri"][0], s["randuri"][1])
+        self.assertEqual(len(s["schimbate"]), 1, s["schimbate"])
+        self.assertIn(s["inainte"], s["schimbate"][0][0])
+        self.assertIn(s["dupa"], s["schimbate"][0][1])
+
+    def test_geamanul_vechi_fara_cerere(self):
+        """Un geamăn fără cheia `cerere` (ori cu `cerere` null, ramura istorică „camera live”, ori cu o cerere stricată, și cu ziua bună,
+        dar cu orele stricate): „Detalii” n-au ce arăta. Doar fără cheie (un geamăn mai vechi) subsolul rămâne pe setul de date închis, iar
+        „Ajutor” pe textul static; cu cheia nulă ori stricată, subsolul tace, iar „Ajutor” are un text neutru (nu spune „profil”)."""
+        gol = [["Nu sunt date ale simulării de arătat aici."]]
+        for k in ("geaman_vechi", "nula", "stricata", "ore_stricate", "fara_nimic"):
+            x = self.r["cerere"][k]
+            self.assertEqual((x["titlu"], x["sfert"], x["debite"], x["pietoni"], x["pietoni_ascuns"]),
+                             ("Trafic folosit în simulare", "", gol, [], True), k)
+            self.assertTrue(x["banda"]["ascunsa"], k)
+            self.assertEqual((x["vechi"], x["nota"], x["camera"]), (False, "", False), k)
+        for k in ("geaman_vechi", "fara_nimic"):
+            self.assertEqual(self.r["cerere"][k]["ajutor"], "e un profil de referință, o ipoteză, nu o numărătoare a camerei.", k)
+        x = self.r["cerere"]["geaman_vechi"]
+        self.assertEqual((x["subsol"], x["subsol_ascuns"]), ("Trafic: profil de referință (ipoteză).", False))
+        for k in ("nula", "stricata", "ore_stricate"):
+            x = self.r["cerere"][k]
+            self.assertEqual((x["subsol"], x["subsol_ascuns"]), ("", True), k)
+            self.assertEqual(x["ajutor"], "vine din geamănul digital; sursa lui apare aici când geamănul o trimite.", k)
+        x = self.r["cerere"]["fara_nimic"]
+        self.assertEqual((x["subsol"], x["subsol_ascuns"]), ("", True))
+        f = self.r["cerere"]["fara_set"]                                      # cu cererea zilei, subsolul nu mai are nevoie de set
+        self.assertEqual((f["subsol"], f["subsol_ascuns"]), ("Trafic: după numărătorile camerei, 8.11.2026, 08:00–08:15.", False))
 
     def test_geamanul_oprit_blocheaza_comenzile(self):
         s = self.r["geaman_50"]
@@ -615,8 +839,11 @@ class TestPagina(unittest.TestCase):
         s = self.r["server"]
         self.assertIn("Nu mai e legătură cu calculatorul dispeceratului", s["alerte"][0])
         self.assertTrue(s["schema_veche"])
-        self.assertTrue(s["debite_vechi"])
+        self.assertFalse(s["debite_vechi"])                          # geamănul fără cerere (__SIM): cartonașul traficului e gol, nu „vechi”
         self.assertEqual(len(s["dezactivate"]), 2)
+        c = self.r["server_cerere"]                                  # cu cererea primită: ultimele valori, ca date vechi
+        self.assertTrue(c["vechi"], c)
+        self.assertTrue(c["nota"].startswith("Ultimele valori, vechi de "), c["nota"])
         r = self.r["revenit"]
         self.assertEqual(r["alerte"], [])
         self.assertEqual(r["dezactivate"], [])
@@ -690,8 +917,8 @@ class TestPagina(unittest.TestCase):
         self.assertIn("Pietonii: roșu", " ".join(self.r["normal"]["lumini"]))
         self.assertIn("Pietonii: verde", " ".join(self.r["pietoni"]["lumini"]))
         self.assertIn("Da, trec la „Planul observat”", self.r["buton_da"])
-        self.assertEqual(self.r["fara_camera"]["vechi"], True)
-        self.assertIn("Ultimele valori", self.r["fara_camera"]["nota"])
+        self.assertEqual((self.r["fara_camera"]["vechi"], self.r["fara_camera"]["nota"]), (False, ""))   # fără cameră: cererea simulării, la zi
+        self.assertEqual(self.r["fara_camera"]["titlu"], "Trafic din numărătorile camerei, folosit în simulare")
         self.assertIn("urmeaza", self.r["faza_urmeaza"])
         self.assertEqual(self.r["taste_oprite"], False)
 
@@ -739,11 +966,11 @@ class TestPagina(unittest.TestCase):
         self.assertEqual(s["contur"], "dashed")                      # conturul punctat al schemei vechi (titlul ei, cu eticheta „date vechi”, e ascuns)
         self.assertEqual(s["coada_max"], "La ultima valoare primită, cea mai lungă coadă: Dacia vest (21).")
 
-    def test_camera_care_se_reconecteaza_nu_e_la_zi(self):
-        """O măsurătoare proaspătă, dar cu camera în reconectare: tabelul din „Detalii” are chenarul „valori nesigure” și nota spune de ce."""
+    def test_starea_camerei_nu_mai_intra_in_detalii(self):
+        """Camera în reconectare, cu cererea zilei la zi: „Detalii” arată cererea folosită în simulare, fără chenarul „valori nesigure” și
+        fără notă (starea camerei nu mai e a cartonașului traficului)."""
         s = self.r["reconectare"]
-        self.assertTrue(s["nesigur"])
-        self.assertEqual(s["nota"], "Valori nesigure: camera se reconectează.")
+        self.assertEqual((s["nesigur"], s["vechi"], s["nota"]), (False, False, ""))
 
     def test_ce_aveti_de_facut_se_spune_o_singura_data(self):
         # pe ecran stă cel mult o alertă (serverul ori simularea), deci paza e ca îndemnul să nu se adauge a doua oară la o nouă desenare
@@ -874,8 +1101,8 @@ class TestPagina(unittest.TestCase):
         self.assertNotIn("1 vehicule", e)
 
     def test_sursa_camerei_in_detalii(self):
-        """(B11) „Detalii” numesc sursa măsurătorilor și a cui sunt drepturile imaginii."""
-        self.assertIn("Măsurătorile: camera Webcam România – https://webcamromania.ro; drepturile imaginii aparțin operatorului camerei.",
+        """(B11) „Detalii” numesc sursa numărătorilor și a cui sunt drepturile imaginii (rândul se arată doar cu ziua redată)."""
+        self.assertIn("Numărătorile: camera Webcam România – https://webcamromania.ro; drepturile imaginii aparțin operatorului camerei.",
                       self.r["text_detalii"])
 
     def test_ajutorul_se_deschide_cu_tasta(self):
@@ -1027,14 +1254,16 @@ class TestPagina(unittest.TestCase):
                      self.r["degajare"]["det"], self.r["verde_lung"]["det"], self.r["pasi_galben"]["det"], self.r["normal"]["nota"], self.r["nota_devreme"]):
             self.assertNotRegex(text, simplu)
         self.assertIn("Verdele de acum ține cel puțin 10\u00a0s, sau 35\u00a0s pe Magheru și Lascăr Catargiu", self.r["faza_in_curs"])
-        self.assertEqual(self.r["normal"]["nota"], "Măsurat în ultimele 11\u00a0min.")
-        self.assertEqual(self.r["nota_devreme"], "Valori încă nesigure: au trecut doar 3\u00a0min din acest sfert de oră.")
+        self.assertEqual(self.r["normal"]["nota"], "")                       # geamănul fără cerere: nicio notă
+        self.assertEqual(self.r["nota_devreme"], "Ultimele valori, vechi de 3\u00a0min 20\u00a0s.")
 
-    def test_coloana_pietonilor_spune_numarari(self):
-        """Pietonii se numără pe zone, nu ca persoane: capul coloanei spune „numărări/oră”, în tabelul din „Detalii”."""
-        self.assertEqual(self.r["pietoni_antet"], ["Pietoni care traversează", "numărări/oră"])
-        self.assertIn("numărări/oră", self.r["text_detalii"])
-        self.assertNotIn("persoane/oră", self.r["text_detalii"])
+    def test_coloana_pietonilor_spune_simularea(self):
+        """Pietonii, doar agregat: capul tabelului din „Detalii” spune că sunt pietonii din simulare, pe oră (din cerere, nu o numărătoare
+        a camerei pe zone)."""
+        self.assertEqual(self.r["cerere"]["zi"]["pietoni_antet"], ["Pietoni în simulare", "pe oră"])
+        self.assertIn("Pietoni în simulare", self.r["text_detalii"])
+        for vechi in ("numărări/oră", "persoane/oră", "Pietoni care traversează"):
+            self.assertNotIn(vechi, self.r["text_detalii"])
 
     def test_textul_rar_e_scurt_si_adevarat(self):
         """Cerută altă fază în galbenul schimbării spre Dacia: întâi se încheie acea schimbare, în câte secunde, apoi vine verdele cerut;
@@ -2869,7 +3098,7 @@ const dif=(a,b)=>{ const A=peId(a), B=peId(b); return [...new Set([...Object.key
 const ia=()=>{ const t=texte(); return {texte:t,cuvinte:cuvinte(t),locuri:locuri()} };
 """
 
-ECRAN_SIMPLU = "const LOCURI=%LOCURI%;\n" + MASURA_FUNCTII + r"""
+ECRAN_SIMPLU = CERERI_JS + "const LOCURI=%LOCURI%;\n" + MASURA_FUNCTII + r"""
 // tot textul paginii, și cel ascuns (Ajutor, „Detalii”, descrierile butoanelor), fără scripturi
 const tot=()=>{ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT), out=[]; let n;
   while(n=w.nextNode()){ const e=n.parentElement; if(e&&!e.closest("script,style,#rez")) out.push(n.textContent) } return out.join(" ").replace(/\s+/g," ") };
@@ -2881,7 +3110,7 @@ const de=document.documentElement, aj=$("ajutor");
 const straine=()=>performance.getEntriesByType("resource").map(e=>e.name).filter(n=>{const u=new URL(n,location.href); return !["file:","data:","about:"].includes(u.protocol)&&u.host!==location.host});
 rez.prima=Object.assign(ia(),{sh:de.scrollHeight,vh:innerHeight,sw:de.scrollWidth,cw:de.clientWidth,y:scrollY,
   nota:cutieEl(document.querySelector(".nota-sim")),osm:cutieEl(document.querySelector('a[href*="openstreetmap.org/copyright"]')),
-  sursa_trafic:{text:$("sursa-trafic").textContent,hidden:$("sursa-trafic").hidden},set_nota:$("set-nota").textContent,
+  sursa_trafic:{text:$("sursa-trafic").textContent,hidden:$("sursa-trafic").hidden},
   img:document.querySelectorAll("img").length,detalii_deschis:!$("detalii").hidden,ajutor_ascuns:aj.hidden,tot:tot(),
   iframe:document.querySelectorAll("iframe").length,straine:straine(),cadru_src:$("cadru").getAttribute("src")});
 rez.ajutor={text:aj.textContent,legenda:!!aj.querySelector("ul.legenda"),plus:!!aj.querySelector("#leg-plus"),
@@ -2892,7 +3121,7 @@ await asteapta(1500);                                              // în total,
 rez.cereri={senzor:window.__cereriSenzor,urls:[...new Set(__urls.map(u=>u.replace(/[?#].*$/,"")))],img:document.querySelectorAll("img").length};
 await pune_({timp_sim:501,verde_s:10},URM(1,40),50); rez.dupa_secunda=dif(a2.texte,texte());
 await pune_({},undefined,50);
-// „Detalii”: închis la pornire, deschis dintr-un clic, cu cifrele semaforului, graficul și traficul măsurat; încă un clic îl închide
+// „Detalii”: închis la pornire, deschis dintr-un clic, cu cifrele semaforului, graficul și traficul folosit în simulare; încă un clic îl închide
 const cutii=()=>["faza-det","cozi","max-coada","p-ist","p-deb","sursa"].map(id=>{ const e=$(id), r=R(e); return [id,e.getClientRects().length>0&&r.width>0&&r.height>0&&!inchisDeDetalii(e)] });
 rez.detalii={la_pornire:rez.prima.detalii_deschis};
 $("b-detalii").click(); await asteapta(100); Object.assign(rez.detalii,{dupa_clic:!$("detalii").hidden,cutii:cutii()});
@@ -2902,13 +3131,17 @@ const nrAlerte=()=>$("alerte").querySelectorAll(".alerta").length, cameraDe=v=>O
 rez.alerte={};
 __st(cameraDe(700),SIMP()); await actualizeaza(); rez.alerte.veche_700=nrAlerte();
 __st(null,SIMP()); await actualizeaza(); rez.alerte.fara_camera=nrAlerte();
-camUltimLa=0; __st(null,SIMP()); await actualizeaza(); rez.alerte.niciodata=nrAlerte();
+__st(null,SIMP()); await actualizeaza(); rez.alerte.niciodata=nrAlerte();   // pagina nu mai ține minte camera: la fel ca fără cameră
 __st(__CAM,Object.assign(SIMP(),{_varsta_s:50})); await actualizeaza(); rez.alerte.martor=nrAlerte();
 __st(__CAM,SIMP()); await actualizeaza(); rez.alerte.dupa=nrAlerte();
-// setul de date: lipsă (serverul fără config/set_date.json), apoi înapoi
-const setul=()=>({hidden:$("sursa-trafic").hidden,text:$("sursa-trafic").textContent,nota:$("set-nota").textContent,vede:arata($("sursa-trafic"))});
-__st(__CAM,SIMP(),{set_date:null}); await actualizeaza(); await asteapta(20); rez.set_lipsa=setul();
-__st(__CAM,SIMP()); await actualizeaza(); await asteapta(20); rez.set_inapoi=setul();
+// subsolul traficului: cu un geamăn fără cheia `cerere`, din setul de date (lipsă: serverul fără config/set_date.json; apoi înapoi); cu
+// --trafic profil și cu ziua redată, din cerere; `n`: de câte ori apare „profil de referință (” în tot textul paginii
+const setul=()=>({hidden:$("sursa-trafic").hidden,text:$("sursa-trafic").textContent,vede:arata($("sursa-trafic")),n:tot().split("profil de referință (").length-1});
+const SIMV=()=>{ const s=SIMP(); delete s.cerere; return s };
+__st(__CAM,SIMV(),{set_date:null}); await actualizeaza(); await asteapta(20); rez.set_lipsa=setul();
+__st(__CAM,SIMV()); await actualizeaza(); await asteapta(20); rez.set_inapoi=setul();
+__st(__CAM,Object.assign(SIMP(),{cerere:__CER.profil}),{set_date:null}); await actualizeaza(); await asteapta(20); rez.set_profil=setul();
+__st(__CAM,SIMP()); await actualizeaza(); await asteapta(20); rez.set_zi=setul();
 // prima vedere și cu camera ascunsă: aceeași stare ca la pornire, cu „Ascunde” apăsat; apoi „Arată” aduce înapoi fotografia de arhivă
 await pune_({},undefined,50); window.scrollTo(0,0); $("cam-ascunde").click(); await asteapta(100);
 rez.ascunsa=Object.assign(ia(),{sh:de.scrollHeight,vh:innerHeight,sw:de.scrollWidth,cw:de.clientWidth,y:scrollY,camera:$("camera").dataset.stare,
@@ -2932,6 +3165,7 @@ TEXTE_PERMISE = [                                   # fiecare text văzut la pri
     r"[VGR?]", r"Magheru|Lascăr Catargiu|Dacia est|Dacia vest", r"(Mendeleev|Căderea Bastiliei) \(ieșire\)", r"pietoni",   # schema
     r"Comandă manuală",
     r"Detalii", r"Trafic: profil de referință \(ipoteză\)\.",
+    r"Trafic: după numărătorile camerei, \d{1,2}\.\d{1,2}\.\d{4}, \d\d:\d\d–\d\d:\d\d\.",   # subsolul, cu ziua redată (M5)
     r"© OpenStreetMap contributors",
     r"Imagine de arhivă, 28\.10\.2026 · Webcam România – https://webcamromania\.ro", r"În direct", r"Ascunde",   # bara camerei
     r"Camera", r"Arată",                                                     # bara camerei ascunse
@@ -3070,12 +3304,15 @@ class TestEcranSimplu(unittest.TestCase):
     def test_sursa_traficului_un_singur_text(self):
         for ecran, r in self.toate():
             with self.subTest(ecran=ecran):
-                p = r["prima"]
-                self.assertEqual(p["sursa_trafic"], {"text": "Trafic: profil de referință (ipoteză).", "hidden": False})
-                self.assertEqual(p["tot"].count("profil de referință ("), 1)        # Ajutorul spune „un profil de referință, o ipoteză”
-                self.assertEqual(p["set_nota"], "Colectarea s-a încheiat pe 15.11.2026, la 09:08; setul de numărători publicat se închide cu ziua de 14.11.2026.")
-                self.assertEqual(r["set_lipsa"], {"hidden": True, "text": "", "nota": "", "vede": False})
-                self.assertEqual(r["set_inapoi"], {"hidden": False, "text": "Trafic: profil de referință (ipoteză).", "nota": p["set_nota"], "vede": True})
+                p = r["prima"]                                                  # prima vedere, cu cererea zilei (__SIM_PASI, sfertul ceasului)
+                self.assertRegex(p["sursa_trafic"]["text"], r"^Trafic: după numărătorile camerei, 8\.11\.2026, \d\d:\d\d–\d\d:\d\d\.$")
+                self.assertFalse(p["sursa_trafic"]["hidden"])
+                self.assertEqual(p["tot"].count("profil de referință ("), 0)        # cu cererea zilei, nicăieri „profil de referință (ipoteză)”
+                self.assertNotIn("Colectarea s-a încheiat", p["tot"])               # nota setului de date a ieșit din „Detalii”
+                self.assertEqual(r["set_lipsa"], {"hidden": True, "text": "", "vede": False, "n": 0})
+                self.assertEqual(r["set_inapoi"], {"hidden": False, "text": "Trafic: profil de referință (ipoteză).", "vede": True, "n": 1})
+                self.assertEqual(r["set_profil"], {"hidden": False, "text": "Trafic: profil de referință (ipoteză).", "vede": True, "n": 1})
+                self.assertEqual(r["set_zi"], {"hidden": False, "text": p["sursa_trafic"]["text"], "vede": True, "n": 0})
 
     def test_nota_si_osm_vizibile(self):
         for ecran, r in self.toate():
@@ -3101,6 +3338,8 @@ class TestEcranSimplu(unittest.TestCase):
                 self.assertTrue(a["legenda"] and a["plus"], a)
                 self.assertTrue((a["manual"] or "").startswith("Schimbarea se face singură"), a["manual"])
                 self.assertIn("Traficul din simulare", a["text"])
+                self.assertIn(f"Traficul din simulare e cererea estimată din numărătorile camerei din 8.11.2026, fereastra {FER}, reluată; "
+                              "simularea nu e validată față de cameră.", " ".join(a["text"].split()))   # cu ziua redată (prima vedere)
                 for bucata in ("Urmează", "Amână cu 15", "Schimbă acum", "Comandă manuală", "În direct", "Ascunde", "nu e estompată",
                                "playerul public al Webcam România", "comparațiile din documentație"):
                     self.assertIn(bucata, a["text"])
@@ -3146,12 +3385,6 @@ class TestEcranSimplu(unittest.TestCase):
 
     def test_durata_rotunjita_in_jos_si_cu_zecimale(self):
         self.assertEqual(self.b["durate_jos"], [f"0{NB}s", f"59{NB}s", f"89{NB}s", f"1{NB}h", f"1{NB}h 59{NB}min", f"0{NB}s"])
-
-    def test_varsta_masuratorilor_in_zile(self):
-        """(P-b) Vârsta măsurătorilor camerei, în „Detalii”: sub 48 h, ca ceasul (durata); de la 48 h, în zile întregi,
-        rotunjite în jos, cu „de” de la 20 de zile, ca la vehicule."""
-        self.assertEqual(self.b["varste"], [f"1{NB}h", f"47{NB}h 59{NB}min", f"2{NB}zile", f"4{NB}zile", f"6{NB}zile",
-                                            f"7{NB}zile", f"19{NB}zile", f"20{NB}de{NB}zile", f"21{NB}de{NB}zile"])
 
 
 class TestEcranSimpluSursa(unittest.TestCase):
@@ -3211,15 +3444,15 @@ class TestEcranSimpluSursa(unittest.TestCase):
         self.assertEqual(len(paza), 1, paza)
         self.assertIn('$("b-alege")', paza[0])                              # paza J10 la dublu clic ține și „Comandă manuală”
 
-    def test_traficul_masurat_spune_data(self):
-        """(P-b) Cartonașul traficului măsurat: titlul, static și pe un rând, nu mai lasă să se înțeleagă o folosire („nefolosit
-        acum”); eticheta datelor vechi spune până când s-a măsurat („până pe 15.11.2026”), dintr-un atribut al titlului
-        (`data-eticheta`, pus de pagină din `set_date.colectare_incheiata`), citit de CSS;
-        schema și graficul păstrează „date vechi”. Fără setul de date, eticheta rămâne „date vechi”."""
-        self.assertNotIn("nefolosit acum", self.idx)
-        self.assertIn('<h2 id="t-deb">Trafic măsurat de cameră, nefolosit în simulare</h2>', self.idx)
-        self.assertIn("t.dataset.eticheta=`până pe ${c}`", self.idx)
-        self.assertIn("#p-deb.vechi>h2[data-eticheta]::after{content:attr(data-eticheta)}", self.idx)
+    def test_traficul_folosit_spune_sfertul(self):
+        """(M5) Cartonașul traficului arată cererea folosită în simulare: titlul de pornire e „Trafic folosit în simulare” (pagina îl
+        schimbă după cerere), nota sfertului are locul ei (#deb-sfert), iar eticheta „până pe …”, nota setului de date și vârsta în zile
+        au ieșit odată cu traficul camerei; schema și graficul păstrează „date vechi”."""
+        self.assertNotIn("nefolosit", self.idx)
+        self.assertIn('<h2 id="t-deb">Trafic folosit în simulare</h2>', self.idx)
+        self.assertIn('<p class="sub" id="deb-sfert"></p>', self.idx)
+        for urma in ("data-eticheta", "dataset.eticheta", 'id="set-nota"', "varstaMasurata", "Nu sunt măsurători ale camerei"):
+            self.assertNotIn(urma, self.idx)
         self.assertIn('.vechi>h2::after,.vechi>h3::after,.nesigur>h2::after{content:"date vechi";', self.idx)
 
     def test_butoanele_la_imperativ(self):
@@ -3529,16 +3762,16 @@ DATE_VECHI = CAM_UNELTE + r"""
   schimbari.length=0; banda.classList.remove("urmarire"); rezultat(""); rez.vechi=o }
 """
 
-# „Detalii” deschise cu ultimele valori ale camerei ca date vechi (starea demonstrației pornite după încheierea colectării, 15.11.2026, când
-# ultima măsurătoare a camerei rămâne): pagina arată în „Detalii”, în cartonașul traficului, ultimele valori, în starea de date vechi (clasa `vechi`, nota
-# „Ultimele valori, vechi de …”), cu simularea vie, în „Planul observat”. Camera are valori inventate, cu aceleași rânduri ca măsurătoarea
-# adevărată (patru intrări, șase ieșiri, două treceri de pietoni): numere de trei cifre peste tot („trei”) ori de patru cifre în patru celule
-# („patru”), vechi de 4 zile, de 7 zile și de 6 zile (604 740 s, aproape o săptămână: zilele întregi). Fiecare, în repaus, în
-# urmărire (o comandă, banda în urmărire, rândul „Aplicat”) și cu cinci comenzi; starea de referință e cea fără date (cartonașul gol, ca în
-# captura m4_8, ca DEMO_BAZA din capturi.py). Orele din „Ultimele comenzi” sunt fixate (oreFixe). Pentru fiecare stare: cutiile din afara
-# cartonașului traficului, barele, derularea, cum se vede fiecare copil și fiecare rând al traficului (întreg, tăiat, ascuns, în zona
-# care se vede din cartonaș), locul liber de sub conținut, rezerva (ca în DETALII_LAT), cea mai mică literă.
-STARE_DUMINICA = CAM_UNELTE + r"""
+# „Detalii” deschise cu cererea folosită în simulare (M5: cheia `cerere` a geamănului de acum), la mărimea ferestrei de lucru, în „Planul
+# observat”: cartonașul traficului are titlul, nota sfertului, banda sferturilor, intrările și ieșirile cererii și pietonii din simulare. Cererile:
+# ziua redată cu numere de trei cifre peste tot („trei_zi”) ori de patru cifre în patru celule („patru_zi”, scrise cu punctul miilor), profilul de
+# referință cu --trafic profil („profil”, fără bandă) și la un sfert lipsă („lipsa”, cu banda, fără „acum”); fiecare cu simularea vie ori veche
+# (40 s: ultimele valori, ca date vechi), în repaus, în urmărire (o comandă, banda în urmărire, rândul „Aplicat”) și cu cinci comenzi. Starea de
+# referință e cea a geamănului fără cerere (cartonașul gol), cu aceeași simulare vie ori veche. Orele din „Ultimele comenzi” sunt fixate
+# (oreFixe). Pentru fiecare stare: cutiile din afara cartonașului traficului, barele, derularea, cum se vede fiecare copil și fiecare rând al
+# traficului (întreg, tăiat, ascuns, în zona care se vede din cartonaș), locul liber de sub conținut, rezerva (ca în DETALII_LAT), cea mai mică
+# literă (în afara etichetelor benzii, de 10 px, desenate în SVG).
+STARE_CERERE = CERERI_JS + CAM_UNELTE + r"""
 { const o={stari:[]};
   const Q=e=>{ if(!e||!arata(e)||R(e).height<=0) return null; const b=R(e); return [z(b.left),z(b.top),z(b.width),z(b.height)] };
   const nl=e=>{ if(!e||!e.textContent) return 0; const q=document.createRange(); q.selectNodeContents(e); const j=[...q.getClientRects()].filter(x=>x.width>0).map(x=>x.bottom).sort((a,b)=>a-b);
@@ -3553,25 +3786,26 @@ STARE_DUMINICA = CAM_UNELTE + r"""
     p.style.paddingBottom=""; return h };
   const t0=Date.now()/1000, F=l=>l.map(([mod,v])=>Object.assign({mod,timestamp:t0-v},mod=="manual"?{faza:0}:{}));
   const COMENZI={repaus:[],urmarire:F([["program",60]]),cinci:F([["manual",900],["program",840],["manual",300],["manual",240],["program",60]])};
-  const CAM_TREI={fps:6.1,conectat:true,reconectari:7,vehicule_urmarite:31,secunde_interval:600,
-    intrari_veh_h:{magheru:987,catargiu:876,dacia_vest:765,dacia_est:654},
-    iesiri_veh_h:{catargiu:999,dacia_est:888,mendeleev:777,magheru:666,dacia_vest:555,caderea_bastiliei:444},pietoni_h:{dacia_est:999,magheru:888}};
-  const CAM_PATRU=Object.assign(JSON.parse(JSON.stringify(CAM_TREI)),{intrari_veh_h:{magheru:1234,catargiu:876,dacia_vest:765,dacia_est:654},
-    iesiri_veh_h:{catargiu:1987,dacia_est:888,mendeleev:777,magheru:1876,dacia_vest:555,caderea_bastiliei:4444}});
-  const sim=()=>{ const s=__pasi(Object.assign({mod:"program",mod_program:"plan_observat",timp_sim:900},debit,{faza:0,faza_nume:__FAZE[0],faza_tinta:0,pas:"verde",
-    pas_ramas_s:null,verde_s:10,vehicule_in_retea:123,pietoni_in_retea:8})); if(VAR=="cu") s.urmeaza=URM(1,41); return s };
-  const aplica=async(cam,tip)=>{ cerere=null; istoric.length=0; refacut=false; modAnterior=null; modVazut=null; banda.classList.remove("urmarire"); rezultat(""); notaIstoric();
-    if(!cam){ areTrafic=false; pune($("debite"),`<tr><td colspan="3" class="sub">Nu sunt măsurători ale camerei de arătat aici.</td></tr>`); pune($("pietoni"),""); $("t-pietoni").hidden=true }
-    __st(cam,sim(),{comenzi:COMENZI[tip],ora_server:t0}); await actualizeaza(); await asteapta(30);
+  const cu=(c,x)=>Object.assign(JSON.parse(JSON.stringify(c)),x);
+  const CERERI={trei_zi:cu(__CER.zi,{intrari:{magheru:987,catargiu:876,dacia_est:765,dacia_vest:654},
+      iesiri:{magheru:666,catargiu:999,dacia_est:888,dacia_vest:555,mendeleev:777,caderea_bastiliei:444},pietoni_h:999}),
+    patru_zi:cu(__CER.zi,{intrari:{magheru:1234,catargiu:876,dacia_est:765,dacia_vest:654},
+      iesiri:{magheru:1876,catargiu:1987,dacia_est:888,dacia_vest:555,mendeleev:777,caderea_bastiliei:4444},pietoni_h:999}),
+    profil:__CER.profil,lipsa:__CER.lipsa};
+  const sim=(c,viu)=>{ const s=__pasi(Object.assign({mod:"program",mod_program:"plan_observat",timp_sim:900},debit,{faza:0,faza_nume:__FAZE[0],faza_tinta:0,pas:"verde",
+    pas_ramas_s:null,verde_s:10,vehicule_in_retea:123,pietoni_in_retea:8})); if(VAR=="cu") s.urmeaza=URM(1,41);
+    if(c) s.cerere=JSON.parse(JSON.stringify(c)); else delete s.cerere; if(!viu) s._varsta_s=40; return s };
+  const aplica=async(c,tip,viu)=>{ cerere=null; istoric.length=0; refacut=false; modAnterior=null; modVazut=null; banda.classList.remove("urmarire"); rezultat(""); notaIstoric();
+    __st(__CAM,sim(c,viu),{comenzi:COMENZI[tip],ora_server:t0}); await actualizeaza(); await asteapta(30);
     if(tip!="repaus"){ banda.classList.add("urmarire"); if(!$("rezultat").textContent.startsWith("Aplicat")) rezultat("Aplicat la 08:10:40: Verde pe Magheru și Lascăr Catargiu.","bun") }
     await actualizeaza(); oreFixe(); await asteapta(30); window.scrollTo(0,0) };
-  const masura=(cam,varsta,tip)=>{ const s=sec(), p=$("p-deb"), cs=getComputedStyle(p), c=viz(p), vede=e=>arata(e)&&R(e).height>0;
+  const masura=(cn,viu,tip)=>{ const s=sec(), p=$("p-deb"), cs=getComputedStyle(p), c=viz(p), vede=e=>arata(e)&&R(e).height>0;
     const copii=[...p.children].filter(vede), randuri=[...p.querySelectorAll("tr")].filter(vede);
     let jos=c.sus+parseFloat(cs.paddingTop); for(const k of copii) jos=Math.max(jos,R(k).bottom+(parseFloat(getComputedStyle(k).marginBottom)||0));
-    const cuText=[p,...p.querySelectorAll("*")].filter(vede).filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim()));
+    const cuText=[p,...p.querySelectorAll("*")].filter(vede).filter(e=>!(e instanceof SVGElement)).filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim()));
     const litere=cuText.map(e=>parseFloat(getComputedStyle(e).fontSize)); if(p.classList.contains("vechi")) litere.push(parseFloat(getComputedStyle($("t-deb"),"::after").fontSize));
-    const zc=zona(s[0]);
-    return {cam,varsta,tip,deschis:!$("detalii").hidden,urmarire:banda.classList.contains("urmarire"),rezultat:$("rezultat").textContent,
+    const zc=zona(s[0]), b=$("banda-cerere");
+    return {cer:cn,viu,tip,deschis:!$("detalii").hidden,urmarire:banda.classList.contains("urmarire"),rezultat:$("rezultat").textContent,
       afara:{schema:Q(document.querySelector(".col.harta>.schema")),banda:Q(banda),camera:Q($("camera")),vedere:Q($("cam-vedere")),b_detalii:Q($("b-detalii")),
         alege:Q($("b-alege")),detalii:Q($("detalii")),cifre:Q(s[0]),grafic:Q(s[1]),trafic:Q(s[2]),
         faza_det:Q($("faza-det")),cozi:Q($("cozi")),max_coada:Q($("max-coada")),sursa:Q($("sursa")),istoric:Q($("istoric")),titlu:Q(document.querySelector("#istoric-parte>b")),
@@ -3579,18 +3813,20 @@ STARE_DUMINICA = CAM_UNELTE + r"""
       li:[...document.querySelectorAll("#istoric-lista li")].map(e=>fel(e,zc)),
       bare:s.map(e=>e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1),sh:document.documentElement.scrollHeight,vh:innerHeight,
       sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth,
-      trafic:{vechi:p.classList.contains("vechi"),nota:$("deb-nota").textContent,nota_n:nl($("deb-nota")),debite:$("debite").textContent,
-        titlu:$("t-deb").textContent,eticheta:$("t-deb").getAttribute("data-eticheta"),
+      trafic:{vechi:p.classList.contains("vechi"),nota:$("deb-nota").textContent,nota_n:nl($("deb-nota")),sfert:$("deb-sfert").textContent,sfert_n:nl($("deb-sfert")),
+        debite:$("debite").textContent,titlu:$("t-deb").textContent,titlu_n:nl($("t-deb")),eticheta:$("t-deb").getAttribute("data-eticheta"),
         debite_n:$("debite").querySelectorAll("tr").length,pietoni_n:$("pietoni").querySelectorAll("tr").length,pietoni_ascuns:$("t-pietoni").hidden,
+        banda_ascunsa:b.hasAttribute("hidden"),banda:Q(b),
+        etichete:[...b.querySelectorAll("text")].map(e=>{ const q=e.getBBox(); return {t:e.textContent,x:z(q.x),y:z(q.y),w:z(q.width),h:z(q.height)} }),
         numere:[...p.querySelectorAll("td.n")].map(e=>e.textContent),
         fel:[...copii.map(e=>[e.tagName+(e.id?"#"+e.id:""),fel(e,c)]),...randuri.map((e,i)=>["tr"+i,fel(e,c)])],
         liber:z(c.jos-parseFloat(cs.paddingBottom)-jos),litera_min:Math.min(...litere)},
       rezerva:rezervaDeb()} };
-  await aplica(null,"repaus"); window.scrollTo(0,0); if($("detalii").hidden) $("b-detalii").click(); await asteapta(150);
-  for(const tip of ["repaus","urmarire","cinci"]){ await aplica(null,tip); o.stari.push(masura("fara",null,tip)) }
-  for(const [cn,cam,v] of [["trei",CAM_TREI,345600],["trei",CAM_TREI,604800],["trei",CAM_TREI,604740],["patru",CAM_PATRU,604740]])
-    for(const tip of ["repaus","urmarire","cinci"]){ await aplica(Object.assign(JSON.parse(JSON.stringify(cam)),{_varsta_s:v}),tip); o.stari.push(masura(cn,v,tip)) }
-  $("b-detalii").click(); await asteapta(100); banda.classList.remove("urmarire"); rezultat(""); rez.duminica=o }
+  await aplica(null,"repaus",true); window.scrollTo(0,0); if($("detalii").hidden) $("b-detalii").click(); await asteapta(150);
+  for(const viu of [true,false]){
+    for(const tip of ["repaus","urmarire","cinci"]){ await aplica(null,tip,viu); o.stari.push(masura("fara",viu,tip)) }
+    for(const cn of Object.keys(CERERI)) for(const tip of ["repaus","urmarire","cinci"]){ await aplica(CERERI[cn],tip,viu); o.stari.push(masura(cn,viu,tip)) } }
+  $("b-detalii").click(); await asteapta(100); banda.classList.remove("urmarire"); rezultat(""); rez.cerere=o }
 """
 
 # Etichetele schimbărilor de mod din grafic: apelurile desenului (fillText, cu cutia măsurată a textului;
@@ -4437,20 +4673,20 @@ class TestDateVechiInDetalii(unittest.TestCase):
 
 
 @unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
-class TestDetaliiCuDateVechi(unittest.TestCase):
-    """„Detalii” deschise, cu ultimele valori ale camerei ca date vechi, la mărimea ferestrei de lucru: cartonașul traficului arată
-    ultimele valori ale camerei, vechi de zile (STARE_DUMINICA). La 1536 × 730 și × 700, în repaus, în urmărire și cu cinci comenzi, cu valori
-    de trei cifre peste tot ori de patru cifre în patru celule, vechi de 4 zile, de 7 zile și de 6 zile (167 h 59 min): cartonașul are clasa
-    datelor vechi, titlul static și eticheta cu data măsurătorilor, nota „Ultimele valori, vechi de N zile.” pe un singur rând,
-    cele șase rânduri ale intrărilor și ieșirilor și cele două ale pietonilor; tot ce e în el
-    se vede întreg (niciun copil și niciun rând tăiat ori ascuns), sub conținut rămân cel puțin 10 px liberi, iar rezerva (ca în DETALII_LAT) e
-    de cel puțin 10 px; literele au cel puțin 12 px; niciun cartonaș n-are bară, pagina nu se derulează, iar în afara cartonașului traficului
-    nimic nu se mută și nu-și schimbă mărimea față de starea fără date (±0,5 px), nici rândurile din „Ultimele comenzi”."""
+class TestDetaliiCuCererea(unittest.TestCase):
+    """„Detalii” deschise, cu cererea folosită în simulare, la mărimea ferestrei de lucru (STARE_CERERE): la 1536 × 730 și × 700, în repaus,
+    în urmărire și cu cinci comenzi, cu ziua redată (numere de trei cifre ori de patru cifre în patru celule), cu profilul de referință
+    (fără bandă) și la un sfert lipsă (cu bandă), cu simularea vie ori veche. Cartonașul are titlul și nota cererii, banda doar cu fereastră,
+    cele șase rânduri ale intrărilor și ieșirilor și rândul pietonilor; cu simularea veche, clasa datelor vechi și nota „Ultimele valori,
+    vechi de 40 s.” pe un singur rând. Tot ce e în el se vede întreg (niciun copil și niciun rând tăiat ori ascuns), sub conținut rămân cel
+    puțin 10 px liberi, iar rezerva (ca în DETALII_LAT) e de cel puțin 10 px; literele au cel puțin 12 px (etichetele benzii, desenate în
+    SVG, 10 px, nu se suprapun); niciun cartonaș n-are bară, pagina nu se derulează, iar în afara cartonașului traficului nimic nu se mută
+    și nu-și schimbă mărimea față de starea fără cerere cu aceeași simulare (±0,5 px), nici rândurile din „Ultimele comenzi”."""
 
     ECRANE = ((1536, 730), (1536, 700))
-    VARSTE = {345600: f"4{NB}zile", 604800: f"7{NB}zile", 604740: f"6{NB}zile"}       # de la 48 h, în zile întregi (P-b)
-    TITLU = "Trafic măsurat de cameră, nefolosit în simulare"     # static, pe un rând, ca la M4
-    ETICHETA = "până pe 15.11.2026"                               # data din set_date.colectare_incheiata (__SET)
+    TITLURI = {"trei_zi": "Trafic din numărătorile camerei, folosit în simulare", "patru_zi": "Trafic din numărătorile camerei, folosit în simulare",
+               "profil": "Trafic folosit în simulare: profil de referință", "lipsa": "Trafic folosit în simulare: profil de referință",
+               "fara": "Trafic folosit în simulare"}
 
     @classmethod
     def setUpClass(cls):
@@ -4460,68 +4696,81 @@ class TestDetaliiCuDateVechi(unittest.TestCase):
         for w, h in cls.ECRANE:
             dosar = cls.d / f"{w}x{h}"
             dosar.mkdir()
-            cls.r[(w, h)] = ruleaza_pagina(dosar, pagina_martor(STARE_DUMINICA), buget_ms=120000, ecran=(w, h))["duminica"]["stari"]
+            cls.r[(w, h)] = ruleaza_pagina(dosar, pagina_martor(STARE_CERERE), buget_ms=120000, ecran=(w, h))["cerere"]["stari"]
 
-    def stari_cu_camera(self, r):
-        return [x for x in r if x["cam"] != "fara"]
+    def cu_cerere(self, r):
+        return [x for x in r if x["cer"] != "fara"]
 
     def test_cazurile_cerute(self):
-        """Starea fără date are cartonașul gol; fiecare stare cu camera are datele vechi, cu nota pe un rând, vârsta în zile întregi (4 zile,
-        7 zile, 6 zile), șase rânduri de intrări și ieșiri, două de pietoni și numerele date (trei cifre peste tot; patru în patru celule).
-        În toate, titlul cartonașului e cel static, iar eticheta lui spune data măsurătorilor, din setul de date."""
         for ecran, r in self.r.items():
             with self.subTest(ecran=ecran):
-                self.assertEqual(len(r), 15)
+                self.assertEqual(len(r), 2 * 5 * 3)
                 for x in r:
+                    t = x["trafic"]
                     self.assertTrue(x["deschis"], x)
-                    self.assertEqual((x["trafic"]["titlu"], x["trafic"]["eticheta"]), (self.TITLU, self.ETICHETA), x["trafic"])
+                    self.assertEqual((t["titlu"], t["titlu_n"], t["eticheta"]), (self.TITLURI[x["cer"]], 1, None), t)
                     self.assertEqual(x["urmarire"], x["tip"] != "repaus", x)
                     if x["tip"] != "repaus":
                         self.assertTrue(x["rezultat"].startswith("Aplicat la "), x["rezultat"])
-                for x in r:
-                    if x["cam"] == "fara":
-                        self.assertFalse(x["trafic"]["vechi"], x["trafic"])
-                        self.assertIn("Nu sunt măsurători ale camerei", x["trafic"]["debite"])
-                        self.assertTrue(x["trafic"]["pietoni_ascuns"], x["trafic"])
-                for x in self.stari_cu_camera(r):
-                    t = x["trafic"]
-                    self.assertTrue(t["vechi"], (x["cam"], x["varsta"], x["tip"], t))
-                    self.assertEqual(t["nota"], f"Ultimele valori, vechi de {self.VARSTE[x['varsta']]}.", t)
-                    self.assertEqual(t["nota_n"], 1, t)
-                    self.assertEqual((t["debite_n"], t["pietoni_n"], t["pietoni_ascuns"]), (6, 2, False), t)
-                    cifre = [n for n in t["numere"] if n.isdigit()]
-                    self.assertEqual(len(cifre), 12, t["numere"])          # 4 intrări + 6 ieșiri + 2 treceri; „doar ieșire” nu e număr
-                    if x["cam"] == "trei":
+                    if x["cer"] == "fara":
+                        self.assertEqual((t["vechi"], t["nota"], t["sfert"], t["pietoni_ascuns"], t["banda_ascunsa"]), (False, "", "", True, True), t)
+                        self.assertEqual(t["debite"], "Nu sunt date ale simulării de arătat aici.")
+                        continue
+                    self.assertEqual(t["vechi"], not x["viu"], t)
+                    self.assertEqual(t["nota"], "" if x["viu"] else "Ultimele valori, vechi de 40\u00a0s.", t)
+                    self.assertEqual(t["nota_n"], 0 if x["viu"] else 1, t)
+                    self.assertGreaterEqual(t["sfert_n"], 1, t)
+                    self.assertEqual((t["debite_n"], t["pietoni_n"], t["pietoni_ascuns"]), (6, 1, False), t)
+                    self.assertEqual(t["banda_ascunsa"], x["cer"] == "profil", t)
+                    cifre = [n for n in t["numere"] if re.fullmatch(r"\d{1,3}(\.\d{3})?", n)]
+                    self.assertEqual(len(cifre), 11, t["numere"])          # 4 intrări + 6 ieșiri + pietonii; „doar ieșire” nu e număr
+                    if x["cer"] == "trei_zi":
                         self.assertTrue(all(len(n) == 3 for n in cifre), t["numere"])
-                    else:
-                        self.assertEqual(sum(len(n) == 4 for n in cifre), 4, t["numere"])
+                    if x["cer"] == "patru_zi":
+                        self.assertEqual(sum("." in n for n in cifre), 4, t["numere"])
 
     def test_traficul_intreg_cu_rezerva(self):
         for ecran, r in self.r.items():
-            for x in self.stari_cu_camera(r):
-                with self.subTest(ecran=ecran, cam=x["cam"], varsta=x["varsta"], tip=x["tip"]):
+            for x in self.cu_cerere(r):
+                with self.subTest(ecran=ecran, cer=x["cer"], viu=x["viu"], tip=x["tip"]):
                     t = x["trafic"]
                     self.assertEqual([f for _, f in t["fel"]], ["intreg"] * len(t["fel"]), t["fel"])
-                    self.assertGreaterEqual(len(t["fel"]), 7 + 7 + 3, t["fel"])     # copiii cartonașului și cele zece rânduri ale celor două tabele
+                    self.assertGreaterEqual(len(t["fel"]), 4 + 9, t["fel"])     # copiii cartonașului și cele nouă rânduri ale celor două tabele
                     self.assertGreaterEqual(t["liber"], 10, t)
                     self.assertGreaterEqual(x["rezerva"], 10, x)
                     self.assertGreaterEqual(t["litera_min"], 12, t)
 
+    def test_etichetele_benzii_nu_se_suprapun(self):
+        """Etichetele benzii (getBBox, în unitățile desenului de 240 × 40) stau înăuntrul lui și nu se suprapun una peste alta."""
+        for ecran, r in self.r.items():
+            for x in self.cu_cerere(r):
+                e = x["trafic"]["etichete"]
+                if x["trafic"]["banda_ascunsa"]:
+                    continue
+                with self.subTest(ecran=ecran, cer=x["cer"], viu=x["viu"], tip=x["tip"]):
+                    self.assertEqual(len(e), 2 if x["cer"] == "lipsa" else 3, e)
+                    for q in e:
+                        self.assertTrue(q["x"] >= -0.5 and q["y"] >= -0.5 and q["x"] + q["w"] <= 240.5 and q["y"] + q["h"] <= 40.5, q)
+                    for i, a in enumerate(e):
+                        for b in e[i + 1:]:
+                            separat = a["x"] + a["w"] <= b["x"] or b["x"] + b["w"] <= a["x"] or a["y"] + a["h"] <= b["y"] or b["y"] + b["h"] <= a["y"]
+                            self.assertTrue(separat, (a, b))
+
     def test_fara_bare_fara_derulare(self):
         for ecran, r in self.r.items():
             for x in r:
-                with self.subTest(ecran=ecran, cam=x["cam"], varsta=x["varsta"], tip=x["tip"]):
+                with self.subTest(ecran=ecran, cer=x["cer"], viu=x["viu"], tip=x["tip"]):
                     self.assertEqual(x["bare"], [False, False, False], x)
                     self.assertLessEqual(x["sh"], x["vh"], x)
                     self.assertLessEqual(x["sw"], x["cw"], x)
 
     def test_nimic_nu_se_muta_in_afara_traficului(self):
         for ecran, r in self.r.items():
-            ref = {x["tip"]: x for x in r if x["cam"] == "fara"}
-            self.assertEqual(sorted(ref), ["cinci", "repaus", "urmarire"])
-            for x in self.stari_cu_camera(r):
-                a = ref[x["tip"]]
-                with self.subTest(ecran=ecran, cam=x["cam"], varsta=x["varsta"], tip=x["tip"]):
+            ref = {(x["tip"], x["viu"]): x for x in r if x["cer"] == "fara"}
+            self.assertEqual(len(ref), 6)
+            for x in self.cu_cerere(r):
+                a = ref[(x["tip"], x["viu"])]
+                with self.subTest(ecran=ecran, cer=x["cer"], viu=x["viu"], tip=x["tip"]):
                     for k, v in a["afara"].items():
                         if v is None:
                             self.assertIsNone(x["afara"][k], k)
@@ -5064,6 +5313,7 @@ const inEcran=id=>{ const e=$(id); if(!e||!e.getClientRects().length) return nul
 const rez={ecran:[innerWidth,innerHeight],sh:de.scrollHeight,vh:innerHeight,sw:de.scrollWidth,cw:de.clientWidth,y:scrollY,focus:document.activeElement.id,
   camera:$("camera").dataset.stare,cam_iframe:document.querySelectorAll("iframe").length,confirm:$("confirm").classList.contains("vizibil"),urmarire:$("banda").classList.contains("urmarire"),posts:window.__posts,
   confirm_text:$("confirm-text").textContent,rezultat:$("rezultat").textContent,anunt:$("cu-anunt").textContent,detalii:!$("detalii").hidden,debite:$("debite").textContent,
+  titlu:$("t-deb").textContent,subsol:$("sursa-trafic").textContent,
   alege:(q=>q?{sus:Math.round(q.top*10)/10,st:Math.round(q.left*10)/10}:null)($("b-alege").getClientRects().length?R($("b-alege")):null),
   in_ecran:Object.fromEntries(["faza","cu-anunt","cu-amana","rezultat","revino","b-alege","cam-comuta","b-detalii","cadru","cam-vedere","confirm","da","nu","manual"].map(i=>[i,inEcran(i)]))};
 const pre=document.createElement("pre"); pre.id="rez"; pre.textContent=JSON.stringify(rez); document.body.appendChild(pre);
@@ -5145,7 +5395,11 @@ class TestDemonstratiaM4(unittest.TestCase):
             self.assertTrue(x["in_ecran"]["cam-vedere"], x)    # locul ei rămâne, acoperit (oblonul)
         with self.subTest(stare="m4_8_detalii"):
             self.assertTrue(r["m4_8_detalii"]["detalii"])
-            self.assertIn("Nu sunt măsurători ale camerei", r["m4_8_detalii"]["debite"])   # fără cameră: niciun număr al ei, rămas de la încărcare
+            x = r["m4_8_detalii"]                          # M5: cererea zilei, din cheia `cerere` a pasului (sfertul ceasului)
+            self.assertEqual(x["titlu"], "Trafic din numărătorile camerei, folosit în simulare", x)
+            self.assertRegex(x["subsol"], r"^Trafic: după numărătorile camerei, 8\.11\.2026, \d\d:\d\d–\d\d:\d\d\.$")
+            self.assertIn("Magheru", x["debite"])
+            self.assertNotIn("Nu sunt date", x["debite"])
 
     def test_comanda_manuala_pe_loc(self):
         """„Comandă manuală” stă în același loc (±1 px) la pornire, după „Amână” și după „Schimbă acum”, aplicate."""
