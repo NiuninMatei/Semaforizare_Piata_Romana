@@ -10,6 +10,7 @@ Stările evaluării din § 8 (STARI, ECRANE) trebuie să rămână cum au fost.
 import contextlib
 import io
 import json
+import os
 import re
 import shutil
 import struct
@@ -540,6 +541,106 @@ class TestDemonstratie(Temporar):
         self.assertIn("window.__stare.simulare.urmeaza.interventie", capturi.MANUAL_JS)   # ecoul lui „Schimbă acum”, din ultima stare arătată
 
 
+# starea camerei, în forma scrisă de colectare (outputs/live/state.json), cu câmpurile pe care le citește pagina; vârsta vine din mtime-ul
+# fișierului (scrie_camera), nu din `timestamp`, pe care pagina nu-l citește
+CAMERA = {"timestamp": 1794726526.7, "fps": 6.09, "conectat": True, "reconectari": 18, "vehicule_urmarite": 38,
+          "intrari_veh_h": {"magheru": 1032, "catargiu": 267, "dacia_vest": 178, "dacia_est": 198},
+          "iesiri_veh_h": {"catargiu": 1059, "dacia_est": 369, "mendeleev": 137, "magheru": 1080, "dacia_vest": 14, "caderea_bastiliei": 27},
+          "pietoni_h": {"dacia_est": 526, "magheru": 7}, "secunde_interval": 527}
+VARSTA_CAMEREI_S = 20 * 86400 + 3 * 3600 + 0.3           # 20 de zile și 3 ore înaintea ceasului: „20 de zile” în „Detalii”
+
+
+def scrie_camera(dosar: Path, stare=CAMERA, varsta_s: float = VARSTA_CAMEREI_S) -> Path:
+    """Fișierul stării camerei, cu mtime-ul la `varsta_s` înaintea ceasului testelor (CEAS)."""
+    f = dosar / "state.json"
+    f.write_text(json.dumps(stare, ensure_ascii=False), encoding="utf-8")
+    os.utime(f, (CEAS - varsta_s, CEAS - varsta_s))
+    return f
+
+
+class TestCameraInDemonstratie(Temporar):
+    """--camera, fără Chrome: starea camerei din fișier, dată paginii în toți pașii demonstrației, cu vârsta socotită ca în server
+    (clipa citirii minus mtime-ul fișierului) la ceasul paginii; „Detalii” nu se mai golește. Fără ea, pașii rămân întocmai."""
+    ruleaza = TestMain.ruleaza
+
+    def test_fara_camera_nimic_nu_se_schimba(self):
+        self.assertEqual(capturi.demonstratie(), capturi.DEMONSTRATIE)
+        self.assertEqual(capturi.demonstratie(None), capturi.DEMONSTRATIE)
+        self.assertTrue(capturi.DEMO_BAZA.startswith(capturi.DEMO_GOLESTE))
+        for cod in capturi.DEMONSTRATIE.values():                              # fără --camera, camera rămâne indisponibilă și „Detalii”, golit
+            self.assertTrue(cod.startswith(capturi.DEMO_GOLESTE))
+            self.assertNotIn("__CAMV", cod)
+        chemari, rezumat, _ = self.ruleaza("--demonstratie", "--ceas", CEAS_TEXT)
+        self.assertEqual([a[1] for a, _ in chemari], list(capturi.DEMONSTRATIE.values()))
+        self.assertEqual(set(rezumat), {"versiune", "stari", "ceas", "scara"})
+
+    def test_codul_starii_cuprinde_camera(self):
+        cam = {**CAMERA, "_varsta_s": 12.5}
+        json_cam = json.dumps(cam, ensure_ascii=False, separators=(",", ":"))
+        cu = capturi.demonstratie(cam)
+        self.assertEqual(list(cu), list(capturi.DEMONSTRATIE))
+        for nume, cod in cu.items():
+            inceput = f"const __CAMV={json_cam}; "
+            self.assertTrue(cod.startswith(inceput), nume)
+            self.assertNotIn("Nu sunt măsurători", cod, nume)                 # „Detalii” nu se mai golește
+            self.assertNotIn("areTrafic=false", cod, nume)
+            self.assertNotIn("__st(null,", cod, nume)                         # nicio stare cu camera indisponibilă
+            vechi = capturi.DEMONSTRATIE[nume]
+            self.assertEqual(cod.count("__st(__CAMV,"), vechi.count("__st(null,"), nume)
+            # restul pasului rămâne întocmai: aceleași stări ale simulării, aceleași clicuri
+            self.assertEqual(cod[len(inceput):].replace("__st(__CAMV,", "__st(null,"), vechi[len(capturi.DEMO_GOLESTE):], nume)
+        declarat = re.compile("(?:const|let) (__[A-Za-z0-9_]+)=")
+        for nume, cod in cu.items():                                         # __CAMV nu se ciocnește cu alt nume al pasului
+            self.assertEqual({k: n for k, n in Counter(declarat.findall(cod)).items() if n > 1}, {}, nume)
+
+    def test_fara_sfarsit_de_script_in_stare(self):
+        cod = capturi.demonstratie({**CAMERA, "nota": "</script><b>x</b>", "_varsta_s": 1.0})["m4_1_pornire"]
+        self.assertNotIn("</script>", cod)
+        self.assertIn('"nota":"<\\/script><b>x<\\/b>"', cod)
+
+    def test_varsta_e_socotita_fata_de_ceas(self):
+        f = scrie_camera(self.d)
+        cam = capturi.starea_camerei(f, CEAS)
+        self.assertEqual(cam["_varsta_s"], round(VARSTA_CAMEREI_S, 1))
+        self.assertEqual({k: v for k, v in cam.items() if k != "_varsta_s"}, CAMERA)     # restul stării, întocmai
+        self.assertEqual(capturi.starea_camerei(f, CEAS + 100)["_varsta_s"], round(VARSTA_CAMEREI_S + 100, 1))
+        # din main: același ceas pentru vârstă și pentru pagină, în toți pașii, iar rezumatul spune fișierul și vârsta
+        chemari, rezumat, erori = self.ruleaza("--demonstratie", "--ceas", CEAS_TEXT, "--camera", str(f))
+        self.assertEqual([a[2].stem for a, _ in chemari], list(capturi.DEMONSTRATIE))
+        asteptat = capturi.demonstratie({**CAMERA, "_varsta_s": round(VARSTA_CAMEREI_S, 1)})
+        for (a, k), cod in zip(chemari, asteptat.values()):
+            self.assertEqual(a[1], cod)
+            self.assertIn(f'"_varsta_s":{round(VARSTA_CAMEREI_S, 1)}', a[1])
+            self.assertEqual((a[3], a[4], k["ceas"]), (1536, 730, CEAS))
+        self.assertEqual(rezumat, {"versiune": "curent", "stari": ", ".join(capturi.DEMONSTRATIE), "ceas": CEAS_TEXT, "scara": 1,
+                                   "camera": str(f), "varsta_camerei_s": round(VARSTA_CAMEREI_S, 1)})
+        self.assertEqual(erori, "")
+
+    def test_camera_doar_cu_demonstratia(self):
+        f = scrie_camera(self.d)
+        for optiuni in ((), ("--versiune", "curent"), ("--prezentare",), ("--versiune", "m2", "--prezentare"),
+                        ("--figura", str(self.d / "f.jpg"), "--ceas", CEAS_TEXT)):
+            with self.assertRaises(SystemExit) as e:
+                self.ruleaza(*optiuni, "--camera", str(f))
+            self.assertIn("--camera merge doar cu --demonstratie", str(e.exception))
+        with self.assertRaises(SystemExit) as e:                             # nici cu --figura, unde camera n-ar avea niciun efect
+            self.ruleaza("--demonstratie", "--figura", str(self.d / "f.jpg"), "--ceas", CEAS_TEXT, "--camera", str(f))
+        self.assertIn("--camera nu merge cu --figura", str(e.exception))
+        self.assertFalse((self.d / "out").exists())                          # refuzată înaintea oricărei capturi
+        self.assertFalse((self.d / "f.jpg").exists())
+
+    def test_fisierul_stricat_e_refuzat(self):
+        lipsa = self.d / "lipsa.json"
+        lista = self.d / "lista.json"
+        lista.write_text("[1, 2]", encoding="utf-8")
+        stricat = self.d / "stricat.json"
+        stricat.write_text('{"fps": 6', encoding="utf-8")
+        for f in (lipsa, lista, stricat):
+            with self.assertRaises(SystemExit) as e:
+                capturi.starea_camerei(f, CEAS)
+            self.assertIn("--camera", str(e.exception))
+
+
 # ceasul calculatorului din ecou: în capturi.EFECT e None, îl pune pagina simulată (EFECT_JS)
 CEAS_ECOU = ("timestamp", "citit_la", "aplicat_la")
 
@@ -814,6 +915,37 @@ class TestEfectulInChrome(Temporar):
         self.assertIn("Predați conducerea de la „Comandă manuală” către „Planul observat”", t)
         self.assertIn("Aplicat la 08:30:00: Verde pe Magheru și Lascăr Catargiu.", t)
         self.assertNotIn("Conducerea a trecut", t)
+
+
+@unittest.skipUnless(Path(capturi.CHROME).exists(), "Chrome nu e instalat aici")
+class TestCameraInChrome(Temporar):
+    """--camera, la 1536 × 730, cu ceasul fixat: „Detalii” arată traficul măsurat, cu eticheta „până pe …” și vârsta în zile, ca pe
+    calculatorul care a colectat; prima vedere rămâne cea fără cameră."""
+    # eticheta chenarului e conținut CSS (::after, attr(data-eticheta)), care nu intră în textul vizibil: se scrie în pagină
+    PROBA_ETICHETA = ' document.body.append(" __eticheta "+getComputedStyle(document.getElementById("t-deb"),"::after").content+" "); '
+
+    def text(self, cod: str, nume: str) -> str:
+        png, text = self.d / f"{nume}.png", self.d / f"{nume}.txt"
+        self.assertTrue(capturi.randeaza(sursa(), cod, png, 1536, 730, text=text, ceas=CEAS, fara_focus=True))
+        self.assertEqual(marime_png(png), (1536, 730))
+        return text.read_text(encoding="utf-8")
+
+    def stari(self) -> dict:
+        return capturi.demonstratie(capturi.starea_camerei(scrie_camera(self.d), CEAS))
+
+    def test_detalii_cu_camera_veche(self):
+        t = self.text(self.stari()["m4_8_detalii"] + self.PROBA_ETICHETA, "detalii")
+        self.assertNotIn("Nu sunt măsurători", t)
+        self.assertIn('__eticheta "până pe 15.11.2026"', t)                   # din setul de date, pe chenarul cu date vechi
+        self.assertIn("Ultimele valori, vechi de 20" + chr(0xA0) + "de" + chr(0xA0) + "zile.", t)    # vârsta socotită la ceasul paginii, cu U+00A0
+        self.assertIn("Colectarea s-a încheiat pe 15.11.2026, la 09:08", t)
+        for numar in ("1032", "1080", "1059", "526"):                          # intrările, ieșirile și pietonii din starea camerei
+            self.assertIn(numar, t)
+        self.assertIn("Pietoni care traversează", t)
+
+    def test_prima_vedere_ramane_aceeasi(self):
+        """Fără „Detalii” deschise, starea camerei nu se vede: pasul 1 are același text, cu ori fără --camera."""
+        self.assertEqual(self.text(self.stari()["m4_1_pornire"], "cu"), self.text(capturi.DEMONSTRATIE["m4_1_pornire"], "fara"))
 
 
 if __name__ == "__main__":
