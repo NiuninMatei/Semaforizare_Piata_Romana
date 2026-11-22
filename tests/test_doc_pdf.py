@@ -477,7 +477,7 @@ class TestDocumentatiaAdevarata(unittest.TestCase):
 
     def test_formulele_si_diagrama(self):
         _, formule, diagrame = dp.semne_loc(self.text)
-        self.assertGreaterEqual(len(formule), 29)
+        self.assertGreaterEqual(len(formule), 28)
         self.assertEqual(self.html.count("<math "), len(formule))
         self.assertEqual(self.html.count('<figure class="diagrama">'), len(diagrame))
         self.assertEqual(dp.latex_ramas(self.html), [])
