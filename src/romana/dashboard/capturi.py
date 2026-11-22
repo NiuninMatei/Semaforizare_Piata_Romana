@@ -1,4 +1,4 @@
-"""Capturile dispeceratului, în stări fixate, fără server și fără colectare: pentru evaluarea din § 8 și pentru figuri.
+"""Capturile dispeceratului, în stări fixate, fără server și fără colectare: pentru evaluarea din § 12.3 și pentru figuri.
 
 Pagina reală (versiunile `m1` și `m2`, păstrate neschimbate, sau cea curentă) se încarcă în Chrome fără fereastră, cu cererile către server simulate, ca stările să se poată
 repeta: flux normal, cameră veche, server căzut, confirmare și așa mai departe. Imaginea camerei e fotografia publicată, cu persoanele estompate.
@@ -13,8 +13,8 @@ Demonstrația de la M4, pas cu pas, la 1536 × 730:  python -m romana.dashboard.
 Cu --camera (doar cu --demonstratie), pagina primește în toți pașii starea camerei din fișier, așa cum a scris-o colectarea, cu vârsta pe care
 i-ar da-o serverul la ceasul paginii, iar „Detalii” arată traficul ei, ca pe calculatorul care a colectat:
          python -m romana.dashboard.capturi --versiune curent --demonstratie --camera outputs/live/state.json --ceas "2026-12-06 08:10:00"
-Figura 8.2 (pagina de acum, la 1536 × 730, fără fotografia camerei; ceasul, ca la --demonstratie):
-         python -m romana.dashboard.capturi --versiune curent --figura docs/imagini/dispecerat_m4.jpg --ceas "2026-11-22 08:10:00"
+Figura 8.1 a documentației (pagina de acum, la 1536 × 730, fără fotografia camerei; ceasul, ca la --demonstratie):
+         python -m romana.dashboard.capturi --versiune curent --figura docs/imagini/dispecerat_m5.jpg --ceas "2026-12-06 08:10:00"
 Nicio captură nu iese în rețea: Chrome pornește fără proxy și cu numele de gazdă nerezolvate, iar playerul camerei primește about:blank.
 """
 from __future__ import annotations
@@ -89,7 +89,7 @@ STARI = {
     "totul_oprit": "__st(null,null); await actualizeaza();",
     "server_cazut": "window.__netOK=false; await actualizeaza();",
 }
-# Prezentarea (--prezentare), separat de STARI, ca evaluarea din § 8 să rămână pe aceleași stări: ecranul de acum, fără nicio comandă („ecran”),
+# Prezentarea (--prezentare), separat de STARI, ca evaluarea din § 12.3 să rămână pe aceleași stări: ecranul de acum, fără nicio comandă („ecran”),
 # apoi comanda de mai jos, pas cu pas.
 # Comanda urmărită pas cu pas, într-un caz lung (48 s de la citire până la verde; cel mai lung caz are 60 s: tests/test_pasi.py), cu pașii
 # controlerului real (faze.SemaforCuPietoni, în ordinea buclei din live_twin; aceleași valori ies la rejucarea pe controler): Bd. Dacia,
@@ -118,21 +118,33 @@ PREZENTARE = {"ecran": "", "comanda_citita": PASI_M3, "comanda_degajare": PASI_M
 # a cererii de trafic), „Planul observat” cu cheia `urmeaza` ca în contractul canalului (cele 1 100 ms: butoanele se armează).
 # Întâi, „Detalii” e adus la starea fără cameră (DEMO_GOLESTE): încărcarea a desenat deja numerele lui __CAM (starea implicită din SIMULARI).
 # Cu --camera, starea camerei vine din fișier și „Detalii” nu se golește (vezi `demonstratie`).
+# Starea de bază e chiar starea de la EFECT_T (EFECT["inainte"]: verde de 36 s pe Magheru–Catargiu, Dacia peste 41 s), din care pornesc
+# clicurile pașilor 2 și 3: altfel „Detalii” ar arăta „e verde de 9 s” lângă anunțul scris pentru verdele de 36 s.
+# Fiecare stare a demonstrației trece prin __D, care o potrivește ca în geamăn (live_twin): istoricul cozii ține același total în timp, deci
+# ultimul lui punct, la timp_sim, e coada_total de acum (suma celor patru brațe), iar curba trece pe sub și peste el. Ceasul: o singură
+# regulă, ca la geamănul pornit de lansator, la viteza 1: la starea cu timp_sim t, ceasul paginii arată ceasul dat (--ceas) plus
+# (t − EFECT_T) s. Clicurile de la EFECT_T poartă deci chiar ora dată, iar orele de pe ecran cresc odată cu secundele simulate, de la
+# un pas la altul („Aplicat la” 08:10:11 la pașii 3–4, 08:10:33 la pașii 5–6, cu ceasul 08:10:00); Date.now() se mută, nu se oprește:
+# fără ceas fixat, pagina are ceasul lui Chrome, mutat la fel.
+EFECT_T = 588
+_BAZA = {"timp_sim": EFECT_T, "verde_s": 36, "citire_peste_s": 2, "pana_la_faza_s": [0, 13, 7, 13, 13]}     # ce diferă de __SIM_PASI
 DEMO_GOLESTE = ('areTrafic=false; pune($("debite"),`<tr><td colspan="3" class="sub">Nu sunt măsurători ale camerei de arătat aici.</td></tr>`); '
                 'pune($("pietoni"),""); $("t-pietoni").hidden=true; ')
 DEMO_BAZA = (DEMO_GOLESTE +
              'const __U=(k,sec)=>({anunt:{verde_urmator:k,pana_la_pornire_s:Math.max(1,sec-10),pana_la_verde_s:sec,amanat_s:0,devreme:false,'
              'amanare:"ok",schimbare:"ok",daca_amana_s:sec+15,daca_schimba_s:Math.max(1,sec-30)},primeste:true,interventie:null,respinsa:null}); '
-             'const __D=(o,u)=>Object.assign(JSON.parse(JSON.stringify(__SIM_PASI)),{sursa:"profil de referință (camera indisponibilă)"},o||{},{urmeaza:u}); '
-             '__st(null,__D({},__U(1,41))); await actualizeaza(); await new Promise(r=>setTimeout(r,1100)); ')
+             'const __N0=Date.now; '
+             'const __D=(o,u)=>{ const s=Object.assign(JSON.parse(JSON.stringify(__SIM_PASI)),{sursa:"profil de referință (camera indisponibilă)"},o||{},{urmeaza:u}); '
+             's.istoric_coada=Array.from({length:40},(_,i)=>[s.timp_sim-195+i*5,s.coada_total+Math.round(8*Math.sin((i-39)/4))]); '
+             f'Date.now=()=>__N0()+(s.timp_sim-{EFECT_T})*1000; return s }}; '
+             f'__st(null,__D({json.dumps(_BAZA, separators=(",", ":"))},__U(1,41))); await actualizeaza(); await new Promise(r=>setTimeout(r,1100)); ')
 # „Amână” și „Schimbă acum”, cu efectul lor (m4_2, m4_3): stările scrise de geamăn, pe „Planul observat” (72/48/3), când intervenția vine pe starea
 # cu timp_sim EFECT_T (verde de 36 s pe Magheru–Catargiu: Dacia, în 41 s, ca în DEMO_BAZA) și ajunge la geamăn înaintea deciziei acelei secunde.
 # Fiecare pereche e (simularea: timp_sim, faza, etapa, verde_s și pașii din pasi.py; cheia `urmeaza`, din canal.py), cu valorile ieșite din bucla
 # geamănului rejucată pe controlerul real; tests/test_capturi_prezentare.py (TestEfectulInterventiilor) le reface câmp cu câmp. În ecou, ceasul
 # calculatorului (`timestamp`, `citit_la`, `aplicat_la`) e None aici și îl pune pagina simulată: `timestamp` e cel din răspunsul la clic, după
 # care pagina își recunoaște intervenția; `aplicat_la` vine după secundele simulate dintre citire și aplicare, ca la geamănul pornit de
-# lansator, la viteza 1 (timp real): „Aplicat la” arată ora clicului plus 11 s.
-EFECT_T = 588
+# lansator, la viteza 1 (timp real): „Aplicat la” arată ora clicului plus 11 s. EFECT_T e definit mai sus, lângă DEMO_BAZA.
 _PASI_PE_VERDE = {"pas": "verde", "pas_ramas_s": None, "pana_la_tinta_s": 0, "verde_max_s": 90, "cadenta_s": 5,
                   "durate_s": {"galben": 3, "rosu": 2, "degajare": 6}}
 _FARA_ECOU = {"anunt": None, "primeste": True, "interventie": None, "respinsa": None}
@@ -313,11 +325,12 @@ FIGURA = ('const c=document.getElementById("cadru"); if(c){ c.style.visibility="
           'r.insertAdjacentHTML("afterbegin",\'<span style="position:absolute;color:#4a5560">imaginea camerei: nu apare în figură</span>\'); } }')
 
 
-# Ceasul paginii, fixat (doar cu --prezentare): Date.now() și new Date() fără argumente dau mereu clipa %CEAS% (ms de la 1970), aceeași pentru toate
-# stările unei rulări și pentru amândouă trecerile lui Chrome, ca imaginea și textul unei stări să poarte aceleași ore, iar cele două versiuni ale
-# paginii, același ceas. Datele făcute din ceva (new Date(ms), Date.parse) rămân cum sunt, iar setTimeout merge mai departe: prin stări, timpul
-# trece doar cu __muta. E o funcție, nu o clasă: o clasă chemată fără new, ca Date(), ar arunca TypeError și ar opri scriptul stării; așa, Date()
-# dă textul aceleiași clipe.
+# Ceasul paginii, fixat (cu --prezentare, --demonstratie ori --figura pe pagina de acum): Date.now() și new Date() fără argumente dau clipa %CEAS%
+# (ms de la 1970), aceeași pentru toate stările unei rulări și pentru amândouă trecerile lui Chrome, ca imaginea și textul unei stări să poarte
+# aceleași ore, iar cele două versiuni ale paginii, același ceas. Datele făcute din ceva (new Date(ms), Date.parse) rămân cum sunt, iar setTimeout
+# merge mai departe: prin stări, timpul trece doar cu __muta (--prezentare) ori cu __D din DEMO_BAZA (--demonstratie, --figura), care mută
+# Date.now() după timp_sim; new Date() fără argumente rămâne la %CEAS% (pagina de acum nu-l folosește). E o funcție, nu o clasă: o clasă chemată
+# fără new, ca Date(), ar arunca TypeError și ar opri scriptul stării; așa, Date() dă textul aceleiași clipe.
 CEAS_FIX = ("<script>{ const __T0=%CEAS%, __D=Date; "
             "const F=function(...a){ if(!new.target) return new __D(__T0).toString(); return a.length?new __D(...a):new __D(__T0) }; "
             "F.prototype=__D.prototype; F.now=()=>__T0; F.parse=__D.parse; F.UTC=__D.UTC; window.Date=F; }</script>")
@@ -416,7 +429,8 @@ def main(argv=None) -> None:
     ap.add_argument("--out", default=None, help="implicit outputs/evaluare/<versiune>; cu --prezentare, outputs/prezentare/surse_m4/capturi_<versiune>")
     ap.add_argument("--inaltime", type=int, default=1500, help="nu se folosește cu --demonstratie ori cu --figura pe pagina de acum, care au mereu 730")
     ap.add_argument("--figura", default=None, help="doar figura din documentație, în acest fișier JPEG, și nimic altceva; cu --versiune curent, "
-                                                   "starea m4_1_pornire la 1536 × 730, fără fotografia camerei")
+                                                   "starea m4_1_pornire la 1536 × 730, fără fotografia camerei "
+                                                   "(figura 8.1, docs/imagini/dispecerat_m5.jpg)")
     ap.add_argument("--prezentare", action="store_true", help="doar stările prezentării (PREZENTARE), fără ecranele mici")
     ap.add_argument("--demonstratie", action="store_true", help="doar pașii demonstrației de la M4 (DEMONSTRATIE), la 1536 × 730, cu textul fiecărei stări")
     ap.add_argument("--ceas", default=None, help="cu --prezentare, --demonstratie ori --figura pe pagina de acum: ceasul paginii, „AAAA-LL-ZZ HH:MM:SS”; implicit, clipa pornirii. A doua versiune "
@@ -434,7 +448,7 @@ def main(argv=None) -> None:
     if a.camera is not None and a.figura:
         raise SystemExit("--camera nu merge cu --figura: figura din documentație rămâne fără starea camerei.")
     ceas = None
-    figura_noua = bool(a.figura) and a.versiune == "curent"     # figura 8.2: pagina de acum, la 1536 × 730, cu ceasul fixat
+    figura_noua = bool(a.figura) and a.versiune == "curent"     # figura 8.1: pagina de acum, la 1536 × 730, cu ceasul fixat
     if not (a.prezentare or a.demonstratie) and (a.scara != 1 or (a.ceas is not None and not figura_noua)):
         raise SystemExit("--ceas și --scara merg doar cu --prezentare ori --demonstratie (--ceas, și cu --figura pe pagina de acum): "
                          "stările evaluării rămân cum au fost.")

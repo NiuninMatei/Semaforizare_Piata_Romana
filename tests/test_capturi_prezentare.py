@@ -5,11 +5,12 @@ adevărate. Testul rejoacă aceeași comandă pe controler, în ordinea buclei d
 
 Tot aici, drumul --prezentare: ceasul fixat al paginii și scara capturii; pașii demonstrației de la M4 (capturi.DEMONSTRATIE), înlănțuiți ca
 pe viu, cu stările lui „Amână”, „Schimbă acum” și ale comenzii manuale din Dacia, legate de controlerul real și de bucla geamănului.
-Stările evaluării din § 8 (STARI, ECRANE) trebuie să rămână cum au fost.
+Stările evaluării din § 12.3 (STARI, ECRANE) trebuie să rămână cum au fost.
 """
 import contextlib
 import io
 import json
+import math
 import os
 import re
 import shutil
@@ -341,7 +342,7 @@ class TestFaraFocusSursa(unittest.TestCase):
 class TestFaraChenarInCapturi(Temporar):
     """În clipa fotografiei (la capătul bugetului de timp al lui Chrome, când se face și captura), focusul e ca după un clic de maus: în pașii
     cu confirmarea deschisă (4 și 6), confirmarea e în focus și e singurul element cu chenar (`.confirm:focus`, ca pe viu); în ceilalți pași
-    și pe figura 8.2, niciun element nu e în focus și niciunul nu are chenar (`outline`). Martorul: fără `fara_focus`, pașii 5 și 7 au
+    și pe figura 8.1, niciun element nu e în focus și niciunul nu are chenar (`outline`). Martorul: fără `fara_focus`, pașii 5 și 7 au
     focusul pe rândul rezultatului și pe „Arată”, cu chenar, iar textul pașilor rămâne același cu și fără scoaterea focusului."""
     # o dată la 100 ms, în pagină: elementul în focus, câte elemente sunt :focus și :focus-visible, cele care au chenar (orice `outline`)
     PROBA = (' setInterval(()=>{ const a=document.activeElement, c=[...document.querySelectorAll("body *")].filter(e=>{ const s=getComputedStyle(e); '
@@ -381,7 +382,7 @@ class TestFaraChenarInCapturi(Temporar):
 
 
 class TestFigura(Temporar):
-    """Figura 8.2: pagina de acum, fără fotografia camerei; pe M1 și M2, figura de până acum."""
+    """Figura 8.1 (pagina de acum, docs/imagini/dispecerat_m5.jpg), fără fotografia camerei; pe M1 și M2, figura de până acum."""
     # ramura pentru M1 și M2, șirul de la c4fb3c2
     VECHI = ('r.style.cssText+=";background:#d9dcd8;display:flex;align-items:center;justify-content:center;min-height:300px"; '
              'r.insertAdjacentHTML("afterbegin",\'<span style="position:absolute;color:#4a5560">imaginea camerei: nu apare în figură</span>\');')
@@ -539,6 +540,113 @@ class TestDemonstratie(Temporar):
         self.assertEqual(pozitii, sorted(pozitii))
         self.assertIn('mod:"manual",mod_program:null,comanda_citita_ts:ts', capturi.MANUAL_JS)
         self.assertIn("window.__stare.simulare.urmeaza.interventie", capturi.MANUAL_JS)   # ecoul lui „Schimbă acum”, din ultima stare arătată
+
+
+def rotunjeste_js(x: float) -> int:
+    """Math.round din JavaScript: jumătățile se rotunjesc în sus (spre +∞), nu la par, ca round() din Python."""
+    return math.floor(x + 0.5)
+
+
+class TestDemonstratiaSePotriveste(unittest.TestCase):
+    """Fără Chrome: numerele stărilor fixate ale demonstrației nu se contrazic, în niciun pas și de la un pas la altul. Totalul cozilor e
+    suma celor patru brațe, iar istoricul cozii, ca în geamăn (live_twin), ține același total în timp: ultimul punct, la timp_sim, e
+    totalul de acum, între cel mai mic și cel mai mare punct. Orele de pe ecran („Aplicat la …”, „Ultimele comenzi”) nu scad de la un pas
+    la altul: ceasul paginii merge odată cu secundele simulate de la EFECT_T. Valorile se citesc din codul stărilor, nu se scriu din nou."""
+    RE_ISTORIC = re.compile(r"s\.istoric_coada=Array\.from\(\{length:(\d+)\},\(_,i\)=>\[s\.timp_sim-(\d+)\+i\*(\d+),"
+                            r"s\.coada_total\+Math\.round\((\d+)\*Math\.sin\(\(i-(\d+)\)/(\d+)\)\)\]\);")
+
+    def coada(self) -> tuple[dict, int]:
+        g = re.search(r"coada_brate:\{([^}]*)\},coada_total:(\d+)", capturi.SIMULARI)
+        brate = {k: int(v) for k, v in (p.split(":") for p in g.group(1).split(","))}
+        return brate, int(g.group(2))
+
+    def secundele_starilor(self) -> list[int]:
+        """timp_sim al fiecărei stări date paginii în pașii demonstrației: baza, „Amână”, „Schimbă acum”, comanda manuală."""
+        t = [capturi._BAZA["timp_sim"], capturi.EFECT["inainte"][0]["timp_sim"]]
+        t += [s["timp_sim"] for tip in ("amana", "schimba") for s, _ in capturi.EFECT[tip]]
+        t += [s["timp_sim"] for g in ("preluare", "directie") for s, _ in capturi.MANUAL[g]]
+        return t
+
+    def test_totalul_e_suma_bratelor(self):
+        brate, total = self.coada()
+        self.assertEqual(sum(brate[b] for b in ("magheru", "catargiu", "dacia_est", "dacia_vest")), total)
+        for sim, _ in [capturi.EFECT["inainte"], *capturi.EFECT["amana"], *capturi.EFECT["schimba"], *capturi.MANUAL["preluare"],
+                       *capturi.MANUAL["directie"]]:           # nicio stare a pașilor nu-și pune alte cozi peste cele din __SIM
+            self.assertFalse({"coada_brate", "coada_total", "istoric_coada"} & set(sim), sim["timp_sim"])
+        self.assertFalse({"coada_brate", "coada_total", "istoric_coada"} & set(capturi._BAZA))
+
+    def test_istoricul_se_incheie_cu_totalul(self):
+        g = self.RE_ISTORIC.search(capturi.DEMO_BAZA)
+        self.assertIsNotNone(g, "istoricul cozii nu mai e făcut în __D din DEMO_BAZA")
+        n, inapoi, pas, ampl, centru, imp = map(int, g.groups())
+        self.assertEqual(inapoi, (n - 1) * pas)                  # ultimul punct cade chiar la timp_sim
+        _, total = self.coada()
+        for t in self.secundele_starilor():
+            ist = [[t - inapoi + i * pas, total + rotunjeste_js(ampl * math.sin((i - centru) / imp))] for i in range(n)]
+            v = [q for _, q in ist]
+            self.assertEqual(ist[-1], [t, total], t)              # „Acum: …” = totalul cozilor din „Semaforul, în cifre”
+            self.assertLessEqual(min(v), total, t)
+            self.assertGreaterEqual(max(v), total, t)
+            self.assertGreater(len(set(v)), 5, t)                 # o curbă, nu o linie dreaptă
+            self.assertTrue(all(q >= 0 for q in v), t)
+            self.assertLessEqual(t - ist[0][0], 600, t)            # toate punctele intră în „ultimele 10 minute” ale graficului
+        self.assertEqual((min(v), max(v)), (33, 49))               # cifrele din pasul 8 (TestEfectulInChrome.test_detalii_cu_cozile_potrivite)
+
+    def test_toate_starile_trec_prin_D(self):
+        """Fiecare stare dată paginii în pașii demonstrației trece prin __D (direct ori prin __E și __M), unde se pun istoricul și ceasul."""
+        self.assertIn("return __D(", capturi.MANUAL_JS)
+        self.assertIn("const __E=(s,u)=>__D(", capturi.EFECT_JS)
+        for nume, cod in capturi.DEMONSTRATIE.items():
+            dupa = re.findall(r"__st\(null,(__[A-Z]\()", cod)
+            self.assertTrue(dupa, nume)
+            self.assertEqual(set(dupa) - {"__D(", "__E(", "__M("}, set(), nume)
+            self.assertEqual(cod.count("__st("), len(dupa), nume)
+
+    def test_baza_e_starea_de_la_efect_t(self):
+        """Starea de bază (pașii 1, 7, 8 și pornirea pașilor 2–6) e starea de la EFECT_T, cea verificată pe controlerul real: anunțul
+        „peste ≈41 s” și verdele de 36 s sunt ale aceleiași clipe."""
+        sim, urm = capturi.EFECT["inainte"]
+        self.assertEqual({k: sim[k] for k in capturi._BAZA}, capturi._BAZA)
+        self.assertIn(f'__st(null,__D({json.dumps(capturi._BAZA, separators=(",", ":"))},__U(1,41)));', capturi.DEMO_BAZA)
+        rest = {k: v for k, v in sim.items() if k not in capturi._BAZA}      # restul vine din __SIM_PASI, neschimbat
+        self.assertIn(f'faza:{rest["faza"]},faza_nume:__FAZE[0],etapa:"{rest["etapa"]}"', capturi.SIMULARI)
+        self.assertIn(f'pas:"{rest["pas"]}",pas_ramas_s:null,faza_tinta:{rest["faza_tinta"]},pana_la_tinta_s:{rest["pana_la_tinta_s"]},'
+                      f'verde_min_s:{rest["verde_min_s"]},verde_max_s:{rest["verde_max_s"]},cadenta_s:{rest["cadenta_s"]},', capturi.SIMULARI)
+        self.assertIsNone(rest["pas_ramas_s"])
+        k, sec = 1, 41                                            # __U(1,41), după formula din DEMO_BAZA
+        self.assertEqual(urm["anunt"], {"verde_urmator": k, "pana_la_pornire_s": max(1, sec - 10), "pana_la_verde_s": sec, "amanat_s": 0,
+                                        "devreme": False, "amanare": "ok", "schimbare": "ok", "daca_amana_s": sec + 15,
+                                        "daca_schimba_s": max(1, sec - 30)})
+
+    def test_orele_nu_scad(self):
+        """Orele pe care le scrie pagina, cu ceasul dat C: „Aplicat la” lui „Schimbă acum” (pașii 3–4) = ora clicului (la EFECT_T, deci C)
+        plus secundele simulate până la aplicare; în pasul 5, „Da” la starea de la MANUAL_T, direcția pe starea de după preluare, iar
+        „Aplicat la” direcției, la primul verde cerut. Nu scad de la un pas la altul și încap într-o demonstrație de ≈4 minute."""
+        self.assertIn(f"Date.now=()=>__N0()+(s.timp_sim-{capturi.EFECT_T})*1000;", capturi.DEMO_BAZA)
+        self.assertIn("const __N0=Date.now;", capturi.DEMO_BAZA)
+        ora = lambda t: CEAS + (t - capturi.EFECT_T)              # ceasul paginii la starea cu timp_sim t
+        self.assertEqual(capturi.EFECT["inainte"][0]["timp_sim"], capturi.EFECT_T)     # clicurile pașilor 2 și 3, chiar la ceasul dat
+        e = capturi.EFECT["schimba"][-1][1]["interventie"]
+        schimba = ora(capturi.EFECT_T) + (e["aplicat_t"] - e["citit_t"])                   # EFECT_JS: aplicat_la = __ultimTs + (aplicat_t − citit_t)
+        self.assertEqual(schimba, ora(e["aplicat_t"]))                                     # aceeași oră ca ceasul paginii la aplicare
+        preluare = ora(capturi.EFECT["schimba"][-1][0]["timp_sim"])                       # „Da”, pe ultima stare a pasului 3
+        directie_clic = ora(capturi.MANUAL["preluare"][-1][0]["timp_sim"])
+        verde = next(s["timp_sim"] for s, _ in capturi.MANUAL["directie"] if s["faza"] == capturi.DIRECTIE_FAZA and s["pas"] == "verde")
+        directie = ora(verde)
+        pasi_ore = {"m4_3_schimba": [schimba], "m4_4_manual_confirmare": [schimba], "m4_5_manual_directie": [preluare, directie_clic, directie],
+                    "m4_6_revenire": [preluare, directie_clic, directie]}
+        pe_pasi = [pasi_ore[n] for n in capturi.DEMONSTRATIE if n in pasi_ore]       # în ordinea pașilor
+        for ore in pe_pasi:
+            self.assertEqual(ore, sorted(ore))                                             # în pas: clicurile, apoi aplicarea
+        for inainte, dupa in zip(pe_pasi, pe_pasi[1:]):
+            self.assertLessEqual(max(inainte), max(dupa))                                  # de la un pas la altul, ora cea mai nouă nu scade
+            self.assertLessEqual(max(inainte), min(dupa) if dupa != inainte else max(dupa))
+        self.assertLessEqual(schimba, preluare)
+        self.assertLessEqual(max(map(max, pe_pasi)) - CEAS, 240)
+        self.assertEqual([datetime.fromtimestamp(o).strftime("%H:%M:%S") for o in (schimba, preluare, directie_clic, directie)],
+                         ["08:30:11", "08:30:12", "08:30:13", "08:30:33"])     # TestEfectulInChrome
+        timpi = self.secundele_starilor()
+        self.assertTrue(all(t >= capturi.EFECT_T for t in timpi))   # nicio stare nu duce ceasul înaintea orei date
 
 
 # starea camerei, în forma scrisă de colectare (outputs/live/state.json), cu câmpurile pe care le citește pagina; vârsta vine din mtime-ul
@@ -899,11 +1007,11 @@ class TestEfectulInChrome(Temporar):
         self.assertIn("Aplicat la 08:30:11: „Schimbă acum”", t)
 
     def test_manual_directie(self):
-        """Din pasul 4: „Da”, apoi direcția fără „● acum”: verdele pe Magheru și Lascăr Catargiu, aplicat la ora ceasului fixat, nu „… e deja
-        activă.”; în panou, drumul înapoi la „Planul observat”."""
+        """Din pasul 4: „Da”, apoi direcția fără „● acum”: verdele pe Magheru și Lascăr Catargiu, aplicat la ceasul fixat plus secundele
+        simulate de la EFECT_T (588 → 621: 33 s), nu „… e deja activă.”; în panou, drumul înapoi la „Planul observat”."""
         t = self.text("m4_5_manual_directie")
         self.comun(t)
-        self.assertIn("Aplicat la 08:30:00: Verde pe Magheru și Lascăr Catargiu.", t)
+        self.assertIn("Aplicat la 08:30:33: Verde pe Magheru și Lascăr Catargiu.", t)
         for nu in ("e deja activă", "Verde pe Bd. Dacia, est și vest.", "Conducerea a trecut"):
             self.assertNotIn(nu, t)
         self.assertIn("Revino la „Planul observat”", t)
@@ -913,8 +1021,20 @@ class TestEfectulInChrome(Temporar):
         t = self.text("m4_6_revenire")
         self.comun(t)
         self.assertIn("Predați conducerea de la „Comandă manuală” către „Planul observat”", t)
-        self.assertIn("Aplicat la 08:30:00: Verde pe Magheru și Lascăr Catargiu.", t)
+        self.assertIn("Aplicat la 08:30:33: Verde pe Magheru și Lascăr Catargiu.", t)
         self.assertNotIn("Conducerea a trecut", t)
+
+    def test_detalii_cu_cozile_potrivite(self):
+        """Pasul 8: „Acum: …” e chiar totalul cozilor din „Semaforul, în cifre” (suma celor patru brațe), între cel mai puțin și cel mai
+        mult; verdele de acum e cel al stării de la EFECT_T, din care vine anunțul „peste ≈41 s”."""
+        t = self.text("m4_8_detalii")
+        self.comun(t)
+        self.assertIn("Acum: 41 de vehicule oprite în total, pe toate străzile; cel mai mult: 49, cel mai puțin: 33,", t)
+        self.assertIn("Vehicule oprite la semafor: Lascăr Catargiu 12 · Dacia est 5 · Magheru 3 · Dacia vest 21;", t)
+        self.assertIn("Cea mai lungă coadă: Dacia vest (21).", t)
+        self.assertIn("e verde de 36\u00a0s", t)
+        self.assertIn("peste ≈41\u00a0s.", t)
+        self.assertNotIn("Acum: 7 vehicule", t)
 
 
 @unittest.skipUnless(Path(capturi.CHROME).exists(), "Chrome nu e instalat aici")
