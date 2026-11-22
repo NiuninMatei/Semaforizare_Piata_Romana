@@ -1,0 +1,322 @@
+{
+ "inainte_1536x730": {
+  "cuvinte": 262,
+  "locuri": [
+   "#cine-acum",
+   "#faza",
+   "#faza-det",
+   "#max-coada",
+   "#svg-schema",
+   ".moduri",
+   "#cadru",
+   ".stare",
+   "#grafic",
+   "#proaspat",
+   "#ceas"
+  ],
+  "sh": 1408,
+  "pe_secunda": [
+   "ceas",
+   "faza-det"
+  ]
+ },
+ "inainte_1536x700": {
+  "cuvinte": 246,
+  "locuri": [
+   "#cine-acum",
+   "#faza",
+   "#faza-det",
+   "#max-coada",
+   "#svg-schema",
+   ".moduri",
+   "#cadru",
+   ".stare",
+   "#grafic",
+   "#proaspat",
+   "#ceas"
+  ],
+  "sh": 1408,
+  "pe_secunda": [
+   "ceas",
+   "faza-det"
+  ]
+ },
+ "inainte_aratat_1536x730": {
+  "cuvinte": 655,
+  "locuri": [
+   "#cine-acum",
+   "#faza",
+   "#faza-det",
+   "#max-coada",
+   "#svg-schema",
+   ".moduri",
+   ".stare",
+   "#senzor",
+   "#proaspat",
+   "#ceas"
+  ],
+  "sh": 1604,
+  "pe_secunda": [
+   "ceas",
+   "faza-det"
+  ]
+ },
+ "inainte_aratat_1536x700": {
+  "cuvinte": 626,
+  "locuri": [
+   "#cine-acum",
+   "#faza",
+   "#faza-det",
+   "#max-coada",
+   "#svg-schema",
+   ".moduri",
+   "#senzor",
+   "#proaspat",
+   "#ceas"
+  ],
+  "sh": 1604,
+  "pe_secunda": [
+   "ceas",
+   "faza-det"
+  ]
+ },
+ "treapta1_1536x730": {
+  "cuvinte": 118,
+  "locuri": [
+   "#cine-acum",
+   "#cu-anunt",
+   "#cu-butoane",
+   "#faza",
+   "#svg-schema",
+   ".moduri",
+   "#sursa-trafic"
+  ],
+  "sh": 730,
+  "pe_secunda": [
+   "cu-anunt"
+  ]
+ },
+ "treapta1_1536x700": {
+  "cuvinte": 118,
+  "locuri": [
+   "#cine-acum",
+   "#cu-anunt",
+   "#cu-butoane",
+   "#faza",
+   "#svg-schema",
+   ".moduri",
+   "#sursa-trafic"
+  ],
+  "sh": 700,
+  "pe_secunda": [
+   "cu-anunt"
+  ]
+ },
+ "treapta2_1536x730": {
+  "cuvinte": 79,
+  "locuri": [
+   "#cine-acum",
+   "#cu-anunt",
+   "#cu-butoane",
+   "#faza",
+   "#svg-schema",
+   "#sursa-trafic"
+  ],
+  "sh": 730,
+  "pe_secunda": [
+   "cu-anunt"
+  ]
+ },
+ "treapta2_1536x700": {
+  "cuvinte": 79,
+  "locuri": [
+   "#cine-acum",
+   "#cu-anunt",
+   "#cu-butoane",
+   "#faza",
+   "#svg-schema",
+   "#sursa-trafic"
+  ],
+  "sh": 700,
+  "pe_secunda": [
+   "cu-anunt"
+  ]
+ },
+ "inainte_aratat_senzor": {
+  "calculat_la": 1794723000.0,
+  "memorare_s": 5,
+  "verigi": [
+   {
+    "cheie": "camera",
+    "stare": "ok",
+    "ultima_dovada": 1794723000.0,
+    "varsta_s": 0.0,
+    "prag_s": 15,
+    "alerta_s": 180,
+    "rosu_s": 600,
+    "conectat": true,
+    "fps": 5.63,
+    "prag_fps": 3.5,
+    "lipsa": false
+   },
+   {
+    "cheie": "colectarea",
+    "stare": "ok",
+    "ultima_dovada": 1794722400.0,
+    "varsta_s": 600.0,
+    "prag_s": 1020,
+    "rosu_s": 3600,
+    "interval_s": 900,
+    "sfert": {
+     "zi": "2026-11-15",
+     "inceput": "07:45",
+     "sfarsit": "08:00",
+     "vehicule_intrate": 465,
+     "pietoni": 47
+    },
+    "vehicule_urmarite": 28
+   },
+   {
+    "cheie": "veghea",
+    "stare": "ok",
+    "ultima_dovada": 1794723000.0,
+    "varsta_s": 0.0,
+    "prag_s": 180,
+    "rosu_s": 600,
+    "ultimul_rand": "2026-11-15 08:10",
+    "fps": 5.63,
+    "prag_fps": 3.5,
+    "pauze_5min": 0,
+    "prag_pauze": 10,
+    "episoade_30min": 0,
+    "max_episoade": 4,
+    "randuri_ora": 61,
+    "pauze_ora": 0,
+    "alerta": {
+     "ora": 1794663192.0,
+     "semne": [
+      "rata mică: 2.3 cadre/s (mediana ultimelor 3 min)"
+     ],
+     "dupa_ultimul_rand": false
+    }
+   },
+   {
+    "cheie": "paznicul",
+    "stare": "ok",
+    "ultima_dovada": 1794722924.0,
+    "varsta_s": 76.0,
+    "prag_s": 3720,
+    "semn_de_viata_s": 3600,
+    "rosu_s": 7200,
+    "in_regula": true,
+    "text": "în regulă: 2 procese, o colectare, starea are 0 s"
+   },
+   {
+    "cheie": "noaptea",
+    "stare": "ok",
+    "ultima_dovada": 1794706784.0,
+    "varsta_s": 16216.0,
+    "prag_s": 86400,
+    "lunga_s": 7200,
+    "fara_dosare": false,
+    "lanturi": [
+     {
+      "cheie": "lant",
+      "ora": "00:15",
+      "zi": "2026-11-14",
+      "zi_asteptata": "2026-11-14",
+      "stare": "incheiat",
+      "rezultat": "gata_fara_simulari",
+      "pornit": "2026-11-15T00:15:00",
+      "incheiat_la": "2026-11-15T00:20:34",
+      "pasi": 6,
+      "coduri_nenule": 0,
+      "urmatoarea": "2026-11-16T00:15:00",
+      "atentie": null,
+      "asteapta": null,
+      "prea_lunga": false
+     },
+     {
+      "cheie": "lant_cor",
+      "ora": "03:30",
+      "zi": "2026-11-14",
+      "zi_asteptata": "2026-11-14",
+      "stare": "incheiat",
+      "rezultat": "gata_fara_simulari",
+      "pornit": "2026-11-15T03:30:02",
+      "incheiat_la": "2026-11-15T03:39:44",
+      "pasi": 4,
+      "coduri_nenule": 0,
+      "urmatoarea": "2026-11-16T03:30:00",
+      "atentie": null,
+      "asteapta": null,
+      "prea_lunga": false
+     }
+    ]
+   }
+  ],
+  "fisa": {
+   "taietura": "2026-11-14T00:00:00",
+   "inceput": "2026-11-01T09:04:46",
+   "ore": 302.92,
+   "pondere_minute_cu_cadre": 0.98696,
+   "fps_mediana": 6.0,
+   "opriri_anuntate": 5,
+   "caderi_neprevazute": 0,
+   "pauze": 86,
+   "caderi_sursa": 3,
+   "episoade_reconectare": 30,
+   "lanturi_incheiate": 22,
+   "lanturi_asteptate": 22,
+   "vehicule": 785873,
+   "publica": true
+  },
+  "ora_server": 1794723000.0
+ },
+ "acum_1536x730": {
+  "cuvinte": 89,
+  "locuri": [
+   "#cine-acum",
+   "#cu-anunt",
+   "#cu-butoane",
+   "#faza",
+   "#svg-schema",
+   "#cadru",
+   "#sursa-trafic"
+  ],
+  "sh": 730,
+  "pe_secunda": [
+   "cu-anunt"
+  ]
+ },
+ "acum_1536x700": {
+  "cuvinte": 89,
+  "locuri": [
+   "#cine-acum",
+   "#cu-anunt",
+   "#cu-butoane",
+   "#faza",
+   "#svg-schema",
+   "#cadru",
+   "#sursa-trafic"
+  ],
+  "sh": 700,
+  "pe_secunda": [
+   "cu-anunt"
+  ]
+ },
+ "preluat_din": {
+  "fisier": "docs/rezultate/masura_ecran_m4.json",
+  "chei": [
+   "inainte_1536x730",
+   "inainte_1536x700",
+   "inainte_aratat_1536x730",
+   "inainte_aratat_1536x700",
+   "treapta1_1536x730",
+   "treapta1_1536x700",
+   "treapta2_1536x730",
+   "treapta2_1536x700",
+   "inainte_aratat_senzor"
+  ]
+ }
+}
