@@ -243,13 +243,13 @@ def comanda_manuala() -> str:
 # Pașii demonstrației, pe ecranul de acum, înlănțuiți ca pe viu: pașii 3–6 pornesc fiecare din cel dinainte. În toți, camera e
 # în starea „arhivă” (fotografia publicată), în afară de pasul 7, unde e ascunsă. Niciun pas nu apasă „În direct”: playerul camerei nu se
 # fotografiază niciodată. Ce se vede:
-#   1. pornirea: „Planul observat”, verdele Daciei în ≈41 s, cu „Amână” și „Schimbă acum”;
+#   1. pornirea: „Planul observat”, verdele Daciei peste ≈41 s, cu „Amână” și „Schimbă acum”;
 #   2. „Amână cu 15 s”: verdele Daciei, cu 15 s mai târziu; în locul butonului folosit, „Nu se mai poate amâna”;
 #   3. „Schimbă acum”: verdele Daciei a venit, „Aplicat la …: „Schimbă acum”, cu 30 s mai devreme decât în plan.”;
 #   4. din pasul 3, „Comandă manuală”: confirmarea „Rămâne faza de acum” (Dacia), cu schema pe Dacia;
 #   5. din pasul 4, „Da”, apoi se apasă direcția fără „● acum”, „Verde pe Magheru și Lascăr Catargiu”: pașii schimbării, până la
-#      „Aplicat la …: Verde pe Magheru și Lascăr Catargiu.”, cu „Reveniți la „Planul observat”” în panou;
-#   6. din pasul 5, „Reveniți la „Planul observat””: confirmarea predării, sub rândul „Aplicat la …” al direcției;
+#      „Aplicat la …: Verde pe Magheru și Lascăr Catargiu.”, cu „Revino la „Planul observat”” în panou;
+#   6. din pasul 5, „Revino la „Planul observat””: confirmarea predării, sub rândul „Aplicat la …” al direcției;
 #   7. camera ascunsă (oblonul), din starea de bază;
 #   8. „Detalii” deschise, din starea de bază.
 _M4_3 = DEMO_BAZA + efect("schimba")
@@ -376,7 +376,7 @@ def main(argv=None) -> None:
     import cv2
 
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--versiune", choices=sorted(VERSIUNI), default="m1")
+    ap.add_argument("--versiune", choices=sorted(VERSIUNI), default="curent", help="implicit, pagina de acum (curent)")
     ap.add_argument("--out", default=None, help="implicit outputs/evaluare/<versiune>; cu --prezentare, outputs/prezentare/surse_m4/capturi_<versiune>")
     ap.add_argument("--inaltime", type=int, default=1500, help="nu se folosește cu --demonstratie ori cu --figura pe pagina de acum, care au mereu 730")
     ap.add_argument("--figura", default=None, help="doar figura din documentație, în acest fișier JPEG, și nimic altceva; cu --versiune curent, "

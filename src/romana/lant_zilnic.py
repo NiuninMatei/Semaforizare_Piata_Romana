@@ -64,12 +64,15 @@ Exemple:
   python -m romana.lant_zilnic --uscat --zi 2026-11-01 --exclude 08:00-09:15      # doar afișează comenzile
   python -m romana.lant_zilnic --zi 2026-11-01 --exclude 08:00-09:15
   python -m romana.lant_zilnic --zi 2026-11-01 --reia                             # după o repornire a calculatorului
-  python -m romana.lant_zilnic                                                    # ziua de ieri
-  python -m romana.lant_zilnic --bucla --reia --ora 00:15 --pana-la "2026-11-08 12:00"   # noapte de noapte
+  python -m romana.lant_zilnic --bucla --reia --ora 00:15 --pana-la "2026-11-08 12:00"   # istoric: noapte de noapte
+
+Colectarea s-a încheiat pe 15.11.2026, deci ziua de ieri nu mai are date: fără --zi, lanțul se oprește și spune ultima zi
+a setului (`ultima_zi` din config/set_date.json). Bucla rămâne doar ca istoric și cere --pana-la.
+Zilele 28 și 29.10.2026 sunt înghețate (§ 9.10): lanțul le refuză; comenzile lor se văd cu --uscat.
 
 Bucla ține minte în outputs/lant/bucla.json prima zi de care răspunde (sau --de-la); cu --reia, la pornire reia în ordine
-toate zilele de atunci cu jurnal și fără rezultatul „gata”, deci și nopțile în care n-a rulat. Zilele mai vechi nu intră
-singure.
+toate zilele de atunci cu jurnal și fără rezultatul „gata”, mai puțin cele înghețate, deci și nopțile în care n-a rulat.
+Zilele mai vechi nu intră singure.
 """
 from __future__ import annotations
 
@@ -90,7 +93,7 @@ from datetime import date, datetime, timedelta
 from datetime import time as ora_din_zi
 from pathlib import Path
 
-from romana.common import COUNTS_DIR, OUTPUT_DIR, ROOT, TRAJ_RAW_DIR
+from romana.common import CONFIG_DIR, COUNTS_DIR, OUTPUT_DIR, ROOT, TRAJ_RAW_DIR
 
 DIR_LANT = OUTPUT_DIR / "lant"
 DIR_LOGURI = OUTPUT_DIR / "logs"
@@ -98,6 +101,7 @@ DIR_LIVE = OUTPUT_DIR / "live"
 FISIER_EXCLUDERI = "excluderi.json"
 FISIER_BLOCARE = "proces.pid"
 FISIER_BUCLA = "bucla.json"
+SET_DATE = CONFIG_DIR / "set_date.json"     # setul de date închis: „ultima_zi” e ultima zi colectată
 PY = sys.executable
 
 # strategiile testului, ca în lanțurile din 28–29.10 (programele sunt cele din `romana.control.decizie`, verificat în teste)
@@ -896,13 +900,17 @@ def prima_zi_buclei(note=None) -> str | None:
 
 def zile_restante(prima: str, t: datetime, ora: ora_din_zi, pana_la: datetime | None, fara_simulari: bool = False,
                   note=None) -> list[str]:
-    """Zilele de la `prima` până la ultima noapte dinaintea momentului `t`, cu jurnal, al căror lanț nu s-a încheiat."""
+    """Zilele de la `prima` până la ultima noapte dinaintea momentului `t`, cu jurnal, al căror lanț nu s-a încheiat.
+    Zilele înghețate (`zi_inghetata`) nu intră: lanțul lor nu se reia."""
     out, z = [], date.fromisoformat(prima)
     while (noapte := datetime.combine(z + timedelta(days=1), ora)) < t and (pana_la is None or noapte <= pana_la):
         zi = z.isoformat()
         if not jurnal(zi).exists():
             if note:
                 note(f"ziua {zi}: fără jurnal, nu e de prelucrat")
+        elif zi_inghetata(zi, fara_simulari):
+            if note:
+                note(f"ziua {zi}: înghețată, nu se reia (scenariile ei sunt publicate, § 9.10)")
         elif citeste_stare(zi).get("rezultat") not in ({"gata", "gata_fara_simulari"} if fara_simulari or sigilata(zi) else {"gata"}):
             out.append(zi)
         z += timedelta(days=1)
@@ -1020,6 +1028,31 @@ def moment_valid(text: str) -> datetime:
         raise argparse.ArgumentTypeError(f"{text}: formatul este „AAAA-LL-ZZ HH:MM”") from None
 
 
+def fara_zi() -> str:
+    """Mesajul cu care se oprește un lanț pornit fără --zi: colectarea s-a încheiat, deci ziua de ieri nu mai are date.
+    Ultima zi a setului se citește din SET_DATE; dacă fișierul lipsește, e stricat ori ziua din el nu e o dată, mesajul o
+    spune deschis."""
+    try:
+        ultima = json.loads(SET_DATE.read_text(encoding="utf-8")).get("ultima_zi")
+        ultima = zi_valida(str(ultima)) if ultima else None
+    except (OSError, ValueError, AttributeError, argparse.ArgumentTypeError):
+        ultima = None
+    setul = f"setul se închide cu {ultima}" if ultima else "ultima zi a setului nu se poate citi din config/set_date.json"
+    return f"dați ziua cu --zi AAAA-LL-ZZ: colectarea s-a încheiat, iar {setul}"
+
+
+def zi_inghetata(zi: str, fara_simulari: bool = False, desigilat: bool = False) -> str | None:
+    """Mesajul cu care lanțul refuză o zi înghețată, ori None. `scenarii_zi` nu reface scenariile publicate ale acestor
+    zile, dar se oprește abia la pasul „scenarii”, după ce „recount” și „publica” au rescris numărătorile și jurnalul
+    publicat al zilei; de aceea lanțul refuză înaintea oricărui pas, dacă „scenarii” e printre pașii lui."""
+    from romana.bridge.scenarii_zi import ZILE_INGHETATE     # aici, nu la începutul modulului: aduce pandas
+    if zi not in ZILE_INGHETATE or "scenarii" not in [p.nume for p in pasi(zi, (), fara_simulari, desigilat)]:
+        return None
+    return (f"ziua {zi} e înghețată: scenariile zilelor {' și '.join(ZILE_INGHETATE)} sunt publicate și nu se refac sub "
+            "același nume (§ 9.10), iar lanțul nu pornește, ca „recount” și „publica” să nu rescrie numărătorile și "
+            "jurnalul publicat al zilei; comenzile se pot vedea cu --uscat")
+
+
 def main(argv=None) -> int:
     for flux in (sys.stdout, sys.stderr):   # diacriticele merg și când ieșirea e redirecționată fără UTF-8 (cp1250)
         try:
@@ -1027,7 +1060,7 @@ def main(argv=None) -> int:
         except (AttributeError, ValueError):
             pass
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--zi", type=zi_valida, help="AAAA-LL-ZZ (implicit ziua de ieri)")
+    ap.add_argument("--zi", type=zi_valida, help="AAAA-LL-ZZ (obligatorie fără --bucla: colectarea s-a încheiat)")
     ap.add_argument("--exclude", nargs="+", action="extend", default=[], type=interval_valid, metavar="HH:MM-HH:MM",
                     help="sferturile de oră scoase din ferestrele scenariilor, pe lângă excluderi.json și reporniri")
     ap.add_argument("--fara-simulari", action="store_true", help="se oprește după scenarii, fără validare și analize")
@@ -1035,9 +1068,10 @@ def main(argv=None) -> int:
                                                                "după ce un candidat e fixat pe validare (§ 9.11)")
     ap.add_argument("--uscat", action="store_true", help="afișează comenzile, fără să ruleze nimic")
     ap.add_argument("--reia", action="store_true", help="sare peste pașii încheiați cu cod 0 (după o repornire)")
-    ap.add_argument("--bucla", action="store_true", help="doarme până la --ora și prelucrează ziua precedentă, noapte de noapte")
+    ap.add_argument("--bucla", action="store_true", help="istoric: doarme până la --ora și prelucrează ziua precedentă, noapte de "
+                                                         "noapte, până la --pana-la")
     ap.add_argument("--ora", type=ora_valida, help="cu --bucla: ora pornirii, HH:MM (implicit 00:15)")
-    ap.add_argument("--pana-la", type=moment_valid, help="cu --bucla: ultimul moment de pornire, „AAAA-LL-ZZ HH:MM”")
+    ap.add_argument("--pana-la", type=moment_valid, help="obligatoriu cu --bucla: ultimul moment de pornire, „AAAA-LL-ZZ HH:MM”")
     ap.add_argument("--de-la", type=zi_valida, help="cu --bucla: prima zi de care răspunde bucla, păstrată în "
                                                     "outputs/lant/bucla.json (implicit, cea de la prima pornire)")
     args = ap.parse_args(argv)
@@ -1047,10 +1081,16 @@ def main(argv=None) -> int:
         ap.error("--ora, --pana-la și --de-la merg doar cu --bucla")
     if args.desigileaza and not args.zi:
         ap.error("--desigileaza merge doar cu --zi")
+    if args.bucla and not args.pana_la:
+        ap.error("--bucla cere --pana-la „AAAA-LL-ZZ HH:MM”: bucla e istorică, iar colectarea s-a încheiat")
+    if not args.bucla and not args.zi:
+        ap.error(fara_zi())
+    if args.zi and not args.uscat and (motiv := zi_inghetata(args.zi, args.fara_simulari, args.desigileaza)):
+        ap.error(motiv)
     ora = args.ora or ORA_IMPLICITA
     if args.uscat:
         if not args.bucla:
-            return uscat(args.zi or zi_implicita(), args.exclude, args.fara_simulari, desigilat=args.desigileaza)
+            return uscat(args.zi, args.exclude, args.fara_simulari, desigilat=args.desigileaza)
         acum = datetime.now()
         plan = noptile(acum, ora, args.pana_la)
         if args.reia:
@@ -1063,7 +1103,7 @@ def main(argv=None) -> int:
     try:
         if args.bucla:
             return bucla(ora, args.pana_la, args.reia, args.fara_simulari, de_la=args.de_la)
-        return lant(args.zi or zi_implicita(), args.exclude, args.reia, args.fara_simulari, args.desigileaza)
+        return lant(args.zi, args.exclude, args.reia, args.fara_simulari, args.desigileaza)
     except KeyboardInterrupt:
         print("oprit cu Ctrl+C; lanțul se reia cu --reia", flush=True)
         return 130

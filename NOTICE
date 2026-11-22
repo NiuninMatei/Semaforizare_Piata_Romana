@@ -152,8 +152,6 @@ doi:10.1109/ITSC.2018.8569938.
 Componentă (versiunea testată) – licență – sursă:
 - Stable-Baselines3 2.9.0 – MIT – https://github.com/DLR-RM/stable-baselines3
 - Gymnasium 1.4.0 (Farama Foundation) – MIT – https://github.com/Farama-Foundation/Gymnasium
-- sumo-rl 1.4.5 (L. N. Alegre; instalat, neimportat în src/, model de proiectare pentru mediul RL) –
-  MIT – https://github.com/LucasAlegre/sumo-rl
 - PyTorch 2.14.1 – Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause
   AND BSL-1.0 AND MIT (expresia din metadatele torch) – https://github.com/pytorch/pytorch
 - torchvision 0.29.1 (dependență a ultralytics) – BSD-3-Clause – https://github.com/pytorch/vision
@@ -173,7 +171,8 @@ Componentă (versiunea testată) – licență – sursă:
   https://github.com/giampaolo/psutil
 - anthropic 2.3.0 (biblioteca Python pentru Claude; doar pentru loturile de adnotare și de evaluare, instalată
   separat, nu din requirements.txt) – Apache-2.0 – https://github.com/anthropics/anthropic-sdk-python
-- pyproj 3.8.0 (instalat, neimportat în src/) – MIT – https://github.com/pyproj4/pyproj
+- pyproj 3.8.0 (neimportat direct în src/; îl cere sumolib la conversia coordonatelor geografice ale rețelei, în
+  src/romana/bridge/build_demand.py) – MIT – https://github.com/pyproj4/pyproj
 - httpx 0.28.1 – BSD-3-Clause – https://github.com/encode/httpx
 - nvidia-ml-py 13.615.71 – BSD – https://pypi.org/project/nvidia-ml-py/
 - Fonturile Barlow și Barlow Semi Condensed (J. Tribby, The Barlow Project Authors) – SIL OFL 1.1, text în

@@ -11,7 +11,8 @@ găsesc ce se vede și ce se citește în cod, nu ce simte un utilizator, așa c
 Cheia și creditul: ca la `romana.vision.referinta_lot`. Rulare din outputs/api_venv:
   python -m romana.dashboard.evaluare trimite --versiune m1
   python -m romana.vision.referinta_lot aduna LOT --asteapta
-  python -m romana.dashboard.evaluare reuneste LOT [LOT ...]
+  python -m romana.dashboard.evaluare reuneste LOT [LOT ...] --versiune m1
+--versiune se dă la fiecare comandă.
 """
 from __future__ import annotations
 
@@ -169,7 +170,7 @@ def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("comanda", choices=("trimite", "reuneste", "verifica", "rezultat"))
     ap.add_argument("loturi", nargs="*", help="loturile cu rezultate: evaluatorii la reuneste, reunirea la verifica, reunirea și verificatorii la rezultat")
-    ap.add_argument("--versiune", choices=sorted(PAGINI), default="m1")
+    ap.add_argument("--versiune", choices=sorted(PAGINI), required=True, help="pagina evaluată; obligatoriu")
     ap.add_argument("--capturi", default=None, help="implicit outputs/evaluare/<versiune>")
     ap.add_argument("--out", default=None, help="implicit docs/rezultate/evaluare_<versiune>")
     ap.add_argument("--doar", default=None, help="la verifica: doar aceste probleme, de exemplu P02,P07, după o corectură a capturilor")

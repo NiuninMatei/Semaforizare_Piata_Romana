@@ -41,6 +41,10 @@ from romana.control.analiza import add_program, load_results, parse_program, piv
 from romana.control.validare import strategy_name
 
 PRAGURI = (2400.0, 4100.0)
+# Istoric: PROGRAME, CANDIDATI și IN_VIGOARE sunt regulile din 28–29.10 (§ 9.9–9.10), retrase pe 2.11. Rămân implicite doar
+# ca lanțul vechi să refacă docs/rezultate/decizie_2026-10-2[89].json și confirmare_2026-10-29.json. Măsura nouă dă explicit
+# referințele și candidații (`lant_cor`: referințele din `REFERINTE`, candidații din `config/candidati_v2.json`); programele
+# de aici nu intră în regula ei: ies goale când componentele lor n-au rulat (`analiza.add_program`).
 PROGRAME = ["REALIST=lejer:ppo_romana,moderat:ppo_romana_zn3,greu:ppo_romana_zn3",
             "TOD_DEBIT=lejer:PLAN_16_10_12,moderat:PLAN_16_10_12,greu:PLAN_12_14_12"]
 CANDIDATI = ["PLAN_12_14_12", "TOD_DEBIT", "ppo_romana_cal"]   # de la cel mai simplu la cel mai complex

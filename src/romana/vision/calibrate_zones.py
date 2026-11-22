@@ -1,23 +1,26 @@
 """Unealtă interactivă pentru (re)desenarea zonelor de intrare/ieșire pe imaginea camerei.
 
 Necesară dacă operatorul Webcam România mișcă sau schimbă camera. Se preia un cadru
-live, iar pentru fiecare zonă din config/camera.json se desenează un poligon nou.
+live, iar pentru fiecare zonă din config/camera.json se desenează un poligon nou. Zonele noi se scriu
+în fișierul dat cu --out (obligatoriu): config/camera.json e al măsurii vechi și nu se rescrie din greșeală.
+Unealtă istorică: colectarea s-a încheiat pe 15.11.2026.
 
 Comenzi în fereastră:
   clic stânga  – adaugă un vârf          clic dreapta – șterge ultimul vârf
   ENTER/SPACE  – confirmă zona curentă    s – păstrează zona veche și trece mai departe
   ESC          – renunță fără salvare
 
-Rulare:  python -m romana.vision.calibrate_zones [--source fisier.jpg|URL]
+Rulare:  python -m romana.vision.calibrate_zones --out outputs/camera_noua.json [--source fisier.jpg|URL]
 """
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 
 import cv2
 import numpy as np
 
-from romana.common import CONFIG_DIR, load_json, save_json
+from romana.common import load_json, save_json
 from romana.vision.stream import FrameSource
 
 DISPLAY_W = 1600
@@ -27,6 +30,8 @@ def main(argv=None) -> None:
     cam = load_json("camera.json")
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", default=cam["stream_url"])
+    ap.add_argument("--out", required=True,
+                    help="fișierul JSON în care se scriu zonele noi (config/camera.json nu se mai rescrie implicit)")
     args = ap.parse_args(argv)
 
     if args.source.lower().endswith((".jpg", ".png")):
@@ -81,8 +86,8 @@ def main(argv=None) -> None:
     cv2.destroyAllWindows()
     cam["zones"] = new_zones
     cam["referinta_cadru"] = [w, h]
-    save_json(cam, CONFIG_DIR / "camera.json")
-    print("Zonele au fost salvate în config/camera.json")
+    save_json(cam, Path(args.out))
+    print(f"Zonele au fost salvate în {args.out}")
 
 
 if __name__ == "__main__":

@@ -34,6 +34,8 @@ h3{margin:12px 0 6px;font:600 15px "Barlow Semi Condensed",sans-serif;color:var(
 .vechi,.nesigur{border:2px dashed var(--gri);padding:13px 15px}
 .vechi>h2::after,.vechi>h3::after,.nesigur>h2::after{content:"date vechi";display:inline-block;margin-left:8px;padding:0 6px;border:1px solid var(--galben);border-radius:var(--r-mic);background:#fff4d6;color:var(--cerneala);font:600 13px/18px Barlow;white-space:nowrap}
 .nesigur>h2::after{content:"valori nesigure"}
+/* traficul măsurat: eticheta spune până când s-a măsurat (afiseazaSetul), nu „date vechi” */
+#p-deb.vechi>h2[data-eticheta]::after{content:attr(data-eticheta)}
 body:has(.schema.vechi) #faza{font-size:18px;color:var(--gri)}
 .ascuns{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* „Detalii”: cifrele, graficul, traficul măsurat și ultimele comenzi, închise la pornire; butonul de sub schemă le deschide, același buton le închide */
@@ -89,7 +91,7 @@ a:focus-visible{outline:3px solid var(--albastru);outline-offset:2px}   /* legă
 #rezultat.bun{color:var(--verde)} #rezultat.rau{color:var(--rosu)}
 #istoric{margin-top:6px;font-size:13.5px;color:var(--gri)}
 #istoric ol{margin:2px 0;padding:0;list-style:none}
-.rand-cine>button{margin:0;white-space:nowrap}   /* „Reveniți…” și „Comandă manuală” au aceeași mărime, a butoanelor paginii */
+.rand-cine>button{margin:0;white-space:nowrap}   /* „Revino…” și „Comandă manuală” au aceeași mărime, a butoanelor paginii */
 /* „Ce urmează” (borna M4): anunțul și cele două intervenții, în panoul comenzilor. Se văd doar cu clasa cu-vizibil pe panou (o pune pagina, din starea simulării)
    și doar cât nicio confirmare nu e deschisă: cu confirmarea deschisă, panoul are exact regulile de până acum. */
 #cu-rand,#cu-butoane{display:none}
@@ -246,8 +248,8 @@ body:not(:has(#confirm.vizibil)) .banda.cu-vizibil.cu-tace #rezultat{color:var(-
   <ul>
     <li><b>Schema</b> arată semaforul din simulare: în cerc, culoarea (V verde, G galben, R roșu, ? nu se știe), iar pe stradă, bara vehiculelor oprite la semafor. În mijloc: pietonii care așteaptă și semaforul lor.</li>
     <li>O <b>fază</b> e o combinație de semafoare verzi în același timp, de exemplu verde pe Magheru și Lascăr Catargiu.</li>
-    <li><b>Urmează</b> spune ce fază primește verde după cea de acum și în câte secunde. „Amână cu 15&nbsp;s” ține verdele de acum mai mult, deci verdele următor vine cu 15&nbsp;s mai târziu; „Schimbă acum” aduce verdele următor mai devreme. Când un buton nu se poate folosi, în locul lui scrie de ce.</li>
-    <li><b>Cine conduce:</b> „Planul observat” schimbă singur fazele, după orarul dedus din cameră. Cu „Comandă manuală”, conduce un om, de la acest ecran: alegeți direcția care primește verde. „Reveniți la „Planul observat”” dă conducerea înapoi planului. Trecerea de la un mod la altul cere confirmare, la fel fazele cu risc de blocare; fazele obișnuite se schimbă dintr-un clic. După o comandă, în panoul comenzilor, sub faza de acum, scrie dacă s-a aplicat.</li>
+    <li><b>Urmează</b> spune ce fază primește verde după cea de acum și peste câte secunde. „Amână cu 15&nbsp;s” ține verdele de acum mai mult, deci verdele următor vine cu 15&nbsp;s mai târziu; „Schimbă acum” aduce verdele următor mai devreme. Când un buton nu se poate folosi, în locul lui scrie de ce.</li>
+    <li><b>Cine conduce:</b> „Planul observat” schimbă singur fazele, după orarul dedus din cameră. Cu „Comandă manuală”, conduce un om, de la acest ecran: alegeți direcția care primește verde. „Revino la „Planul observat”” dă conducerea înapoi planului. Trecerea de la un mod la altul cere confirmare, la fel fazele cu risc de blocare; fazele obișnuite se schimbă dintr-un clic. După o comandă, în panoul comenzilor, sub faza de acum, scrie dacă s-a aplicat.</li>
     <li>Planul de referință, agentul IA și presiunea maximă nu se mai aleg de aici; rezultatele lor sunt în comparațiile din documentație.</li>
     <li><b>Camera:</b> la pornire, o fotografie de arhivă a pieței, din 28.10.2026, cu persoanele și plăcuțele estompate. „În direct” deschide în pagină playerul public al Webcam România; imaginea din player nu e estompată. „Oprește” îl închide. „Ascunde” acoperă imaginea, iar „Arată” aduce înapoi fotografia de arhivă. Simularea nu folosește imaginea camerei.</li>
     <li><b>Traficul din simulare</b> e un profil de referință, o ipoteză, nu o măsurătoare de acum; data încheierii colectării, în „Detalii”.</li>
@@ -277,7 +279,7 @@ body:not(:has(#confirm.vizibil)) .banda.cu-vizibil.cu-tace #rezultat{color:var(-
       <span class="ascuns" id="cu-amana-d"></span><span class="ascuns" id="cu-schimba-d"></span>
     </div>
     <p id="rezultat" role="status" tabindex="-1"></p>
-    <div class="rand-cine"><p id="cine-acum"></p><button type="button" id="b-alege">Comandă manuală</button><button type="button" id="revino" hidden>Reveniți la „Planul observat”</button></div>
+    <div class="rand-cine"><p id="cine-acum"></p><button type="button" id="b-alege">Comandă manuală</button><button type="button" id="revino" hidden>Revino la „Planul observat”</button></div>
     <p id="blocat" hidden tabindex="-1"></p>
     <!-- Confirmarea stă sub rândul „Culorile le schimbă…” și deasupra direcțiilor comenzii manuale:
          la o fază cu risc, regula `#confirm.risc.vizibil~#manual` oprește mausul pe direcțiile coborâte sub cursor. -->
@@ -326,7 +328,7 @@ body:not(:has(#confirm.vizibil)) .banda.cu-vizibil.cu-tace #rezultat{color:var(-
         <p id="grafic-rez"></p>
       </section>
       <section aria-labelledby="t-deb" id="p-deb">
-        <h2 id="t-deb">Trafic măsurat de cameră, nefolosit acum</h2>
+        <h2 id="t-deb">Trafic măsurat de cameră, nefolosit în simulare</h2>
         <p class="sub">Câte vehicule trec printr-o stradă într-o oră, nu câte așteaptă la semafor. Numărări brute, fără corecții: Lascăr Catargiu apare de 2–3 ori sub traficul real.</p>
         <p class="sub" id="set-nota"></p>
         <table><thead><tr><th>Intrare / ieșire</th><th class="n">intră în piață (vehicule/oră)</th><th class="n">ies din piață (vehicule/oră)</th></tr></thead><tbody id="debite"><tr><td colspan="3" class="sub">Nu sunt măsurători ale camerei de arătat aici.</td></tr></tbody></table>
@@ -338,7 +340,7 @@ body:not(:has(#confirm.vizibil)) .banda.cu-vizibil.cu-tace #rezultat{color:var(-
 </main>
 <script>
 const NUME={magheru:"Magheru",catargiu:"Lascăr Catargiu",dacia_est:"Dacia est",dacia_vest:"Dacia vest",mendeleev:"Mendeleev",caderea_bastiliei:"Căderea Bastiliei"};
-const MODURI={program:{nume:"Planul observat",cine:"un calculator, singur",text:"un plan fix dedus din cameră, la vârful zilei de luni 26.10"},ai:{nume:"Agent IA",cine:"un calculator, singur",text:"un program care alege faza după cozi, antrenat pe simularea veche, neverificat pe cea corectată"},
+const MODURI={program:{nume:"Planul observat",cine:"un calculator, singur",text:"un plan fix dedus din cameră, la vârful zilei de luni, 26.10"},ai:{nume:"Agent IA",cine:"un calculator, singur",text:"un program care alege faza după cozi, antrenat pe simularea veche, neverificat pe cea corectată"},
   fix:{nume:"Plan de referință",cine:"un calculator, singur",text:"pentru comparație, mereu la fel: verde 41\u00a0s Magheru–Catargiu, 28\u00a0s Dacia, 16\u00a0s pietoni"},max_pressure:{nume:"Presiune maximă",cine:"un calculator, singur",text:"verde pentru direcția cu cele mai lungi cozi"},
   manual:{nume:"Comandă manuală",cine:"un om, de la acest ecran",text:"alegeți dumneavoastră direcția care primește verde"}};
 const ORDINE=["program","manual"];   // tastele 1 și 2; celelalte moduri rămân în MODURI (numele lor, când geamănul rulează alt mod), dar nu se aleg de aici
@@ -359,14 +361,20 @@ const BRATE_IN_PLUS=[[],[],[],["dacia_est","dacia_vest"],["magheru","catargiu"]]
 // După o reîncărcare a paginii, ultima comandă, dacă nu e mai veche de REFACERE_S și nu s-a aplicat încă, se urmărește mai departe.
 const ASTEPTARE_COMANDA_MS=10000, ASTEPTARE_FAZA_MS=65000, TIMP_MAXIM_CERERE_MS=4000, MARJA_S=3, REFACERE_S=70;
 const DESCHIS_LA=Date.now();
-// „Ce urmează” (borna M4): cât conduce „Planul observat”, banda spune care verde urmează și în câte secunde, iar două butoane mută acel moment
+// P-a: o citire fără simulare (serverul n-a putut citi fișierul chiar atunci) nu golește starea cât ultima stare bună
+// a sosit acum mai puțin de SIM_GOL_MS (simPrimitLa, pe ceasul paginii); abia apoi vin alerta și blocarea. O stare veche
+// de cel puțin 10 s le aduce pe loc, ca înainte. Cu ceasul paginii fixat (CEAS_FIX din capturi.py), Date.now() nu înaintează,
+// deci acolo o citire goală după una bună n-ar goli starea niciodată; nicio captură nu are acum o asemenea stare.
+const SIM_GOL_MS=2500;
+let simPrimitLa=0;   // Date.now() la sosirea ultimei stări bune a simulării
+// „Ce urmează” (borna M4): cât conduce „Planul observat”, banda spune care verde urmează și peste câte secunde, iar două butoane mută acel moment
 // (POST /api/interventie; ecoul vine în simulare.urmeaza). Toate textele noi ale paginii stau aici, în CU_T. Fără cheia `urmeaza` în starea simulării,
 // pagina se poartă ca înainte.
 const CU_ARMARE_MS=1000, CU_FARA_ECOU_MS=12000, CU_REINCERCARE_MS=200, CU_VECHI_S=3, CU_PAS_S=15, CU_PAZA_MS=700;
 const CU_T={
   regiune:"Cine conduce acum, ce urmează și ultima comandă", regiuneFara:"Cine conduce acum și ultima comandă", grup:"Intervenții pe „Planul observat”",
   act:{amana:"Amână",schimba:"Schimbă acum"},   // numele intervenției, în mesaje
-  anunt:(nume,sec)=>`Urmează: ${nume}, în <b>≈${sec}\u00a0s</b>.`,
+  anunt:(nume,sec)=>`Urmează: ${nume}, peste <b>≈${sec}\u00a0s</b>.`,
   voce:nume=>`Urmează: ${nume}.`,   // pentru cititorul de ecran, o dată la fiecare schimbare a direcției următoare, fără secunde
   faraAnunt:"Ce urmează nu se poate spune acum.",
   tace:"Simularea nu răspunde de câteva secunde.",
@@ -432,6 +440,10 @@ function anunta(text){ $("anunt").textContent=text }
 function durata(s){   // între număr și unitate, un spațiu care nu se rupe pe rânduri; rotunjită în jos, ca un ceas: 3630 s e „1 h”, iar 7199 s, „1 h 59 min”, niciodată „1 h 60 min” sau „1 h 0 min”
   s=Math.max(0,Math.floor(s)); if(!isFinite(s)) return "—"; if(s<90) return `${s}\u00a0s`; if(s<3600) return `${Math.floor(s/60)}\u00a0min${s%60?` ${s%60}\u00a0s`:""}`;
   const m=Math.floor(s/60), h=Math.floor(m/60); return m%60?`${h}\u00a0h ${m%60}\u00a0min`:`${h}\u00a0h` }
+// vârsta măsurătorilor camerei („Detalii”): sub 48 h, ca durata(); de la 48 h, în zile întregi, rotunjite în jos
+// („6 zile”, „21 de zile”)
+function varstaMasurata(s){ const z=Math.floor(s/86400);
+  return isFinite(s)&&s>=172800?`${z}\u00a0${z%100>=20||(z>=100&&z%100==0)?"de\u00a0":""}zile`:durata(s) }
 const varstaCam=()=>(Date.now()-(camUltimLa||DESCHIS_LA))/1000;   // vechimea ultimei măsurători; dacă n-a venit niciuna, de când e deschisă pagina
 function pune(el,html){ if(el.dataset.ultim!==html){ el.dataset.ultim=html; el.innerHTML=html } }   // rescrie doar când se schimbă, ca să nu mute cititorul de ecran
 const scrie=(el,t)=>{ if(el.textContent!==t) el.textContent=t };
@@ -724,7 +736,7 @@ function pasiSpre(s,faza){
   else if(s.pas=="degajare") acum=`Acum: pietonii își termină traversarea, încă ${r}\u00a0s, iar vehiculele mai au verde; apoi galben ${d.galben}\u00a0s și roșu ${d.rosu}\u00a0s.`;   // în bandă, numărul nu se desparte de unitate
   else if(s.pas=="galben") acum=raman?`Acum: galben, încă ${r}\u00a0s, apoi roșu ${d.rosu}\u00a0s pentru cine trebuie să oprească; ${raman}.`:`Acum: galben, încă ${r}\u00a0s; apoi roșu ${d.rosu}\u00a0s pentru toți.`;
   else acum=raman?`Acum: roșu pentru cine trebuie să oprească, încă ${r}\u00a0s; ${raman}.`:`Acum: roșu pentru toți, încă ${r}\u00a0s.`;
-  return `${acum} Verdele cerut vine în ≈${durata(s.pana_la_faza_s[faza]??0)}.`;
+  return `${acum} Verdele cerut vine peste ≈${durata(s.pana_la_faza_s[faza]??0)}.`;
 }
 function urmaresteCererea(){
   if(!cerere||cerere.etapa!="primita") return;
@@ -804,7 +816,7 @@ $("revino").onclick=e=>{ if(e.detail>1) return; apasaMod("program",$("revino")) 
 $("cu-loc-amana").dataset.lat=CU_T.amana(CU_PAS_S); $("cu-loc-schimba").dataset.lat=CU_T.schimba; $("cu-butoane").setAttribute("aria-label",CU_T.grup);
 $("cu-amana").addEventListener("click",()=>cuApasa("amana")); $("cu-schimba").addEventListener("click",()=>cuApasa("schimba"));
 // Confirmarea, urmărită din afara codului ei. Când se deschide cu „Ce urmează” pe ecran, anunțul și butoanele se ascund, deci tot ce stă sub ele în panou
-// („Culorile…”, „Comandă manuală”, „Reveniți…” și confirmarea) urcă sub cursor: CU_PAZA_MS, ele nu primesc clicuri de maus (al doilea clic al unui
+// („Culorile…”, „Comandă manuală”, „Revino…” și confirmarea) urcă sub cursor: CU_PAZA_MS, ele nu primesc clicuri de maus (al doilea clic al unui
 // dublu clic ar muta confirmarea pe alt mod ori ar apăsa „Da”); tastatura merge. Fără „Ce urmează” pe ecran nu urcă nimic, deci nu se pune nimic.
 // Când se închide fără „Da” (Renunț, Esc, închisă de pagină), grupul reapare prin regula CSS, iar butoanele se armează din nou.
 new MutationObserver(()=>{ const c=cuConf(), b=$("banda"); if(c==cu.conf) return; cu.conf=c;
@@ -861,8 +873,8 @@ function afiseazaDebite(c){   // traficul măsurat de cameră până la încheie
     pune($("pietoni"),Object.keys(ped).map(b=>`<tr><td>${NUME[b]||b}</td><td class="n">${ped[b]}</td></tr>`).join(""));
     $("p-deb").classList.toggle("vechi",!proaspat||!legatura); $("p-deb").classList.toggle("nesigur",proaspat&&!c.conectat);
     const min=Math.round((c.secunde_interval||0)/60);
-    $("deb-nota").textContent=proaspat?(!c.conectat?"Valori nesigure: camera se reconectează.":min<5?`Valori încă nesigure: au trecut doar ${min}\u00a0min din acest sfert de oră.`:`Măsurat în ultimele ${min}\u00a0min.`):`Ultimele valori, vechi de ${durata(v)}.`;
-  } else if(areTrafic){ $("p-deb").classList.add("vechi"); $("p-deb").classList.remove("nesigur"); $("deb-nota").textContent=`Ultimele valori, vechi de ${durata(v)}.` }
+    $("deb-nota").textContent=proaspat?(!c.conectat?"Valori nesigure: camera se reconectează.":min<5?`Valori încă nesigure: au trecut doar ${min}\u00a0min din acest sfert de oră.`:`Măsurat în ultimele ${min}\u00a0min.`):`Ultimele valori, vechi de ${varstaMasurata(v)}.`;
+  } else if(areTrafic){ $("p-deb").classList.add("vechi"); $("p-deb").classList.remove("nesigur"); $("deb-nota").textContent=`Ultimele valori, vechi de ${varstaMasurata(v)}.` }
   else { $("deb-nota").textContent=""; $("p-deb").classList.remove("vechi","nesigur") }
 }
 function afiseazaSimularea(){
@@ -894,6 +906,8 @@ function afiseazaSetul(sd){
   const z=x=>typeof x=="string"&&/^\d{4}-\d\d-\d\d/.test(x)?`${x.slice(8,10)}.${x.slice(5,7)}.${x.slice(0,4)}`:null;
   const u=z(sd&&sd.ultima_zi), c=z(sd&&sd.colectare_incheiata), h=sd&&typeof sd.colectare_incheiata=="string"?sd.colectare_incheiata.slice(11,16):"";
   scrie($("set-nota"),u&&c?`Colectarea s-a încheiat pe ${c}${h?`, la ${h}`:""}; setul de numărători publicat se închide cu ziua de ${u}.`:"");
+  // eticheta datelor vechi ale traficului măsurat, citită de CSS (attr): data încheierii colectării, din setul de date
+  const t=$("t-deb"); if(c) t.dataset.eticheta=`până pe ${c}`; else delete t.dataset.eticheta;
 }
 function deseneaza(){ alerte(); afiseazaDebite(cam); afiseazaSimularea(); urmaresteCererea() }
 
@@ -907,8 +921,9 @@ async function actualizeaza(){
   if(eu<ultimaSondare) return; ultimaSondare=eu;
   legatura=true; cazutLa=null; codEroare=null; cam=d.camera; if(cam) camUltimLa=Date.now()-(cam._varsta_s||0)*1000;
   afiseazaSetul(d.set_date);
-  const s=d.simulare; sim=s&&s._varsta_s<10?s:null; comandaInVigoare=d.comanda||null;
-  if(s){ simUltim=s; simUltimLa=Date.now()-s._varsta_s*1000 }
+  const s=d.simulare; if(s||!sim||Date.now()-simPrimitLa>=SIM_GOL_MS) sim=s&&s._varsta_s<10?s:null;
+  comandaInVigoare=d.comanda||null;
+  if(s){ simUltim=s; simUltimLa=Date.now()-s._varsta_s*1000; simPrimitLa=Date.now() }
   refaDupaReincarcare(d);
   if(sim&&sim.mod!==modVazut){
     if(modVazut){ modAnterior=modVazut; schimbari.push({t:sim.timp_sim,mod:sim.mod}); if(!cerere) rezultat(`Conducerea a trecut la ${cuMod(sim.mod)}.`) }

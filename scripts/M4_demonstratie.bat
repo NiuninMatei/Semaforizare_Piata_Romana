@@ -1,23 +1,26 @@
 @echo off
 rem Borna M4 (22.11.2026): demonstratia ecranului simplu. Porneste DOAR dispeceratul si geamanul (fara --gui), in file numite ale
-rem Windows Terminal, apoi, cand raspunde dispeceratul, o fereastra noua de Chrome: fila 1 = prezentarea M4, incadrata in pagina;
-rem fila 2 = dispeceratul. Adresa e 127.0.0.1, ca serverul.
+rem Windows Terminal, apoi, cand raspunde dispeceratul, o fereastra noua de Chrome, marita: fila 1 = prezentarea M4
+rem (docs\prezentari\Prezentare_M4.pdf), incadrata in pagina; fila 2 = dispeceratul. Adresa e 127.0.0.1, ca serverul.
 rem Fara camera: colectarea s-a incheiat pe 15.11.2026 si nu se reporneste (lacatul outputs\live\fara_repornire). Geamanul ruleaza
 rem pe profilul de referinta, o ipoteza, nu o masuratoare (dispeceratul o scrie in subsol: "Trafic: profil de referinta (ipoteza).").
 rem La pornire se sterge outputs\live\interventie.json: nicio interventie "Ce urmeaza" ramasa de la o proba nu ajunge in demonstratie.
-rem Daca geamanul nu ruleaza, se sterge si outputs\live\command.json: demonstratia porneste mereu pe "Planul observat", nu in modul
-rem ramas de la o proba (geamanul citeste comanda si daca e dinaintea pornirii lui). Tot atunci, outputs\live\comenzi.jsonl se adauga
-rem la sfarsitul lui outputs\live\comenzi_vechi.jsonl (arhiva, nimic nu se pierde) si se sterge: "Ultimele comenzi" din "Detalii"
-rem arata doar comenzile demonstratiei. outputs\live\state.json (ultima masuratoare a camerei) ramane, cum spune "Ajutor".
+rem Daca geamanul nu ruleaza, se sterg si outputs\live\command.json si outputs\live\sim_state.json: demonstratia porneste mereu pe
+rem "Planul observat", nu in modul ramas de la o proba (geamanul citeste comanda si daca e dinaintea pornirii lui), iar dispeceratul
+rem nu mai citeste starea ramasa de la geamanul de data trecuta. Tot atunci, outputs\live\comenzi.jsonl se adauga la sfarsitul lui
+rem outputs\live\comenzi_vechi.jsonl (arhiva, nimic nu se pierde) si se sterge: "Ultimele comenzi" din "Detalii" arata doar
+rem comenzile demonstratiei. outputs\live\state.json (ultima masuratoare a camerei) ramane, cum spune "Ajutor".
 rem Se porneste doar ce lipseste: dispeceratul, daca nu raspunde; geamanul, daca lacatul lui (outputs\live\geaman.lock) e liber.
 rem Proba fara Chrome:  scripts\M4_demonstratie.bat proba   (iese cu codul 1 daca dispeceratul nu raspunde in 90 s).
+rem Fara Windows Terminal (wt) ori fara curl: un mesaj si codul 4, inainte sa se stearga ori sa porneasca ceva.
 rem Oprirea: in fila "Geaman", apoi in fila "Dispecerat", Ctrl+C (fara text selectat); apoi se inchide fereastra.
 setlocal
 for %%I in ("%~dp0..") do set "RAD=%%~fI"
 set "ADRESA=http://127.0.0.1:8050/"
+where wt >nul 2>&1 || (echo Lipseste Windows Terminal, comanda wt: in filele lui pornesc dispeceratul si geamanul. & exit /b 4)
+where curl >nul 2>&1 || (echo Lipseste curl: cu el vede lansatorul daca dispeceratul raspunde. & exit /b 4)
 set "PDF=%RAD%\docs\prezentari\Prezentare_M4.pdf"
-if not exist "%PDF%" set "PDF=%RAD%\outputs\prezentare\surse_m4\Prezentare_M4.pdf"
-if not exist "%PDF%" echo Atentie: lipseste Prezentare_M4.pdf (nici in docs\prezentari, nici in outputs\prezentare\surse_m4): prima fila din Chrome va fi goala.
+if not exist "%PDF%" echo Atentie: lipseste docs\prezentari\Prezentare_M4.pdf: prima fila din Chrome va fi goala.
 set "PDF=%PDF:\=/%"
 if exist "%RAD%\outputs\live\interventie.json" del /q "%RAD%\outputs\live\interventie.json"
 set "PYTHONPATH=%RAD%\src"
@@ -26,6 +29,7 @@ if not exist "%RAD%\.venv\Scripts\python.exe" exit /b 2
 "%RAD%\.venv\Scripts\python.exe" -c "import sys; from romana.bridge.live_twin import ia_lacatul; sys.exit(0 if ia_lacatul() else 3)"
 set "LACAT=%ERRORLEVEL%"
 if not "%LACAT%"=="3" if exist "%RAD%\outputs\live\command.json" del /q "%RAD%\outputs\live\command.json"
+if not "%LACAT%"=="3" if exist "%RAD%\outputs\live\sim_state.json" del /q "%RAD%\outputs\live\sim_state.json"
 if not "%LACAT%"=="3" if exist "%RAD%\outputs\live\comenzi.jsonl" (type "%RAD%\outputs\live\comenzi.jsonl" >> "%RAD%\outputs\live\comenzi_vechi.jsonl" && del /q "%RAD%\outputs\live\comenzi.jsonl")
 curl -s -o nul -m 3 %ADRESA%
 if errorlevel 1 goto porneste
@@ -52,4 +56,4 @@ goto deschide
 echo Dispeceratul raspunde: %ADRESA%
 :deschide
 if /i "%~1"=="proba" goto :eof
-start "" chrome --new-window "file:///%PDF%#view=Fit" "%ADRESA%"
+start "" chrome --new-window --start-maximized "file:///%PDF%#view=Fit" "%ADRESA%"

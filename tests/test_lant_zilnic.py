@@ -1320,12 +1320,73 @@ class TestLiniaDeComanda(Cutie):
         self.assertEqual(L.zi_implicita(datetime(2026, 11, 1, 23, 59)), "2026-10-31")
         self.assertEqual(L.zi_implicita(datetime(2027, 1, 1, 0, 0)), "2026-12-31")
 
-    def test_fara_zi_ruleaza_ziua_de_ieri(self):
+    def eroare(self, argv: list[str]) -> str:
+        """Oprirea din linia de comandă (codul 2 al lui argparse), fără niciun pas și fără buclă: mesajul de după „error:”."""
+        err = io.StringIO()
+        with (mock.patch.object(L, "bucla", return_value=0) as b, contextlib.redirect_stderr(err),
+              self.assertRaises(SystemExit) as e):
+            L.main(argv)
+        self.assertEqual(e.exception.code, 2, argv)
+        b.assert_not_called()
+        self.assertEqual(self.rulate, [], argv)
+        return err.getvalue().rpartition("error: ")[2]
+
+    def test_fara_zi_se_opreste_cu_ultima_zi_a_setului(self):
+        # colectarea s-a încheiat: ziua de ieri nu mai are date, deci lanțul nu mai pornește singur pe ea (TN-04)
         ieri = (date.today() - timedelta(days=1)).isoformat()
         self.jurnal_sintetic(ieri)
-        self.assertEqual(L.main(["--fara-simulari"]), 0)
-        self.assertEqual(self.stare(ieri)["zi"], ieri)
-        self.assertEqual(self.rulate, NUME_PASI[:6])
+        set_date = self.d / "set_date.json"
+        set_date.write_text(json.dumps({"ultima_zi": "2026-06-30"}), encoding="utf-8")
+        inainte = self.lista()
+        with mock.patch.object(L, "SET_DATE", set_date):
+            for argv in ([], ["--fara-simulari"], ["--reia"], ["--uscat"]):
+                self.assertIn("setul se închide cu 2026-06-30", self.eroare(argv), argv)
+        self.assertEqual(self.lista(), inainte)
+        self.assertEqual(self.ecran.getvalue(), "")         # nici --uscat nu mai arată comenzile zilei de ieri
+
+    def test_fara_set_de_date_se_opreste_si_spune_ca_nu_se_poate_citi(self):
+        for text in (None, "{stricat", "[]", "{}", '{"ultima_zi": 123}', '{"ultima_zi": "x"}', '{"ultima_zi": "2026-11-31"}'):
+            f = self.d / "set_date.json"
+            f.unlink(missing_ok=True)
+            if text is not None:
+                f.write_text(text, encoding="utf-8")
+            with mock.patch.object(L, "SET_DATE", f):
+                self.assertIn("ultima zi a setului nu se poate citi din config/set_date.json", self.eroare([]), text)
+
+    def test_ultima_zi_vine_din_config(self):
+        self.assertEqual(L.SET_DATE, ROOT / "config" / "set_date.json")
+        ultima = json.loads(L.SET_DATE.read_text(encoding="utf-8"))["ultima_zi"]
+        self.assertIn(f"setul se închide cu {ultima}", L.fara_zi())
+
+    def test_bucla_fara_pana_la_se_opreste(self):
+        # bucla e istorică: fără capăt ar aștepta la nesfârșit nopți care nu mai aduc date (TN-04)
+        inainte = self.lista()
+        for argv in (["--bucla"], ["--bucla", "--reia"], ["--uscat", "--bucla"], ["--bucla", "--ora", "00:15"]):
+            self.assertIn("--bucla cere --pana-la", self.eroare(argv), argv)     # textul opririi, nu rândul de folosire
+        self.assertEqual(self.lista(), inainte)
+        self.assertEqual(self.ecran.getvalue(), "")
+
+    def test_zi_inghetata_se_opreste_inaintea_oricarui_pas(self):
+        # `scenarii_zi` refuză zilele înghețate abia la pasul „scenarii”, după ce „recount” și „publica” ar fi rescris
+        # numărătorile și jurnalul publicat; lanțul refuză de la început, iar --uscat doar afișează comenzile
+        from romana.bridge.scenarii_zi import ZILE_INGHETATE
+        self.assertEqual(ZILE_INGHETATE, ("2026-10-28", "2026-10-29"))
+        for zi in ZILE_INGHETATE:
+            self.jurnal_sintetic(zi)
+        inainte = self.lista()
+        for zi in ZILE_INGHETATE:
+            for argv in (["--zi", zi], ["--zi", zi, "--reia"], ["--zi", zi, "--fara-simulari"],
+                         ["--zi", zi, "--exclude", "08:30-09:00"], ["--zi", zi, "--desigileaza"]):
+                text = self.eroare(argv)
+                self.assertIn(f"ziua {zi} e înghețată", text, argv)
+                self.assertIn("zilelor 2026-10-28 și 2026-10-29 sunt publicate și nu se refac sub același nume", text, argv)
+        self.assertEqual(self.lista(), inainte)
+        L.prioritate_scazuta.assert_not_called()
+        self.assertEqual(self.ecran.getvalue(), "")
+        self.assertEqual(L.main(["--uscat", "--zi", "2026-10-29"]), 0)
+        self.assertIn("[scenarii] ", self.ecran.getvalue())
+        self.assertEqual((self.rulate, self.lista()), ([], inainte))
+        self.assertIsNone(L.zi_inghetata(ZI))
 
     def test_uscat_nu_ruleaza_si_nu_scrie_nimic(self):
         inainte = self.lista()
@@ -1338,11 +1399,10 @@ class TestLiniaDeComanda(Cutie):
         for nume in NUME_PASI:
             self.assertIn(f"[{nume}] ", text)
 
-    def test_uscat_fara_zi_si_fara_jurnal(self):
-        ieri = (date.today() - timedelta(days=1)).isoformat()
-        L.jurnal(ieri).unlink(missing_ok=True)      # pe 2.11, ziua de ieri e chiar ziua pregătită în setUp
-        self.assertEqual(L.main(["--uscat"]), 0)
-        self.assertIn(f"ziua {ieri}", self.ecran.getvalue())
+    def test_uscat_fara_jurnal(self):
+        L.jurnal(ZI).unlink()
+        self.assertEqual(L.main(["--uscat", "--zi", ZI]), 0)
+        self.assertIn(f"ziua {ZI}", self.ecran.getvalue())
         self.assertIn("LIPSEȘTE", self.ecran.getvalue())
 
     def test_uscat_afiseaza_si_excluderile_gasite(self):
@@ -1517,6 +1577,17 @@ class TestBucla(Cutie):
         nopti, _ = self.ruleaza_bucla(datetime(2026, 11, 2, 2, 0), datetime(2026, 11, 2, 12, 0), reia=True)
         self.assertEqual([z for z, _ in nopti], [ZI])
 
+    def test_reia_sare_peste_zilele_inghetate(self):
+        # cu jurnal și fără „gata”, 28 și 29.10 ar intra la reluare; lanțul lor ar rescrie numărătorile publicate (§ 9.10)
+        for z in ("2026-10-28", "2026-10-29"):
+            self.jurnal_sintetic(z)
+        nopti, _ = self.ruleaza_bucla(datetime(2026, 11, 2, 2, 0), datetime(2026, 11, 2, 12, 0), reia=True,
+                                      de_la="2026-10-28")
+        self.assertEqual([z for z, _ in nopti], [ZI])
+        text = self.text_bucla()
+        for z in ("2026-10-28", "2026-10-29"):
+            self.assertIn(f"ziua {z}: înghețată", text)
+
     def test_prima_zi_ramane_de_la_prima_pornire(self):
         self.prima_pornire(datetime(2026, 11, 2, 12, 0))
         self.assertEqual(L.prima_zi_buclei(), "2026-11-02")
@@ -1566,8 +1637,9 @@ class TestBucla(Cutie):
 
     def test_de_la_ajunge_din_linia_de_comanda(self):
         with mock.patch.object(L, "bucla", return_value=0) as b:
-            self.assertEqual(L.main(["--bucla", "--reia", "--de-la", "2026-11-01"]), 0)
+            self.assertEqual(L.main(["--bucla", "--reia", "--de-la", "2026-11-01", "--pana-la", "2099-01-02 12:00"]), 0)
         self.assertEqual(b.call_args.kwargs["de_la"], "2026-11-01")
+        self.assertEqual(b.call_args.args[1], datetime(2099, 1, 2, 12, 0))
 
     def test_uscat_bucla_reia_arata_zilele_si_nu_scrie_nimic(self):
         self.prima_pornire()

@@ -45,7 +45,7 @@ window.__netOK=false; await actualizeaza(); rez.server=instantaneu(); window.__n
 bt("manual").focus(); bt("manual").click(); rez.dialog={text:text("confirm-text"),focus:document.activeElement.id,labelledby:$("confirm").getAttribute("aria-labelledby"),describedby:$("confirm").getAttribute("aria-describedby")};
 $("nu").click(); rez.dialog.dupa_renunt=document.activeElement.id; rez.dialog.mesaj=text("rezultat");
 bt("manual").focus(); bt("manual").click(); document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"})); rez.dialog.dupa_esc=document.activeElement.id; rez.dialog.inchis_esc=!$("confirm").classList.contains("vizibil");
-bt("program").click(); rez.modul_activ={mesaj:text("rezultat"),confirm:$("confirm").classList.contains("vizibil")};   // „Reveniți…”, ascuns sub program, apăsat din script: „conduce deja”
+bt("program").click(); rez.modul_activ={mesaj:text("rezultat"),confirm:$("confirm").classList.contains("vizibil")};   // „Revino…”, ascuns sub program, apăsat din script: „conduce deja”
 document.dispatchEvent(new KeyboardEvent("keydown",{key:"2"})); rez.tasta={confirm:$("confirm").classList.contains("vizibil"),text:text("confirm-text")}; $("nu").click();
 // comanda eșuată
 bt("manual").click(); window.__netOK=false; await $("da").onclick(); window.__netOK=true; rez.esuata=instantaneu(); rez.esuata.istoric=text("istoric-lista"); await actualizeaza();
@@ -65,7 +65,7 @@ __st(__CAM,nou(s=>{s.mod="manual";s.mod_program=null;s.faza=1;s.etapa="green";s.
 document.querySelector('[data-faza="3"]').click(); rez.faza_risc={text:text("confirm-text"),confirm:$("confirm").classList.contains("vizibil")}; $("nu").click();
 __st(__CAM,nou(s=>{s.mod="manual";s.mod_program=null;s.faza=1;s.etapa="green";s.verde_s=70})); await actualizeaza(); rez.verde_lung=instantaneu();
 // cele găsite la a doua evaluare
-bt("program").click(); rez.buton_da=text("da"); $("nu").click();   // simularea e pe manual: „Reveniți…” e la vedere
+bt("program").click(); rez.buton_da=text("da"); $("nu").click();   // simularea e pe manual: „Revino…” e la vedere
 __st(null,__SIM); await actualizeaza(); rez.fara_camera={vechi:$("p-deb").classList.contains("vechi"),nota:text("deb-nota")};
 __st(Object.assign({},__CAM,{_varsta_s:40}),__SIM); await actualizeaza(); __st(__CAM,__SIM); await actualizeaza();
 __st(__CAM,nou(s=>{s.mod="manual";s.mod_program=null;s.etapa="yellow";s.faza_tinta=2})); await actualizeaza(); rez.faza_urmeaza=document.querySelector('[data-faza="2"]').className;
@@ -196,7 +196,11 @@ __st(__CAM,cuPasi({timp_sim:2600,verde_s:9,comanda_citita_ts:__ultimTs})); await
 await clic(1); const tB1=__ultimTs;
 __st(__CAM,cuPasi({timp_sim:2601,verde_s:10,citire_peste_s:4,pana_la_faza_s:[0,49,43,49,49],comanda_citita_ts:tB1})); await actualizeaza();
 cerere.la-=15000;   // 15 s pe ceasul paginii de la clic, iar verdele cerut vine abia peste ≈49 s
-__st(__CAM,null); await actualizeaza(); rez.o_stare_lipsa={lipsa:urm(),butoane:{vizibile:mods().filter(b=>!b.hidden).map(b=>b.id),dezactivate:mods().filter(b=>b.disabled).map(b=>b.id)}};   // B1: fără stare, butonul rămâne cel al ultimului mod știut
+// o citire goală la o clipă de sosirea ultimei stări bune: starea se ține (SIM_GOL_MS), fără alertă
+__st(__CAM,null); await actualizeaza(); rez.o_stare_lipsa={lipsa:urm(),alerte:document.querySelectorAll(".alerta").length};
+simPrimitLa-=SIM_GOL_MS; await actualizeaza();   // citirile goale țin de cel puțin SIM_GOL_MS: simularea lipsește
+// B1: fără stare, butonul rămâne cel al ultimului mod știut
+rez.o_stare_lipsa.butoane={vizibile:mods().filter(b=>!b.hidden).map(b=>b.id),dezactivate:mods().filter(b=>b.disabled).map(b=>b.id)};
 __st(__CAM,cuPasi({timp_sim:2603,verde_s:12,citire_peste_s:2,pana_la_faza_s:[0,47,41,47,47],comanda_citita_ts:tB1})); await actualizeaza(); rez.o_stare_lipsa.dupa=urm();
 // controlul: simularea chiar s-a oprit (ultima ei stare e veche de 12 s), deci urmărirea se încheie
 __st(__CAM,Object.assign(cuPasi({timp_sim:2603,verde_s:12,comanda_citita_ts:tB1}),{_varsta_s:12})); await actualizeaza(); rez.o_stare_lipsa.oprita=urm();
@@ -305,7 +309,7 @@ rez.aplicata={rezultat:text("rezultat"),cls:$("rezultat").className,istoric:text
 const pre=document.createElement("pre"); pre.id="rez"; pre.textContent=JSON.stringify(rez); document.body.appendChild(pre);
 """
 
-# panoul comenzilor (#banda), cu un mod ales din afara ecranului („Plan de referință”, deci și „Reveniți la …”), la 1366 px, fără ramă: primul în
+# panoul comenzilor (#banda), cu un mod ales din afara ecranului („Plan de referință”, deci și „Revino la …”), la 1366 px, fără ramă: primul în
 # `main`, în coloanele din dreapta schemei (schema e coloana lată, D1), nelipit, cu blocurile lui în ordine; eticheta agentului IA; duratele scrise de pagină.
 PANOU = r"""
 const rez={};
@@ -325,12 +329,13 @@ rez.banda={parinte:banda.parentElement.tagName,primul:banda.parentElement.firstE
 rez.agent={moduri:MODURI.ai.text}; cere("ai"); rez.agent.confirmare=text("confirm-text"); $("nu").click();
 rez.durate=[75,89,90,120,3599,3600,3629,3630,7170,7199,7200,7320].map(durata);
 rez.durate_jos=[0.4,59.99,89.6,3659.9,7199.9,-3].map(durata);   // și secundele cu zecimale se rotunjesc în jos
+rez.varste=[3630,172799,172800,345600,604740,604800,1727999,1728000,1814400].map(varstaMasurata);   // P-b
 }catch(e){ rez.__eroare=String(e&&e.stack||e) }   // o eroare ajunge în rezultat, cu locul ei, iar ruleaza_pagina o arată
 const pre=document.createElement("pre"); pre.id="rez"; pre.textContent=JSON.stringify(rez); document.body.appendChild(pre);
 """
 
 # așezarea pe ecranul unui laptop, 1366×641 (în ramă): panoul comenzilor în timpul unei comenzi urmărite; după o reîncărcare, sub program,
-# „Reveniți la „Planul observat”” rămâne ascuns, oricare ar fi comenzile din jurnal
+# „Revino la „Planul observat”” rămâne ascuns, oricare ar fi comenzile din jurnal
 ASEZARE = r"""
 const rez={};
 try{
@@ -350,7 +355,7 @@ for(const [o,e] of [[{timp_sim:501,verde_s:21,citire_peste_s:4,pana_la_faza_s:[0
   [{timp_sim:529,verde_s:46,pas:"rosu",pas_ramas_s:1,faza_tinta:1,pana_la_tinta_s:1,pana_la_faza_s:[60,1,60,60,60]},"rosu"],
   [{timp_sim:531,faza:1,verde_s:0,verde_min_s:10,pana_la_faza_s:[25,0,19,25,25]},"aplicat"]]){ __st(__CAM,cuPasi(Object.assign({comanda_citita_ts:ts},o))); await actualizeaza(); masura(e) }
 rez.pasi=m; rez.aria=aria;
-// după o reîncărcare, sub program: istoricul arată comenzile, iar „Reveniți la „Planul observat”” stă ascuns (nu mai există „modul de dinainte”)
+// după o reîncărcare, sub program: istoricul arată comenzile, iar „Revino la „Planul observat”” stă ascuns (nu mai există „modul de dinainte”)
 const reincarca=async(o,comenzi)=>{ cerere=null; istoric.length=0; refacut=false; modAnterior=null; modVazut=null; const t=Date.now()/1000;
   __st(__CAM,nou(s=>Object.assign(s,o)),{comenzi:comenzi.map(([mod,varsta])=>Object.assign({mod,timestamp:t-varsta},mod=="manual"?{faza:0}:{})),ora_server:t}); await actualizeaza();
   return {revino:$("revino").hidden?null:text("revino"),istoric:document.querySelectorAll("#istoric-lista li").length} };
@@ -362,7 +367,7 @@ const pre=document.createElement("pre"); pre.id="rez"; pre.textContent=JSON.stri
 """
 
 # un ecran îngust, 700×900 (în ramă): panoul comenzilor e primul copil al lui `main` (în DOM), dar pe ecran stă sub schemă (D9) și spune cine
-# conduce; după o comandă dată de jos din panou (o direcție a comenzii manuale), rezultatul și „Reveniți la …” se văd, fără ca pagina să sară;
+# conduce; după o comandă dată de jos din panou (o direcție a comenzii manuale), rezultatul și „Revino la …” se văd, fără ca pagina să sară;
 # la sfârșit, „Detalii” deschise se văd în fereastră
 INGUST = r"""
 const rez={};
@@ -426,7 +431,7 @@ const ciclu=async program=>{ const out=[]; for(const [pas,o] of PASI){ const s=c
   out.push({pas,h:col.offsetHeight,sus:Math.round(col.getBoundingClientRect().top),det:$("faza-det").textContent}) }
   return out };
 rez.program=await ciclu(true); rez.manual=await ciclu(false); rez.program_iar=await ciclu(true);
-// textul rar, cerut în galbenul schimbării spre Dacia, în comanda manuală venită din planul observat (deci și cu „Reveniți la …” în bandă)
+// textul rar, cerut în galbenul schimbării spre Dacia, în comanda manuală venită din planul observat (deci și cu „Revino la …” în bandă)
 cerere=null; __st(__CAM,cuPasi({timp_sim:900,faza:0,verde_s:44,pas:"galben",pas_ramas_s:2,faza_tinta:1,pana_la_tinta_s:4,pana_la_faza_s:[60,4,60,60,60]})); await actualizeaza(); cerere=null;
 document.querySelector('[data-faza="2"]').click(); await asteapta(20); const t=__ultimTs;
 __st(__CAM,cuPasi({timp_sim:901,faza:0,verde_s:44,pas:"galben",pas_ramas_s:1,faza_tinta:1,pana_la_tinta_s:3,pana_la_faza_s:[60,3,50,60,60],comanda_citita_ts:t})); await actualizeaza();
@@ -437,7 +442,7 @@ const pre=document.createElement("pre"); pre.id="rez"; pre.textContent=JSON.stri
 """
 
 # fereastra mărită a lui Chrome pe laptopul prezentării, 1536×730 și 1536×700 (în ramă): drumul din demonstrație, fără nicio
-# derulare făcută de scenariu (pagina se derulează doar singură, când mută focusul): tasta 2, „Da, preiau comanda”, „Reveniți la …” din panou;
+# derulare făcută de scenariu (pagina se derulează doar singură, când mută focusul): tasta 2, „Da, preiau comanda”, „Revino la …” din panou;
 # apoi butoanele și confirmarea, ca înainte: o direcție obișnuită dintr-un clic, o fază cu risc cu confirmare, Esc, întoarcerea la program.
 # La faza cu risc, scenariul derulează ca omul, până la buton: confirmarea se deschide deasupra butoanelor și le coboară sub cursor, deci se
 # apasă din nou în locul clicului (sus, la mijloc și jos pe buton), ca la un dublu clic. La sfârșit, același drum a doua oară, pe aceeași pagină:
@@ -774,11 +779,11 @@ class TestPagina(unittest.TestCase):
         c = self.r["pasi_citit"]
         self.assertEqual(c["termen"], 501 + 49 + 3)                    # prima stare cu comanda citită + pana_la_faza_s + marja
         self.assertIn("mai ține cel puțin 25\u00a0s", c["rezultat"])
-        self.assertIn("vine în ≈49\u00a0s", c["rezultat"])
+        self.assertIn("vine peste ≈49\u00a0s", c["rezultat"])
         p = self.r["pasi_40"]                                          # 40 s pe ceasul paginii, dar încă în termen pe timp_sim
         self.assertIn("Se schimbă spre: Verde pe Bd. Dacia", p["rezultat"])
         self.assertIn("pietonii își termină traversarea, încă 5\u00a0s", p["rezultat"])
-        self.assertIn("vine în ≈10\u00a0s", p["rezultat"])
+        self.assertIn("vine peste ≈10\u00a0s", p["rezultat"])
         self.assertTrue(p["faza"].startswith("Se schimbă spre: Verde pe Bd. Dacia"), p["faza"])
         self.assertIn("vehiculele mai au verde", p["det"])
         self.assertIn("urmeaza", p["urmeaza"])
@@ -789,7 +794,7 @@ class TestPagina(unittest.TestCase):
         self.assertEqual(e["rez_cls"], "rau")
         self.assertIn("neaplicată", e["istoric"])
         self.assertIn("Schimbarea pornește acum", self.r["pasi_porneste"])
-        self.assertIn("vine în ≈11\u00a0s", self.r["pasi_porneste"])
+        self.assertIn("vine peste ≈11\u00a0s", self.r["pasi_porneste"])
         a = self.r["pasi_aplicat"]
         self.assertIn("Aplicat", a["rezultat"])
         self.assertEqual(a["cls"], "bun")
@@ -925,14 +930,16 @@ class TestPagina(unittest.TestCase):
     def test_o_stare_lipsa_nu_incheie_urmarirea(self):
         o = self.r["o_stare_lipsa"]
         self.assertTrue(o["lipsa"]["urmarita"])                 # 15 s de la clic, dar ultima stare bună e de acum o clipă
+        self.assertIn("Se schimbă spre: Verde pe Bd. Dacia", o["lipsa"]["rezultat"])
+        self.assertEqual(o["alerte"], 0)                        # (P-a) o singură citire goală nu aduce alerta: starea se ține
         self.assertTrue(o["dupa"]["urmarita"])
         self.assertIn("Se schimbă spre: Verde pe Bd. Dacia", o["dupa"]["rezultat"])
         self.assertIn("Nu știm dacă „Verde pe Bd. Dacia, est și vest” s-a aplicat: simularea nu trimite date.", o["oprita"]["rezultat"])
         self.assertFalse(o["oprita"]["urmarita"])
 
     def test_fara_stare_butonul_ramane_al_ultimului_mod(self):
-        """(B1) În comanda manuală, o stare fără simulare nu aduce „Comandă manuală” în locul lui „Reveniți…”: rămâne butonul
-        ultimului mod știut, dezactivat cât lipsesc datele."""
+        """(B1) În comanda manuală, simularea lipsă (citiri goale de cel puțin SIM_GOL_MS) nu aduce „Comandă manuală” în locul lui
+        „Revino…”: rămâne butonul ultimului mod știut, dezactivat cât lipsesc datele."""
         b = self.r["o_stare_lipsa"]["butoane"]
         self.assertEqual(b["vizibile"], ["revino"], b)
         self.assertIn("revino", b["dezactivate"], b)
@@ -1035,9 +1042,9 @@ class TestPagina(unittest.TestCase):
         r = self.r["rar"]
         self.assertTrue(r["urmarita"])
         self.assertEqual(r["rezultat"], "Se schimbă spre: Verde pentru pietoni, pe toate trecerile. Întâi se încheie schimbarea spre „Verde pe Bd. Dacia, est și vest”, "
-                                        "în 3\u00a0s. Verdele cerut vine în ≈50\u00a0s.")
+                                        "în 3\u00a0s. Verdele cerut vine peste ≈50\u00a0s.")
         self.assertEqual(r["fara_tinta_s"], "Se schimbă spre: Verde pentru pietoni, pe toate trecerile. Întâi se încheie schimbarea spre „Verde pe Bd. Dacia, est și vest”. "
-                                            "Verdele cerut vine în ≈49\u00a0s.")        # un geamăn fără pana_la_tinta_s: fără secunde
+                                            "Verdele cerut vine peste ≈49\u00a0s.")     # un geamăn fără pana_la_tinta_s: fără secunde
         self.assertIn("Întâi se încheie schimbarea spre „Verde pe Dacia, în jurul insulei”, în 3\u00a0s.", r["risc"])   # o fază cu risc: numele scurt
         self.assertNotIn("rămân deschise", r["risc"])                       # numele întreg stă sub fază, nu în bandă (N-RV-2)
 
@@ -1075,7 +1082,7 @@ class TestReincarcare(unittest.TestCase):
 @unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
 class TestAsezare(unittest.TestCase):
     """Pe ecranul unui laptop, 1366×641: panoul comenzilor nu sare în timpul unei comenzi urmărite, iar după o reîncărcare, sub program,
-    „Reveniți la „Planul observat”” rămâne ascuns (revenirea duce mereu la „Planul observat”, deci nu ține minte un mod de dinainte)."""
+    „Revino la „Planul observat”” rămâne ascuns (revenirea duce mereu la „Planul observat”, deci nu ține minte un mod de dinainte)."""
 
     @classmethod
     def setUpClass(cls):
@@ -1114,13 +1121,13 @@ class TestAsezare(unittest.TestCase):
         self.assertEqual(len(v), 5)
         for k in v:
             self.assertEqual(v[k]["istoric"], 2, k)                   # „Ultimele comenzi” le arată pe toate
-            self.assertIsNone(v[k]["revino"], k)                      # sub program, „Reveniți…” nu se arată
+            self.assertIsNone(v[k]["revino"], k)                      # sub program, „Revino…” nu se arată
 
 
 @unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
 class TestIngust(unittest.TestCase):
     """Pe un ecran îngust, 700×900: panoul comenzilor e primul copil al lui `main`, dar pe ecran stă sub schemă (D9), nelipit, și spune cine
-    conduce; după o comandă dată de jos din panou, rezultatul și „Reveniți la …” se văd fără ca pagina să sară, ajutorul spune unde se scrie
+    conduce; după o comandă dată de jos din panou, rezultatul și „Revino la …” se văd fără ca pagina să sară, ajutorul spune unde se scrie
     rezultatul, iar „Detalii”, deschise, se văd în fereastră."""
 
     @classmethod
@@ -1144,7 +1151,7 @@ class TestIngust(unittest.TestCase):
         self.assertTrue(t["buton_in_ecran"])
         self.assertGreater(t["y0"], 0)                                # pagina era derulată înaintea clicului
         self.assertEqual(t["y"], t["y0"])                             # pagina nu sare ca să arate rezultatul
-        self.assertEqual(t["revino"], "Reveniți la „Planul observat”")
+        self.assertEqual(t["revino"], "Revino la „Planul observat”")
         self.assertTrue(t["revino_in_ecran"])
         a = self.r["aplicata"]
         self.assertIn("Aplicat", a["rezultat"])
@@ -1278,7 +1285,7 @@ class TestComandaPeLaptop(unittest.TestCase):
                 self.assertFalse(m["deschisa"])
                 self.assertEqual(m["focus"], "rezultat")     # după „Da” la o schimbare de mod, focusul trece pe rezultat (`trimite`)
                 self.assertIn("Aplicat", m["rezultat"])
-                self.assertEqual(m["revino"], "Reveniți la „Planul observat”")
+                self.assertEqual(m["revino"], "Revino la „Planul observat”")
                 self.assertEqual(len(m["faze"]), 3)
                 self.assertLessEqual(m["y"], self.DERULARE)
                 self.pe_ecran(m, m["faze"][0], m["faze"][1], m["faza"])
@@ -1505,6 +1512,17 @@ rez.r503x1=await proba("503x1"); rez.r503=await proba("503"); rez.r400=await pro
 { await curat(); await apasa(A); const o={};
   window.__stareRea=true; for(let i=0;i<9;i++){ await actualizeaza(); await asteapta(1000) } o.la_9=txt(); for(let i=0;i<3;i++){ await actualizeaza(); await asteapta(1000) } o.la_12=txt(); o.cls=cls(); o.pe_drum=!!(cu.trimis||cu.urm);
   window.__stareRea=false; await pune_(tic(),URM(1,40)); o.revenit={rezultat:txt(),vizibil:viz()}; rez.k1_10s=o }
+// --- P-a: o citire cu `simulare: null` (serverul n-a putut citi fișierul chiar atunci), între două stări bune: fără alertă și
+// fără blocare, „Ce urmează” rămâne, cu butoanele active; abia citirile goale de cel puțin SIM_GOL_MS de la sosirea ultimei
+// stări bune aduc alerta și blocarea
+{ await curat(); const o={};
+  const cit=()=>({alerte:[...document.querySelectorAll(".alerta b")].map(b=>b.textContent),vizibil:viz(),
+    butoane:[arata(A),arata(S)],dis:dis(),blocat:$("blocat").hidden?null:$("blocat").textContent,alege:$("b-alege").disabled});
+  await pune_(tic(),URM(1,39),0); __st(__CAM,null); await actualizeaza(); await asteapta(40); o.goala=cit();
+  await pune_(tic(),URM(1,38)); o.dupa=cit();
+  __st(__CAM,null);   // citirile goale, la ≈0, 1, 2 și 3 s de la sosirea ultimei stări bune (simPrimitLa)
+  for(let i=0;i<4;i++){ await actualizeaza(); await asteapta(1000) } o.goale_3s=cit();
+  await pune_(tic(),URM(1,40)); await asteapta(1100); o.revenit=cit(); rez.citire_goala=o }
 // --- K2: când „Planul observat” nu mai primește intervenții, întâi ecoul simulării (eroarea canalului; „aplicată”, cu starea ei lipsă), abia apoi un mesaj al paginii
 { await curat(); await apasa(A); const t=ts(), AN=Object.assign(URM(1,39).anunt,{amanare:"alt_mod",schimbare:"alt_mod",daca_amana_s:null,daca_schimba_s:null}), o={};
   await pune_(tic(),{anunt:AN,primeste:false,interventie:null,respinsa:ECOU({timestamp:t,stare:"respinsa",cod:"eroare"})}); o.eroare={rezultat:txt(),cls:cls(),vizibil:viz()};
@@ -1639,7 +1657,7 @@ if(VAR=="cu"){
     rez.coduri.push({ca,cs,banda_h:z(R(banda).height),rez_st:z(R($("rezultat")).left),amana:g.amana.arata?g.amana.text:null,schimba:g.schimba.arata?g.schimba.text:null,
       note:{amana:t(g.note.amana),schimba:t(g.note.schimba),grup:t(g.note.grup)},randuri:Math.max(rd(g.note.amana),rd(g.note.schimba),rd(g.note.grup)),loc_amana:g.loc_amana&&g.loc_amana.w,loc_schimba:g.loc_schimba&&g.loc_schimba.w,butoane:g.butoane&&g.butoane.w}) }
   rez.texte={nota:CU_T.nota,grup:CU_T.notaGrup,rand:CU_T.notaRand};
-  // paza: fiecare mesaj al intervențiilor și al comenzii de la M3, în #rezultat, sub „Planul observat” (deci fără „Reveniți la …”)
+  // paza: fiecare mesaj al intervențiilor și al comenzii de la M3, în #rezultat, sub „Planul observat” (deci fără „Revino la …”)
   const E=o=>ECOU(Object.assign({stare:"respinsa"},o)), L=[];
   for(const t of ["amana","schimba"]){ L.push(["cu_se_trimite_"+t,CU_T.seTrimite(t)],["cu_primita_server_"+t,CU_T.primitaServer(t)],["cu_nescris_"+t,CU_T.nescris(t)],["cu_fara_ecou_"+t,CU_T.faraEcou(t)],["cu_fara_ecou_orb_"+t,CU_T.faraEcouOrb(t)],["cu_inlocuita_"+t,CU_T.inlocuita(t)],["cu_nu_stim_"+t,CU_T.nuStim(t)],
       ["cu_nu_primeste_"+t,CU_T.nuPrimeste(t)],["cu_refuzata_"+t,CU_T.refuzata(t,"intervenție necunoscută")],["cu_fara_raspuns_"+t,CU_T.faraRaspuns(t)]);
@@ -1891,7 +1909,7 @@ CU_ECOURI = {
 @unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
 class TestCeUrmeaza(unittest.TestCase):
     """„Ce urmează” (borna M4), cu stările și răspunsurile serverului simulate în pagină: cât conduce „Planul observat” și simularea spune că
-    primește intervenții (`urmeaza.primeste === true`), panoul comenzilor are anunțul „Urmează: verde pe …, în ≈N s.” și două butoane, „Amână cu
+    primește intervenții (`urmeaza.primeste === true`), panoul comenzilor are anunțul „Urmează: verde pe …, peste ≈N s.” și două butoane, „Amână cu
     15 s” și „Schimbă acum” (POST /api/interventie), iar ecoul se scrie în #rezultat. Fără cheia `urmeaza`, pagina e cea de până acum, iar
     drumul comenzii de la borna M3 nu se mută (H1). Numerele testelor sunt cele din specificația feliei; K1–K6 sunt îndreptările scepticului."""
 
@@ -1924,7 +1942,7 @@ class TestCeUrmeaza(unittest.TestCase):
         self.assertEqual(a["banda"][:2], ["region", CU_ETICHETA])
         self.assertEqual(a["banda"][2], self.r["h"]["cu"])          # H_CU: aceeași înălțime ca la pornire
         self.assertEqual(a["anunt"][:2], ["off", -1])
-        self.assertEqual(a["anunt"][2], f"Urmează: verde pe Bd. Dacia, est și vest, în ≈41{NB}s.")
+        self.assertEqual(a["anunt"][2], f"Urmează: verde pe Bd. Dacia, est și vest, peste ≈41{NB}s.")
         self.assertEqual(a["grup"], ["group", "Intervenții pe „Planul observat”"])
         self.assertEqual(a["amana"], ["cu-amana-d", "Amână verdele următor.", "Amână verdele următor.", "button", f"Amână cu 15{NB}s", False])
         self.assertEqual(a["schimba"], ["cu-schimba-d", "Aduce verdele următor mai devreme.", "Aduce verdele următor mai devreme.", "button", "Schimbă acum", False])
@@ -2073,6 +2091,21 @@ class TestCeUrmeaza(unittest.TestCase):
         self.assertEqual((z["la_12"], z["cls"], z["pe_drum"]), ("Nu știm dacă „Amână” s-a aplicat: simularea nu trimite date.", "rau", False))
         self.assertEqual(z["revenit"], {"rezultat": z["la_12"], "vizibil": True})
 
+    def test_o_citire_goala_nu_aduce_alerta(self):
+        """(P-a) O citire cu `simulare: null` între două stări bune (serverul n-a putut citi fișierul chiar atunci) nu aduce
+        alerta și nu blochează nimic: „Ce urmează” și butoanele lui rămân, active. Citirile goale de cel puțin SIM_GOL_MS (2,5 s)
+        de la ultima stare bună aduc alerta și blocarea, ca înainte; starea bună de după le ia înapoi."""
+        c = self.r["citire_goala"]
+        bun = {"alerte": [], "vizibil": True, "butoane": [True, True], "dis": ["false", "false"], "blocat": None, "alege": False}
+        self.assertEqual(c["goala"], bun)
+        self.assertEqual(c["dupa"], bun)
+        g = c["goale_3s"]
+        self.assertEqual(g["alerte"], ["Simularea nu mai trimite date."], g)
+        self.assertEqual((g["vizibil"], g["butoane"]), (False, [False, False]), g)
+        self.assertEqual(g["blocat"], "Comenzile sunt blocate: simularea nu trimite date.", g)
+        self.assertTrue(g["alege"], g)
+        self.assertEqual(c["revenit"], bun)
+
     def test_k2_intai_ecoul_simularii_apoi_mesajul_paginii(self):
         """(K2) Eroarea canalului vine cu `primeste` fals în aceeași stare: se scrie ecoul ei, nu „s-a schimbat planul”. O intervenție aplicată
         rămâne „aplicată” și când starea cu ecoul a lipsit, iar modul s-a schimbat. Fără niciun ecou și fără alt mod: un text neutru."""
@@ -2137,7 +2170,7 @@ class TestCeUrmeaza(unittest.TestCase):
     def test_starea_veche_si_anuntul_lipsa(self):
         """(16) Starea veche de 3 s ori mai mult: o notă gri, fără butoane, banda neschimbată; anunțul lipsă ori nevalid: la fel, cu alt text."""
         v = self.r["vechi"]
-        self.assertEqual((v["la_2_5"]["anunt"], v["la_2_5"]["gri"], v["la_2_5"]["butoane"]), (f"Urmează: verde pe Magheru și Lascăr Catargiu, în ≈38{NB}s.", False, [True, True]))
+        self.assertEqual((v["la_2_5"]["anunt"], v["la_2_5"]["gri"], v["la_2_5"]["butoane"]), (f"Urmează: verde pe Magheru și Lascăr Catargiu, peste ≈38{NB}s.", False, [True, True]))
         self.assertEqual((v["la_3_2"]["anunt"], v["la_3_2"]["gri"], v["la_3_2"]["butoane"], v["la_3_2"]["banda_h"]), ("Simularea nu răspunde de câteva secunde.", True, [False, False], self.r["h"]["cu"]))
         for nume in ("fara_anunt", "indice_rau", "secunde_rele"):
             with self.subTest(stare=nume):
@@ -2332,7 +2365,7 @@ class TestCeUrmeazaAsezare(unittest.TestCase):
                 self.assertLessEqual(max(x["amana_st"] for x in n) - min(x["amana_st"] for x in n), self.PRAG, n)
                 for x in n:
                     self.assertLessEqual(x["dr"], x["banda_dr"] - 16, x)              # anunțul încape în panou, în marginea lui
-                self.assertEqual(n[3]["text"], f"Urmează: verde pe Magheru–Catargiu, prin centru, în ≈399{NB}s.")
+                self.assertEqual(n[3]["text"], f"Urmează: verde pe Magheru–Catargiu, prin centru, peste ≈399{NB}s.")
 
     def test_notele_din_locul_butoanelor(self):
         """(13) După codul din anunț: butonul ori nota care spune de ce lipsește; locul are aceeași lățime cu butonul și cu nota, #rezultat
@@ -2526,7 +2559,8 @@ rez.albastru=(()=>{ const i=document.createElement("i"); i.style.color="var(--al
 $("b-alege").click(); await asteapta(60); rez.confirm=focus();
 $("da").click(); await asteapta(80); rez.rezultat=contur("rezultat");
 $("b-alege").focus(); rez.inainte_blocat=focus();
-__st(null,null); await actualizeaza(); await asteapta(40); rez.blocat=Object.assign(contur("blocat"),{text:$("blocat").textContent});
+__st(null,null); simPrimitLa-=SIM_GOL_MS;   // citiri goale de cel puțin SIM_GOL_MS: blocarea
+await actualizeaza(); await asteapta(40); rez.blocat=Object.assign(contur("blocat"),{text:$("blocat").textContent});
 // legătura camerei („Deschide pe webcamromania.ro”), cu playerul de probă (o adresă data:, nimic din rețea): focusul mutat pe ea din script, fără maus
 CAM_ADRESA="data:text/html,<p>player</p>"; $("cam-comuta").click(); await asteapta(500); rez.cam_stare=$("camera").dataset.stare;
 $("cam-legatura").focus(); await asteapta(20); rez.legatura=contur("cam-legatura");
@@ -2892,7 +2926,7 @@ TEXTE_PERMISE = [                                   # fiecare text văzut la pri
     r"Dispecerat Piața Romană", r"Ajutor",
     r"Comenzile de aici schimbă doar semaforul din simulare\. Semafoarele reale din piață nu se schimbă\.",
     r"Culorile le schimbă:", r"un calculator, singur", rf", cu „({NUME_MODURI})”\.",       # #cine-acum, cu numele modului îngroșat
-    r"Urmează: .+, în", r"≈\d+ s", r"\.",                                    # #cu-anunt, cu secundele îngroșate
+    r"Urmează: .+, peste", r"≈\d+ s", r"\.",                                    # #cu-anunt, cu secundele îngroșate
     r"Amână cu \d+ s", r"Schimbă acum",
     r"Verde (pe|pentru) .+",                                                 # #faza: un nume din FAZE_CLARE
     r"[VGR?]", r"Magheru|Lascăr Catargiu|Dacia est|Dacia vest", r"(Mendeleev|Căderea Bastiliei) \(ieșire\)", r"pietoni",   # schema
@@ -2962,7 +2996,7 @@ class TestEcranSimplu(unittest.TestCase):
         for ecran, r in self.toate():
             with self.subTest(ecran=ecran):
                 self.assertEqual(r["aceeasi_stare"], [])          # aceeași stare: nimic nu se mișcă pe ecran
-                self.assertEqual(r["dupa_secunda"], ["cu-anunt"]) # o secundă mai târziu: doar secundele din „Urmează: … în ≈N s”
+                self.assertEqual(r["dupa_secunda"], ["cu-anunt"]) # o secundă mai târziu: doar secundele din „Urmează: … peste ≈N s”
 
     def test_fara_derulare(self):
         for ecran, r in self.toate():
@@ -3079,7 +3113,7 @@ class TestEcranSimplu(unittest.TestCase):
 
     def test_panoul_comenzilor(self):
         """Panoul comenzilor e primul copil al lui `main`, în dreapta schemei (schema e coloana lată, D1), nelipit; are, în ordine, faza de
-        acum, „Ce urmează”, rezultatul, cine conduce, „Comandă manuală”, „Reveniți la …”, confirmarea și comanda manuală; faza nu stă în schemă.
+        acum, „Ce urmează”, rezultatul, cine conduce, „Comandă manuală”, „Revino la …”, confirmarea și comanda manuală; faza nu stă în schemă.
         Sub un mod ales din afara ecranului („Plan de referință”), rândul spune asta, iar „Comandă manuală” e ascuns."""
         b = self.b["banda"]
         self.assertEqual(b["parinte"], "MAIN")
@@ -3096,7 +3130,7 @@ class TestEcranSimplu(unittest.TestCase):
         self.assertTrue(b["in_dreapta"])
         self.assertFalse(b["lat"])                                   # schema e coloana lată (D1), panoul e mai îngust
         self.assertTrue(b["cine"].endswith("Ales din afara acestui ecran."), b["cine"])
-        self.assertTrue(b["alege_ascuns"])                           # sub un mod din afară, doar „Reveniți la „Planul observat””
+        self.assertTrue(b["alege_ascuns"])                           # sub un mod din afară, doar „Revino la „Planul observat””
         self.assertLessEqual(abs(b["sus"] - b["harta_sus"]), 1)
         self.assertTrue(b["in_ecran"])
         self.assertFalse(b["schema_are_faza"])
@@ -3112,6 +3146,12 @@ class TestEcranSimplu(unittest.TestCase):
 
     def test_durata_rotunjita_in_jos_si_cu_zecimale(self):
         self.assertEqual(self.b["durate_jos"], [f"0{NB}s", f"59{NB}s", f"89{NB}s", f"1{NB}h", f"1{NB}h 59{NB}min", f"0{NB}s"])
+
+    def test_varsta_masuratorilor_in_zile(self):
+        """(P-b) Vârsta măsurătorilor camerei, în „Detalii”: sub 48 h, ca ceasul (durata); de la 48 h, în zile întregi,
+        rotunjite în jos, cu „de” de la 20 de zile, ca la vehicule."""
+        self.assertEqual(self.b["varste"], [f"1{NB}h", f"47{NB}h 59{NB}min", f"2{NB}zile", f"4{NB}zile", f"6{NB}zile",
+                                            f"7{NB}zile", f"19{NB}zile", f"20{NB}de{NB}zile", f"21{NB}de{NB}zile"])
 
 
 class TestEcranSimpluSursa(unittest.TestCase):
@@ -3171,6 +3211,32 @@ class TestEcranSimpluSursa(unittest.TestCase):
         self.assertEqual(len(paza), 1, paza)
         self.assertIn('$("b-alege")', paza[0])                              # paza J10 la dublu clic ține și „Comandă manuală”
 
+    def test_traficul_masurat_spune_data(self):
+        """(P-b) Cartonașul traficului măsurat: titlul, static și pe un rând, nu mai lasă să se înțeleagă o folosire („nefolosit
+        acum”); eticheta datelor vechi spune până când s-a măsurat („până pe 15.11.2026”), dintr-un atribut al titlului
+        (`data-eticheta`, pus de pagină din `set_date.colectare_incheiata`), citit de CSS;
+        schema și graficul păstrează „date vechi”. Fără setul de date, eticheta rămâne „date vechi”."""
+        self.assertNotIn("nefolosit acum", self.idx)
+        self.assertIn('<h2 id="t-deb">Trafic măsurat de cameră, nefolosit în simulare</h2>', self.idx)
+        self.assertIn("t.dataset.eticheta=`până pe ${c}`", self.idx)
+        self.assertIn("#p-deb.vechi>h2[data-eticheta]::after{content:attr(data-eticheta)}", self.idx)
+        self.assertIn('.vechi>h2::after,.vechi>h3::after,.nesigur>h2::after{content:"date vechi";', self.idx)
+
+    def test_butoanele_la_imperativ(self):
+        """(P-b) Butonul de comandă „Revino la „Planul observat”” e la imperativ, la singular,
+        ca „Amână cu 15 s” și „Schimbă acum”, iar ajutorul îl citează așa; confirmarea răspunde la persoana întâi
+        („Confirm”, „Renunț”) și are titlul „Confirmați comanda”, ca la M4; ajutorul rămâne cu „alegeți”."""
+        self.assertIn('<button type="button" id="revino" hidden>Revino la „Planul observat”</button>', self.idx)
+        self.assertIn("„Revino la „Planul observat”” dă conducerea înapoi planului", self.idx)
+        self.assertNotIn("Reveniți", self.idx)
+        self.assertIn('<button class="da" id="da">Confirm</button><button id="nu">Renunț</button>', self.idx)
+        self.assertIn('<h3 id="confirm-t">Confirmați comanda</h3>', self.idx)
+        self.assertIn("alegeți direcția care primește verde", self.idx)
+
+    def test_virgula_dupa_ziua_saptamanii(self):
+        self.assertIn("la vârful zilei de luni, 26.10", self.idx)
+        self.assertNotIn("luni 26.10", self.idx)
+
 
 # ---------------------------------------------------------------- Camera, modurile alese din afară, „Detalii” pe lățime, umplerea ferestrei
 # Martorul `iframe`-urilor: pus la începutul oricărui scenariu care atinge camera ori umplerea, ține minte orice adresă dată
@@ -3218,7 +3284,7 @@ CAMERA = CAM_UNELTE + r"""
 """
 
 # Un mod ales din afara ecranului (ai, fix, max_pressure), un mod necunoscut ori lipsă, și tastele 3, 4, 5, care nu mai aleg nimic; apoi
-# dublul clic (`detail` 2, ca la CAMERA) pe „Reveniți…” și pe „Comandă manuală” (K4).
+# dublul clic (`detail` 2, ca la CAMERA) pe „Revino…” și pe „Comandă manuală” (K4).
 MOD_AFARA = CAM_UNELTE + r"""
 { const o={moduri:{}}; const vizibile=()=>["b-alege","revino"].filter(id=>arata($(id))), deschisa=()=>$("confirm").classList.contains("vizibil");
   for(const m of ["ai","fix","max_pressure"]){ await pune_({mod:m},undefined,60);
@@ -3467,7 +3533,7 @@ DATE_VECHI = CAM_UNELTE + r"""
 # ultima măsurătoare a camerei rămâne): pagina arată în „Detalii”, în cartonașul traficului, ultimele valori, în starea de date vechi (clasa `vechi`, nota
 # „Ultimele valori, vechi de …”), cu simularea vie, în „Planul observat”. Camera are valori inventate, cu aceleași rânduri ca măsurătoarea
 # adevărată (patru intrări, șase ieșiri, două treceri de pietoni): numere de trei cifre peste tot („trei”) ori de patru cifre în patru celule
-# („patru”), vechi de 4 zile, de 7 zile și de 167 h 59 min (forma cea mai lungă a vârstei, aproape o săptămână). Fiecare, în repaus, în
+# („patru”), vechi de 4 zile, de 7 zile și de 6 zile (604 740 s, aproape o săptămână: zilele întregi). Fiecare, în repaus, în
 # urmărire (o comandă, banda în urmărire, rândul „Aplicat”) și cu cinci comenzi; starea de referință e cea fără date (cartonașul gol, ca în
 # captura m4_8, ca DEMO_BAZA din capturi.py). Orele din „Ultimele comenzi” sunt fixate (oreFixe). Pentru fiecare stare: cutiile din afara
 # cartonașului traficului, barele, derularea, cum se vede fiecare copil și fiecare rând al traficului (întreg, tăiat, ascuns, în zona
@@ -3514,6 +3580,7 @@ STARE_DUMINICA = CAM_UNELTE + r"""
       bare:s.map(e=>e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1),sh:document.documentElement.scrollHeight,vh:innerHeight,
       sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth,
       trafic:{vechi:p.classList.contains("vechi"),nota:$("deb-nota").textContent,nota_n:nl($("deb-nota")),debite:$("debite").textContent,
+        titlu:$("t-deb").textContent,eticheta:$("t-deb").getAttribute("data-eticheta"),
         debite_n:$("debite").querySelectorAll("tr").length,pietoni_n:$("pietoni").querySelectorAll("tr").length,pietoni_ascuns:$("t-pietoni").hidden,
         numere:[...p.querySelectorAll("td.n")].map(e=>e.textContent),
         fel:[...copii.map(e=>[e.tagName+(e.id?"#"+e.id:""),fel(e,c)]),...randuri.map((e,i)=>["tr"+i,fel(e,c)])],
@@ -3632,7 +3699,8 @@ UMPLERE = CAM_UNELTE + GOLURI_JS + r"""
   $("b-detalii").click(); await asteapta(100);
   // fără legătură cu serverul, apoi fără simulare
   window.__netOK=false; await actualizeaza(); await asteapta(60); await masoara("fara_legatura"); await curata();
-  __st(__CAM,null); await actualizeaza(); await asteapta(60); await masoara("blocat"); await curata();
+  __st(__CAM,null); simPrimitLa-=SIM_GOL_MS;   // citiri goale de cel puțin SIM_GOL_MS: blocarea
+  await actualizeaza(); await asteapta(60); await masoara("blocat"); await curata();
   rez.umplere={goluri:o,stari:st,martor:[...__iframe_src],straine:straine()} }
 """
 
@@ -3959,7 +4027,7 @@ class TestBaraCameraScunda(unittest.TestCase):
 
 @unittest.skipUnless(Path(C.CHROME).exists(), "Chrome nu e instalat aici")
 class TestModDinAfara(unittest.TestCase):
-    """Un mod ales din afara ecranului (D3): nota din „Culorile le schimbă…”, doar „Reveniți…”, predarea către „Planul observat”, tasta 2;
+    """Un mod ales din afara ecranului (D3): nota din „Culorile le schimbă…”, doar „Revino…”, predarea către „Planul observat”, tasta 2;
     un mod necunoscut ori lipsă; tastele 3, 4, 5 nu mai aleg nimic (1536 × 730)."""
 
     NOTA = "Ales din afara acestui ecran."
@@ -4004,7 +4072,7 @@ class TestModDinAfara(unittest.TestCase):
                 self.assertEqual(x["interventii"], 0)
 
     def test_k4_dublu_clic(self):
-        """(K4) Al doilea clic al unui dublu clic (`detail` 2) pe „Reveniți la „Planul observat”” nu face nimic: singur, nu deschide
+        """(K4) Al doilea clic al unui dublu clic (`detail` 2) pe „Revino la „Planul observat”” nu face nimic: singur, nu deschide
         confirmarea; după primul clic, n-o închide și n-o redeschide. „Comandă manuală” (paza J10), martorul aceluiași tipar."""
         inceput = {"revino": "Predați conducerea de la „Comandă manuală” către „Planul observat”",
                    "alege": "Preluați comanda manuală de la „Planul observat”?"}
@@ -4372,14 +4440,17 @@ class TestDateVechiInDetalii(unittest.TestCase):
 class TestDetaliiCuDateVechi(unittest.TestCase):
     """„Detalii” deschise, cu ultimele valori ale camerei ca date vechi, la mărimea ferestrei de lucru: cartonașul traficului arată
     ultimele valori ale camerei, vechi de zile (STARE_DUMINICA). La 1536 × 730 și × 700, în repaus, în urmărire și cu cinci comenzi, cu valori
-    de trei cifre peste tot ori de patru cifre în patru celule, vechi de 4 zile, de 7 zile și de 167 h 59 min: cartonașul are clasa datelor vechi,
-    nota „Ultimele valori, vechi de …” pe un singur rând, cele șase rânduri ale intrărilor și ieșirilor și cele două ale pietonilor; tot ce e în el
+    de trei cifre peste tot ori de patru cifre în patru celule, vechi de 4 zile, de 7 zile și de 6 zile (167 h 59 min): cartonașul are clasa
+    datelor vechi, titlul static și eticheta cu data măsurătorilor, nota „Ultimele valori, vechi de N zile.” pe un singur rând,
+    cele șase rânduri ale intrărilor și ieșirilor și cele două ale pietonilor; tot ce e în el
     se vede întreg (niciun copil și niciun rând tăiat ori ascuns), sub conținut rămân cel puțin 10 px liberi, iar rezerva (ca în DETALII_LAT) e
     de cel puțin 10 px; literele au cel puțin 12 px; niciun cartonaș n-are bară, pagina nu se derulează, iar în afara cartonașului traficului
     nimic nu se mută și nu-și schimbă mărimea față de starea fără date (±0,5 px), nici rândurile din „Ultimele comenzi”."""
 
     ECRANE = ((1536, 730), (1536, 700))
-    VARSTE = {345600: f"96{NB}h", 604800: f"168{NB}h", 604740: f"167{NB}h 59{NB}min"}
+    VARSTE = {345600: f"4{NB}zile", 604800: f"7{NB}zile", 604740: f"6{NB}zile"}       # de la 48 h, în zile întregi (P-b)
+    TITLU = "Trafic măsurat de cameră, nefolosit în simulare"     # static, pe un rând, ca la M4
+    ETICHETA = "până pe 15.11.2026"                               # data din set_date.colectare_incheiata (__SET)
 
     @classmethod
     def setUpClass(cls):
@@ -4395,13 +4466,15 @@ class TestDetaliiCuDateVechi(unittest.TestCase):
         return [x for x in r if x["cam"] != "fara"]
 
     def test_cazurile_cerute(self):
-        """Starea fără date are cartonașul gol; fiecare stare cu camera are datele vechi, cu nota pe un rând, vârsta scrisă ca ceasul (96 h,
-        168 h, 167 h 59 min), șase rânduri de intrări și ieșiri, două de pietoni și numerele date (trei cifre peste tot; patru în patru celule)."""
+        """Starea fără date are cartonașul gol; fiecare stare cu camera are datele vechi, cu nota pe un rând, vârsta în zile întregi (4 zile,
+        7 zile, 6 zile), șase rânduri de intrări și ieșiri, două de pietoni și numerele date (trei cifre peste tot; patru în patru celule).
+        În toate, titlul cartonașului e cel static, iar eticheta lui spune data măsurătorilor, din setul de date."""
         for ecran, r in self.r.items():
             with self.subTest(ecran=ecran):
                 self.assertEqual(len(r), 15)
                 for x in r:
                     self.assertTrue(x["deschis"], x)
+                    self.assertEqual((x["trafic"]["titlu"], x["trafic"]["eticheta"]), (self.TITLU, self.ETICHETA), x["trafic"])
                     self.assertEqual(x["urmarire"], x["tip"] != "repaus", x)
                     if x["tip"] != "repaus":
                         self.assertTrue(x["rezultat"].startswith("Aplicat la "), x["rezultat"])
@@ -4461,7 +4534,7 @@ class TestDetaliiCuDateVechi(unittest.TestCase):
 
 
 # Întoarcerea în „Planul observat”: citirile de fundal ale paginii sunt oprite, fiecare stare o dă scenariul, citire cu
-# citire. Pentru fiecare caz: repausul în plan, „Comandă manuală” și „Da”, starea manuală aplicată, „Reveniți la «Planul observat»” și „Da”,
+# citire. Pentru fiecare caz: repausul în plan, „Comandă manuală” și „Da”, starea manuală aplicată, „Revino la «Planul observat»” și „Da”,
 # o citire în care simularea încă n-a citit comanda, citirea cu „Aplicat …: Planul observat.” (A), citirea următoare (B) și repausul de după
 # (C). După fiecare pas: clasele panoului, anunțul, butoanele și notele „Ce urmează”, rândul rezultatului, cutiile panoului, ale camerei și ale
 # imaginii ei, focusul și chenarele; scrierile în #rezultat, în #cu-voce și în #anunt, prinse de câte un MutationObserver. Cazurile: „obisnuit”
@@ -4629,7 +4702,7 @@ class TestIntoarcereaInPlan(unittest.TestCase):
                     self.assertEqual((a["sh"], a["y"]), (a["vh"], 0), a)
 
     def test_nicio_a_treia_asezare(self):
-        """De la „Da” pe „Reveniți…” până la repausul în plan, fiecare citire are fie așezarea comenzii manuale, fie pe cea a planului."""
+        """De la „Da” pe „Revino…” până la repausul în plan, fiecare citire are fie așezarea comenzii manuale, fie pe cea a planului."""
         for ecran, r in self.r.items():
             for nume in self.INTOARCERI:
                 with self.subTest(ecran=ecran, caz=nume):
@@ -5053,7 +5126,7 @@ class TestDemonstratiaM4(unittest.TestCase):
             self.assertTrue(x["confirm_text"].startswith("Preluați comanda manuală de la „Planul observat”?"), x["confirm_text"])
             self.assertIn("Rămâne faza de acum", x["confirm_text"])
             self.assertRegex(x["rezultat"], r"^Aplicat la \d\d:\d\d:\d\d: „Schimbă acum”")   # rândul pasului 3 rămâne sub confirmare
-        with self.subTest(stare="m4_5_manual_directie"):   # din Dacia, direcția fără „● acum”: verdele pe Magheru și Lascăr Catargiu aplicat, cu „Reveniți la „Planul observat”” în panou
+        with self.subTest(stare="m4_5_manual_directie"):   # din Dacia, direcția fără „● acum”: verdele pe Magheru și Lascăr Catargiu aplicat, cu „Revino la „Planul observat”” în panou
             x = r["m4_5_manual_directie"]
             self.assertRegex(x["rezultat"], r"^Aplicat la \d\d:\d\d:\d\d: Verde pe Magheru și Lascăr Catargiu\.$")
             self.assertTrue(x["in_ecran"]["revino"], x)
@@ -5204,6 +5277,7 @@ class TestServer(unittest.TestCase):
         self.vechi = S.LIVE
         S.LIVE = self.d
         self.addCleanup(setattr, S, "LIVE", self.vechi)
+        self.addCleanup(S._ultima_buna.clear)          # ultima stare bună e a modulului: niciun test n-o lasă altuia
         self.c = S.app.test_client()
 
     def test_comanda_se_scrie_si_se_tine_minte(self):

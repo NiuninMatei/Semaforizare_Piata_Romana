@@ -3,7 +3,6 @@ eclipse-sumo==1.28.0        # simulatorul SUMO (EPL-2.0 OR GPL-2.0-or-later); al
 sumolib>=1.28.0
 traci>=1.28.0
 libsumo==1.28.0             # aceeași interfață ca TraCI, mai rapidă la antrenare (fără socket)
-sumo-rl==1.4.5              # medii Gymnasium/PettingZoo pentru semafoare (MIT)
 stable-baselines3>=2.3      # PPO / DQN (MIT)
 gymnasium>=1.0
 torch>=2.2
@@ -14,7 +13,7 @@ numpy>=1.26
 pandas>=2.1
 scipy>=1.14                 # statisticile pe perechi și optimizarea din routeSampler; testat cu 1.18.1 (BSD-3-Clause)
 matplotlib>=3.8
-pyproj>=3.6
+pyproj>=3.6                 # cerut de sumolib (build_demand.py r. 274)
 paho-mqtt>=2.0              # publicare IoT (EPL-2.0 OR BSD-3-Clause/EDL-1.0)
 flask>=3.0                  # dashboard operator
 psutil>=5.9                 # veghea fluxului de cadre și prioritatea colectării (BSD-3-Clause)

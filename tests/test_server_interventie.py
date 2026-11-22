@@ -26,6 +26,8 @@ from romana.dashboard import server as S
 from tests.test_canal import bucla, interv
 from tests.test_urmeaza import PLAN_CYCLE, PLAN_OBSERVAT, semafor_corectat, urma
 
+NU_E_JSON = {"eroare": "cererea trebuie trimisă ca application/json"}      # răspunsul 415 al serverului
+
 
 class CuServer(unittest.TestCase):
     def setUp(self):
@@ -33,6 +35,7 @@ class CuServer(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.d, True)
         self.addCleanup(setattr, S, "LIVE", S.LIVE)
         S.LIVE = self.d
+        self.addCleanup(S._ultima_buna.clear)          # ultima stare bună citită de /api/state nu rămâne după test
         self.c = S.app.test_client()
         self.fisier, self.jurnal = self.d / "interventie.json", self.d / "interventii.jsonl"
 
@@ -85,11 +88,15 @@ class TestT21CereriBune(CuServer):
         b = self.cere().get_json()["timestamp"]
         self.assertAlmostEqual(b, a + 3600.001, places=6)
 
-    def test_t21_tipul_continutului_nu_conteaza(self):
-        r = self.c.post("/api/interventie", data='{"tip": "amana"}', content_type="text/plain")
-        self.assertEqual(r.status_code, 200)
+    def test_t21_doar_ca_application_json(self):
+        # o cerere simplă din alt loc (text/plain) ori una fără tipul conținutului nu se primește: 415, iar dosarul rămâne gol
         corp = b'{"tip": "schimba"}'
-        r = self.c.post("/api/interventie", data=corp + b" " * (S.CERERE_INTERVENTIE_OCTETI_MAX - len(corp)))       # exact 1 024 de octeți
+        for tip_continut in ("text/plain", None):
+            r = self.c.post("/api/interventie", data=corp, content_type=tip_continut)
+            self.assertEqual((r.status_code, r.get_json()), (415, NU_E_JSON), tip_continut)
+        self.assertEqual(self.in_dosar(), [])
+        plin = corp + b" " * (S.CERERE_INTERVENTIE_OCTETI_MAX - len(corp))                 # exact 1 024 de octeți
+        r = self.c.post("/api/interventie", data=plin, content_type="application/json; charset=utf-8")
         self.assertEqual((r.status_code, r.get_json()["tip"]), (200, "schimba"))
 
 
@@ -103,9 +110,10 @@ class TestT22CereriGresite(CuServer):
     def test_t22_cereri_gresite(self):
         self.assertEqual(len(self.GRESITE), 15)
         for corp in self.GRESITE:
-            for tip_continut in ("application/json", "text/plain"):
-                r = self.c.post("/api/interventie", data=corp, content_type=tip_continut)
-                self.assertEqual((r.status_code, r.get_json()), (400, {"eroare": "intervenție necunoscută"}), corp)
+            r = self.c.post("/api/interventie", data=corp, content_type="application/json")
+            self.assertEqual((r.status_code, r.get_json()), (400, {"eroare": "intervenție necunoscută"}), corp)
+            r = self.c.post("/api/interventie", data=corp, content_type="text/plain")         # nici nu se mai citește: 415
+            self.assertEqual((r.status_code, r.get_json()), (415, NU_E_JSON), corp)
         self.assertEqual(self.in_dosar(), [])
 
     def test_t22_cerere_prea_mare_si_alte_metode(self):
