@@ -9,6 +9,10 @@ Cheia API stă în ~/.anthropic/cheie_semaforizare.txt, în afara depozitului, �
 ANTHROPIC_API_KEY: Claude Code ar trece de pe abonament pe cheie, iar creditul nu îl acoperă. Foile de contact ajung la Anthropic, ca
 și la adnotatorii din sesiune, și nu se publică (§ 4.5). Biblioteca `anthropic` stă într-un mediu separat de colectare, outputs/api_venv.
 
+Istoric, păstrat neschimbat pentru reproducere (§ 4.3). Pasul nu se reface pe o clonă: cere cheia de mai sus și creditul
+Claude Platform, iar mediul outputs/api_venv e doar local (`outputs/` nu e în depozit). Numărătorile de referință se iau
+din rezultatele publicate. `MODEL_IMPLICIT` e un model de limbaj chemat prin API, nu un agent de trafic.
+
 Rulare:  outputs\\api_venv\\Scripts\\python -m romana.vision.referinta_lot trimite --tinte T.json --foi DOSAR --clip NUME --bucati 5,6
          ... aduna LOT --asteapta --out referinta.csv
          ... arbitraj LOT      → lot nou pentru bucățile în care adnotatorii diferă

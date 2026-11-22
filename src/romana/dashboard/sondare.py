@@ -652,6 +652,8 @@ def probleme(dosar: Path = DOSAR) -> list[str]:
     return rez
 
 
+# Istoric: sondarea din § 8 s-a încheiat. Acesta e un al doilea server HTTP, static, pe docs/, în afara lui Flask (nu e o
+# rută a dispeceratului); pornește doar cu `--local`, pe 127.0.0.1, și rămâne neschimbat.
 def serveste_local(port: int = 8060, deschide: bool = True) -> None:
     """Pagina, pe acest calculator: la fel ca pe GitHub Pages, doar pentru probe."""
     gestiune = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(DOCS))

@@ -264,7 +264,7 @@ def campuri(e: dict, *chei) -> tuple:
     return tuple(e[k] for k in chei)
 
 
-class TestT03TineVerdele(unittest.TestCase):
+class TestT03Amanarea(unittest.TestCase):
     """T3: „Amână cu 15 s” la secunda 20, urmărit până la verdele Daciei."""
 
     def test_t03_amanarea_de_la_secunda_20(self):

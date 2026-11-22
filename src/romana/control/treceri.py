@@ -39,6 +39,8 @@ def verde_continuu(stari: list[str], idx: int, durate: list[int]) -> int:
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--plan", action="append", required=True, help="duratele verzilor N–S,E–V,pietoni, ex. 12,14,12")
+    # Istoric: implicit, scenariul înghețat din 28.10, cu rețeaua veche (romana.net.xml); se citește, nu se regenerează. Pe un
+    # scenariu `cor_` rețeaua e alta (romana_v2.net.xml) și ieșirea se poate schimba: întâi o comparație pe ambele rețele.
     ap.add_argument("--scenariu", default="zi_2026-10-28_varf", help="orice scenariu (doar pentru încărcarea rețelei)")
     args = ap.parse_args(argv)
     planuri = [[int(x) for x in p.split(",")] for p in args.plan]
