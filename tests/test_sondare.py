@@ -226,7 +226,7 @@ class TestPachet(unittest.TestCase):
             self.assertNotIn(f, continut, nume)
 
     def test_versiunea_m1_e_cea_prezentata(self):
-        # conținutul din commit-ul 4bd74f4, borna M1
+        # conținutul din commit-ul 7d79566, borna M1
         continut = s.VERSIUNI["m1"].read_bytes().replace(bytes([13, 10]), bytes([10]))
         self.assertEqual(hashlib.sha256(continut).hexdigest(), HASH_M1)
 
