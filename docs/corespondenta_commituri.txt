@@ -6,7 +6,7 @@ datelor (GDPR), doar următoarele fișiere: capturile camerei Webcam România (d
 docs/img/flux_traiectorii.jpg, docs/img/dashboard.png), versiunile vechi ale PDF-ului documentației (care le
 conțineau) și versiunile vechi ale jurnalelor de traiectorii (care conțineau și traiectoriile individuale ale
 pietonilor). Restul conținutului fiecărui commit, mesajele, autorii și datele au rămas neschimbate; s-au schimbat
-doar identificatorii (hash-urile). Detalii: docs/DOCUMENTATIE.md, § 12 (post-scriptum).
+doar identificatorii (hash-urile). Detalii: docs/DOCUMENTATIE.md, § 12.5.
 
 data              vechi    nou      mesaj
 2026-10-18 17:33  dc021a4  dc021a4  Initial commit
