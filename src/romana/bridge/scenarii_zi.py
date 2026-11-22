@@ -12,6 +12,8 @@ gol, iar nicio fereastră nu trece peste el. Cu --fara-incetinite, intervalele d
 încetinit (prea puține cadre pe secundă, deci vehicule pierdute; `romana.vision.calitate`, § 4.6) nu intră în nicio
 fereastră; cu --exclude HH:MM-HH:MM se scot explicit și alte intervale (de exemplu sferturile de oră atinse de o
 repornire a colectării). Implicit nu se exclude nimic, ca la zilele prelucrate până acum.
+Scenariile măsurii vechi din 28 și 29.10 sunt publicate și nu se refac sub același nume: pentru aceste zile, pe măsura
+veche, comanda se oprește înainte să citească ori să scrie ceva, afară de --doar-analiza, care nu scrie nimic.
 
 Exemple:
   python -m romana.bridge.scenarii_zi --zi 2026-10-21
@@ -118,6 +120,8 @@ def alege_ferestre(prof: pd.DataFrame, zi: str) -> dict[str, tuple[pd.Timestamp,
 
 
 EXCLUDERI_COR = CONFIG_DIR / "excluderi_cor.json"
+# zilele măsurii vechi ale căror scenarii sunt publicate (decizia și confirmarea, § 9.10): nu se refac sub același nume
+ZILE_INGHETATE = ("2026-10-28", "2026-10-29")
 
 
 def excluderi_cor(zi: str) -> list[str]:
@@ -147,6 +151,9 @@ def main(argv=None) -> None:
     ap.add_argument("--masura", choices=("veche", "cor"), default="veche",
                     help="cor = măsura nouă (§ 9.11): numărătorile din data/counts_cor, config/demand_v2.json, scenarii cu prefixul cor_")
     args = ap.parse_args(argv)
+    if args.masura == "veche" and args.zi in ZILE_INGHETATE and not args.doar_analiza:
+        raise SystemExit(f"scenarii_zi: scenariile zi_{args.zi}_* sunt publicate și nu se refac sub același nume (§ 9.10); "
+                         "pentru profil și ferestre, dați --doar-analiza")
     prefix, cerere = ("cor_", ["--cerere", "demand_v2.json"]) if args.masura == "cor" else ("", [])
     path = (COUNTS_COR_DIR if args.masura == "cor" else COUNTS_DIR) / f"numaratori_{args.zi}.csv"
     df = pd.read_csv(path, parse_dates=["inceput", "sfarsit"])

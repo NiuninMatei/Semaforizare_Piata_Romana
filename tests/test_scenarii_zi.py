@@ -1,12 +1,18 @@
-"""Teste pentru alegerea ferestrelor din `romana.bridge.scenarii_zi`: golurile din date și intervalele excluse (date
-sintetice, fără SUMO).
+"""Teste pentru alegerea ferestrelor din `romana.bridge.scenarii_zi`: golurile din date, intervalele excluse și refuzul
+pe zilele înghețate (date sintetice, dosare temporare, fără SUMO).
 
 Rulare:  set PYTHONPATH=src && python -m unittest discover -s tests
 """
+import contextlib
+import io
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 import pandas as pd
 
+from romana.bridge import scenarii_zi
 from romana.bridge.scenarii_zi import alege_ferestre, exclude, hourly_profile, intervale_date
 
 ZI = "2026-10-29"
@@ -81,6 +87,65 @@ class TestExcludere(unittest.TestCase):
         self.assertEqual(f["varf"], (t("15:00"), t("16:00")))
         self.assertFalse(any(atinge(w, excl) for w in f.values()))
         self.assertIn("dimineata", f)          # 07:30–08:30 nu atinge intervalele excluse
+
+
+class TestZileInghetate(unittest.TestCase):
+    """TN-05: scenariile măsurii vechi din 28 și 29.10 sunt publicate, deci `main` le refuză înainte de orice citire ori
+    scriere. Numărătorile și cererea stau în dosare temporare, iar `build_demand.main` e înlocuit (fără SUMO)."""
+
+    VARF = {f"15:{m}": 5000 for m in ("00", "15", "30", "45")}
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        d = Path(tmp.name)
+        self.counts, self.dem = d / "counts", d / "demand"
+        self.counts.mkdir()
+        self.dem.mkdir()
+        self.build = mock.Mock()
+        self.citeste = mock.Mock(wraps=pd.read_csv)
+        for obiect, nume, val in ((scenarii_zi, "COUNTS_DIR", self.counts), (scenarii_zi, "COUNTS_COR_DIR", self.counts),
+                                  (scenarii_zi, "DEMAND_DIR", self.dem), (scenarii_zi, "EXCLUDERI_COR", d / "nu_exista.json"),
+                                  (scenarii_zi, "intervale_incetinite", mock.Mock(return_value=set())),
+                                  (scenarii_zi.build_demand, "main", self.build), (scenarii_zi.pd, "read_csv", self.citeste)):
+            p = mock.patch.object(obiect, nume, val)
+            p.start()
+            self.addCleanup(p.stop)
+
+    def scrie(self, zi: str) -> None:
+        """Numărătorile din `numaratori`, mutate pe ziua dată, cu toate coloanele CSV-ului real."""
+        df = numaratori(self.VARF)
+        for c in ("inceput", "sfarsit"):
+            df[c] = df[c] + (pd.Timestamp(zi) - pd.Timestamp(ZI))
+        df["origine"], df["destinatie"], df["vehicul"] = "magheru", "dacia", "passenger"
+        df.to_csv(self.counts / f"numaratori_{zi}.csv", index=False)
+
+    def test_refuz_pe_28_si_29_fara_nimic_citit_ori_scris(self):
+        self.assertEqual(scenarii_zi.ZILE_INGHETATE, ("2026-10-28", "2026-10-29"))
+        for zi in scenarii_zi.ZILE_INGHETATE:
+            self.scrie(zi)
+            # a doua: comanda lanțului din 30.10 (`test_lant_zilnic`, LANT_30_10)
+            for extra in ([], ["--exclude", "08:30-09:00"], ["--masura", "veche", "--fara-incetinite"]):
+                with self.subTest(zi=zi, extra=extra):
+                    with self.assertRaises(SystemExit) as e:
+                        scenarii_zi.main(["--zi", zi, *extra])
+                    self.assertIn(f"zi_{zi}_*", str(e.exception.code))
+        self.citeste.assert_not_called()
+        self.build.assert_not_called()
+        self.assertEqual(list(self.dem.iterdir()), [])
+
+    def test_doar_analiza_masura_noua_si_alte_zile_merg(self):
+        for zi, extra in (("2026-10-28", ["--doar-analiza"]), ("2026-10-29", ["--masura", "cor", "--doar-analiza"])):
+            self.scrie(zi)
+            with self.subTest(zi=zi, extra=extra), contextlib.redirect_stdout(io.StringIO()):
+                scenarii_zi.main(["--zi", zi, *extra])
+        self.build.assert_not_called()
+        self.assertEqual(list(self.dem.iterdir()), [])
+        self.scrie("2026-10-30")
+        with contextlib.redirect_stdout(io.StringIO()):
+            scenarii_zi.main(["--zi", "2026-10-30"])
+        self.assertEqual(self.build.call_count, 7)     # vârf, liniștit, trei ferestre fixe, vârf ×1,2, liniștit ×0,8
+        self.assertTrue((self.dem / "zi_2026-10-30_rezumat.json").exists())
 
 
 if __name__ == "__main__":

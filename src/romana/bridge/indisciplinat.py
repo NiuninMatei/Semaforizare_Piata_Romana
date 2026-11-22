@@ -12,8 +12,11 @@ capacitate_` (timpul de reacție al șoferilor 0,8 s) și `--vtypes vtypes_capac
 capacitate_indisciplinat_`. Din 28.10.2026 calibrarea e implicită în `vtypes.add.xml` și `vtypes_indisciplinat.add.xml`,
 deci variantele `capacitate_*` mai sunt necesare doar pentru reproducerea § 9.9.
 
+Variantele publicate nu se rescriu din greșeală: fără --scenarii, comanda doar compară (ca --verifica) variantele tuturor
+scenariilor sumo/scenarios/zi_*.sumocfg cu fișierele existente; se scrie numai cu --scenarii dat.
+
 Exemple:
-  python -m romana.bridge.indisciplinat                                  # toate sumo/scenarios/zi_*.sumocfg
+  python -m romana.bridge.indisciplinat                                  # doar compară, pe toate sumo/scenarios/zi_*.sumocfg
   python -m romana.bridge.indisciplinat --scenarii "sumo/scenarios/zi_2026-10-25_*.sumocfg"
   python -m romana.bridge.indisciplinat --verifica                       # doar compară cu fișierele existente
   python -m romana.bridge.indisciplinat --scenarii "sumo/scenarios/zi_2026-10-26_*.sumocfg" ^
@@ -90,8 +93,8 @@ def generate(sources: list[Path], out_dir: Path | None = None, check: bool = Fal
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--scenarii", nargs="*", default=[str(SUMO_DIR / "scenarios" / "zi_*.sumocfg")],
-                    help="fișierele .sumocfg sursă (tipare glob; implicit sumo/scenarios/zi_*.sumocfg)")
+    ap.add_argument("--scenarii", nargs="*", default=None,
+                    help="fișierele .sumocfg sursă (tipare glob); fără ele, doar se compară sumo/scenarios/zi_*.sumocfg")
     ap.add_argument("--out-dir", default=None, help="directorul de ieșire (implicit lângă sursă)")
     ap.add_argument("--vtypes", default=VTYPES_INDISCIPLINAT,
                     help=f"fișierul cu tipurile de participanți pus în locul lui {VTYPES} (implicit {VTYPES_INDISCIPLINAT})")
@@ -100,6 +103,8 @@ def main(argv=None) -> None:
     ap.add_argument("--verifica", action="store_true",
                     help="nu scrie nimic: verifică dacă fișierele existente sunt exact cele generate")
     args = ap.parse_args(argv)
+    if args.scenarii is None:           # fără scenarii date nu se scrie nimic: variantele publicate doar se compară
+        args.scenarii, args.verifica = [str(SUMO_DIR / "scenarios" / "zi_*.sumocfg")], True
     sources = sorted({Path(f) for pat in args.scenarii for f in glob.glob(pat)})
     if not sources:
         raise SystemExit("Niciun scenariu sursă găsit.")

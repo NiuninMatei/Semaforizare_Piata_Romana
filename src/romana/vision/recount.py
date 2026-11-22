@@ -4,7 +4,8 @@ Modulul de viziune salvează, pe lângă numărători, traiectoriile fără imag
 persistenți (clasă + punctele de contact cu solul, normalizate) în jurnalul local data/trajectories_brute
 (nepublicat). Astfel zonele pot fi recalibrate după colectare, iar numărătorile se refac fără a mai avea
 nevoie de imagini. În data/trajectories se publică doar traiectoriile vehiculelor, deja reunite (`--publica`);
-din ele se refac numărătorile de vehicule (cele de pietoni există doar agregat, în data/counts).
+din ele se refac numărătorile de vehicule (cele de pietoni există doar agregat, în data/counts). De aceea, din jurnalul
+publicat nu se scrie peste numărătorile publicate (data/counts, data/counts_cor): se dă un alt dosar cu --out.
 
 Exemple:
   python -m romana.vision.recount                                   # toate zilele (jurnalul local, altfel cel publicat)
@@ -26,7 +27,7 @@ from pathlib import Path
 
 import numpy as np
 
-from romana.common import COUNTS_DIR, TRAJ_DIR, TRAJ_RAW_DIR, load_json
+from romana.common import COUNTS_COR_DIR, COUNTS_DIR, TRAJ_DIR, TRAJ_RAW_DIR, load_json
 from romana.vision.od_counter import PEDESTRIAN, ODCounter, Params, classify, load_zones, write_csv
 from romana.vision.repara import citeste_inregistrari
 
@@ -267,9 +268,12 @@ def main(argv=None) -> None:
         return
     if raw and pub:
         raise SystemExit("Zilele cerute amestecă jurnale locale și publicate; renumărați-le separat (--zi).")
-    if pub and Path(args.out).resolve() == COUNTS_DIR.resolve():
-        raise SystemExit("Jurnalul publicat nu conține pietonii: renumărarea lui ar suprascrie data/counts fără pietoni. "
-                         "Dați un alt dosar cu --out (numărătorile de vehicule trebuie să coincidă cu cele din data/counts).")
+    # numărătorile publicate, ale ambelor măsuri: din jurnalul publicat ar ieși fără pietoni
+    publicate = {COUNTS_DIR.resolve(): "data/counts", COUNTS_COR_DIR.resolve(): "data/counts_cor"}
+    dosar = publicate.get(Path(args.out).resolve())
+    if pub and dosar:
+        raise SystemExit(f"Jurnalul publicat nu conține pietonii: renumărarea lui ar suprascrie {dosar} fără pietoni. "
+                         f"Dați un alt dosar cu --out (numărătorile de vehicule trebuie să coincidă cu cele din {dosar}).")
     files = raw or pub
     zones = load_zones(cam)
     if args.directii:
