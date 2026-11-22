@@ -1,5 +1,6 @@
-"""Starea senzorului (§ 4.6), pentru panoul „Starea senzorului” din dispecerat (GET /api/senzor): cât de proaspătă e fiecare
-verigă a colectării de la cameră și rezumatul ultimei fișe a senzorului (`romana.vision.fisa_senzor`).
+"""Starea senzorului (§ 4.6), cum o citea panoul „Starea senzorului” de la borna M3 (GET /api/senzor; panoul a ieșit de pe
+ecran la M4, iar ruta a rămas pentru tests/test_senzor.py): cât de proaspătă e fiecare verigă a colectării de la cameră și
+rezumatul ultimei fișe a senzorului (`romana.vision.fisa_senzor`).
 
 Verigile sunt mereu toate cinci, în ordinea de mai jos. Fiecare are ultima dovadă că lucrează (`ultima_dovada`, ca marcaj de
 timp, și vârsta ei în secunde, `varsta_s`), pragurile după care devine „de urmărit” sau o problemă și o stare: ok, atent,

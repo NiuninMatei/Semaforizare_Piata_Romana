@@ -19,7 +19,7 @@ Exemple:
   python -m romana.bridge.scenarii_zi --zi 2026-10-21
   python -m romana.bridge.scenarii_zi --zi 2026-10-21 --doar-analiza
   python -m romana.bridge.scenarii_zi --zi 2026-10-28 --doar-analiza --fara-incetinite
-  python -m romana.bridge.scenarii_zi --zi 2026-10-29 --doar-analiza --exclude 08:30-09:30
+  python -m romana.bridge.scenarii_zi --zi 2026-10-29 --doar-analiza --exclude 08:30-09:00
 """
 from __future__ import annotations
 

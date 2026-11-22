@@ -1,4 +1,4 @@
-"""Sondarea dispeceratului cu oameni (§ 8): o pagină statică, deschisă cu un link, fără server și fără instalare.
+"""Sondarea dispeceratului cu oameni (§ 12.3): o pagină statică, deschisă cu un link, fără server și fără instalare.
 
 Pagina publicată în docs/sondare (GitHub Pages) are în stânga ghidul, pas cu pas, iar în dreapta dispeceratul, într-una din cele
 două versiuni: `m1` (cea prezentată la borna M1, păstrată neschimbată) și `m2` (cea curentă). Datele sunt simulate în browser, ca
@@ -302,7 +302,7 @@ RE_INCERCARE = re.compile(r"Încercarea: (\d+)\b.*")
 RE_COD = re.compile(r"Cod de control: ([0-9A-Z]{4}-[0-9A-Z]{3}-[0-9A-Z]{2})\b.*")    # un „.” sau un emoji după cod nu-l ascunde
 CONFIRMARI = "confirmari.json"
 
-# Codul de control (pagina v2, § 8): același calcul ca `cod_control` din static/sondare_logica.js. Amprenta FNV-1a pe 32 de biți a
+# Codul de control (pagina v2, § 12.3): același calcul ca `cod_control` din static/sondare_logica.js. Amprenta FNV-1a pe 32 de biți a
 # textului adus la o formă care nu ține de transport, apoi biții răspunsurilor așteptate, amestecați cu amprenta. Nu e o semnătură.
 ALFABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 TIPOGRAFIC = str.maketrans({chr(0x2026): "...", chr(0x201E): '"', chr(0x201C): '"', chr(0x201D): '"', chr(0x2018): "'", chr(0x2019): "'",
@@ -574,7 +574,7 @@ def pe_grup(randuri: list[dict], local: bool = False) -> list[dict]:
         prima = [r for r in lista if r.get("runda") == 1]
         rand = {"grup": grup, "masura": masura, "versiune": versiune, "persoane": len(lista), "reusite": sum(bool(r.get("reusit")) for r in lista),
                 "persoane_prima_runda": len(prima), "reusite_prima_runda": sum(bool(r.get("reusit")) for r in prima)}
-        if local:                                    # timpii și apăsările nu se publică (§ 8)
+        if local:                                    # timpii și apăsările nu se publică (§ 12.3)
             durate = [r["durata_s"] for r in lista if r.get("durata_s") is not None]
             clicuri = [r["clicuri"] for r in lista if r.get("clicuri") is not None]
             rand["durata_mediana_s"] = round(st.median(durate), 1) if durate else ""
@@ -652,7 +652,7 @@ def probleme(dosar: Path = DOSAR) -> list[str]:
     return rez
 
 
-# Istoric: sondarea din § 8 s-a încheiat. Acesta e un al doilea server HTTP, static, pe docs/, în afara lui Flask (nu e o
+# Istoric: sondarea din § 12.3 s-a încheiat. Acesta e un al doilea server HTTP, static, pe docs/, în afara lui Flask (nu e o
 # rută a dispeceratului); pornește doar cu `--local`, pe 127.0.0.1, și rămâne neschimbat.
 def serveste_local(port: int = 8060, deschide: bool = True) -> None:
     """Pagina, pe acest calculator: la fel ca pe GitHub Pages, doar pentru probe."""

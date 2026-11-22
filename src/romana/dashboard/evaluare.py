@@ -1,7 +1,7 @@
-"""Evaluarea dispeceratului cu evaluatori AI declarați, prin Batch API (§ 8): găsesc problemele, ele se reunesc, apoi alți evaluatori le verifică.
+"""Evaluarea dispeceratului cu evaluatori AI declarați, prin Batch API (§ 12.3): găsesc problemele, ele se reunesc, apoi alți evaluatori le verifică.
 
 Evaluatorii văd doar capturile stărilor (`romana.dashboard.capturi`) și codul paginii, nu lista de defecte cunoscute din proiect. Sunt modele de limbaj, nu oameni:
-găsesc ce se vede și ce se citește în cod, nu ce simte un utilizator, așa că evaluarea nu înlocuiește sondarea cu oameni (§ 8).
+găsesc ce se vede și ce se citește în cod, nu ce simte un utilizator, așa că evaluarea nu înlocuiește sondarea cu oameni (§ 12.3).
 
   trimite     5 evaluatori euristici independenți, parcurgerea celor 5 sarcini și auditul de accesibilitate
   reuneste    un lot care reunește problemele găsite într-o singură listă, fără dubluri

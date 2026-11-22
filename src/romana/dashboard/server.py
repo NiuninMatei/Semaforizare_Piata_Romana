@@ -1,7 +1,10 @@
-"""Dashboard-ul operatorului (Borna 5) – server web local Flask.
+"""Dispeceratul: serverul web local (Flask).
 
-Afișează în timp real starea semaforului din geamănul digital SUMO, cozile, ce urmează și istoricul cozilor,
-cu sursa traficului din setul de date închis (config/set_date.json), și permite schimbarea modului de control (AI / plan fix / Max-Pressure / manual) cu confirmare.
+Servește pagina dispeceratului, care arată în timp real starea semaforului din geamănul digital SUMO, cozile, ce urmează și
+istoricul cozilor, cu sursa traficului din setul de date închis (config/set_date.json). Primește comenzile ecranului,
+„Planul observat” (modul `program`) și comanda manuală (trecerile de la un mod la altul și fazele cu risc se confirmă întâi
+în pagină), și intervențiile (amână, schimbă). Modurile `ai`, `fix` și `max_pressure` le primește încă, fiindcă le trimit
+paginile istorice static/m1 și static/m2.
 
 Rulare:  python -m romana.dashboard.server     → http://localhost:8050
 """
@@ -121,11 +124,11 @@ _senzor_lacat = threading.Lock()       # Flask servește cererile în fire paral
 _senzor_memorat: dict | None = None
 
 
-# panoul «Starea senzorului» de la borna M3 a ieșit de pe ecran la M4;
-# ruta rămâne pentru testele senzorului și pentru pagina din istoric
+# panoul „Starea senzorului” de la borna M3 a ieșit de pe ecran la M4, iar nicio pagină servită azi nu mai cere ruta;
+# ea rămâne pentru testele senzorului (tests/test_senzor.py)
 @app.get("/api/senzor")
 def starea_senzorului():
-    """Starea senzorului, pentru panoul din pagină: doar citire, refăcută cel mult o dată la senzor.MEMORARE_S s, oricâte
+    """Starea senzorului, cum o citea panoul de la M3: doar citire, refăcută cel mult o dată la senzor.MEMORARE_S s, oricâte
     pagini o cer; între timp se dă aceeași, doar cu `ora_server` de acum. Mereu HTTP 200: o verigă care nu se poate citi
     are starea „necunoscut”."""
     global _senzor_memorat
@@ -142,7 +145,7 @@ def starea_senzorului():
 # deci fluxul dă cel mult ultimul cadru rămas în outputs/live
 @app.get("/api/video")
 def video():
-    """Flux MJPEG: fiecare cadru nou analizat de modulul de viziune este trimis imediat (~6 cadre/s)."""
+    """Flux MJPEG al paginilor istorice: fiecare cadru nou din outputs/live/frame.jpg pleacă imediat (fișierul se verifică la 40 ms)."""
     def gen():
         p, last = LIVE / "frame.jpg", 0.0
         while True:
