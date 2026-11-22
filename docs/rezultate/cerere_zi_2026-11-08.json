@@ -1,0 +1,4989 @@
+{
+ "_descriere": "Cererea zilei de 8.11.2026 pe sferturi de oră, estimată din numărătorile publicate ale camerei (măsura nouă) cu od_estimation.estimate și config/demand_v2.json. O folosește geamănul dispeceratului (live_twin --trafic zi). E cererea estimată, nu traficul pieței; simularea nu e validată față de cameră.",
+ "zi": "2026-11-08",
+ "numaratori": "data/counts_cor/numaratori_2026-11-08.csv",
+ "numaratori_sha256": "a0024330c593986c",
+ "cerere": "config/demand_v2.json",
+ "cerere_sha256": "43e2c642f47f6244",
+ "metoda": {
+  "estimare": "od_estimation.estimate, pe sferturi de 15 min (echilibrare doar_intrari; factorii de corecție ai brațelor, zi/întuneric; viraje_numarate; cote_fixe); ponderile claselor, din intrările numărate, fără factori",
+  "pietoni": "pietoni_h din estimare: numărul detectorului × factor_extrapolare_pietoni × factor_pietoni_masurati (o singură dată)",
+  "fond": "fără traficul de fond (fond_fractiune nu se aplică), ca geamănul pe profil",
+  "incetinite": "nefiltrate: jurnalul de traiectorii al zilei nu e publicat",
+  "ipoteze": "Alese, nu măsurate: factor_extrapolare_pietoni (3,27) și factor_pietoni_masurati (0,25), deci pietoni_h numără agenți ai simulării, nu persoane; virajul Magheru → Căderea Bastiliei (× 1,94, TU-79); rândul Dacia est, afară de cota spre Lascăr Catargiu; distribuția a priori a destinațiilor (prior_destinatii, pondere_prior). Virajul Magheru → inel e în cerere sub cel din cameră, cel mai mult duminica.",
+  "factori_extrapolati": "Sferturile cu Soarele între −7,4° și +1,9° la început, bandă pe care clipurile de referință n-o acoperă, deci cu factorii brațelor extrapolați: 06:30, 06:45, 07:00, 07:15, 16:45, 17:00, 17:15, 17:30"
+ },
+ "origini": [
+  "magheru",
+  "catargiu",
+  "dacia_est",
+  "dacia_vest"
+ ],
+ "destinatii": [
+  "magheru",
+  "catargiu",
+  "dacia_est",
+  "dacia_vest",
+  "mendeleev",
+  "caderea_bastiliei"
+ ],
+ "excluderi": {
+  "11:00-11:30": "oprirea anunțată a colectării, 11:12:54–11:28:43 (docs/rezultate/fisa_senzor_2026-11-14_0000.json, cheia opriri)"
+ },
+ "sferturi": [
+  {
+   "inceput": "00:00",
+   "sfarsit": "00:15",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 1289.9,
+    "catargiu": 1092.0,
+    "dacia_est": 229.7,
+    "dacia_vest": 241.9
+   },
+   "od_veh_h": [
+    [
+     0.9,
+     1062.1,
+     150.0,
+     6.3,
+     16.3,
+     54.3
+    ],
+    [
+     971.7,
+     0.6,
+     52.1,
+     43.7,
+     21.6,
+     2.4
+    ],
+    [
+     28.7,
+     91.9,
+     3.4,
+     70.1,
+     19.5,
+     16.1
+    ],
+    [
+     40.8,
+     25.7,
+     172.4,
+     0.5,
+     0.8,
+     1.8
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.002,
+    "bus": 0.008,
+    "passenger": 0.988,
+    "truck": 0.002
+   },
+   "pietoni_h": 91.6,
+   "lipsa": null
+  },
+  {
+   "inceput": "00:15",
+   "sfarsit": "00:30",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 1406.7,
+    "catargiu": 1067.0,
+    "dacia_est": 134.6,
+    "dacia_vest": 267.1
+   },
+   "od_veh_h": [
+    [
+     1.0,
+     1165.6,
+     170.0,
+     6.4,
+     32.7,
+     31.0
+    ],
+    [
+     953.8,
+     0.6,
+     34.2,
+     42.7,
+     12.5,
+     23.2
+    ],
+    [
+     16.8,
+     53.9,
+     2.0,
+     41.1,
+     11.4,
+     9.4
+    ],
+    [
+     34.9,
+     34.9,
+     193.1,
+     0.6,
+     1.0,
+     2.5
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.008,
+    "passenger": 0.973,
+    "truck": 0.02
+   },
+   "pietoni_h": 107.9,
+   "lipsa": null
+  },
+  {
+   "inceput": "00:30",
+   "sfarsit": "00:45",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 1467.8,
+    "catargiu": 1104.5,
+    "dacia_est": 114.8,
+    "dacia_vest": 221.8
+   },
+   "od_veh_h": [
+    [
+     0.9,
+     1176.9,
+     190.0,
+     6.2,
+     47.2,
+     46.6
+    ],
+    [
+     1032.5,
+     0.6,
+     22.9,
+     44.2,
+     2.0,
+     2.4
+    ],
+    [
+     14.4,
+     45.9,
+     1.7,
+     35.0,
+     9.8,
+     8.0
+    ],
+    [
+     20.5,
+     11.9,
+     185.9,
+     0.5,
+     0.9,
+     2.0
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.008,
+    "passenger": 0.982,
+    "truck": 0.01
+   },
+   "pietoni_h": 71.9,
+   "lipsa": null
+  },
+  {
+   "inceput": "00:45",
+   "sfarsit": "01:00",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 1100.9,
+    "catargiu": 942.2,
+    "dacia_est": 174.2,
+    "dacia_vest": 141.1
+   },
+   "od_veh_h": [
+    [
+     1.0,
+     879.3,
+     135.0,
+     6.5,
+     17.0,
+     62.1
+    ],
+    [
+     861.4,
+     0.5,
+     29.6,
+     37.7,
+     10.8,
+     2.2
+    ],
+    [
+     21.8,
+     69.7,
+     2.6,
+     53.1,
+     14.8,
+     12.2
+    ],
+    [
+     18.8,
+     3.1,
+     116.0,
+     0.5,
+     0.8,
+     1.9
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.01,
+    "passenger": 0.986,
+    "truck": 0.005
+   },
+   "pietoni_h": 62.1,
+   "lipsa": null
+  },
+  {
+   "inceput": "01:00",
+   "sfarsit": "01:15",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 1128.7,
+    "catargiu": 979.7,
+    "dacia_est": 130.7,
+    "dacia_vest": 146.2
+   },
+   "od_veh_h": [
+    [
+     0.9,
+     859.8,
+     145.0,
+     6.2,
+     31.4,
+     85.4
+    ],
+    [
+     859.1,
+     0.6,
+     58.3,
+     39.2,
+     20.3,
+     2.2
+    ],
+    [
+     16.3,
+     52.3,
+     2.0,
+     39.9,
+     11.1,
+     9.1
+    ],
+    [
+     27.0,
+     4.5,
+     110.2,
+     0.7,
+     1.1,
+     2.7
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.009,
+    "passenger": 0.988,
+    "truck": 0.002
+   },
+   "pietoni_h": 91.6,
+   "lipsa": null
+  },
+  {
+   "inceput": "01:15",
+   "sfarsit": "01:30",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 1023.0,
+    "catargiu": 886.1,
+    "dacia_est": 103.0,
+    "dacia_vest": 105.8
+   },
+   "od_veh_h": [
+    [
+     1.1,
+     770.9,
+     110.0,
+     7.4,
+     56.1,
+     77.6
+    ],
+    [
+     816.5,
+     0.5,
+     20.7,
+     35.4,
+     1.8,
+     11.1
+    ],
+    [
+     12.9,
+     41.2,
+     1.5,
+     31.4,
+     8.8,
+     7.2
+    ],
+    [
+     21.2,
+     3.5,
+     77.6,
+     0.5,
+     0.9,
+     2.1
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.008,
+    "passenger": 0.992
+   },
+   "pietoni_h": 36.0,
+   "lipsa": null
+  },
+  {
+   "inceput": "01:30",
+   "sfarsit": "01:45",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 1050.8,
+    "catargiu": 805.0,
+    "dacia_est": 103.0,
+    "dacia_vest": 166.3
+   },
+   "od_veh_h": [
+    [
+     1.2,
+     884.1,
+     95.0,
+     7.7,
+     0.8,
+     62.1
+    ],
+    [
+     736.8,
+     0.6,
+     31.2,
+     32.2,
+     1.9,
+     2.3
+    ],
+    [
+     12.9,
+     41.2,
+     1.5,
+     31.4,
+     8.8,
+     7.2
+    ],
+    [
+     25.7,
+     10.6,
+     127.0,
+     0.5,
+     0.8,
+     1.8
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.011,
+    "passenger": 0.981,
+    "truck": 0.008
+   },
+   "pietoni_h": 29.4,
+   "lipsa": null
+  },
+  {
+   "inceput": "01:45",
+   "sfarsit": "02:00",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 917.4,
+    "catargiu": 992.2,
+    "dacia_est": 114.8,
+    "dacia_vest": 75.6
+   },
+   "od_veh_h": [
+    [
+     1.1,
+     804.6,
+     65.0,
+     7.2,
+     0.7,
+     38.8
+    ],
+    [
+     890.6,
+     0.5,
+     20.9,
+     39.7,
+     38.2,
+     2.2
+    ],
+    [
+     14.4,
+     45.9,
+     1.7,
+     35.0,
+     9.8,
+     8.0
+    ],
+    [
+     25.9,
+     4.3,
+     30.2,
+     0.6,
+     1.1,
+     13.4
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.014,
+    "passenger": 0.981,
+    "truck": 0.005
+   },
+   "pietoni_h": 32.7,
+   "lipsa": null
+  },
+  {
+   "inceput": "02:00",
+   "sfarsit": "02:15",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 950.8,
+    "catargiu": 798.7,
+    "dacia_est": 71.3,
+    "dacia_vest": 136.1
+   },
+   "od_veh_h": [
+    [
+     1.0,
+     768.4,
+     135.0,
+     6.9,
+     0.7,
+     38.8
+    ],
+    [
+     723.3,
+     0.5,
+     20.8,
+     31.9,
+     19.9,
+     2.2
+    ],
+    [
+     8.9,
+     28.5,
+     1.1,
+     21.7,
+     6.1,
+     5.0
+    ],
+    [
+     31.5,
+     10.0,
+     91.7,
+     0.4,
+     0.7,
+     1.7
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.015,
+    "passenger": 0.971,
+    "truck": 0.015
+   },
+   "pietoni_h": 13.1,
+   "lipsa": null
+  },
+  {
+   "inceput": "02:15",
+   "sfarsit": "02:30",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 956.3,
+    "catargiu": 1054.6,
+    "dacia_est": 103.0,
+    "dacia_vest": 90.7
+   },
+   "od_veh_h": [
+    [
+     1.0,
+     851.9,
+     40.0,
+     23.9,
+     0.7,
+     38.8
+    ],
+    [
+     953.4,
+     0.5,
+     46.0,
+     42.2,
+     10.4,
+     2.1
+    ],
+    [
+     12.9,
+     41.2,
+     1.5,
+     31.4,
+     8.8,
+     7.2
+    ],
+    [
+     18.1,
+     3.0,
+     66.5,
+     0.5,
+     0.8,
+     1.8
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.008,
+    "passenger": 0.987,
+    "truck": 0.005
+   },
+   "pietoni_h": 45.8,
+   "lipsa": null
+  },
+  {
+   "inceput": "02:30",
+   "sfarsit": "02:45",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 772.8,
+    "catargiu": 742.6,
+    "dacia_est": 71.3,
+    "dacia_vest": 75.6
+   },
+   "od_veh_h": [
+    [
+     1.0,
+     656.0,
+     70.0,
+     6.4,
+     0.6,
+     38.8
+    ],
+    [
+     672.9,
+     0.5,
+     35.8,
+     29.7,
+     1.7,
+     2.0
+    ],
+    [
+     8.9,
+     28.5,
+     1.1,
+     21.7,
+     6.1,
+     5.0
+    ],
+    [
+     19.8,
+     2.3,
+     51.2,
+     0.3,
+     0.6,
+     1.4
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.014,
+    "passenger": 0.973,
+    "truck": 0.014
+   },
+   "pietoni_h": 29.4,
+   "lipsa": null
+  },
+  {
+   "inceput": "02:45",
+   "sfarsit": "03:00",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 895.2,
+    "catargiu": 842.4,
+    "dacia_est": 75.2,
+    "dacia_vest": 121.0
+   },
+   "od_veh_h": [
+    [
+     0.8,
+     713.1,
+     125.0,
+     18.9,
+     14.0,
+     23.3
+    ],
+    [
+     783.5,
+     0.5,
+     20.7,
+     33.7,
+     1.8,
+     2.2
+    ],
+    [
+     9.4,
+     30.1,
+     1.1,
+     22.9,
+     6.4,
+     5.3
+    ],
+    [
+     31.3,
+     10.0,
+     76.8,
+     0.4,
+     0.7,
+     1.7
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.018,
+    "passenger": 0.976,
+    "truck": 0.006
+   },
+   "pietoni_h": 29.4,
+   "lipsa": null
+  },
+  {
+   "inceput": "03:00",
+   "sfarsit": "03:15",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 761.7,
+    "catargiu": 879.8,
+    "dacia_est": 59.4,
+    "dacia_vest": 60.5
+   },
+   "od_veh_h": [
+    [
+     0.9,
+     639.4,
+     60.0,
+     6.3,
+     16.3,
+     38.8
+    ],
+    [
+     794.5,
+     0.5,
+     37.2,
+     35.2,
+     1.7,
+     10.7
+    ],
+    [
+     7.4,
+     23.8,
+     0.9,
+     18.1,
+     5.0,
+     4.2
+    ],
+    [
+     8.5,
+     8.5,
+     35.1,
+     0.4,
+     0.6,
+     7.5
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.02,
+    "passenger": 0.98
+   },
+   "pietoni_h": 0.0,
+   "lipsa": null
+  },
+  {
+   "inceput": "03:15",
+   "sfarsit": "03:30",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 789.5,
+    "catargiu": 667.7,
+    "dacia_est": 59.4,
+    "dacia_vest": 70.6
+   },
+   "od_veh_h": [
+    [
+     0.7,
+     656.5,
+     60.0,
+     5.0,
+     12.9,
+     54.3
+    ],
+    [
+     605.5,
+     0.6,
+     30.8,
+     26.7,
+     1.9,
+     2.2
+    ],
+    [
+     7.4,
+     23.8,
+     0.9,
+     18.1,
+     5.0,
+     4.2
+    ],
+    [
+     21.8,
+     15.4,
+     30.8,
+     0.4,
+     0.6,
+     1.5
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.014,
+    "passenger": 0.982,
+    "truck": 0.004
+   },
+   "pietoni_h": 22.9,
+   "lipsa": null
+  },
+  {
+   "inceput": "03:30",
+   "sfarsit": "03:45",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 600.5,
+    "catargiu": 823.7,
+    "dacia_est": 71.3,
+    "dacia_vest": 85.7
+   },
+   "od_veh_h": [
+    [
+     0.7,
+     522.5,
+     45.0,
+     4.7,
+     12.1,
+     15.5
+    ],
+    [
+     756.9,
+     0.5,
+     20.5,
+     32.9,
+     10.7,
+     2.1
+    ],
+    [
+     8.9,
+     28.5,
+     1.1,
+     21.7,
+     6.1,
+     5.0
+    ],
+    [
+     25.1,
+     13.7,
+     44.6,
+     0.3,
+     0.6,
+     1.4
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.015,
+    "passenger": 0.982,
+    "truck": 0.004
+   },
+   "pietoni_h": 13.1,
+   "lipsa": null
+  },
+  {
+   "inceput": "03:45",
+   "sfarsit": "04:00",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 828.4,
+    "catargiu": 599.0,
+    "dacia_est": 55.4,
+    "dacia_vest": 65.5
+   },
+   "od_veh_h": [
+    [
+     0.7,
+     739.7,
+     60.0,
+     4.4,
+     0.4,
+     23.3
+    ],
+    [
+     541.3,
+     0.5,
+     11.6,
+     24.0,
+     19.6,
+     2.1
+    ],
+    [
+     6.9,
+     22.2,
+     0.8,
+     16.9,
+     4.7,
+     3.9
+    ],
+    [
+     2.4,
+     2.4,
+     58.4,
+     0.4,
+     0.6,
+     1.4
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.015,
+    "passenger": 0.978,
+    "truck": 0.007
+   },
+   "pietoni_h": 16.4,
+   "lipsa": null
+  },
+  {
+   "inceput": "04:00",
+   "sfarsit": "04:15",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 572.7,
+    "catargiu": 761.3,
+    "dacia_est": 47.5,
+    "dacia_vest": 85.7
+   },
+   "od_veh_h": [
+    [
+     0.6,
+     475.7,
+     50.0,
+     4.2,
+     11.0,
+     31.0
+    ],
+    [
+     705.8,
+     0.5,
+     20.6,
+     30.5,
+     1.8,
+     2.1
+    ],
+    [
+     5.9,
+     19.0,
+     0.7,
+     14.5,
+     4.0,
+     3.3
+    ],
+    [
+     26.5,
+     10.9,
+     45.2,
+     0.5,
+     0.8,
+     1.9
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.004,
+    "bus": 0.016,
+    "passenger": 0.976,
+    "truck": 0.004
+   },
+   "pietoni_h": 9.8,
+   "lipsa": null
+  },
+  {
+   "inceput": "04:15",
+   "sfarsit": "04:30",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 617.2,
+    "catargiu": 736.3,
+    "dacia_est": 59.4,
+    "dacia_vest": 55.4
+   },
+   "od_veh_h": [
+    [
+     0.8,
+     473.3,
+     60.0,
+     5.1,
+     39.1,
+     38.8
+    ],
+    [
+     664.0,
+     0.7,
+     37.2,
+     29.5,
+     2.3,
+     2.7
+    ],
+    [
+     7.4,
+     23.8,
+     0.9,
+     18.1,
+     5.0,
+     4.2
+    ],
+    [
+     20.9,
+     8.6,
+     23.4,
+     0.4,
+     0.6,
+     1.5
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.016,
+    "passenger": 0.969,
+    "truck": 0.016
+   },
+   "pietoni_h": 32.7,
+   "lipsa": null
+  },
+  {
+   "inceput": "04:30",
+   "sfarsit": "04:45",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 561.6,
+    "catargiu": 586.6,
+    "dacia_est": 35.6,
+    "dacia_vest": 25.2
+   },
+   "od_veh_h": [
+    [
+     0.8,
+     446.7,
+     85.0,
+     5.3,
+     0.5,
+     23.3
+    ],
+    [
+     526.6,
+     0.6,
+     22.1,
+     23.5,
+     11.5,
+     2.3
+    ],
+    [
+     4.5,
+     14.3,
+     0.5,
+     10.9,
+     3.0,
+     2.5
+    ],
+    [
+     1.7,
+     1.7,
+     20.2,
+     0.3,
+     0.4,
+     1.0
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.048,
+    "passenger": 0.947,
+    "truck": 0.005
+   },
+   "pietoni_h": 6.5,
+   "lipsa": null
+  },
+  {
+   "inceput": "04:45",
+   "sfarsit": "05:00",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 489.3,
+    "catargiu": 505.4,
+    "dacia_est": 55.4,
+    "dacia_vest": 25.2
+   },
+   "od_veh_h": [
+    [
+     0.9,
+     406.0,
+     45.0,
+     6.1,
+     15.8,
+     15.5
+    ],
+    [
+     470.3,
+     0.5,
+     10.7,
+     20.2,
+     1.7,
+     2.0
+    ],
+    [
+     6.9,
+     22.2,
+     0.8,
+     16.9,
+     4.7,
+     3.9
+    ],
+    [
+     1.4,
+     1.4,
+     20.9,
+     0.2,
+     0.4,
+     0.9
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.021,
+    "passenger": 0.979
+   },
+   "pietoni_h": 19.6,
+   "lipsa": null
+  },
+  {
+   "inceput": "05:00",
+   "sfarsit": "05:15",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 528.2,
+    "catargiu": 468.0,
+    "dacia_est": 55.4,
+    "dacia_vest": 35.3
+   },
+   "od_veh_h": [
+    [
+     0.8,
+     436.2,
+     70.0,
+     5.2,
+     0.5,
+     15.5
+    ],
+    [
+     423.4,
+     0.6,
+     21.2,
+     18.7,
+     1.8,
+     2.2
+    ],
+    [
+     6.9,
+     22.2,
+     0.8,
+     16.9,
+     4.7,
+     3.9
+    ],
+    [
+     7.1,
+     2.0,
+     24.2,
+     0.3,
+     0.5,
+     1.2
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.063,
+    "passenger": 0.932,
+    "truck": 0.005
+   },
+   "pietoni_h": 45.8,
+   "lipsa": null
+  },
+  {
+   "inceput": "05:15",
+   "sfarsit": "05:30",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 483.7,
+    "catargiu": 536.6,
+    "dacia_est": 55.4,
+    "dacia_vest": 50.4
+   },
+   "od_veh_h": [
+    [
+     0.8,
+     402.9,
+     45.0,
+     5.4,
+     14.1,
+     15.5
+    ],
+    [
+     501.1,
+     0.5,
+     10.2,
+     21.5,
+     1.6,
+     1.9
+    ],
+    [
+     6.9,
+     22.2,
+     0.8,
+     16.9,
+     4.7,
+     3.9
+    ],
+    [
+     5.0,
+     5.0,
+     35.3,
+     0.8,
+     1.3,
+     3.0
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.061,
+    "passenger": 0.939
+   },
+   "pietoni_h": 9.8,
+   "lipsa": null
+  },
+  {
+   "inceput": "05:30",
+   "sfarsit": "05:45",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 567.1,
+    "catargiu": 586.6,
+    "dacia_est": 47.5,
+    "dacia_vest": 55.4
+   },
+   "od_veh_h": [
+    [
+     0.9,
+     454.5,
+     90.0,
+     5.7,
+     0.6,
+     15.5
+    ],
+    [
+     546.7,
+     0.5,
+     11.9,
+     23.5,
+     1.8,
+     2.2
+    ],
+    [
+     5.9,
+     19.0,
+     0.7,
+     14.5,
+     4.0,
+     3.3
+    ],
+    [
+     17.1,
+     2.0,
+     34.3,
+     0.3,
+     0.5,
+     1.2
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.037,
+    "passenger": 0.941,
+    "truck": 0.023
+   },
+   "pietoni_h": 52.3,
+   "lipsa": null
+  },
+  {
+   "inceput": "05:45",
+   "sfarsit": "06:00",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 539.3,
+    "catargiu": 555.4,
+    "dacia_est": 71.3,
+    "dacia_vest": 45.4
+   },
+   "od_veh_h": [
+    [
+     0.7,
+     428.6,
+     70.0,
+     4.7,
+     12.1,
+     23.3
+    ],
+    [
+     518.3,
+     0.5,
+     10.7,
+     22.2,
+     1.6,
+     2.0
+    ],
+    [
+     8.9,
+     28.5,
+     1.1,
+     21.7,
+     6.1,
+     5.0
+    ],
+    [
+     7.1,
+     2.0,
+     34.3,
+     0.3,
+     0.5,
+     1.2
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.005,
+    "bus": 0.033,
+    "passenger": 0.953,
+    "truck": 0.009
+   },
+   "pietoni_h": 85.0,
+   "lipsa": null
+  },
+  {
+   "inceput": "06:00",
+   "sfarsit": "06:15",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 700.6,
+    "catargiu": 443.0,
+    "dacia_est": 59.4,
+    "dacia_vest": 60.5
+   },
+   "od_veh_h": [
+    [
+     1.0,
+     566.4,
+     85.0,
+     6.9,
+     18.0,
+     23.3
+    ],
+    [
+     407.8,
+     0.6,
+     2.9,
+     17.7,
+     11.7,
+     2.3
+    ],
+    [
+     7.4,
+     23.8,
+     0.9,
+     18.1,
+     5.0,
+     4.2
+    ],
+    [
+     8.5,
+     2.4,
+     47.2,
+     0.4,
+     0.6,
+     1.5
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.058,
+    "passenger": 0.942
+   },
+   "pietoni_h": 85.0,
+   "lipsa": null
+  },
+  {
+   "inceput": "06:15",
+   "sfarsit": "06:30",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 706.1,
+    "catargiu": 493.0,
+    "dacia_est": 63.4,
+    "dacia_vest": 65.5
+   },
+   "od_veh_h": [
+    [
+     0.7,
+     579.6,
+     80.0,
+     5.0,
+     25.3,
+     15.5
+    ],
+    [
+     450.7,
+     0.5,
+     10.5,
+     19.7,
+     9.7,
+     1.9
+    ],
+    [
+     7.9,
+     25.3,
+     1.0,
+     19.3,
+     5.4,
+     4.4
+    ],
+    [
+     9.2,
+     9.2,
+     44.6,
+     0.4,
+     0.7,
+     1.6
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.038,
+    "passenger": 0.949,
+    "truck": 0.013
+   },
+   "pietoni_h": 78.5,
+   "lipsa": null
+  },
+  {
+   "inceput": "06:30",
+   "sfarsit": "06:45",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 628.3,
+    "catargiu": 530.4,
+    "dacia_est": 75.2,
+    "dacia_vest": 40.3
+   },
+   "od_veh_h": [
+    [
+     0.6,
+     522.6,
+     85.0,
+     4.1,
+     0.4,
+     15.5
+    ],
+    [
+     449.2,
+     0.4,
+     42.9,
+     21.2,
+     15.0,
+     1.6
+    ],
+    [
+     9.4,
+     30.1,
+     1.1,
+     22.9,
+     6.4,
+     5.3
+    ],
+    [
+     8.1,
+     2.3,
+     27.6,
+     0.3,
+     0.6,
+     1.4
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.036,
+    "passenger": 0.956,
+    "truck": 0.009
+   },
+   "pietoni_h": 196.2,
+   "lipsa": null
+  },
+  {
+   "inceput": "06:45",
+   "sfarsit": "07:00",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 623.6,
+    "catargiu": 348.0,
+    "dacia_est": 55.4,
+    "dacia_vest": 40.3
+   },
+   "od_veh_h": [
+    [
+     0.6,
+     519.1,
+     90.0,
+     3.9,
+     10.0,
+     0.0
+    ],
+    [
+     312.1,
+     0.3,
+     19.1,
+     13.9,
+     1.2,
+     1.4
+    ],
+    [
+     6.9,
+     22.2,
+     0.8,
+     16.9,
+     4.7,
+     3.9
+    ],
+    [
+     5.6,
+     1.6,
+     31.4,
+     0.2,
+     0.4,
+     1.0
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.053,
+    "passenger": 0.921,
+    "truck": 0.026
+   },
+   "pietoni_h": 157.0,
+   "lipsa": null
+  },
+  {
+   "inceput": "07:00",
+   "sfarsit": "07:15",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 571.2,
+    "catargiu": 547.5,
+    "dacia_est": 63.4,
+    "dacia_vest": 30.2
+   },
+   "od_veh_h": [
+    [
+     0.6,
+     435.7,
+     110.0,
+     4.1,
+     20.8,
+     0.0
+    ],
+    [
+     458.0,
+     0.3,
+     41.8,
+     21.9,
+     24.1,
+     1.4
+    ],
+    [
+     7.9,
+     25.3,
+     1.0,
+     19.3,
+     5.4,
+     4.4
+    ],
+    [
+     2.4,
+     8.5,
+     16.9,
+     0.4,
+     0.6,
+     1.5
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.073,
+    "passenger": 0.9,
+    "truck": 0.027
+   },
+   "pietoni_h": 157.0,
+   "lipsa": null
+  },
+  {
+   "inceput": "07:15",
+   "sfarsit": "07:30",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 585.5,
+    "catargiu": 450.1,
+    "dacia_est": 106.9,
+    "dacia_vest": 30.2
+   },
+   "od_veh_h": [
+    [
+     0.6,
+     482.3,
+     70.0,
+     13.3,
+     19.4,
+     0.0
+    ],
+    [
+     390.3,
+     0.3,
+     33.7,
+     18.0,
+     6.4,
+     1.3
+    ],
+    [
+     13.4,
+     42.8,
+     1.6,
+     32.6,
+     9.1,
+     7.5
+    ],
+    [
+     1.7,
+     1.7,
+     25.1,
+     0.3,
+     0.4,
+     1.0
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.036,
+    "passenger": 0.929,
+    "truck": 0.036
+   },
+   "pietoni_h": 58.9,
+   "lipsa": null
+  },
+  {
+   "inceput": "07:30",
+   "sfarsit": "07:45",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 771.1,
+    "catargiu": 450.1,
+    "dacia_est": 75.2,
+    "dacia_vest": 55.4
+   },
+   "od_veh_h": [
+    [
+     0.6,
+     638.0,
+     100.0,
+     4.1,
+     20.7,
+     7.8
+    ],
+    [
+     408.4,
+     0.3,
+     21.2,
+     18.0,
+     1.0,
+     1.2
+    ],
+    [
+     9.4,
+     30.1,
+     1.1,
+     22.9,
+     6.4,
+     5.3
+    ],
+    [
+     2.0,
+     2.0,
+     49.4,
+     0.3,
+     0.5,
+     1.2
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.028,
+    "passenger": 0.941,
+    "truck": 0.031
+   },
+   "pietoni_h": 91.6,
+   "lipsa": null
+  },
+  {
+   "inceput": "07:45",
+   "sfarsit": "08:00",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 933.0,
+    "catargiu": 464.0,
+    "dacia_est": 106.9,
+    "dacia_vest": 60.5
+   },
+   "od_veh_h": [
+    [
+     0.5,
+     758.2,
+     155.0,
+     3.2,
+     8.3,
+     7.8
+    ],
+    [
+     393.3,
+     0.3,
+     33.5,
+     18.6,
+     17.0,
+     1.3
+    ],
+    [
+     13.4,
+     42.8,
+     1.6,
+     32.6,
+     9.1,
+     7.5
+    ],
+    [
+     3.0,
+     3.0,
+     51.4,
+     0.5,
+     0.8,
+     1.8
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.045,
+    "passenger": 0.919,
+    "truck": 0.036
+   },
+   "pietoni_h": 173.3,
+   "lipsa": null
+  },
+  {
+   "inceput": "08:00",
+   "sfarsit": "08:15",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 747.3,
+    "catargiu": 593.9,
+    "dacia_est": 95.0,
+    "dacia_vest": 45.4
+   },
+   "od_veh_h": [
+    [
+     0.4,
+     643.1,
+     85.0,
+     3.0,
+     0.3,
+     15.5
+    ],
+    [
+     560.1,
+     0.3,
+     7.3,
+     23.8,
+     1.1,
+     1.3
+    ],
+    [
+     11.9,
+     38.0,
+     1.4,
+     29.0,
+     8.1,
+     6.7
+    ],
+    [
+     7.9,
+     2.3,
+     32.9,
+     0.3,
+     0.6,
+     1.4
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.053,
+    "passenger": 0.921,
+    "truck": 0.025
+   },
+   "pietoni_h": 117.7,
+   "lipsa": null
+  },
+  {
+   "inceput": "08:15",
+   "sfarsit": "08:30",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 894.9,
+    "catargiu": 552.2,
+    "dacia_est": 142.6,
+    "dacia_vest": 60.5
+   },
+   "od_veh_h": [
+    [
+     0.5,
+     759.2,
+     85.0,
+     3.3,
+     0.3,
+     46.6
+    ],
+    [
+     450.3,
+     0.3,
+     42.2,
+     22.1,
+     1.2,
+     36.1
+    ],
+    [
+     17.8,
+     57.0,
+     2.1,
+     43.5,
+     12.1,
+     10.0
+    ],
+    [
+     4.8,
+     16.9,
+     21.8,
+     0.7,
+     13.3,
+     2.9
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.003,
+    "bus": 0.023,
+    "passenger": 0.946,
+    "truck": 0.028
+   },
+   "pietoni_h": 170.0,
+   "lipsa": null
+  },
+  {
+   "inceput": "08:30",
+   "sfarsit": "08:45",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 1242.4,
+    "catargiu": 575.4,
+    "dacia_est": 221.8,
+    "dacia_vest": 50.4
+   },
+   "od_veh_h": [
+    [
+     0.4,
+     1059.4,
+     125.0,
+     2.9,
+     0.3,
+     54.3
+    ],
+    [
+     524.9,
+     0.3,
+     18.8,
+     23.0,
+     6.9,
+     1.4
+    ],
+    [
+     27.7,
+     88.7,
+     3.3,
+     67.6,
+     18.8,
+     15.5
+    ],
+    [
+     17.6,
+     5.0,
+     22.7,
+     0.8,
+     1.3,
+     3.0
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.018,
+    "passenger": 0.942,
+    "truck": 0.04
+   },
+   "pietoni_h": 189.7,
+   "lipsa": null
+  },
+  {
+   "inceput": "08:45",
+   "sfarsit": "09:00",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 1275.7,
+    "catargiu": 505.8,
+    "dacia_est": 225.7,
+    "dacia_vest": 70.6
+   },
+   "od_veh_h": [
+    [
+     0.5,
+     1077.3,
+     125.0,
+     10.6,
+     0.3,
+     62.1
+    ],
+    [
+     462.7,
+     0.4,
+     13.8,
+     20.2,
+     7.2,
+     1.4
+    ],
+    [
+     28.2,
+     90.3,
+     3.4,
+     68.8,
+     19.2,
+     15.8
+    ],
+    [
+     3.1,
+     18.8,
+     37.6,
+     0.5,
+     0.8,
+     9.7
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.002,
+    "bus": 0.029,
+    "passenger": 0.931,
+    "truck": 0.038
+   },
+   "pietoni_h": 297.6,
+   "lipsa": null
+  },
+  {
+   "inceput": "09:00",
+   "sfarsit": "09:15",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 1442.3,
+    "catargiu": 723.8,
+    "dacia_est": 233.6,
+    "dacia_vest": 121.0
+   },
+   "od_veh_h": [
+    [
+     0.4,
+     1202.0,
+     145.0,
+     2.8,
+     14.4,
+     77.6
+    ],
+    [
+     637.0,
+     0.4,
+     28.3,
+     29.0,
+     1.3,
+     27.9
+    ],
+    [
+     29.2,
+     93.5,
+     3.5,
+     71.3,
+     19.9,
+     16.4
+    ],
+    [
+     5.4,
+     72.6,
+     24.2,
+     0.8,
+     1.3,
+     16.7
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.002,
+    "bus": 0.033,
+    "passenger": 0.932,
+    "truck": 0.033
+   },
+   "pietoni_h": 281.2,
+   "lipsa": null
+  },
+  {
+   "inceput": "09:15",
+   "sfarsit": "09:30",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 1313.8,
+    "catargiu": 682.1,
+    "dacia_est": 245.5,
+    "dacia_vest": 90.7
+   },
+   "od_veh_h": [
+    [
+     0.5,
+     1073.1,
+     135.0,
+     11.7,
+     0.3,
+     93.1
+    ],
+    [
+     583.9,
+     0.4,
+     47.9,
+     27.3,
+     7.9,
+     14.7
+    ],
+    [
+     30.7,
+     98.2,
+     3.7,
+     74.9,
+     20.9,
+     17.2
+    ],
+    [
+     4.5,
+     4.5,
+     77.1,
+     0.7,
+     1.1,
+     2.7
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.032,
+    "passenger": 0.948,
+    "truck": 0.02
+   },
+   "pietoni_h": 376.1,
+   "lipsa": null
+  },
+  {
+   "inceput": "09:30",
+   "sfarsit": "09:45",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 1661.2,
+    "catargiu": 696.0,
+    "dacia_est": 249.5,
+    "dacia_vest": 110.9
+   },
+   "od_veh_h": [
+    [
+     0.5,
+     1379.4,
+     175.0,
+     3.4,
+     17.5,
+     85.4
+    ],
+    [
+     614.8,
+     0.4,
+     29.4,
+     27.8,
+     8.2,
+     15.3
+    ],
+    [
+     31.2,
+     99.8,
+     3.7,
+     76.1,
+     21.2,
+     17.5
+    ],
+    [
+     19.0,
+     26.9,
+     61.8,
+     0.5,
+     0.8,
+     1.9
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.005,
+    "bus": 0.019,
+    "passenger": 0.947,
+    "truck": 0.029
+   },
+   "pietoni_h": 313.9,
+   "lipsa": null
+  },
+  {
+   "inceput": "09:45",
+   "sfarsit": "10:00",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 1804.0,
+    "catargiu": 849.1,
+    "dacia_est": 312.8,
+    "dacia_vest": 141.1
+   },
+   "od_veh_h": [
+    [
+     0.6,
+     1529.5,
+     185.0,
+     31.4,
+     18.8,
+     38.8
+    ],
+    [
+     766.8,
+     0.4,
+     37.7,
+     34.0,
+     8.5,
+     1.7
+    ],
+    [
+     39.1,
+     125.1,
+     4.7,
+     95.4,
+     26.6,
+     21.9
+    ],
+    [
+     11.6,
+     11.6,
+     114.6,
+     0.5,
+     0.8,
+     2.0
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.015,
+    "motorcycle": 0.001,
+    "passenger": 0.964,
+    "truck": 0.019
+   },
+   "pietoni_h": 372.8,
+   "lipsa": null
+  },
+  {
+   "inceput": "10:00",
+   "sfarsit": "10:15",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 1889.7,
+    "catargiu": 839.8,
+    "dacia_est": 277.2,
+    "dacia_vest": 211.7
+   },
+   "od_veh_h": [
+    [
+     0.5,
+     1564.8,
+     225.0,
+     3.4,
+     26.2,
+     69.8
+    ],
+    [
+     705.7,
+     0.4,
+     29.2,
+     33.6,
+     48.9,
+     22.0
+    ],
+    [
+     34.6,
+     110.9,
+     4.2,
+     84.5,
+     23.6,
+     19.4
+    ],
+    [
+     25.4,
+     46.6,
+     124.9,
+     0.6,
+     1.1,
+     13.1
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.014,
+    "motorcycle": 0.001,
+    "passenger": 0.958,
+    "truck": 0.026
+   },
+   "pietoni_h": 395.7,
+   "lipsa": null
+  },
+  {
+   "inceput": "10:15",
+   "sfarsit": "10:30",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 1999.2,
+    "catargiu": 793.4,
+    "dacia_est": 289.1,
+    "dacia_vest": 75.6
+   },
+   "od_veh_h": [
+    [
+     0.5,
+     1713.4,
+     225.0,
+     21.1,
+     0.4,
+     38.8
+    ],
+    [
+     661.2,
+     0.4,
+     46.5,
+     31.7,
+     45.8,
+     7.9
+    ],
+    [
+     36.1,
+     115.6,
+     4.3,
+     88.2,
+     24.6,
+     20.2
+    ],
+    [
+     10.6,
+     10.6,
+     51.4,
+     0.5,
+     0.8,
+     1.8
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.001,
+    "bus": 0.021,
+    "motorcycle": 0.001,
+    "passenger": 0.957,
+    "truck": 0.019
+   },
+   "pietoni_h": 356.4,
+   "lipsa": null
+  },
+  {
+   "inceput": "10:30",
+   "sfarsit": "10:45",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2156.3,
+    "catargiu": 853.8,
+    "dacia_est": 328.7,
+    "dacia_vest": 171.4
+   },
+   "od_veh_h": [
+    [
+     0.5,
+     1842.7,
+     215.0,
+     12.2,
+     70.3,
+     15.5
+    ],
+    [
+     756.7,
+     0.4,
+     34.0,
+     34.2,
+     20.5,
+     8.0
+    ],
+    [
+     41.1,
+     131.5,
+     4.9,
+     100.2,
+     27.9,
+     23.0
+    ],
+    [
+     19.6,
+     35.9,
+     104.4,
+     0.5,
+     0.8,
+     10.1
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.003,
+    "bus": 0.017,
+    "motorcycle": 0.003,
+    "passenger": 0.962,
+    "truck": 0.016
+   },
+   "pietoni_h": 493.8,
+   "lipsa": null
+  },
+  {
+   "inceput": "10:45",
+   "sfarsit": "11:00",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2170.6,
+    "catargiu": 1025.4,
+    "dacia_est": 320.8,
+    "dacia_vest": 166.3
+   },
+   "od_veh_h": [
+    [
+     0.5,
+     1778.6,
+     220.0,
+     3.4,
+     59.4,
+     108.6
+    ],
+    [
+     888.7,
+     0.4,
+     47.1,
+     41.0,
+     23.9,
+     24.2
+    ],
+    [
+     40.1,
+     128.3,
+     4.8,
+     97.8,
+     27.3,
+     22.5
+    ],
+    [
+     36.6,
+     28.3,
+     73.2,
+     0.5,
+     0.8,
+     26.9
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.005,
+    "bus": 0.02,
+    "passenger": 0.96,
+    "truck": 0.015
+   },
+   "pietoni_h": 349.9,
+   "lipsa": null
+  },
+  {
+   "inceput": "11:00",
+   "sfarsit": "11:15",
+   "durata_s": 774,
+   "lipsa": "oprirea anunțată a colectării, 11:12:54–11:28:43 (docs/rezultate/fisa_senzor_2026-11-14_0000.json, cheia opriri)"
+  },
+  {
+   "inceput": "11:15",
+   "sfarsit": "11:30",
+   "durata_s": 900,
+   "lipsa": "oprirea anunțată a colectării, 11:12:54–11:28:43 (docs/rezultate/fisa_senzor_2026-11-14_0000.json, cheia opriri)"
+  },
+  {
+   "inceput": "11:30",
+   "sfarsit": "11:45",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2061.1,
+    "catargiu": 1257.4,
+    "dacia_est": 392.0,
+    "dacia_vest": 231.8
+   },
+   "od_veh_h": [
+    [
+     0.5,
+     1767.4,
+     205.0,
+     21.8,
+     27.6,
+     38.8
+    ],
+    [
+     1175.9,
+     0.4,
+     2.0,
+     50.3,
+     14.3,
+     14.6
+    ],
+    [
+     49.0,
+     156.8,
+     5.9,
+     119.6,
+     33.3,
+     27.4
+    ],
+    [
+     19.2,
+     27.2,
+     182.3,
+     0.5,
+     0.8,
+     1.9
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.001,
+    "bus": 0.022,
+    "motorcycle": 0.001,
+    "passenger": 0.962,
+    "truck": 0.013
+   },
+   "pietoni_h": 467.6,
+   "lipsa": null
+  },
+  {
+   "inceput": "11:45",
+   "sfarsit": "12:00",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2470.4,
+    "catargiu": 993.0,
+    "dacia_est": 396.0,
+    "dacia_vest": 196.6
+   },
+   "od_veh_h": [
+    [
+     0.5,
+     2114.2,
+     255.0,
+     19.7,
+     57.7,
+     23.3
+    ],
+    [
+     877.4,
+     0.4,
+     23.2,
+     39.7,
+     43.6,
+     8.7
+    ],
+    [
+     49.5,
+     158.4,
+     5.9,
+     120.8,
+     33.7,
+     27.7
+    ],
+    [
+     12.5,
+     48.2,
+     132.2,
+     0.5,
+     0.9,
+     2.1
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.002,
+    "bus": 0.009,
+    "passenger": 0.975,
+    "truck": 0.014
+   },
+   "pietoni_h": 513.4,
+   "lipsa": null
+  },
+  {
+   "inceput": "12:00",
+   "sfarsit": "12:15",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2903.6,
+    "catargiu": 1234.2,
+    "dacia_est": 435.6,
+    "dacia_vest": 171.4
+   },
+   "od_veh_h": [
+    [
+     0.5,
+     2635.2,
+     225.0,
+     3.6,
+     0.4,
+     38.8
+    ],
+    [
+     1031.5,
+     0.4,
+     68.6,
+     49.4,
+     75.2,
+     9.1
+    ],
+    [
+     54.4,
+     174.2,
+     6.5,
+     132.9,
+     37.0,
+     30.5
+    ],
+    [
+     15.0,
+     79.3,
+     72.8,
+     0.6,
+     1.1,
+     2.6
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.012,
+    "motorcycle": 0.001,
+    "passenger": 0.975,
+    "truck": 0.012
+   },
+   "pietoni_h": 448.0,
+   "lipsa": null
+  },
+  {
+   "inceput": "12:15",
+   "sfarsit": "12:30",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2632.3,
+    "catargiu": 1030.1,
+    "dacia_est": 348.5,
+    "dacia_vest": 247.0
+   },
+   "od_veh_h": [
+    [
+     0.5,
+     2328.6,
+     215.0,
+     30.1,
+     26.9,
+     31.0
+    ],
+    [
+     850.9,
+     0.4,
+     90.3,
+     41.2,
+     38.2,
+     9.1
+    ],
+    [
+     43.6,
+     139.4,
+     5.2,
+     106.3,
+     29.6,
+     24.4
+    ],
+    [
+     12.8,
+     31.1,
+     199.4,
+     0.5,
+     0.9,
+     2.2
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.008,
+    "motorcycle": 0.001,
+    "passenger": 0.982,
+    "truck": 0.009
+   },
+   "pietoni_h": 506.9,
+   "lipsa": null
+  },
+  {
+   "inceput": "12:30",
+   "sfarsit": "12:45",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2313.4,
+    "catargiu": 1610.1,
+    "dacia_est": 360.4,
+    "dacia_vest": 468.7
+   },
+   "od_veh_h": [
+    [
+     0.5,
+     1982.7,
+     285.0,
+     3.6,
+     18.2,
+     23.3
+    ],
+    [
+     1311.9,
+     0.4,
+     126.0,
+     64.4,
+     105.8,
+     1.6
+    ],
+    [
+     45.0,
+     144.1,
+     5.4,
+     109.9,
+     30.6,
+     25.2
+    ],
+    [
+     44.1,
+     23.4,
+     398.4,
+     0.4,
+     0.7,
+     1.7
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.016,
+    "motorcycle": 0.002,
+    "passenger": 0.97,
+    "truck": 0.013
+   },
+   "pietoni_h": 546.1,
+   "lipsa": null
+  },
+  {
+   "inceput": "12:45",
+   "sfarsit": "13:00",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2622.8,
+    "catargiu": 1466.2,
+    "dacia_est": 372.2,
+    "dacia_vest": 362.9
+   },
+   "od_veh_h": [
+    [
+     0.6,
+     2229.9,
+     290.0,
+     32.6,
+     38.7,
+     31.0
+    ],
+    [
+     1270.7,
+     0.3,
+     105.3,
+     58.6,
+     29.9,
+     1.4
+    ],
+    [
+     46.5,
+     148.9,
+     5.6,
+     113.5,
+     31.6,
+     26.1
+    ],
+    [
+     38.4,
+     31.3,
+     290.3,
+     0.4,
+     0.7,
+     1.7
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.014,
+    "motorcycle": 0.001,
+    "passenger": 0.975,
+    "truck": 0.011
+   },
+   "pietoni_h": 699.8,
+   "lipsa": null
+  },
+  {
+   "inceput": "13:00",
+   "sfarsit": "13:15",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2408.6,
+    "catargiu": 1373.4,
+    "dacia_est": 479.2,
+    "dacia_vest": 337.7
+   },
+   "od_veh_h": [
+    [
+     0.6,
+     1969.3,
+     295.0,
+     13.0,
+     37.6,
+     93.1
+    ],
+    [
+     1206.7,
+     0.4,
+     85.0,
+     54.9,
+     19.0,
+     7.4
+    ],
+    [
+     59.9,
+     191.7,
+     7.2,
+     146.1,
+     40.7,
+     33.5
+    ],
+    [
+     11.0,
+     3.1,
+     320.4,
+     0.5,
+     0.8,
+     1.9
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.021,
+    "motorcycle": 0.001,
+    "passenger": 0.969,
+    "truck": 0.009
+   },
+   "pietoni_h": 487.2,
+   "lipsa": null
+  },
+  {
+   "inceput": "13:15",
+   "sfarsit": "13:30",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2570.4,
+    "catargiu": 1452.3,
+    "dacia_est": 380.2,
+    "dacia_vest": 428.4
+   },
+   "od_veh_h": [
+    [
+     0.5,
+     2127.5,
+     315.0,
+     12.8,
+     36.9,
+     77.6
+    ],
+    [
+     1255.2,
+     0.4,
+     99.4,
+     58.1,
+     37.8,
+     1.5
+    ],
+    [
+     47.5,
+     152.1,
+     5.7,
+     115.9,
+     32.3,
+     26.6
+    ],
+    [
+     9.1,
+     15.6,
+     381.7,
+     0.4,
+     7.1,
+     14.5
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.002,
+    "bus": 0.017,
+    "motorcycle": 0.001,
+    "passenger": 0.967,
+    "truck": 0.013
+   },
+   "pietoni_h": 693.2,
+   "lipsa": null
+  },
+  {
+   "inceput": "13:30",
+   "sfarsit": "13:45",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2151.5,
+    "catargiu": 1243.5,
+    "dacia_est": 392.0,
+    "dacia_vest": 317.5
+   },
+   "od_veh_h": [
+    [
+     0.5,
+     1792.7,
+     290.0,
+     3.4,
+     26.1,
+     38.8
+    ],
+    [
+     1068.2,
+     0.4,
+     86.3,
+     49.7,
+     37.4,
+     1.4
+    ],
+    [
+     49.0,
+     156.8,
+     5.9,
+     119.6,
+     33.3,
+     27.4
+    ],
+    [
+     14.4,
+     26.4,
+     274.4,
+     0.4,
+     0.6,
+     1.4
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.001,
+    "bus": 0.022,
+    "motorcycle": 0.001,
+    "passenger": 0.964,
+    "truck": 0.012
+   },
+   "pietoni_h": 510.1,
+   "lipsa": null
+  },
+  {
+   "inceput": "13:45",
+   "sfarsit": "14:00",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2837.0,
+    "catargiu": 1113.6,
+    "dacia_est": 356.4,
+    "dacia_vest": 357.8
+   },
+   "od_veh_h": [
+    [
+     0.5,
+     2490.3,
+     270.0,
+     3.4,
+     26.1,
+     46.6
+    ],
+    [
+     946.5,
+     0.4,
+     57.6,
+     44.5,
+     50.8,
+     13.9
+    ],
+    [
+     44.6,
+     142.6,
+     5.3,
+     108.7,
+     30.3,
+     24.9
+    ],
+    [
+     29.2,
+     29.2,
+     283.6,
+     0.4,
+     13.9,
+     1.6
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.001,
+    "bus": 0.022,
+    "motorcycle": 0.001,
+    "passenger": 0.968,
+    "truck": 0.008
+   },
+   "pietoni_h": 797.9,
+   "lipsa": null
+  },
+  {
+   "inceput": "14:00",
+   "sfarsit": "14:15",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2470.4,
+    "catargiu": 1276.0,
+    "dacia_est": 340.6,
+    "dacia_vest": 529.2
+   },
+   "od_veh_h": [
+    [
+     0.5,
+     2050.8,
+     365.0,
+     12.5,
+     18.3,
+     23.3
+    ],
+    [
+     1115.2,
+     0.4,
+     94.3,
+     51.0,
+     13.6,
+     1.5
+    ],
+    [
+     42.6,
+     136.2,
+     5.1,
+     103.9,
+     28.9,
+     23.8
+    ],
+    [
+     19.8,
+     19.8,
+     486.2,
+     0.5,
+     0.8,
+     2.0
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.002,
+    "bus": 0.023,
+    "passenger": 0.937,
+    "truck": 0.038
+   },
+   "pietoni_h": 673.6,
+   "lipsa": null
+  },
+  {
+   "inceput": "14:15",
+   "sfarsit": "14:30",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2451.4,
+    "catargiu": 1262.1,
+    "dacia_est": 419.8,
+    "dacia_vest": 438.5
+   },
+   "od_veh_h": [
+    [
+     0.5,
+     2090.9,
+     285.0,
+     3.3,
+     25.1,
+     46.6
+    ],
+    [
+     1119.5,
+     0.4,
+     64.1,
+     50.5,
+     19.9,
+     7.7
+    ],
+    [
+     52.5,
+     167.9,
+     6.3,
+     128.0,
+     35.7,
+     29.4
+    ],
+    [
+     34.8,
+     15.5,
+     385.6,
+     0.4,
+     0.6,
+     1.5
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.018,
+    "motorcycle": 0.001,
+    "passenger": 0.972,
+    "truck": 0.008
+   },
+   "pietoni_h": 817.5,
+   "lipsa": null
+  },
+  {
+   "inceput": "14:30",
+   "sfarsit": "14:45",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2541.8,
+    "catargiu": 1225.0,
+    "dacia_est": 471.2,
+    "dacia_vest": 312.5
+   },
+   "od_veh_h": [
+    [
+     0.5,
+     2190.5,
+     290.0,
+     36.3,
+     16.8,
+     7.8
+    ],
+    [
+     1088.6,
+     0.3,
+     68.0,
+     49.0,
+     17.7,
+     1.3
+    ],
+    [
+     58.9,
+     188.5,
+     7.1,
+     143.7,
+     40.1,
+     33.0
+    ],
+    [
+     3.0,
+     25.9,
+     280.5,
+     0.5,
+     0.8,
+     1.8
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.003,
+    "bus": 0.019,
+    "motorcycle": 0.006,
+    "passenger": 0.969,
+    "truck": 0.002
+   },
+   "pietoni_h": 850.2,
+   "lipsa": null
+  },
+  {
+   "inceput": "14:45",
+   "sfarsit": "15:00",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2927.4,
+    "catargiu": 1160.0,
+    "dacia_est": 293.0,
+    "dacia_vest": 252.0
+   },
+   "od_veh_h": [
+    [
+     0.5,
+     2559.4,
+     290.0,
+     12.6,
+     18.3,
+     46.6
+    ],
+    [
+     1036.1,
+     0.3,
+     64.4,
+     46.4,
+     11.5,
+     1.3
+    ],
+    [
+     36.6,
+     117.2,
+     4.4,
+     89.4,
+     24.9,
+     20.5
+    ],
+    [
+     20.2,
+     20.2,
+     208.3,
+     0.5,
+     0.8,
+     2.0
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.022,
+    "motorcycle": 0.002,
+    "passenger": 0.96,
+    "truck": 0.016
+   },
+   "pietoni_h": 588.6,
+   "lipsa": null
+  },
+  {
+   "inceput": "15:00",
+   "sfarsit": "15:15",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2156.3,
+    "catargiu": 1215.7,
+    "dacia_est": 435.6,
+    "dacia_vest": 292.3
+   },
+   "od_veh_h": [
+    [
+     0.6,
+     1890.6,
+     230.0,
+     3.7,
+     0.4,
+     31.0
+    ],
+    [
+     1056.6,
+     0.4,
+     84.0,
+     48.6,
+     18.8,
+     7.3
+    ],
+    [
+     54.4,
+     174.2,
+     6.5,
+     132.9,
+     37.0,
+     30.5
+    ],
+    [
+     8.4,
+     26.2,
+     255.3,
+     0.4,
+     0.6,
+     1.4
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.019,
+    "motorcycle": 0.002,
+    "passenger": 0.963,
+    "truck": 0.016
+   },
+   "pietoni_h": 683.4,
+   "lipsa": null
+  },
+  {
+   "inceput": "15:15",
+   "sfarsit": "15:30",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2727.5,
+    "catargiu": 1313.1,
+    "dacia_est": 364.3,
+    "dacia_vest": 362.9
+   },
+   "od_veh_h": [
+    [
+     0.6,
+     2383.8,
+     265.0,
+     12.8,
+     18.7,
+     46.6
+    ],
+    [
+     1192.3,
+     0.3,
+     48.1,
+     52.5,
+     18.5,
+     1.4
+    ],
+    [
+     45.5,
+     145.7,
+     5.5,
+     111.1,
+     31.0,
+     25.5
+    ],
+    [
+     3.5,
+     20.7,
+     335.2,
+     0.5,
+     0.9,
+     2.1
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.004,
+    "bus": 0.03,
+    "motorcycle": 0.003,
+    "passenger": 0.954,
+    "truck": 0.009
+   },
+   "pietoni_h": 631.1,
+   "lipsa": null
+  },
+  {
+   "inceput": "15:30",
+   "sfarsit": "15:45",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2408.6,
+    "catargiu": 1113.6,
+    "dacia_est": 388.1,
+    "dacia_vest": 317.5
+   },
+   "od_veh_h": [
+    [
+     0.6,
+     1974.5,
+     315.0,
+     23.1,
+     10.0,
+     85.4
+    ],
+    [
+     974.7,
+     0.4,
+     72.0,
+     44.5,
+     14.0,
+     7.9
+    ],
+    [
+     48.5,
+     155.2,
+     5.8,
+     118.4,
+     33.0,
+     27.2
+    ],
+    [
+     11.4,
+     35.8,
+     267.0,
+     0.5,
+     0.8,
+     2.0
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.002,
+    "bus": 0.026,
+    "motorcycle": 0.004,
+    "passenger": 0.953,
+    "truck": 0.014
+   },
+   "pietoni_h": 650.7,
+   "lipsa": null
+  },
+  {
+   "inceput": "15:45",
+   "sfarsit": "16:00",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2627.5,
+    "catargiu": 1067.2,
+    "dacia_est": 463.3,
+    "dacia_vest": 322.6
+   },
+   "od_veh_h": [
+    [
+     0.6,
+     2227.4,
+     305.0,
+     13.2,
+     19.3,
+     62.1
+    ],
+    [
+     928.0,
+     0.4,
+     56.8,
+     42.7,
+     37.9,
+     1.5
+    ],
+    [
+     57.9,
+     185.3,
+     6.9,
+     141.3,
+     39.4,
+     32.4
+    ],
+    [
+     9.6,
+     9.6,
+     300.6,
+     0.4,
+     0.7,
+     1.6
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.001,
+    "bus": 0.021,
+    "passenger": 0.965,
+    "truck": 0.013
+   },
+   "pietoni_h": 670.4,
+   "lipsa": null
+  },
+  {
+   "inceput": "16:00",
+   "sfarsit": "16:15",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2346.7,
+    "catargiu": 1846.7,
+    "dacia_est": 320.8,
+    "dacia_vest": 423.4
+   },
+   "od_veh_h": [
+    [
+     0.6,
+     1998.1,
+     280.0,
+     3.8,
+     9.9,
+     54.3
+    ],
+    [
+     1666.3,
+     0.3,
+     81.1,
+     73.9,
+     23.8,
+     1.4
+    ],
+    [
+     40.1,
+     128.3,
+     4.8,
+     97.8,
+     27.3,
+     22.5
+    ],
+    [
+     24.0,
+     38.1,
+     351.4,
+     0.4,
+     7.8,
+     1.7
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.004,
+    "bus": 0.026,
+    "motorcycle": 0.002,
+    "passenger": 0.954,
+    "truck": 0.015
+   },
+   "pietoni_h": 562.4,
+   "lipsa": null
+  },
+  {
+   "inceput": "16:15",
+   "sfarsit": "16:30",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2418.1,
+    "catargiu": 1670.4,
+    "dacia_est": 380.2,
+    "dacia_vest": 378.0
+   },
+   "od_veh_h": [
+    [
+     0.5,
+     2034.9,
+     290.0,
+     12.1,
+     26.2,
+     54.3
+    ],
+    [
+     1495.7,
+     0.4,
+     74.5,
+     66.8,
+     25.4,
+     7.5
+    ],
+    [
+     47.5,
+     152.1,
+     5.7,
+     115.9,
+     32.3,
+     26.6
+    ],
+    [
+     29.2,
+     29.2,
+     317.0,
+     0.4,
+     0.7,
+     1.6
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.001,
+    "bus": 0.017,
+    "motorcycle": 0.003,
+    "passenger": 0.965,
+    "truck": 0.013
+   },
+   "pietoni_h": 588.6,
+   "lipsa": null
+  },
+  {
+   "inceput": "16:30",
+   "sfarsit": "16:45",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2289.6,
+    "catargiu": 1359.5,
+    "dacia_est": 340.6,
+    "dacia_vest": 393.1
+   },
+   "od_veh_h": [
+    [
+     0.5,
+     1980.2,
+     265.0,
+     11.8,
+     8.8,
+     23.3
+    ],
+    [
+     1103.4,
+     0.4,
+     160.5,
+     54.4,
+     33.0,
+     7.9
+    ],
+    [
+     42.6,
+     136.2,
+     5.1,
+     103.9,
+     28.9,
+     23.8
+    ],
+    [
+     37.2,
+     23.4,
+     329.7,
+     0.4,
+     0.7,
+     1.7
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.023,
+    "passenger": 0.959,
+    "truck": 0.017
+   },
+   "pietoni_h": 850.2,
+   "lipsa": null
+  },
+  {
+   "inceput": "16:45",
+   "sfarsit": "17:00",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2560.9,
+    "catargiu": 1605.4,
+    "dacia_est": 332.6,
+    "dacia_vest": 378.0
+   },
+   "od_veh_h": [
+    [
+     0.5,
+     2156.3,
+     335.0,
+     29.1,
+     8.9,
+     31.0
+    ],
+    [
+     1404.2,
+     0.3,
+     105.4,
+     64.2,
+     29.9,
+     1.4
+    ],
+    [
+     41.6,
+     133.1,
+     5.0,
+     101.5,
+     28.3,
+     23.3
+    ],
+    [
+     24.2,
+     17.1,
+     333.8,
+     0.4,
+     0.7,
+     1.7
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.017,
+    "motorcycle": 0.002,
+    "passenger": 0.965,
+    "truck": 0.016
+   },
+   "pietoni_h": 732.5,
+   "lipsa": null
+  },
+  {
+   "inceput": "17:00",
+   "sfarsit": "17:15",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2351.4,
+    "catargiu": 1744.6,
+    "dacia_est": 312.8,
+    "dacia_vest": 418.3
+   },
+   "od_veh_h": [
+    [
+     0.5,
+     1993.2,
+     250.0,
+     20.5,
+     17.4,
+     69.8
+    ],
+    [
+     1491.6,
+     0.3,
+     128.5,
+     69.8,
+     53.0,
+     1.4
+    ],
+    [
+     39.1,
+     125.1,
+     4.7,
+     95.4,
+     26.6,
+     21.9
+    ],
+    [
+     22.6,
+     15.9,
+     377.2,
+     0.4,
+     0.7,
+     1.6
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.002,
+    "bus": 0.015,
+    "motorcycle": 0.004,
+    "passenger": 0.967,
+    "truck": 0.013
+   },
+   "pietoni_h": 827.3,
+   "lipsa": null
+  },
+  {
+   "inceput": "17:15",
+   "sfarsit": "17:30",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2529.8,
+    "catargiu": 2096.6,
+    "dacia_est": 340.6,
+    "dacia_vest": 529.2
+   },
+   "od_veh_h": [
+    [
+     0.8,
+     2146.9,
+     335.0,
+     18.1,
+     13.5,
+     15.5
+    ],
+    [
+     1854.2,
+     0.5,
+     137.4,
+     83.9,
+     18.6,
+     2.0
+    ],
+    [
+     42.6,
+     136.2,
+     5.1,
+     103.9,
+     28.9,
+     23.8
+    ],
+    [
+     48.3,
+     54.9,
+     423.4,
+     0.4,
+     0.7,
+     1.6
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.001,
+    "bus": 0.019,
+    "passenger": 0.978,
+    "truck": 0.002
+   },
+   "pietoni_h": 585.3,
+   "lipsa": null
+  },
+  {
+   "inceput": "17:30",
+   "sfarsit": "17:45",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2151.7,
+    "catargiu": 1940.6,
+    "dacia_est": 368.3,
+    "dacia_vest": 514.1
+   },
+   "od_veh_h": [
+    [
+     0.9,
+     1828.1,
+     230.0,
+     6.3,
+     47.6,
+     38.8
+    ],
+    [
+     1733.9,
+     0.6,
+     93.8,
+     77.6,
+     32.3,
+     2.4
+    ],
+    [
+     46.0,
+     147.3,
+     5.5,
+     112.3,
+     31.3,
+     25.8
+    ],
+    [
+     63.6,
+     50.1,
+     397.7,
+     0.4,
+     0.7,
+     1.6
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.001,
+    "bus": 0.024,
+    "passenger": 0.969,
+    "truck": 0.007
+   },
+   "pietoni_h": 539.5,
+   "lipsa": null
+  },
+  {
+   "inceput": "17:45",
+   "sfarsit": "18:00",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2730.0,
+    "catargiu": 1965.6,
+    "dacia_est": 308.9,
+    "dacia_vest": 499.0
+   },
+   "od_veh_h": [
+    [
+     0.9,
+     2397.9,
+     270.0,
+     6.2,
+     0.6,
+     54.3
+    ],
+    [
+     1779.9,
+     0.7,
+     79.8,
+     78.6,
+     24.0,
+     2.6
+    ],
+    [
+     38.6,
+     123.6,
+     4.6,
+     94.2,
+     26.3,
+     21.6
+    ],
+    [
+     51.1,
+     26.8,
+     418.6,
+     0.4,
+     0.6,
+     1.5
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.001,
+    "bus": 0.023,
+    "passenger": 0.961,
+    "truck": 0.014
+   },
+   "pietoni_h": 533.0,
+   "lipsa": null
+  },
+  {
+   "inceput": "18:00",
+   "sfarsit": "18:15",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2318.5,
+    "catargiu": 1460.2,
+    "dacia_est": 403.9,
+    "dacia_vest": 529.2
+   },
+   "od_veh_h": [
+    [
+     1.0,
+     1807.6,
+     330.0,
+     41.0,
+     69.0,
+     69.8
+    ],
+    [
+     1300.4,
+     0.7,
+     61.0,
+     58.4,
+     36.9,
+     2.8
+    ],
+    [
+     50.5,
+     161.6,
+     6.1,
+     123.2,
+     34.3,
+     28.3
+    ],
+    [
+     34.8,
+     15.5,
+     476.3,
+     0.4,
+     0.6,
+     1.5
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.02,
+    "motorcycle": 0.001,
+    "passenger": 0.971,
+    "truck": 0.008
+   },
+   "pietoni_h": 565.7,
+   "lipsa": null
+  },
+  {
+   "inceput": "18:15",
+   "sfarsit": "18:30",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2246.2,
+    "catargiu": 1865.8,
+    "dacia_est": 356.4,
+    "dacia_vest": 584.6
+   },
+   "od_veh_h": [
+    [
+     1.1,
+     1848.0,
+     320.0,
+     7.6,
+     38.5,
+     31.0
+    ],
+    [
+     1605.8,
+     0.7,
+     132.5,
+     74.6,
+     49.3,
+     2.8
+    ],
+    [
+     44.6,
+     142.6,
+     5.3,
+     108.7,
+     30.3,
+     24.9
+    ],
+    [
+     40.2,
+     40.2,
+     501.7,
+     0.4,
+     0.6,
+     1.5
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.001,
+    "bus": 0.022,
+    "passenger": 0.964,
+    "truck": 0.013
+   },
+   "pietoni_h": 601.7,
+   "lipsa": null
+  },
+  {
+   "inceput": "18:30",
+   "sfarsit": "18:45",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2307.4,
+    "catargiu": 1553.8,
+    "dacia_est": 265.3,
+    "dacia_vest": 544.3
+   },
+   "od_veh_h": [
+    [
+     1.1,
+     1886.7,
+     295.0,
+     43.6,
+     18.9,
+     62.1
+    ],
+    [
+     1415.2,
+     0.7,
+     59.6,
+     62.2,
+     2.2,
+     13.9
+    ],
+    [
+     33.2,
+     106.1,
+     4.0,
+     80.9,
+     22.6,
+     18.6
+    ],
+    [
+     88.6,
+     42.0,
+     410.6,
+     0.5,
+     0.8,
+     1.9
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.023,
+    "passenger": 0.965,
+    "truck": 0.012
+   },
+   "pietoni_h": 438.2,
+   "lipsa": null
+  },
+  {
+   "inceput": "18:45",
+   "sfarsit": "19:00",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2429.7,
+    "catargiu": 1672.3,
+    "dacia_est": 289.1,
+    "dacia_vest": 675.4
+   },
+   "od_veh_h": [
+    [
+     1.0,
+     2087.7,
+     295.0,
+     6.6,
+     0.7,
+     38.8
+    ],
+    [
+     1542.8,
+     0.6,
+     24.8,
+     66.9,
+     34.5,
+     2.6
+    ],
+    [
+     36.1,
+     115.6,
+     4.3,
+     88.2,
+     24.6,
+     20.2
+    ],
+    [
+     101.7,
+     56.2,
+     506.9,
+     0.5,
+     0.8,
+     9.4
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.001,
+    "bus": 0.023,
+    "passenger": 0.967,
+    "truck": 0.009
+   },
+   "pietoni_h": 464.3,
+   "lipsa": null
+  },
+  {
+   "inceput": "19:00",
+   "sfarsit": "19:15",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2035.0,
+    "catargiu": 1541.3,
+    "dacia_est": 368.3,
+    "dacia_vest": 488.9
+   },
+   "od_veh_h": [
+    [
+     1.0,
+     1733.1,
+     205.0,
+     23.8,
+     17.7,
+     54.3
+    ],
+    [
+     1350.4,
+     0.7,
+     99.3,
+     61.7,
+     2.4,
+     26.8
+    ],
+    [
+     46.0,
+     147.3,
+     5.5,
+     112.3,
+     31.3,
+     25.8
+    ],
+    [
+     64.2,
+     41.2,
+     372.8,
+     0.5,
+     0.8,
+     9.5
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.004,
+    "bus": 0.026,
+    "passenger": 0.963,
+    "truck": 0.007
+   },
+   "pietoni_h": 379.3,
+   "lipsa": null
+  },
+  {
+   "inceput": "19:15",
+   "sfarsit": "19:30",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2490.9,
+    "catargiu": 1528.8,
+    "dacia_est": 360.4,
+    "dacia_vest": 443.5
+   },
+   "od_veh_h": [
+    [
+     1.1,
+     2163.7,
+     285.0,
+     7.1,
+     18.5,
+     15.5
+    ],
+    [
+     1267.2,
+     0.8,
+     168.7,
+     61.2,
+     27.9,
+     3.0
+    ],
+    [
+     45.0,
+     144.1,
+     5.4,
+     109.9,
+     30.6,
+     25.2
+    ],
+    [
+     49.8,
+     57.6,
+     333.0,
+     0.5,
+     0.8,
+     1.9
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.031,
+    "passenger": 0.962,
+    "truck": 0.007
+   },
+   "pietoni_h": 425.1,
+   "lipsa": null
+  },
+  {
+   "inceput": "19:30",
+   "sfarsit": "19:45",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 1934.9,
+    "catargiu": 1603.7,
+    "dacia_est": 269.3,
+    "dacia_vest": 362.9
+   },
+   "od_veh_h": [
+    [
+     1.0,
+     1649.8,
+     260.0,
+     6.7,
+     17.4,
+     0.0
+    ],
+    [
+     1430.8,
+     0.7,
+     69.9,
+     64.1,
+     24.4,
+     13.8
+    ],
+    [
+     33.7,
+     107.7,
+     4.0,
+     82.1,
+     22.9,
+     18.8
+    ],
+    [
+     29.0,
+     15.8,
+     315.4,
+     0.4,
+     0.7,
+     1.6
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.028,
+    "passenger": 0.956,
+    "truck": 0.016
+   },
+   "pietoni_h": 434.9,
+   "lipsa": null
+  },
+  {
+   "inceput": "19:45",
+   "sfarsit": "20:00",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 1957.1,
+    "catargiu": 1360.3,
+    "dacia_est": 269.3,
+    "dacia_vest": 342.7
+   },
+   "od_veh_h": [
+    [
+     1.0,
+     1639.7,
+     215.0,
+     22.3,
+     32.5,
+     46.6
+    ],
+    [
+     1234.1,
+     0.6,
+     56.0,
+     54.4,
+     12.7,
+     2.5
+    ],
+    [
+     33.7,
+     107.7,
+     4.0,
+     82.1,
+     22.9,
+     18.8
+    ],
+    [
+     47.7,
+     40.2,
+     251.8,
+     0.4,
+     0.7,
+     1.8
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.028,
+    "passenger": 0.962,
+    "truck": 0.01
+   },
+   "pietoni_h": 434.9,
+   "lipsa": null
+  },
+  {
+   "inceput": "20:00",
+   "sfarsit": "20:15",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2057.2,
+    "catargiu": 1528.8,
+    "dacia_est": 245.5,
+    "dacia_vest": 463.7
+   },
+   "od_veh_h": [
+    [
+     1.3,
+     1771.9,
+     205.0,
+     9.0,
+     23.4,
+     46.6
+    ],
+    [
+     1319.6,
+     0.6,
+     113.0,
+     61.2,
+     22.0,
+     12.4
+    ],
+    [
+     30.7,
+     98.2,
+     3.7,
+     74.9,
+     20.9,
+     17.2
+    ],
+    [
+     45.0,
+     37.9,
+     378.0,
+     0.4,
+     0.7,
+     1.7
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.03,
+    "passenger": 0.957,
+    "truck": 0.013
+   },
+   "pietoni_h": 261.6,
+   "lipsa": null
+  },
+  {
+   "inceput": "20:15",
+   "sfarsit": "20:30",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2001.6,
+    "catargiu": 1422.7,
+    "dacia_est": 304.9,
+    "dacia_vest": 463.7
+   },
+   "od_veh_h": [
+    [
+     1.0,
+     1766.9,
+     195.0,
+     6.9,
+     0.7,
+     31.0
+    ],
+    [
+     1205.7,
+     0.7,
+     142.7,
+     56.9,
+     13.9,
+     2.8
+    ],
+    [
+     38.1,
+     122.0,
+     4.6,
+     93.0,
+     25.9,
+     21.3
+    ],
+    [
+     28.7,
+     28.7,
+     403.0,
+     0.5,
+     0.8,
+     2.0
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.025,
+    "passenger": 0.967,
+    "truck": 0.008
+   },
+   "pietoni_h": 291.0,
+   "lipsa": null
+  },
+  {
+   "inceput": "20:30",
+   "sfarsit": "20:45",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 1740.3,
+    "catargiu": 1422.7,
+    "dacia_est": 289.1,
+    "dacia_vest": 241.9
+   },
+   "od_veh_h": [
+    [
+     1.1,
+     1459.6,
+     195.0,
+     26.3,
+     19.5,
+     38.8
+    ],
+    [
+     1237.0,
+     0.6,
+     103.7,
+     56.9,
+     12.1,
+     12.5
+    ],
+    [
+     36.1,
+     115.6,
+     4.3,
+     88.2,
+     24.6,
+     20.2
+    ],
+    [
+     72.6,
+     15.3,
+     151.5,
+     0.4,
+     0.6,
+     1.5
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.023,
+    "passenger": 0.965,
+    "truck": 0.012
+   },
+   "pietoni_h": 219.1,
+   "lipsa": null
+  },
+  {
+   "inceput": "20:45",
+   "sfarsit": "21:00",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 1962.7,
+    "catargiu": 1273.0,
+    "dacia_est": 273.2,
+    "dacia_vest": 272.2
+   },
+   "od_veh_h": [
+    [
+     0.9,
+     1734.0,
+     190.0,
+     6.1,
+     0.6,
+     31.0
+    ],
+    [
+     1129.2,
+     0.7,
+     63.1,
+     50.9,
+     14.3,
+     14.8
+    ],
+    [
+     34.2,
+     109.3,
+     4.1,
+     83.3,
+     23.2,
+     19.1
+    ],
+    [
+     43.5,
+     9.5,
+     216.4,
+     0.4,
+     0.7,
+     1.6
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.028,
+    "passenger": 0.951,
+    "truck": 0.021
+   },
+   "pietoni_h": 225.6,
+   "lipsa": null
+  },
+  {
+   "inceput": "21:00",
+   "sfarsit": "21:15",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 2346.3,
+    "catargiu": 1335.4,
+    "dacia_est": 217.8,
+    "dacia_vest": 428.4
+   },
+   "od_veh_h": [
+    [
+     0.9,
+     2001.9,
+     290.0,
+     6.3,
+     0.6,
+     46.6
+    ],
+    [
+     1214.8,
+     0.7,
+     61.4,
+     53.4,
+     2.3,
+     2.8
+    ],
+    [
+     27.2,
+     87.1,
+     3.3,
+     66.4,
+     18.5,
+     15.2
+    ],
+    [
+     42.8,
+     22.8,
+     360.1,
+     0.4,
+     0.7,
+     1.6
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.031,
+    "passenger": 0.96,
+    "truck": 0.009
+   },
+   "pietoni_h": 300.8,
+   "lipsa": null
+  },
+  {
+   "inceput": "21:15",
+   "sfarsit": "21:30",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 1884.8,
+    "catargiu": 1310.4,
+    "dacia_est": 257.4,
+    "dacia_vest": 388.1
+   },
+   "od_veh_h": [
+    [
+     1.0,
+     1643.8,
+     200.0,
+     23.8,
+     0.7,
+     15.5
+    ],
+    [
+     1163.4,
+     0.7,
+     76.4,
+     52.4,
+     14.6,
+     2.9
+    ],
+    [
+     32.2,
+     103.0,
+     3.9,
+     78.5,
+     21.9,
+     18.0
+    ],
+    [
+     57.4,
+     26.4,
+     293.4,
+     0.5,
+     0.8,
+     9.6
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.001,
+    "bus": 0.02,
+    "passenger": 0.968,
+    "truck": 0.01
+   },
+   "pietoni_h": 248.5,
+   "lipsa": null
+  },
+  {
+   "inceput": "21:30",
+   "sfarsit": "21:45",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 1784.8,
+    "catargiu": 1254.2,
+    "dacia_est": 217.8,
+    "dacia_vest": 267.1
+   },
+   "od_veh_h": [
+    [
+     0.9,
+     1524.4,
+     175.0,
+     6.2,
+     0.6,
+     77.6
+    ],
+    [
+     1148.9,
+     0.7,
+     38.0,
+     50.2,
+     2.3,
+     14.3
+    ],
+    [
+     27.2,
+     87.1,
+     3.3,
+     66.4,
+     18.5,
+     15.2
+    ],
+    [
+     35.6,
+     3.2,
+     225.0,
+     0.5,
+     0.8,
+     1.9
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.021,
+    "passenger": 0.973,
+    "truck": 0.006
+   },
+   "pietoni_h": 160.2,
+   "lipsa": null
+  },
+  {
+   "inceput": "21:45",
+   "sfarsit": "22:00",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 1868.2,
+    "catargiu": 1010.9,
+    "dacia_est": 301.0,
+    "dacia_vest": 262.1
+   },
+   "od_veh_h": [
+    [
+     0.9,
+     1623.4,
+     190.0,
+     6.3,
+     16.4,
+     31.0
+    ],
+    [
+     912.2,
+     0.6,
+     43.2,
+     40.4,
+     12.0,
+     2.4
+    ],
+    [
+     37.6,
+     120.4,
+     4.5,
+     91.8,
+     25.6,
+     21.1
+    ],
+    [
+     32.0,
+     17.5,
+     209.7,
+     0.4,
+     0.7,
+     1.7
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.002,
+    "bus": 0.016,
+    "passenger": 0.97,
+    "truck": 0.013
+   },
+   "pietoni_h": 202.7,
+   "lipsa": null
+  },
+  {
+   "inceput": "22:00",
+   "sfarsit": "22:15",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 1334.4,
+    "catargiu": 1129.4,
+    "dacia_est": 194.0,
+    "dacia_vest": 252.0
+   },
+   "od_veh_h": [
+    [
+     0.9,
+     1064.8,
+     165.0,
+     20.5,
+     44.5,
+     38.8
+    ],
+    [
+     994.0,
+     0.6,
+     64.6,
+     45.2,
+     12.3,
+     12.7
+    ],
+    [
+     24.3,
+     77.6,
+     2.9,
+     59.2,
+     16.5,
+     13.6
+    ],
+    [
+     47.4,
+     25.2,
+     176.4,
+     0.4,
+     0.7,
+     1.8
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.002,
+    "bus": 0.027,
+    "motorcycle": 0.002,
+    "passenger": 0.956,
+    "truck": 0.013
+   },
+   "pietoni_h": 258.3,
+   "lipsa": null
+  },
+  {
+   "inceput": "22:15",
+   "sfarsit": "22:30",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 1512.3,
+    "catargiu": 1304.2,
+    "dacia_est": 150.5,
+    "dacia_vest": 156.2
+   },
+   "od_veh_h": [
+    [
+     0.9,
+     1343.6,
+     130.0,
+     6.1,
+     0.6,
+     31.0
+    ],
+    [
+     1166.4,
+     0.6,
+     22.4,
+     52.2,
+     50.6,
+     12.1
+    ],
+    [
+     18.8,
+     60.2,
+     2.3,
+     45.9,
+     12.8,
+     10.5
+    ],
+    [
+     47.6,
+     3.0,
+     102.7,
+     0.4,
+     0.7,
+     1.8
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.002,
+    "bus": 0.02,
+    "passenger": 0.969,
+    "truck": 0.009
+   },
+   "pietoni_h": 137.3,
+   "lipsa": null
+  },
+  {
+   "inceput": "22:30",
+   "sfarsit": "22:45",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 1239.9,
+    "catargiu": 1129.4,
+    "dacia_est": 103.0,
+    "dacia_vest": 206.6
+   },
+   "od_veh_h": [
+    [
+     1.2,
+     1051.3,
+     155.0,
+     8.3,
+     0.8,
+     23.3
+    ],
+    [
+     992.3,
+     0.6,
+     65.9,
+     45.2,
+     23.0,
+     2.5
+    ],
+    [
+     12.9,
+     41.2,
+     1.5,
+     31.4,
+     8.8,
+     7.2
+    ],
+    [
+     62.0,
+     10.3,
+     131.4,
+     0.4,
+     0.7,
+     1.8
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.04,
+    "passenger": 0.945,
+    "truck": 0.015
+   },
+   "pietoni_h": 134.1,
+   "lipsa": null
+  },
+  {
+   "inceput": "22:45",
+   "sfarsit": "23:00",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 1095.3,
+    "catargiu": 1123.2,
+    "dacia_est": 134.6,
+    "dacia_vest": 211.7
+   },
+   "od_veh_h": [
+    [
+     0.8,
+     965.9,
+     115.0,
+     5.3,
+     0.5,
+     7.8
+    ],
+    [
+     997.9,
+     0.6,
+     34.0,
+     44.9,
+     43.3,
+     2.5
+    ],
+    [
+     16.8,
+     53.9,
+     2.0,
+     41.1,
+     11.4,
+     9.4
+    ],
+    [
+     32.1,
+     10.2,
+     166.4,
+     0.4,
+     0.7,
+     1.8
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.035,
+    "passenger": 0.956,
+    "truck": 0.009
+   },
+   "pietoni_h": 65.4,
+   "lipsa": null
+  },
+  {
+   "inceput": "23:00",
+   "sfarsit": "23:15",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 989.7,
+    "catargiu": 961.0,
+    "dacia_est": 150.5,
+    "dacia_vest": 141.1
+   },
+   "od_veh_h": [
+    [
+     0.9,
+     846.3,
+     120.0,
+     6.3,
+     0.6,
+     15.5
+    ],
+    [
+     869.6,
+     0.7,
+     36.4,
+     38.4,
+     13.2,
+     2.6
+    ],
+    [
+     18.8,
+     60.2,
+     2.3,
+     45.9,
+     12.8,
+     10.5
+    ],
+    [
+     24.2,
+     14.1,
+     98.8,
+     0.6,
+     1.0,
+     2.4
+    ]
+   ],
+   "pondere_clase": {
+    "bicycle": 0.003,
+    "bus": 0.033,
+    "passenger": 0.95,
+    "truck": 0.015
+   },
+   "pietoni_h": 52.3,
+   "lipsa": null
+  },
+  {
+   "inceput": "23:15",
+   "sfarsit": "23:30",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 1084.2,
+    "catargiu": 873.6,
+    "dacia_est": 118.8,
+    "dacia_vest": 115.9
+   },
+   "od_veh_h": [
+    [
+     0.8,
+     861.0,
+     100.0,
+     19.5,
+     56.3,
+     46.6
+    ],
+    [
+     754.5,
+     0.6,
+     69.8,
+     34.9,
+     11.5,
+     2.3
+    ],
+    [
+     14.8,
+     47.5,
+     1.8,
+     36.2,
+     10.1,
+     8.3
+    ],
+    [
+     26.3,
+     3.1,
+     83.5,
+     0.5,
+     0.8,
+     1.9
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.031,
+    "passenger": 0.961,
+    "truck": 0.008
+   },
+   "pietoni_h": 81.8,
+   "lipsa": null
+  },
+  {
+   "inceput": "23:30",
+   "sfarsit": "23:45",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 984.1,
+    "catargiu": 892.3,
+    "dacia_est": 118.8,
+    "dacia_vest": 115.9
+   },
+   "od_veh_h": [
+    [
+     0.9,
+     823.8,
+     115.0,
+     6.0,
+     30.7,
+     7.8
+    ],
+    [
+     814.5,
+     0.5,
+     28.9,
+     35.7,
+     10.5,
+     2.1
+    ],
+    [
+     14.8,
+     47.5,
+     1.8,
+     36.2,
+     10.1,
+     8.3
+    ],
+    [
+     17.4,
+     24.6,
+     63.8,
+     0.4,
+     0.7,
+     9.0
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.011,
+    "passenger": 0.968,
+    "truck": 0.021
+   },
+   "pietoni_h": 32.7,
+   "lipsa": null
+  },
+  {
+   "inceput": "23:45",
+   "sfarsit": "24:00",
+   "durata_s": 900,
+   "intrari_veh_h": {
+    "magheru": 761.7,
+    "catargiu": 805.0,
+    "dacia_est": 87.1,
+    "dacia_vest": 121.0
+   },
+   "od_veh_h": [
+    [
+     0.9,
+     613.6,
+     80.0,
+     21.1,
+     30.7,
+     15.5
+    ],
+    [
+     746.9,
+     0.6,
+     12.0,
+     32.2,
+     11.1,
+     2.2
+    ],
+    [
+     10.9,
+     34.8,
+     1.3,
+     26.6,
+     7.4,
+     6.1
+    ],
+    [
+     18.1,
+     10.6,
+     89.2,
+     0.5,
+     0.8,
+     1.8
+    ]
+   ],
+   "pondere_clase": {
+    "bus": 0.013,
+    "passenger": 0.984,
+    "truck": 0.003
+   },
+   "pietoni_h": 29.4,
+   "lipsa": null
+  }
+ ]
+}
