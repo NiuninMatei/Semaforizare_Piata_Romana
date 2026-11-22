@@ -233,6 +233,16 @@ class TestMain(Temporar):
         self.assertEqual(set(rezumat), {"versiune", "stari"})
         self.assertNotIn("senzor", capturi.STARI)                              # starea „senzor” a ieșit odată cu panoul
 
+    def test_fara_versiune_pagina_de_acum(self):
+        """(P-015) Fără --versiune, capturile sunt ale paginii de acum („curent”), nu ale celei de la M1; --demonstratie
+        merge și fără ea."""
+        chemari, rezumat, _ = self.ruleaza()
+        self.assertEqual(rezumat["versiune"], "curent")
+        self.assertEqual({a[0] for a, _ in chemari}, {sursa("curent")})        # sursa dată lui randeaza: pagina de acum
+        chemari, rezumat, erori = self.ruleaza("--demonstratie", "--ceas", CEAS_TEXT)
+        self.assertEqual((rezumat["versiune"], [a[2].stem for a, _ in chemari]), ("curent", list(capturi.DEMONSTRATIE)))
+        self.assertEqual(erori, "")
+
     def test_ceasul_si_scara_doar_cu_prezentarea(self):
         for optiuni in (("--ceas", CEAS_TEXT), ("--scara", "2")):
             with self.assertRaises(SystemExit) as e:
@@ -269,6 +279,18 @@ class TestMain(Temporar):
         self.assertEqual({k["fara_focus"] for _, k in chemari}, {False})       # pagina veche, fotografiată ca până acum
         self.assertEqual([a[1] for a, _ in chemari], list(capturi.PREZENTARE.values()))
         self.assertEqual((rezumat["ceas"], erori), (CEAS_TEXT, ""))
+
+
+class TestEvaluareVersiune(unittest.TestCase):
+    def test_versiunea_e_obligatorie(self):
+        """(P-015) La evaluare, --versiune se dă mereu: fără ea, argparse oprește comanda înaintea oricărei cereri."""
+        from romana.dashboard import evaluare
+        erori = io.StringIO()
+        with mock.patch.object(evaluare.sys, "stdout", io.TextIOWrapper(io.BytesIO(), encoding="utf-8")), \
+                contextlib.redirect_stderr(erori), self.assertRaises(SystemExit) as e:
+            evaluare.main(["trimite"])
+        self.assertEqual(e.exception.code, 2)
+        self.assertIn("--versiune", erori.getvalue())
 
 
 class TestPaginaArhiva(unittest.TestCase):
@@ -426,7 +448,7 @@ class TestDemonstratie(Temporar):
         self.assertEqual(erori, "")
 
     def test_doar_cu_pagina_de_acum_si_fara_prezentare(self):
-        for optiuni in (("--versiune", "m2", "--demonstratie"), ("--demonstratie",),
+        for optiuni in (("--versiune", "m2", "--demonstratie"), ("--versiune", "m1", "--demonstratie"),   # fără ea: „curent”
                         ("--versiune", "curent", "--prezentare", "--demonstratie")):
             with self.assertRaises(SystemExit) as e:
                 self.ruleaza(*optiuni)
@@ -455,7 +477,7 @@ class TestDemonstratie(Temporar):
 
     def test_pasii_cu_clic(self):
         """Ce apasă fiecare pas: pașii 3–6 pornesc din cel dinainte, ca pe viu („Comandă manuală” pe verdele Daciei adus de „Schimbă acum”,
-        apoi „Da” și direcția, apoi „Reveniți…”); camera ascunsă și „Detalii”, din starea de bază."""
+        apoi „Da” și direcția, apoi „Revino…”); camera ascunsă și „Detalii”, din starea de bază."""
         d, baza = capturi.DEMONSTRATIE, capturi.DEMO_BAZA
         self.assertEqual(d["m4_1_pornire"], baza)
         self.assertEqual(d["m4_3_schimba"], baza + capturi.efect("schimba"))
@@ -754,8 +776,8 @@ class TestEfectulInChrome(Temporar):
         t = self.text("m4_2_amana")
         self.comun(t)
         self.assertIn("Se aplică „Amână”: verdele următor vine cu 15\u00a0s mai târziu.", t)
-        self.assertIn("în ≈55\u00a0s.", t)                                   # anunțul mutat: 41 s, apoi 15 s mai târziu, cu 1 s trecută
-        self.assertNotIn("în ≈41\u00a0s", t)
+        self.assertIn("peste ≈55\u00a0s.", t)                                # anunțul mutat: 41 s, apoi 15 s mai târziu, cu 1 s trecută
+        self.assertNotIn("peste ≈41\u00a0s", t)
         self.assertIn("Nu se mai poate amâna", t)                            # în locul butonului folosit
         self.assertNotIn("Amână cu", t)
         self.assertIn("Schimbă acum", t)
@@ -765,7 +787,7 @@ class TestEfectulInChrome(Temporar):
         self.comun(t)
         self.assertIn("Aplicat la 08:30:11: „Schimbă acum”, cu 30\u00a0s mai devreme decât în plan.", t)   # ora clicului (ceasul fixat) + 11 s simulate, la viteza 1
         self.assertNotIn("Se aplică", t)
-        self.assertIn("în ≈60\u00a0s.", t)                                   # anunțul de după: verdele următor, al Magheru–Catargiu
+        self.assertIn("peste ≈60\u00a0s.", t)                                # anunțul de după: verdele următor, al Magheru–Catargiu
         self.assertIn("Amână cu 15\u00a0s", t)
 
     def test_manual_confirmare(self):
@@ -783,7 +805,7 @@ class TestEfectulInChrome(Temporar):
         self.assertIn("Aplicat la 08:30:00: Verde pe Magheru și Lascăr Catargiu.", t)
         for nu in ("e deja activă", "Verde pe Bd. Dacia, est și vest.", "Conducerea a trecut"):
             self.assertNotIn(nu, t)
-        self.assertIn("Reveniți la „Planul observat”", t)
+        self.assertIn("Revino la „Planul observat”", t)
 
     def test_revenire(self):
         """Din pasul 5: confirmarea predării, sub rândul „Aplicat la …” al direcției; comanda a fost dată de aici, deci nu „Conducerea a trecut”."""
