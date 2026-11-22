@@ -52,17 +52,19 @@ lucrului stă într-un fișier local, neversionat.
 `src/romana/control` (SignalController sigur, mediu Gymnasium, PPO, Webster/actuated/Max-Pressure, evaluare) →
 `src/romana/dashboard` (Flask, http://localhost:8050). Config în `config/*.json`.
 
-## Stare curentă (15.11.2026)
+## Stare curentă (22.11.2026)
 
-- Bornele M1 (01.11), M2 (08.11) și M3 (15.11) s-au ținut; prezentarea M3 e în `docs/prezentari/Prezentare_M3.pdf`.
+- Bornele M1 (01.11), M2 (08.11), M3 (15.11) și M4 (22.11) s-au ținut; prezentarea M4 e în
+  `docs/prezentari/Prezentare_M4.pdf`.
 - Colectarea continuă de la cameră s-a încheiat duminică, 15.11, la 09:08, după M3, printr-o oprire anunțată; setul de
   numărători s-a închis cu ziua de 14.11 și e publicat întreg. Ziua de 15.11, neîncheiată, rămâne local.
-- M4: duminică, 22.11.2026, online. M5, mutată de profesorul coordonator în ianuarie 2027 (data se anunță pe 22.11, la
-  M4): prezentarea cap-coadă, cu proiectul adus în forma lui finală, matură, bună de evaluat de la un capăt la celălalt.
-- Observațiile profesorului coordonator la M3 (`docs/DOCUMENTATIE.md` § 12.2, C1–C3): ecranul dispeceratului se simplifică
-  mult (puțin text, puține locuri de privit deodată), iar fiecare prezentare cuprinde și un scurt rezumat al drumului de
-  până atunci.
-- Lucrul pentru bornele următoare (M4, M5) se pregătește pe ramuri locale și se publică la borna lui.
+- M4, duminică, 22.11.2026, online: ecranul simplu al dispeceratului, cu anunțul „Ce urmează” și cele două intervenții,
+  doar în simulare. Ramura bornei, unită în `main` pe 19.11, s-a publicat în dimineața bornei.
+- Observațiile profesorului coordonator la M3 (`docs/DOCUMENTATIE.md` § 12.2, C1–C3): simplificarea ecranului
+  dispeceratului și scurtul rezumat al drumului de până atunci, la fiecare prezentare, s-au aplicat la M4 (C1, C2).
+- M5, duminică, 6.12.2026 (data aleasă de autor dintre cele două anunțate la M4; cealaltă: 24.01.2027): prezentarea cap-coadă,
+  cu proiectul adus în forma lui finală, matură, bună de evaluat de la un capăt la celălalt (C3). Lucrul pentru ea se
+  pregătește pe o ramură locală și se publică în ziua bornei.
 - Pe 14.11.2026, istoricul public a fost rescris: versiunile mai vechi ale acestui fișier și arhiva stărilor de lucru au
   fost retrase, iar nouă mesaje de commit au fost reformulate. De aceea, codurile commit-urilor s-au schimbat începând cu
   al 17-lea, din 21.10.2026 (primele 16 au rămas aceleași); conținutul celorlalte fișiere a rămas același, la fiecare pas.

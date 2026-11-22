@@ -94,7 +94,7 @@ teleportări, nu că planul ar fi mai bun pe stradă: pe geamănul corectat, 12/
 > Totul se petrece în simulare: proiectul nu comandă niciun semafor real. Proiectul nu este afiliat cu Webcam România
 > sau cu operatorul camerei. Din imaginile camerei, depozitul conține un singur cadru estompat, publicat cu acordul scris
 > al Webcam România. Din el sunt făcute cele două imagini din `docs/imagini/`, iar dispeceratul o arată pe prima dintr-o copie
-> identică. Același cadru apare și în prezentarea bornei M1, din `docs/prezentari/`.
+> identică. Același cadru apare și în prezentările bornelor M1 și M4, din `docs/prezentari/`.
 
 Proiect pentru disciplinele *Interfețe om-calculator* și *Internet of Things* · Universitatea Transilvania din Brașov,
 Facultatea de Matematică și Informatică, Informatică ID, anul III, grupa 10LD541 · 2026–2027 · Autor: **Niunin Matei-Gabriel**.
@@ -403,8 +403,9 @@ abrevierile. Ce merită citit, după interes:
 Prezentările bornelor proiectului, comune celor două discipline, *Interfețe om-calculator* și *Internet of Things*:
 [M1, 01.11.2026](docs/prezentari/Prezentare_M1.pdf), cu rezultatul de −7%, retras între timp;
 [M2, 08.11.2026](docs/prezentari/Prezentare_M2.pdf), cu camera publică, ca senzor IoT, și omul care supraveghează prin dispecerat;
-[M3, 15.11.2026](docs/prezentari/Prezentare_M3.pdf), cu ecranul care spune ce face comanda și ce face senzorul.
-Borna M4 se prezintă pe 22.11.2026, cu ecranul simplu al dispeceratului și anunțul „Ce urmează”.
+[M3, 15.11.2026](docs/prezentari/Prezentare_M3.pdf), cu ecranul care spune ce face comanda și ce face senzorul;
+[M4, 22.11.2026](docs/prezentari/Prezentare_M4.pdf), cu ecranul simplu al dispeceratului și anunțul „Ce urmează”.
+Borna M5, prezentarea cap-coadă, se ține pe 6.12.2026.
 
 ## Limite principale
 
@@ -441,7 +442,7 @@ fluxului în scop academic și necomercial, cu sursa indicată („Webcam Român
 publicarea a 1–2 capturi cu persoanele estompate (§ 14.1). Pe baza acestui acord, `docs/imagini/` conține două imagini
 ale camerei, `camera_piata_romana.jpg` și `camera_zone.jpg`, dintr-un singur cadru din 28.10.2026. Pe ele sunt estompate
 persoanele, plăcuțele tuturor vehiculelor și textul publicitar al camerei (figurile 4.1 și 4.2). Același cadru apare și
-în prezentarea bornei M1, din `docs/prezentari/`. Dispeceratul o arată pe prima dintr-o copie identică,
+în prezentările bornelor M1 și M4, din `docs/prezentari/`. Dispeceratul o arată pe prima dintr-o copie identică,
 `src/romana/dashboard/static/imagini/camera_arhiva.jpg`. Aceste două imagini și copia primei nu intră sub nicio licență a
 proiectului (`LicenseRef-Toate-drepturile-rezervate`); celelalte figuri din `docs/imagini/` sunt ale proiectului. Butonul
 „În direct” al dispeceratului încarcă, la clic, playerul pe care Webcam România îl oferă public pentru încorporare; imaginea
@@ -483,9 +484,9 @@ borna M4 au scris și o parte din cod și din texte. Claude a scris aproape tot 
 colectarea datelor, antrenarea și evaluarea. Commit-urile lui, adică versiunile salvate de el în istoric, poartă linia
 `Co-Authored-By: Claude …`.
 
-**Starea proiectului (19.11.2026).** Primele trei borne, M1, M2 și M3, comune disciplinelor *Interfețe om-calculator* și
-*Internet of Things*, s-au prezentat pe 1.11, pe 8.11 și pe 15.11. Borna M4 se prezintă pe 22.11, iar M5, prezentarea
-cap-coadă, s-a mutat în ianuarie 2027; data ei se anunță pe 22.11, la M4. De la M1 (lista schimbărilor, § 12.3):
+**Starea proiectului (22.11.2026).** Primele patru borne, M1, M2, M3 și M4, comune disciplinelor *Interfețe om-calculator*
+și *Internet of Things*, s-au prezentat pe 1.11, pe 8.11, pe 15.11 și pe 22.11. Borna M5, prezentarea cap-coadă, se ține
+pe 6.12.2026, data aleasă de autor dintre cele două anunțate la M4 (cealaltă: 24.01.2027). De la M1 (lista schimbărilor, § 12.3):
 
 - dispeceratul a fost evaluat de evaluatori AI declarați și reparat în trei ture, iar din 3.11, seara, persoanele invitate de
   autor l-au putut încerca într-o sondare, pe o pagină publică (§ 8);
@@ -520,9 +521,10 @@ Pe 18 și 19.11, demonstrația a fost încercată de șase ori pe viu, cu simula
 la ultima probă, a șasea, pornită din ramura principală cu lansatorul demonstrației, pe pagina bornei, toți pașii au
 mers, fără derulare, iar în „Detalii”, cartonașul traficului măsurat de cameră, cu ultimele ei valori, din 15.11, a
 încăput întreg (§ 8).
-Demonstrația bornei M4 merge fără
-cameră, pe profilul de referință, o ipoteză, și se pornește cu `scripts\M4_demonstratie.bat` (§ 11.5). Prezentarea pregătită
-pentru M4 are, ca a doua pagină, drumul de până acum (C2, § 12.2).
+Borna M4 s-a ținut pe 22.11, online; demonstrația ei merge fără
+cameră, pe profilul de referință, o ipoteză, și se pornește cu `scripts\M4_demonstratie.bat` (§ 11.5).
+La bornă nu au fost observații noi.
+[Prezentarea bornei M4](docs/prezentari/Prezentare_M4.pdf) are, ca a doua pagină, drumul de până acum (C2, § 12.2).
 
 Până pe 30.10, Borna 9 adusese experimentele E10–E14 (§ 9.5), veghea fluxului de cadre (§ 4.6), capacitatea geamănului
 (§ 6.4) și testele pe zilele de luni, miercuri și joi (§ 9.9, § 9.10); capacitatea și rezultatele acestor teste s-au
