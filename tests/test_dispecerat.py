@@ -5225,16 +5225,24 @@ class TestMasuraInainteSiDupa(unittest.TestCase):
     LOCURI_MAX = 7
 
     def test_masura(self):
+        # Cu ROMANA_MASURA_PRELUAT=<o măsură scrisă mai înainte> (de pildă docs/rezultate/masura_ecran_m4.json), paginile vechi care lipsesc din
+        # dosar nu se măsoară: cheile lor, în afară de cele `acum_…`, se preiau întocmai din acel fișier, iar cheia `preluat_din` spune de unde și
+        # care. Cu ROMANA_MASURA_IESIRE=<fișier>, măsura se scrie acolo, nu în masura.json din dosar; fișierul preluat nu se rescrie niciodată.
         dosar = Path(os.environ["ROMANA_MASURA"])
-        pagini = {"inainte": dosar / "inainte.html", "treapta1": dosar / "treapta1.html"}
-        if (dosar / "treapta2.html").exists():
-            pagini["treapta2"] = dosar / "treapta2.html"
+        preluat = Path(os.environ["ROMANA_MASURA_PRELUAT"]) if os.environ.get("ROMANA_MASURA_PRELUAT") else None
+        iesire = Path(os.environ["ROMANA_MASURA_IESIRE"]) if os.environ.get("ROMANA_MASURA_IESIRE") else dosar / "masura.json"
+        vechi = None
+        if preluat is not None:                  # citită înaintea măsurării: o cale greșită cade înaintea rulărilor din Chrome
+            self.assertNotEqual(iesire.resolve(), preluat.resolve(), "măsura preluată nu se rescrie")
+            vechi = json.loads(preluat.read_text(encoding="utf-8"))
+        pagini = {nume: dosar / f"{nume}.html" for nume in ("inainte", "treapta1", "treapta2")}
+        pagini = {nume: cale for nume, cale in pagini.items() if cale.exists() or (preluat is None and nume != "treapta2")}
         pagini["acum"] = C.VERSIUNI["curent"]
         baza = MASURA.replace("%LOCURI%", json.dumps(LOCURI_DE_PRIVIT)).replace("%FUNCTII%", MASURA_FUNCTII)
         scenariu = baza.replace("%INAINTE%", "")
         scenarii = {nume: scenariu for nume in pagini}
         senzor = dosar / "inainte_senzor.json"
-        if senzor.exists():
+        if senzor.exists() and "inainte" in pagini:
             stare = json.dumps(json.loads(senzor.read_text(encoding="utf-8")), ensure_ascii=False).replace("<", chr(92) + "u003c")
             pagini = {"inainte": pagini["inainte"], "inainte_aratat": pagini["inainte"], **{k: c for k, c in pagini.items() if k != "inainte"}}
             scenarii["inainte_aratat"] = baza.replace("%INAINTE%", MASURA_ARATAT.replace("%SENZOR%", stare))
@@ -5247,7 +5255,12 @@ class TestMasuraInainteSiDupa(unittest.TestCase):
                 prime[f"{nume}_{w}x{h}"] = r
                 out[f"{nume}_{w}x{h}"] = {"cuvinte": r["prima"]["cuvinte"], "locuri": r["prima"]["locuri"], "sh": r["sh"],
                                           "pe_secunda": sorted(set(r["aceeasi_stare"]) | set(r["dupa_secunda"]))}
-        (dosar / "masura.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+        if preluat is not None:
+            chei = [k for k in vechi if k not in out and not k.startswith("acum_") and k != "preluat_din"]
+            rad = Path(__file__).resolve().parents[1]
+            izvor = preluat.resolve().relative_to(rad).as_posix() if preluat.resolve().is_relative_to(rad) else preluat.name
+            out = {**{k: vechi[k] for k in chei}, **out, "preluat_din": {"fisier": izvor, "chei": chei}}
+        iesire.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
         self.assertEqual(out["acum_1536x730"]["pe_secunda"], ["cu-anunt"])
         for w, h in ((1536, 730), (1536, 700)):
             x = out[f"acum_{w}x{h}"]
