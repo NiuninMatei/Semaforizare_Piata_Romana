@@ -167,6 +167,23 @@ class TestSectiuniSiNote(Baza):
         self.assertEqual(rupte(self.verifica()), [])
 
 
+class TestSubsectiuniAleAnexelor(Baza):
+    """H-10: „Anexa B.9”, cu intervale și liste, cere și titlul „### B.9 …”, nu doar anexa; textul de sub el rămâne scutit."""
+
+    def test_anexa_b_cu_subsectiuni(self):
+        scrie(self.rad, "docs/DOCUMENTATIE.md", SCHELET.format(
+            patru="În Anexa B.9 și în Anexa B.8; lista Anexa B.9 și B.10; intervalul Anexa B.9–B.11; textul Anexei B.9 "
+                  "și Anexa A. [t](#b9-testul) [u](#b8-lipsa)", noua="Nimic.", doisprezece="Nimic.")
+            + "\n## Anexa B. Istoricul evaluărilor\n\n### B.9 Testul\n\nCorectură din 3.11, ca istoric.\n\n"
+              "### B.10 Confirmarea\n\nNimic.\n")
+        r = self.verifica()
+        x = rupte(r)
+        self.assertEqual(sorted(t for f, t in x if f == "anexă"), ["Anexa B.11", "Anexa B.8"])
+        self.assertIn(("ancoră", "#b8-lipsa"), x)
+        self.assertNotIn(("ancoră", "#b9-testul"), x)
+        self.assertEqual((r["documentatie"]["strat_randuri"], r["documentatie"]["strat_randuri_scutite"]), (0, 1))
+
+
 class TestCai(Baza):
     """TN-11b, 2: un fișier lipsă, apoi aceeași cale marcată ca locală; în plus, numele scurte și tiparele."""
 

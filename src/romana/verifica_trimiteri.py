@@ -3,6 +3,7 @@
 Citește `docs/DOCUMENTATIE.md` și `README.md` și caută, mecanic, fiecare trimitere:
 
   - „§ x.y”, cu intervale („§ 9.8–9.10”) și liste („§ 9.9 și 9.10”), „capitolul N”, „Anexa X”: există titlul;
+    „Anexa B.9”, cu intervale („Anexa B.9–B.10”) și liste („Anexa B.5 și B.9”): există anexa și titlul „### B.9 …”;
   - „figura x.y”, „figurile x.y și x.z”: există legenda „*Figura x.y”;
   - rândurile tabelului din § 12.2 (O8, P1–P5, C1–C3), citate pe un rând care pomenește „§ 12.2”: există în tabel;
   - notele de subsol `[^nume]`: niciuna folosită fără definiție, definită fără folosire ori definită de două ori;
@@ -49,7 +50,7 @@ from urllib.parse import unquote
 
 from romana.common import ROOT
 
-TITLU = re.compile(r"^(#{1,6})\s+(?:(\d+(?:\.\d+)*)\.?\s|Anexa\s+([A-Z])\b)")
+TITLU = re.compile(r"^(#{1,6})\s+(?:(\d+(?:\.\d+)*)\.?\s|Anexa\s+([A-Z])\b|([A-Z])\.(\d+(?:\.\d+)*)\s)")
 TITLU_ORICE = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 GARD = re.compile(r"^\s*(```|~~~)")
 COD_IN_RAND = re.compile(r"`([^`\n]+)`")
@@ -58,7 +59,7 @@ _CONT = (r"(?:\s*[–-]\s*(?:§\s*)?\d+(?:\.\d+)*"
 PARAGRAF = re.compile(r"§\s*(\d+(?:\.\d+)*)((?:" + _CONT + r")*)")
 LICENTE = re.compile(r"(AGPL|LGPL|GPL|ODbL|CC[ -]BY|Legea|art\.|GDPR|RGPD|Regulamentul)[^§()|]{0,15}$")
 CAPITOL = re.compile(r"\b(?:capitolul|capitolele|capitolului|cap\.)\s+(\d+)((?:\s*(?:,|și|–|-)\s*\d+)*)", re.I)
-ANEXA = re.compile(r"\b[Aa]nex(?:a|ei)\s+([A-Z])\b")
+ANEXA = re.compile(r"\b[Aa]nex(?:a|ei)\s+([A-Z])\b(?:\.(\d+(?:\.\d+)*)((?:\s*(?:[–-]|,|și)\s*\1\.\d+(?:\.\d+)*)*))?")
 FIGURA = re.compile(r"\b[Ff]igur(?:a|ii|ile|ilor)\s+(\d+\.\d+)((?:\s*(?:,|și|–|-)\s*\d+\.\d+)*)")
 LEGENDA = re.compile(r"^\*Figura\s+(\d+\.\d+)")
 RAND_12_2 = re.compile(r"\b([OPC])(\d{1,2})(?:\s*[–-]\s*[OPC]?(\d{1,2}))?\b")
@@ -169,6 +170,15 @@ def ancore_fisier(randuri: list[str]) -> set[str]:
         ancore.add(s if vazute[s] == 0 else f"{s}-{vazute[s]}")
         vazute[s] += 1
     return ancore
+
+
+def nume_sectiune(m: re.Match) -> str:
+    """Numele secțiunii unui titlu potrivit de TITLU: „9.2”, „Anexa B” ori, pentru „### B.9 …”, „Anexa B.9”."""
+    if m.group(2):
+        return m.group(2)
+    if m.group(3):
+        return "Anexa " + m.group(3)
+    return f"Anexa {m.group(4)}.{m.group(5)}"
 
 
 def fara_cod(rand: str) -> str:
@@ -541,7 +551,7 @@ class Verificator:
                 continue
             m = TITLU.match(rand)
             if m:
-                sectiune = m.group(2) or ("Anexa " + m.group(3))
+                sectiune = nume_sectiune(m)
             if TITLU_ORICE.match(rand):
                 titlu_sectiune = rand  # și titlurile fără număr („### Ce e dovedit, …”), pentru locurile îngăduite
             m = LEGENDA.match(rand)
@@ -566,6 +576,11 @@ class Verificator:
                 numarate["anexe"] += 1
                 if "Anexa " + m.group(1) not in sectiuni:
                     problema(i, "anexă", "Anexa " + m.group(1))
+                elif m.group(2):  # „Anexa B.9–B.10”, „Anexa B.5 și B.9”: și subsecțiunile
+                    coada = re.sub(r"\b" + m.group(1) + r"\.", "", m.group(3) or "")
+                    for t in numere_lista(m.group(2), coada):
+                        if f"Anexa {m.group(1)}.{t}" not in sectiuni:
+                            problema(i, "anexă", f"Anexa {m.group(1)}.{t}")
             for m in FIGURA.finditer(text):
                 for f in [m.group(1)] + re.findall(r"\d+\.\d+", m.group(2) or ""):
                     numarate["figuri"] += 1
@@ -703,7 +718,7 @@ class Verificator:
                 continue
             m = TITLU.match(r)
             if m:
-                sect = m.group(2) or ("Anexa " + m.group(3))
+                sect = nume_sectiune(m)
                 sectiuni.add(sect)
             m = LEGENDA.match(r)
             if m:

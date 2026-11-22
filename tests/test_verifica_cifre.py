@@ -635,7 +635,7 @@ class TestNumeCompuse(CuDosar):
 
 
 class TestProgrameAdevarate(unittest.TestCase):
-    """3.3, pe numele adevărate din `docs/rezultate`: programul realist din § 9.8 și decizia din 28.10, cu benzile ei."""
+    """3.3, pe numele adevărate din `docs/rezultate`: programul realist din Anexa B.8 și decizia din 28.10, cu benzile ei."""
 
     REALIST = "REALIST=lejer:ppo_romana,moderat:ppo_romana_zn3,greu:ppo_romana_zn3"
     TOD = "TOD_DEBIT=lejer:PLAN_16_10_12,moderat:PLAN_16_10_12,greu:PLAN_12_14_12"
@@ -990,7 +990,7 @@ class TestConventiaAlegerilor(CuDosar):
                  ("ppo_romana", "−10,1%", "−10,5%"))
 
     def test_cifrele_din_9_5(self):
-        """§ 9.5, rândul E12–E13: aceleași cinci strategii din `validare_calibrat.csv`, întâi „cu medii pe perechi”
+        """Anexa B.5, rândul E12–E13: aceleași cinci strategii din `validare_calibrat.csv`, întâi „cu medii pe perechi”
         (−5,9 / −2,3 / +1,7 / −9,3 / −10,1%), apoi „cu media pe scenarii, convenția din validare_calibrat_alegere.json”
         (−6,3 / −3,0 / +1,1 / −9,6 / −10,5%): prima serie iese cu `rel_pe_perechi`, a doua cu `alegere`, nu invers."""
         rand_ = {"fisier": "docs/rezultate/validare_calibrat.csv"}
@@ -1002,7 +1002,7 @@ class TestConventiaAlegerilor(CuDosar):
 
     def test_randurile_pe_documentul_depozitului(self):
         """Cele cinci cifre ale convenției, scrise ca rânduri ale tabelului, pe documentația de acum: toate bune."""
-        sect = "9.5 Drumul până la rezultat: ce nu a mers"
+        sect = "B.5 Drumul până la rezultat: ce nu a mers"
         randuri = [rand(f"L-000{k}", alegere, "docs/rezultate/validare_calibrat.csv",
                         f"csv:*/pierdere_h:{model}:FIX/alegere", "alegere", "zecimale=1",
                         incipit="Cu media pe scenarii, convenția din", sectiune=sect)
@@ -1092,7 +1092,7 @@ class TestMaiBunSiTestulT(CuDosar):
 
 
 class TestMaiBunPeFisierulAdevarat(unittest.TestCase):
-    """Felurile 1 și 2 pe TU-45 (§ 9.2): „p = 0,0003 la testul t … mai bun în 79 din 100 de simulări”."""
+    """Felurile 1 și 2 pe TU-45 (Anexa B.2): „p = 0,0003 la testul t … mai bun în 79 din 100 de simulări”."""
 
     SPEC = ("scenariu~*2026-10-2[12]*/pierdere_totala_h:[SUS=lejer:rl_ppo_romana_lejer,moderat:rl_ppo_romana_zn3,"
             "greu:plan_46_48_12]:fix_referinta/")
