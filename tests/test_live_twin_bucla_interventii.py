@@ -128,7 +128,8 @@ class TestBuclaCuInterventii(unittest.TestCase):
             cls.addClassCleanup(setattr, L, nume, getattr(L, nume))
             setattr(L, nume, valoare)
         with contextlib.redirect_stdout(io.StringIO()):
-            L.main(["--durata", str(DURATA_S), "--viteza", "0"])
+            # pe profilul de referință: scenariile depind de ciclurile semaforului, nu de cerere, iar profilul nu se schimbă la 15 min
+            L.main(["--durata", str(DURATA_S), "--viteza", "0", "--trafic", "profil"])
         cls.final = json.loads((cls.d / "sim_state.json").read_text(encoding="utf-8"))
         cls.dupa_t = {s["t"]: s for s in cls.stari}
 

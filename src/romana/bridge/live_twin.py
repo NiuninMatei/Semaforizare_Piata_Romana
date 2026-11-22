@@ -1,12 +1,21 @@
-"""Geamănul digital în timp real: SUMO pe profilul de referință, cu semaforul pieței pe „Planul observat” (72/48/3).
+"""Geamănul digital în timp real: SUMO pe cererea unei zile numărate de cameră, cu semaforul pieței pe „Planul observat” (72/48/3).
 
 Procesul injectează în fiecare secundă, în SUMO, vehicule pe brațele Pieței Romane (proces Poisson, rute realiste din setul
-candidat; bicicliștii pe rute permise bicicletelor), plus pietoni pe traseele care trec prin piață. Colectarea de la cameră
-s-a încheiat pe 15.11.2026, deci debitele vin din profilul de referință (`profil_referinta` din cerere). Citirea stării
-camerei (outputs/live/state.json – debite pe brațe, viraje observate, pietoni pe treceri) a rămas în cod, ca istoric: o
-stare mai nouă de 60 s s-ar folosi, cu aceleași debite și aceleași proporții de viraj (pietonii: debitul de pe trecerile
-vizibile × factor_extrapolare_pietoni), iar ultimele debite bune s-ar păstra până la 20 de minute, înainte de întoarcerea
-pe profilul de referință, pe care dispeceratul o spune.
+candidat; bicicliștii pe rute permise bicicletelor), plus pietoni pe traseele care trec prin piață. Implicit (`--trafic zi`),
+cererea e cea estimată din numărătorile publicate ale camerei pentru ziua din config/redare_zi.json (tabelul zilei,
+cerere_zi.py), sfert cu sfert: intrările pe brațe, virajele din matricea origine–destinație, ponderile claselor și pietonii
+sfertului (factorii pietonilor sunt puși o singură dată, în tabel). Ceasul redării pornește la ora calculatorului, dacă ea
+cade în fereastra din config (altfel la începutul ei; `--ora-zilei HH:MM` îl fixează), merge cu secundele simulate și, la
+capătul ferestrei, se reia de la începutul ei. E cererea estimată din numărători, nu traficul pieței; simularea nu e
+validată față de cameră. Profilul de referință (`profil_referinta` din cerere, o ipoteză) rămâne rezerva: la un sfert lipsă
+din tabel și la orice greșeală a redării (spuse în stare, fără oprirea buclei), iar `--trafic profil` e ieșirea de urgență.
+Cererea folosită pleacă la dispecerat în cheia `cerere` a stării.
+
+Colectarea de la cameră s-a încheiat pe 15.11.2026. Citirea stării camerei vii (outputs/live/state.json – debite pe brațe,
+viraje observate, pietoni pe treceri) a rămas în cod, ca istoric, doar cu `--trafic profil`: o stare mai nouă de 60 s s-ar
+folosi, cu aceleași debite și aceleași proporții de viraj (pietonii: debitul de pe trecerile vizibile ×
+factor_extrapolare_pietoni), iar ultimele debite bune s-ar păstra până la 20 de minute, înainte de întoarcerea pe profilul
+de referință.
 
 Semaforul pieței e condus implicit de „Planul observat” (planul fix 72/48/3, dedus din cameră la vârful zilei de luni, 26.10,
 § 6.5), programul în vigoare; din dispecerat se poate cere și comanda manuală. Agentul RL, planul fix de referință
@@ -17,20 +26,23 @@ Starea publicată arată și pașii unei schimbări de fază (src/romana/control
 `comanda_citita_ts`, dispeceratul urmărește o comandă pas cu pas, până la verdele cerut. Starea se scrie în fiecare secundă
 în outputs/live/sim_state.json (`scrie_stare`).
 
-Rulare:  python -m romana.bridge.live_twin [--gui]
+Rulare:  python -m romana.bridge.live_twin [--gui] [--trafic zi|profil] [--ora-zilei HH:MM]
 (`--model`, implicit models/ppo_romana.zip, e agentul retras, istoric: conduce semaforul doar la o comandă „ai”.)
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import random
 import time
 import xml.etree.ElementTree as ET
 from collections import defaultdict
+from datetime import datetime
 from pathlib import Path
 
+from romana.bridge.cerere_zi import banda, ceas_redarii, cerere_sfert, incarca, minut, secunda_de_pornire, stare_profil, stare_zi
 from romana.common import DEMAND_DIR, MODELS_DIR, NET_DIR, OUTPUT_DIR, load_json
 from romana.control.canal import MARIME_MAX_OCTETI, Canal
 from romana.control.faze import controler, faze_romana
@@ -247,6 +259,64 @@ def scrie_stare(dosar: Path, stare: dict) -> bool:
     return False
 
 
+_acum = datetime.now        # ca _inlocuieste și _doarme: testele pot fixa ora calculatorului de la care pornește redarea
+
+
+def _ora(secunda: int) -> str:
+    """Secunda zilei → „HH:MM”."""
+    return f"{secunda // 3600:02d}:{secunda % 3600 // 60:02d}"
+
+
+def _numar_bun(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+
+
+def cererea_secundei(redare, t: int, pornire_s: int, banda_f: dict | None, ref: dict,
+                     cfg: dict) -> tuple[dict, dict, dict, float, float, str, dict | None]:
+    """(rates, ratios, shares, ped_rate, debit, src, cerere_st) pentru secunda simulată t, pe ziua redată: sfertul în care
+    cade ceasul redării (`ceas_redarii`, `cerere_sfert`), cu intrările, virajele și ponderile claselor lui, iar pietonii
+    cum sunt în tabel, fără niciun factor în plus. La un sfert lipsă ori la orice greșeală a redării (un tabel stricat,
+    cifre care nu se pot injecta), profilul de referință, cu motivul („sfert lipsă” ori „eroare la cererea zilei”) în
+    `cerere_st` (cheia `cerere` a stării). Nu aruncă: bucla geamănului nu prinde excepțiile, deci una de aici l-ar opri."""
+    secunda, motiv, eroare = None, "eroare la cererea zilei", ""
+    try:
+        secunda = ceas_redarii(t, pornire_s, redare.fereastra)
+        sfert = cerere_sfert(redare.tabel, secunda / 60)
+        if sfert is None:
+            motiv = "sfert lipsă"
+        else:
+            rates = {o: float(v) for o, v in sfert["intrari_veh_h"].items()}
+            ratios = sfert["viraje"]
+            shares = dict(sfert["pondere_clase"])
+            ped_rate = float(sfert["pietoni_h"])
+            # ce ar opri bucla la injectare: o clasă fără tip de vehicul în SUMO (aceleași clase ca profilul), ponderi ori
+            # proporții care nu sunt numere pozitive, un debit negativ ori NaN (cu NaN, Poisson ar injecta în fiecare secundă)
+            if not (shares and set(shares) <= set(ref["pondere_clase"]) and all(_numar_bun(p) and p > 0 for p in shares.values())
+                    and all(_numar_bun(v) for v in (*rates.values(), ped_rate))
+                    and all(rand and all(_numar_bun(p) for p in rand.values()) and sum(rand.values()) > 0 for rand in ratios.values())):
+                raise ValueError(f"sfertul {sfert['inceput']}: cifre care nu se pot injecta")
+            src = f"cererea zilei {redare.zi}, sfertul {sfert['inceput']}–{sfert['sfarsit']}"
+            return rates, ratios, shares, ped_rate, sum(rates.values()), src, stare_zi(redare, sfert, secunda, banda_f)
+    except Exception as e:
+        eroare = f"{type(e).__name__}: {e}"[:160]
+    # profilul de referință, ca rezervă a redării (aceleași cifre ca la --trafic profil, folosite din 15.11)
+    rates = {k: float(v) for k, v in ref["intrari_veh_h"].items()}
+    ratios = turning_ratios(cfg, {})
+    shares = {k: v for k, v in ref["pondere_clase"].items() if v > 0}
+    ped_rate = float(ref.get("pietoni_h", 0))
+    zi = getattr(redare, "zi", None)
+    # motivul erorii intră în `src`, deci în jurnalul geamănului, o dată la fiecare schimbare (last_src); în stare rămâne doar „motiv”
+    src = f"profil de referință (sfert lipsă în {zi})" if motiv == "sfert lipsă" else f"profil de referință (eroare la cererea zilei {zi}: {eroare})"
+    try:
+        cerere_st = stare_profil(rates, ratios, ped_rate, motiv, redare, secunda, banda_f)
+    except Exception:
+        try:
+            cerere_st = stare_profil(rates, ratios, ped_rate, motiv)
+        except Exception:
+            cerere_st = None
+    return rates, ratios, shares, ped_rate, sum(rates.values()), src, cerere_st
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--gui", action="store_true", help="deschide sumo-gui")
@@ -254,6 +324,10 @@ def main(argv=None) -> None:
     ap.add_argument("--viteza", type=float, default=1.0, help="1 = timp real; 0 = cât de repede se poate")
     ap.add_argument("--durata", type=int, default=0, help="secunde simulate până la oprire (0 = continuu)")
     ap.add_argument("--geaman-vechi", action="store_true", help="rețeaua, tipurile și rutele de dinainte de 2.11 (§ 6.5), doar pentru comparație")
+    ap.add_argument("--trafic", choices=("zi", "profil"), default="zi",
+                    help="zi = cererea estimată din numărătorile camerei pentru ziua din config/redare_zi.json, sfert cu sfert; "
+                         "profil = profilul de referință (ipoteză), ieșirea de urgență")
+    ap.add_argument("--ora-zilei", default=None, metavar="HH:MM", help="doar cu --trafic zi: ora din fereastră de la care pornește redarea")
     args = ap.parse_args(argv)
     if VARIANTA_PROGRAM not in VARIANTE_PROGRAM:
         raise SystemExit(f"VARIANTA_PROGRAM necunoscută: {VARIANTA_PROGRAM!r}; variantele: {', '.join(VARIANTE_PROGRAM)}")
@@ -261,6 +335,38 @@ def main(argv=None) -> None:
         raise SystemExit(f"Varianta {VARIANTA_PROGRAM} există doar pe geamănul corectat, nu cu --geaman-vechi.")
     if VARIANTA_PROGRAM == "e15" and not Path(MODEL_E15).exists():
         raise SystemExit(f"Varianta e15 cere {MODEL_E15}, care lipsește.")
+    # sursa cererii, verificată înaintea lacătului și a lui SUMO: o opțiune greșită nu pornește nimic și nu trece pe tăcute pe profil
+    redare, pornire_s, banda_f = None, 0, None
+    if args.trafic == "profil":
+        if args.ora_zilei is not None:
+            raise SystemExit("--ora-zilei merge doar cu --trafic zi.")
+        print("[geamăn digital] cererea: profilul de referință (--trafic profil)", flush=True)
+    else:
+        if args.geaman_vechi:
+            raise SystemExit("--trafic zi merge doar pe geamănul corectat; cu --geaman-vechi, dați --trafic profil.")
+        try:
+            redare = incarca()
+        except ValueError as e:
+            raise SystemExit(f"--trafic zi: {e}; pentru profilul de referință, dați --trafic profil.") from None
+        a, b = redare.fereastra
+        try:
+            if args.ora_zilei is not None:
+                minut(args.ora_zilei)
+        except ValueError:
+            raise SystemExit(f"--ora-zilei {args.ora_zilei}: formatul este HH:MM.") from None
+        try:
+            pornire_s = secunda_de_pornire(redare.fereastra, args.ora_zilei, _acum())
+        except ValueError:
+            raise SystemExit(f"--ora-zilei {args.ora_zilei}: în afara ferestrei {_ora(a)}–{_ora(b)} din config/redare_zi.json.") from None
+        # banda ferestrei pentru dispecerat (cheia cerere.fereastra): suma intrărilor pe fiecare sfert, cu profilul de referință
+        # alături (redarea merge doar pe geamănul corectat, deci cu config/demand_v2.json)
+        try:
+            banda_f = banda(redare.tabel, redare.fereastra, sum(load_json("demand_v2.json")["profil_referinta"]["intrari_veh_h"].values()))
+        except Exception as e:
+            raise SystemExit(f"--trafic zi: tabelul zilei nu se poate citi pe fereastră ({type(e).__name__}: {e}); pentru profilul de "
+                             "referință, dați --trafic profil.") from None
+        print(f"[geamăn digital] cererea: numărătorile camerei din {redare.zi}, fereastra {_ora(a)}–{_ora(b)}, de la "
+              f"{pornire_s // 3600:02d}:{pornire_s % 3600 // 60:02d}:{pornire_s % 60:02d}, reluată la capăt", flush=True)
     lacat = ia_lacatul()     # ținut deschis până la ieșire
     if lacat is None:
         print(f"[geamăn digital] alt geamăn rulează deja (blocat: {LIVE / 'geaman.lock'}); ies, ca să nu scrie doi în aceeași stare.", flush=True)
@@ -278,6 +384,9 @@ def main(argv=None) -> None:
     ped_pool = pedestrian_pool(cfg)
     ref = cfg["profil_referinta"]
     shares = {k: v for k, v in ref["pondere_clase"].items() if v > 0}
+    # cu --trafic profil, cheia `cerere` are aceleași cifre în fiecare secundă: se face o singură dată, înaintea buclei
+    cerere_profil = (stare_profil({k: float(v) for k, v in ref["intrari_veh_h"].items()}, turning_ratios(cfg, {}),
+                                  float(ref.get("pietoni_h", 0)), "--trafic profil") if redare is None else None)
     retea = NET_DIR / cfg.get("retea", "romana.net.xml")
     tipuri = DEMAND_DIR / cfg.get("tipuri_vehicule", "vtypes.add.xml")
     actuated = NET_DIR / ("tls_actuated.add.xml" if args.geaman_vechi else "tls_actuated_v2.add.xml")
@@ -339,6 +448,7 @@ def main(argv=None) -> None:
     info = json.loads((NET_DIR / ("network_info.json" if args.geaman_vechi else "network_info_v2.json")).read_text(encoding="utf-8"))
     route_ids: dict[tuple, list[str]] = {}
     n_veh, n_ped, t, last_src = 0, 0, 0, ""
+    n_fara_ruta = 0                 # vehiculele cerute pentru care setul candidat n-are nicio rută (o-d), sărite
     cmd = None
     canal = Canal(time.time())      # intervențiile „Ce urmează” (canal.py): ce era în interventie.json dinaintea pornirii nu se aplică
     good_cam, good_t = None, 0.0
@@ -349,7 +459,8 @@ def main(argv=None) -> None:
     try:
         while not args.durata or t < args.durata:
             t0 = time.time()
-            cam = read_json(LIVE / "state.json", max_age=60)
+            # camera vie (istoric) se citește doar cu --trafic profil; în redare, cererea vine din tabelul zilei
+            cam = read_json(LIVE / "state.json", max_age=60) if redare is None else None
             # fără o comandă din dispecerat, geamănul rulează programul în vigoare (VARIANTA_PROGRAM, „plan_observat”)
             cmd = citeste_comanda(LIVE / "command.json", cmd)
             if cam and cam.get("intrari_veh_h") and cam.get("secunde_interval", 0) >= 60:
@@ -358,7 +469,10 @@ def main(argv=None) -> None:
                 # primul minut al unui interval nou de 15 min (debite încă nesigure) sau o citire eșuată:
                 # păstrăm ultimele debite bune ale camerei în loc să revenim la profilul de referință
                 cam = good_cam
-            if cam and cam.get("intrari_veh_h") and (cam is good_cam):
+            if redare is not None:
+                # ziua redată: sfertul ceasului redării; la sfert lipsă ori la o greșeală, profilul, spus în cerere_st
+                rates, ratios, shares, ped_rate, debit, src, cerere_st = cererea_secundei(redare, t, pornire_s, banda_f, ref, cfg)
+            elif cam and cam.get("intrari_veh_h") and (cam is good_cam):
                 rates = {k: float(v) for k, v in cam["intrari_veh_h"].items()}
                 obs_turns = cam.get("total_viraje", {})
                 ped_rate = sum(cam.get("pietoni_h", {}).values()) * cfg.get("factor_extrapolare_pietoni", 1.0) * cfg.get("factor_pietoni_masurati", 1.0)
@@ -366,17 +480,20 @@ def main(argv=None) -> None:
                 # (supranumărate) măsurate; pe el se aleg benzile programului pe tipuri de trafic
                 debit = (sum(rates.values()) + sum(float(v) for v in cam.get("iesiri_veh_h", {}).values())) / 2
                 src = "camera live"
+                cerere_st = None
             else:
                 rates = {k: float(v) for k, v in ref["intrari_veh_h"].items()}
                 debit = sum(rates.values())
                 obs_turns = {}
                 ped_rate = float(ref.get("pietoni_h", 0))
                 src = "profil de referință (camera indisponibilă)"
+                cerere_st = cerere_profil
             if src != last_src:
                 print(f"[geamăn digital] sursa cererii: {src}")
                 last_src = src
-            ratios = turning_ratios(cfg, obs_turns)
-            # --- injectare vehicule (Poisson), pe tipuri după ponderile profilului ---
+            if redare is None:          # în redare, virajele vin din tabelul zilei
+                ratios = turning_ratios(cfg, obs_turns)
+            # --- injectare vehicule (Poisson), pe tipuri după ponderile claselor (ale sfertului redat ori ale profilului) ---
             for o, lam in rates.items():
                 if o not in ratios or random.random() >= lam / 3600.0:
                     continue
@@ -385,6 +502,7 @@ def main(argv=None) -> None:
                 vclass = "bicycle" if vt == "bicycle" else "passenger"
                 routes = pools[vclass].get((o, d))
                 if not routes:
+                    n_fara_ruta += 1
                     continue
                 key = (vclass, o, d)
                 if key not in route_ids:
@@ -502,6 +620,7 @@ def main(argv=None) -> None:
                          "vehicule_in_retea": traci.vehicle.getIDCount(), "vehicule_injectate": n_veh,
                          "pietoni_in_retea": traci.person.getIDCount(), "pietoni_injectati": n_ped,
                          "debite_folosite": rates, "debit_echilibrat_veh_h": round(debit), "pietoni_h_folositi": round(ped_rate),
+                         "cerere": cerere_st, "vehicule_fara_ruta": n_fara_ruta,     # cererea secundei de dinainte (cerere_zi.py), pentru „Detalii”
                          "istoric_coada": ist_trimis}
                 scrie_stare(LIVE, state)       # cu reîncercări, cât serverul citește fișierul; nu aruncă
     except (KeyboardInterrupt, traci.exceptions.FatalTraCIError):
