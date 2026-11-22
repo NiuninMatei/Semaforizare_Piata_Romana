@@ -1,5 +1,5 @@
 {
-  "_despre": "Excepțiile verificatorului de trimiteri (python -m romana.verifica_trimiteri), fiecare cu motivul ei. O excepție se folosește doar când calea nu se găsește în depozit; una care nu mai e de folosit apare în raport la „excepții de prisos”.",
+  "_despre": "Excepțiile verificatorului de trimiteri (python -m romana.verifica_trimiteri), fiecare cu motivul ei. O excepție se folosește doar când calea nu se găsește în depozit; una care nu mai e de folosit apare în raport la „Excepții nefolosite”. Un citat vechi („citate_vechi”) scutește doar un „§ x.y” scris între ghilimele, în secțiunea numită la „loc”, și doar cât ținta nu există; unul care nu mai prinde nimic apare în raport la „citate_de_prisos”.",
   "locale": [
     {"prefix": "outputs/", "motiv": "rezultatele de lucru și jurnalele rămân pe calculatorul pe care s-au făcut; dosarul e neurmărit"},
     {"prefix": "data/trajectories_brute", "motiv": "traiectoriile brute cuprind și pietonii: rămân doar locale (§ 4.5)"},
@@ -18,14 +18,18 @@
     {"nume": "robots.txt", "motiv": "fișierul unui site din afară (§ 14.1), nu al proiectului"}
   ],
   "exceptii": [
-    {"cale": "docs/prezentari/Prezentare_M4.pdf", "fel": "după bornă", "motiv": "prezentarea bornei M4 se publică după borna din 22.11.2026"}
+    {"cale": "docs/prezentari/Prezentare_M5.pdf", "fel": "după bornă", "motiv": "prezentarea bornei M5 intră în depozit în ziua bornei, 6.12.2026, după ce e ținută; cât lipsește, lansatorul demonstrației deschide prezentarea M4 (§ 11.5)"}
+  ],
+  "citate_vechi": [
+    {"loc": "Anexa B", "trimitere": "§ 9.9", "motiv": "în paragraful „Cum se citesc numerele vechi”, citatul numerotării de dinaintea mutării istoricului evaluărilor în Anexa B (commit 4032154, 22.11.2026): fișierele de rezultate și mesajele de commit de atunci trimit la § 9.9, care se citește „Anexa B.9”"},
+    {"loc": "Anexa B", "trimitere": "§ 9.11", "motiv": "același paragraf: „§ 9.11”, citat din docs/rezultate/cor_decizie_2026-11-04.json, scris înaintea mutării; secțiunea 9.11 de atunci este § 9.2 de azi"}
   ],
   "nu_sunt_commituri": [],
   "strat": {
-    "_despre": "Măsura straturilor (condiția F3): rândurile care mai poartă urmele unei corecturi. Se numără fără deosebire de litere mari și mici, ca subșir. Ținta formei finale: niciun rând cu un cuvânt greu în afara secțiunilor scutite și „retras” doar în secțiunile scutite și în tabelul unic; celelalte cuvinte se citesc de mână, după listă.",
+    "_despre": "Măsura straturilor: rândurile care mai poartă urmele unei corecturi. Se numără fără deosebire de litere mari și mici, ca subșir. Ținta formei finale: niciun rând cu un cuvânt greu în afara secțiunilor scutite și „retras” doar în secțiunile scutite, în tabelul unic și în Anexa A, unde e marca fișierelor retrase; celelalte cuvinte se citesc de mână, după listă.",
     "cuvinte": ["Corectur", "Completare", "Actualizare", "Notă din", "între timp", "ulterior", "inițial", "greșit", "eronat", "retras", "nu mai e valabil", "la data"],
     "grele": ["Corectur", "Completare", "Actualizare", "Notă din"],
     "scutite": ["12", "Anexa B"],
-    "retras_ingaduit_titluri": ["Ce e dovedit"]
+    "retras_ingaduit_titluri": ["Ce e dovedit", "Anexa A"]
   }
 }

@@ -168,7 +168,7 @@ class TestSectiuniSiNote(Baza):
 
 
 class TestSubsectiuniAleAnexelor(Baza):
-    """H-10: „Anexa B.9”, cu intervale și liste, cere și titlul „### B.9 …”, nu doar anexa; textul de sub el rămâne scutit."""
+    """„Anexa B.9”, cu intervale și liste, cere și titlul „### B.9 …”, nu doar anexa; textul de sub el rămâne scutit."""
 
     def test_anexa_b_cu_subsectiuni(self):
         scrie(self.rad, "docs/DOCUMENTATIE.md", SCHELET.format(
@@ -182,6 +182,24 @@ class TestSubsectiuniAleAnexelor(Baza):
         self.assertIn(("ancoră", "#b8-lipsa"), x)
         self.assertNotIn(("ancoră", "#b9-testul"), x)
         self.assertEqual((r["documentatie"]["strat_randuri"], r["documentatie"]["strat_randuri_scutite"]), (0, 1))
+
+
+class TestCitateleNumerotariiVechi(Baza):
+    """În secțiunea numită la `citate_vechi`, „§ 9.9” scris între ghilimele e citatul unei numerotări vechi,
+    nu o trimitere ruptă; fără ghilimele ori în altă secțiune rămâne rupt, iar un citat fără folos se raportează."""
+
+    def test_citatul_doar_intre_ghilimele_si_doar_in_locul_lui(self):
+        scrie(self.rad, "docs/DOCUMENTATIE.md", SCHELET.format(
+            patru="Și aici „§ 9.9” e o trimitere ruptă.", noua="Nimic.", doisprezece="Nimic.")
+            + "\n## Anexa B. Istoricul evaluărilor\n\nAtunci „§ 9.9” se citește „Anexa B.9”, iar § 9.9 "
+              "fără ghilimele e o trimitere.\n\n### B.9 Testul\n\nNimic.\n")
+        cfg = {**CONFIG, "citate_vechi": [{"loc": "Anexa B", "trimitere": "§ 9.9", "motiv": "citat"},
+                                          {"loc": "Anexa B", "trimitere": "§ 9.11", "motiv": "nu mai e citat"}]}
+        r = self.verifica(cfg)
+        self.assertEqual([(p["loc"], p["tinta"]) for p in r["documentatie"]["paragrafe_lipsa"]],
+                         [("4", "9.9"), ("Anexa B", "9.9")])
+        self.assertEqual((r["citate_vechi"], r["citate_de_prisos"]), (1, ["Anexa B | § 9.11"]))
+        self.assertEqual(rupte(self.verifica()), [("secțiune", "§ 9.9")] * 3)
 
 
 class TestCai(Baza):
@@ -647,7 +665,10 @@ class TestConfigurareaAdevarata(unittest.TestCase):
             for e in cfg[grup]:
                 self.assertTrue(e.get("motiv"), e)
         self.assertLessEqual({"byte_tracker.py", "bytetrack.yaml", "robots.txt"}, {e["nume"] for e in cfg["externe"]})
-        self.assertEqual({e["fel"] for e in cfg["exceptii"]}, {"după bornă"})
+        self.assertLessEqual({e["fel"] for e in cfg["exceptii"]}, {"după bornă"})
+        for e in cfg.get("citate_vechi", []):
+            self.assertTrue(e.get("motiv") and e.get("loc"), e)
+            self.assertRegex(e["trimitere"], r"^§ \d+(?:\.\d+)*$")
 
 
 @unittest.skipUnless((ROOT / "docs" / "DOCUMENTATIE.md").exists() and shutil.which("git"), "fără documentație ori fără git")

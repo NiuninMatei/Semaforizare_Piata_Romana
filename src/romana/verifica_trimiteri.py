@@ -2,8 +2,9 @@
 
 Citește `docs/DOCUMENTATIE.md` și `README.md` și caută, mecanic, fiecare trimitere:
 
-  - „§ x.y”, cu intervale („§ 9.8–9.10”) și liste („§ 9.9 și 9.10”), „capitolul N”, „Anexa X”: există titlul;
+  - „§ x.y”, cu intervale („§ 11.4–11.6”) și liste („§ 11.4 și 11.5”), „capitolul N”, „Anexa X”: există titlul;
     „Anexa B.9”, cu intervale („Anexa B.9–B.10”) și liste („Anexa B.5 și B.9”): există anexa și titlul „### B.9 …”;
+    un „§ 9.9” scris între ghilimele, în secțiunea numită pentru el la `citate_vechi`, e un citat, nu o trimitere;
   - „figura x.y”, „figurile x.y și x.z”: există legenda „*Figura x.y”;
   - rândurile tabelului din § 12.2 (O8, P1–P5, C1–C3), citate pe un rând care pomenește „§ 12.2”: există în tabel;
   - notele de subsol `[^nume]`: niciuna folosită fără definiție, definită fără folosire ori definită de două ori;
@@ -186,7 +187,7 @@ def fara_cod(rand: str) -> str:
 
 
 def numere_lista(cap: str, coada: str) -> list[str]:
-    """„§ 9.8–9.10” → 9.8, 9.10; „§ 9.8–10” → 9.8, 9.10; „§ 9.9 și 9.10” → 9.9, 9.10."""
+    """„§ 11.4–11.6” → 11.4, 11.6; „§ 11.4–6” → 11.4, 11.6; „§ 11.4 și 11.5” → 11.4, 11.5."""
     tinte = [cap]
     for m in re.finditer(r"([–-]|,|și)\s*(?:§\s*)?(\d+(?:\.\d+)*)", coada or ""):
         sep, n = m.group(1), m.group(2)
@@ -253,6 +254,9 @@ class Verificator:
         self.locale = [x["prefix"] for x in self.config.get("locale", [])]
         self.externe = {x["nume"] for x in self.config.get("externe", [])}
         self.nu_commit = {x["cod"] for x in self.config.get("nu_sunt_commituri", [])}
+        # „§ 9.9” între ghilimele, în secțiunea dată la `citate_vechi`: citatul unei numerotări vechi, nu o trimitere
+        self.citate = {(x["loc"], x["trimitere"]) for x in self.config.get("citate_vechi", [])}
+        self.citate_folosite: set[tuple[str, str]] = set()
         self._surse: dict[str, str | None] = {}
 
     # --- căile
@@ -562,9 +566,13 @@ class Verificator:
             for m in PARAGRAF.finditer(text):
                 if LICENTE.search(text[max(0, m.start() - 40):m.start()]):
                     continue
+                citat = text[m.start() - 1:m.start()] == "„" and text[m.end():m.end() + 1] == "”"
                 for t in numere_lista(m.group(1), m.group(2)):
                     numarate["secțiuni"] += 1
                     if t not in sectiuni:
+                        if citat and (sectiune, "§ " + t) in self.citate:
+                            self.citate_folosite.add((sectiune, "§ " + t))
+                            continue
                         paragrafe_lipsa.append({"r": i, "loc": sectiune, "tinta": t})
                         problema(i, "secțiune", "§ " + t)
             for m in CAPITOL.finditer(text):
@@ -744,6 +752,8 @@ class Verificator:
             for a, v in iesire[k]["numarate"].items() if a != "argumente necontrolate")
         iesire["ambigue_total"] = sum(len(iesire[k]["ambigue"]) for k in ("documentatie", "readme") if k in iesire)
         iesire["exceptii_de_prisos"] = sorted(set(self.exceptii) - self.exceptii_folosite)
+        iesire["citate_vechi"] = len(self.citate_folosite)
+        iesire["citate_de_prisos"] = sorted(f"{loc} | {t}" for loc, t in self.citate - self.citate_folosite)
         d = iesire["documentatie"]
         iesire["strat_tinta"] = {
             "grele_in_afara_scutirilor": d["strat_grele_randuri"],
@@ -794,6 +804,11 @@ def rezumat_text(r: dict) -> str:
     linii.append("Rupte pe feluri: " + (", ".join(f"{a} {b}" for a, b in sorted(r["rupte_pe_fel"].items())) or "niciuna"))
     if r["exceptii_de_prisos"]:
         linii.append("Excepții nefolosite (calea se găsește ori nu e citată): " + ", ".join(r["exceptii_de_prisos"]))
+    if r.get("citate_vechi"):
+        linii.append(f"Citate ale numerotării vechi, scutite: {r['citate_vechi']}")
+    if r.get("citate_de_prisos"):
+        linii.append("Citate vechi care nu mai prind nimic (ținta există ori citatul lipsește): "
+                     + ", ".join(r["citate_de_prisos"]))
     t = r["strat_tinta"]
     linii.append(f"Ținta straturilor: {'atinsă' if t['atinsa'] else 'neatinsă'} (cuvinte grele în afara scutirilor: "
                  f"{t['grele_in_afara_scutirilor']} rânduri; „retras” în afara locurilor îngăduite: "

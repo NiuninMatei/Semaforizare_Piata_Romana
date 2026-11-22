@@ -28,7 +28,7 @@
     "capitolul", "capitolele", "secțiunea", "secțiunile", "subsecțiunea", "anexa",
     "pagina", "paginile", "paginii", "pagină", "pasul", "pașii", "pasului", "pas",
     "rândul", "rândurile", "r.", "borna", "bornele", "etapa", "etapele", "etapei", "treapta",
-    "versiunea", "versiunile", "seed", "seed-ul", "seed-urile", "seed-urilor"
+    "versiunea", "versiunile", "seed", "seed-ul", "seed-urile", "seed-urilor", "capitolului", "art.", "legea"
   ],
   "_etichete": "Numerele de după aceste cuvinte sunt numere de ordine ori nume (figura 8.2, pagina 6, pașii 5–8, seed-urile 11–15), nu cifre de verificat. Se potrivesc fără deosebire de majuscule.",
   "reguli": {
