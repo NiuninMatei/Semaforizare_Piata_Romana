@@ -1,9 +1,11 @@
 """Borna 4 – Antrenarea agentului PPO pentru semaforizarea Pieței Romane.
 
+ISTORIC: agenții PPO sunt retrași (§ 9.11) și antrenarea nu se reia. Scenariile se dau explicit, cu --scenarii;
+fără ele, comanda se oprește.
+
 Exemple:
-  python -m romana.control.train --pasi 150000                       # doar Piața Romană
-  python -m romana.control.train --coridor --pasi 300000             # piața + 4 intersecții vecine
-  python -m romana.control.train --scenarii sumo/scenarios/dimineata_*.sumocfg
+  python -m romana.control.train --scenarii <fișiere .sumocfg> --pasi 150000             # doar Piața Romană
+  python -m romana.control.train --scenarii <fișiere .sumocfg> --coridor --pasi 300000   # piața + 4 intersecții vecine
 
 Modelul se salvează în models/ppo_<nume>.zip; curba de învățare în outputs/train/.
 Algoritm: PPO (Schulman et al., 2017) din Stable-Baselines3 (Raffin et al., 2021).
@@ -11,7 +13,6 @@ Algoritm: PPO (Schulman et al., 2017) din Stable-Baselines3 (Raffin et al., 2021
 from __future__ import annotations
 
 import argparse
-import glob
 import json
 import time
 from pathlib import Path
@@ -71,7 +72,7 @@ def make_env(scen: list[str], controlled: list[str], seed: int, phases, monitor:
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--scenarii", nargs="*", default=None,
-                    help="fișiere .sumocfg pentru antrenare (implicit toate din sumo/scenarios)")
+                    help="fișiere .sumocfg pentru antrenare (obligatoriu: nu se mai iau implicit toate din sumo/scenarios)")
     ap.add_argument("--pasi", type=int, default=150_000, help="pași de decizie (1 pas = 5 s simulate)")
     ap.add_argument("--coridor", action="store_true", help="controlează și cele 4 intersecții vecine care alimentează piața")
     ap.add_argument("--nume", default=None)
@@ -93,6 +94,8 @@ def main(argv=None) -> None:
     ap.add_argument("--continua", action="store_true",
                     help="continuă antrenarea modelului existent models/ppo_<nume>.zip (pașii se adună)")
     args = ap.parse_args(argv)
+    if not args.scenarii:      # oprire înaintea oricărui import greu: fără listă, ar intra și scenariile măsurii vechi
+        ap.error("lipsește --scenarii: dați explicit fișierele .sumocfg de antrenare (antrenarea e istorică, § 9.11)")
 
     from functools import partial
 
@@ -101,10 +104,6 @@ def main(argv=None) -> None:
     from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv
 
     scen = args.scenarii
-    if not scen:      # § 9.11: fără listă explicită, zilele închise și cele cu alt rol decât antrenarea rămân afară
-        from romana.lant_zilnic import ZILE_FARA_ANTRENARE
-        scen = [s for s in sorted(glob.glob(str(ROOT / "sumo" / "scenarios" / "*.sumocfg")))
-                if not any(z in Path(s).name for z in ZILE_FARA_ANTRENARE)]
     controlled = ["romana"] + (NEIGHBORS if args.coridor else [])
     name = args.nume or ("coridor" if args.coridor else "romana")
     out = OUTPUT_DIR / "train" / name
