@@ -232,7 +232,7 @@ e un plan fix, adică un program de semaforizare care se repetă identic, indife
 face cel mai bun: arată doar că geamănul n-a putut judeca. O fază este perioada în care au verde doar anumite direcții
 de mers. Cele trei numere ale unui plan fix sunt duratele de verde, în secunde, ale celor trei faze: cea pentru axa
 nord–sud, cea pentru axa est–vest și cea pentru pietoni; la planul observat, a treia e doar o golire scurtă
-a centrului, fără pietoni. Rezultatele retrase pe parcurs stau în tabelul de la începutul § 9.
+a centrului, fără pietoni. Rezultatele retrase pe parcurs stau în tabelul unic de la începutul § 9.
 
 Piața Romană este nodul în care axa nord–sud Lascăr Catargiu – Magheru, paralelă cu magistrala de metrou M2, se
 intersectează cu axa est–vest a Bulevardului Dacia[^wiki-romana]. Din piață mai pornesc două străzi cu sens unic,
@@ -1661,7 +1661,7 @@ mai puține cadre (§ 4.6, „Prânzul numărătorii de referință”). Cifrele
 de runda din § 9.2, pe geamănul corectat. Agentul E15 s-a antrenat pe 3.11, pe geamănul corectat și înghețat, doar pe
 orele din 25 și 26.10 și 1.11 care trec poarta (§ 9.2). Din 1.11, rolurile zilelor sunt cele din § 9.2: 25 și 26.10
 sunt zile de antrenare, iar 28 și 29.10 sunt închise. Starea fiecărui rezultat, dovedit, retras ori ipoteză, e în
-tabelul de la începutul § 9; cum s-au folosit scenariile `zi_*` înainte, se spune în § 12.
+tabelul unic de la începutul § 9; cum s-au folosit scenariile `zi_*` înainte, se spune în § 12.
 
 **Compoziția traficului.** Măsurătorile din prima zi, 21.10, au dat ≈92% autoturisme, ≈5% autobuze și troleibuze, ≈3%
 camioane și sub 0,5% biciclete și motociclete. Ponderea bicicletelor și a motocicletelor a fost mult sub ipoteza
@@ -3587,7 +3587,7 @@ Ultimele limite privesc folosirea sistemului pe un semafor real sau într-un alt
   referință. Celelalte treceri aveau doar faza de pietoni, de 12 s în toate planurile, deci și în planul de referință:
   nicio trecere nu avea mai puțin de 12 s de verde pe ciclu. Dacă faza de 12 s e suficientă pe trecerea de 12,8 m
   rămâne de verificat după normele de proiectare (TU-10). Rezultatele planului 12/14/12, inclusiv cel obținut cu
-  faza de pietoni lungită la 18 s, sunt retrase, iar planul nu poate duce vârful de pe Magheru (TU-32, TU-07).
+  faza de pietoni lungită la 18 s, sunt retrase, iar planul nu poate duce vârful de pe Magheru (TU-30, TU-32, TU-07).
 * **De la simulare la realitate.** Ce a învățat un agent în simulare nu se poate aplica direct pe un automat real.
   Ar fi nevoie de o validare în buclă închisă cu operatorul: probe pe semaforul real, în care sistemul decide, iar
   operatorul urmărește efectul și poate interveni oricând. Acesta este rolul dispeceratului. Ar mai fi nevoie de
@@ -3734,7 +3734,7 @@ fără a colecta date noi. Jurnalul de traiectorii păstrează drumurile vehicul
 | Teste automate | `scripts\teste.bat`, la fel în fereastra de comandă și în PowerShell | mesajul `OK` la sfârșitul celor peste 1 000 de teste. Unele au nevoie de o unealtă în plus și, fără ea, sunt sărite: cele ale sondării folosesc Node.js și Chrome sau Edge, cele ale paginii dispeceratului, Chrome, iar cele ale pașilor din geamăn, SUMO. Testele verifică numărarea pe origine și destinație (O–D), pietonii, sensul de mers, renumărarea, statisticile pe perechi, validarea și comparația cu fișierele publicate, scenariile cu participanți indisciplinați, numărătoarea de referință, calibrarea camerei, recunoașterea prelucrării încetinite (`calitate`), veghea fluxului de cadre (`veghe`), paznicul colectării (`paznic`), fișa senzorului (`fisa_senzor`), starea senzorului (`senzor`), serverul și pagina dispeceratului (`dashboard`), cu ecranul simplu și pragurile lui, de cel mult 90 de cuvinte și 7 locuri de privit la prima vedere, camera din pagină (fotografia de arhivă, playerul și oblonul), umplerea ferestrei, „Detalii” pe lățime și un mod pornit din afara paginii, pașii schimbării de fază (`pasi`), anunțul „Ce urmează” și cele două intervenții (`urmeaza`), canalul lor (`canal`), serverul care le primește (`server_interventie`), geamănul care le citește, și în bucla cu SUMO (`live_twin_canal`, `live_twin_urmeaza`, `live_twin_bucla_interventii`), capturile prezentării și ale demonstrației bornei M4 (`capturi`), lacătul care ține geamănul într-un singur exemplar, programul real al semaforului (`program_real`), comparația geamănului cu camera și poarta (`valideaza_geaman`), lanțurile de noapte (`lant_zilnic`, `lant_cor`), verdele continuu pe treceri (`treceri`), golurile și intervalele excluse din `scenarii_zi` și exportul documentației în PDF, cu formulele și diagrama lui (`doc_pdf`), și cele două verificatoare ale textului, cel al cifrelor și cel al trimiterilor (`verifica_cifre`, `verifica_trimiteri`, § 11.9) |
 | Simulare vizuală | `scripts\8_simulare_gui.bat` | fereastra grafică a simulatorului, SUMO-GUI, cu ora de vârf din 26.10.2026, pe geamănul corectat; semaforul pieței merge pe planul observat, 72/48/3 |
 | Comparație vizuală | `scripts\8_simulare_gui.bat sumo\scenarios\cor_zi_2026-10-26_varf.sumocfg --strategie fix_referinta` | aceeași oră, cu semaforul pe planul fix de referință. Scriptul ia întâi scenariul, apoi strategia |
-| Comparația în geamăn | `scripts\9_demo_comparatie.bat` (~4 min) | vârful din 26.10, pe geamănul corectat, simulat cu planul de referință, cu planul observat și cu Presiune maximă, un algoritm clasic fără învățare: 15 simulări, 3 strategii × 5 seed-uri, cel mult 8 deodată. Rezultatele apar pe categorii de participanți, iar fișierele de lucru ale simulărilor, `tripinfo_*` și `ciocniri_*`, se scriu în `outputs\demo`, nu printre rezultatele publicate, și se șterg după citire; la sfârșit, fereastra așteaptă o tastă. Agentul IA, retras (§ 9.2), intră doar cu `--cu-agent`, ca istoric, cu modelul `models\ppo_romana_cal.zip`. Comparația arată cum se compară strategiile, nu care e mai bună: pe o singură oră și pe câteva seed-uri, diferențele dintre planurile apropiate nu spun nimic. Pentru altă oră se adaugă `--scenariu` |
+| Comparația în geamăn | `scripts\9_demo_comparatie.bat` (~4 min) | vârful din 26.10, pe geamănul corectat, simulat cu planul de referință, cu planul observat și cu Presiune maximă, un algoritm clasic fără învățare: 15 simulări, 3 strategii × 5 seed-uri, cel mult 8 deodată. Rezultatele apar pe categorii de participanți, iar fișierele de lucru ale simulărilor, `tripinfo_*` și `ciocniri_*`, se scriu în `outputs\demo`, nu printre rezultatele publicate, și se șterg după citire; la sfârșit, fereastra așteaptă o tastă. Agentul IA, retras (§ 9.2, TU-35), intră doar cu `--cu-agent`, ca istoric, cu modelul `models\ppo_romana_cal.zip`. Comparația arată cum se compară strategiile, nu care e mai bună: pe o singură oră și pe câteva seed-uri, diferențele dintre planurile apropiate nu spun nimic. Pentru altă oră se adaugă `--scenariu` |
 | Evaluare scurtă | `set PYTHONPATH=src` (în PowerShell, `$env:PYTHONPATH="src"`), apoi `.venv\Scripts\python -m romana.control.evaluate --seeds 1 --procese 4 --scenarii sumo\scenarios\cor_zi_2026-10-26_varf.sumocfg` | tabelul din `docs\rezultate\rezultate.md`, refăcut. **Atenție:** comanda rescrie fișierele publicate `rezultate.md`, `rezultate_brute.csv` și graficul; versiunea publicată se readuce cu `git checkout -- docs/rezultate` (§ 11.8) |
 
 Scriptul `scripts\teste.bat` activează singur mediul virtual, dacă îl găsește în `.venv`, și îi arată lui Python unde se
@@ -3879,7 +3879,7 @@ nu se pornesc pe o copie a depozitului (§ 11.4). Demonstrația cu camera s-a f�
 | 2. Geamănul digital | SUMO-GUI | replica fidelă a rețelei, după OpenStreetMap; cele 16 semafoare ale pieței, conduse împreună, ca un singur controler; traficul generat în timp real din debitele măsurate de cameră |
 | 3. Supravegherea umană | dispeceratul, http://localhost:8050 | ecranul simplu din § 8, cu o fotografie de arhivă a pieței și, la cerere, playerul public al Webcam România. Faza curentă a semaforului, descrisă în cuvinte; cozile de pe brațe. Operatorul poate prelua comanda manuală și o poate da înapoi „Planului observat”, de fiecare dată după o confirmare, cu „Da, preiau comanda” ori cu „Da, trec la «Planul observat»”; pentru o fază aleasă de mână, panoul comenzilor arată pașii până la verdele ei |
 | 4. Comparația în geamăn | `scripts\9_demo_comparatie.bat` | aceeași oră reală de trafic, simulată cu planul de referință, cu planul observat și cu Presiune maximă (§ 11.3) |
-| 5. Rezultate și limite | capitolele 9 și 10 | rezultatele, cu cele retrase marcate ca atare (§ 6.5, § 9.2), și limitările declarate ale proiectului |
+| 5. Rezultate și limite | capitolele 9 și 10 | rezultatele, cu cele retrase marcate ca atare în tabelul unic (§ 6.5, § 9.2), și limitările declarate ale proiectului |
 
 **Strategia implicită la pornire** este planul observat, 72/48/3, dedus din cameră (§ 6.5). Notația înseamnă 72 s de
 verde pe direcția nord–sud, 48 s pe direcția est–vest și 3 s de golire a centrului, fără pietoni; pietonii traversează
@@ -4240,11 +4240,21 @@ numără la „Citate ale numerotării vechi, scutite”, iar un citat care nu m
 ori citatul a ieșit din text, apare la „Citate vechi care nu mai prind nimic”.
 
 Straturile sunt rândurile care mai poartă urmele unor rezultate schimbate pe parcurs, găsite după lista de cuvinte din
-fișierul excepțiilor și numărate pe secțiuni, în afara jurnalului și a anexei de istoric. Rândul „Ținta straturilor”
-spune dacă ținta e atinsă: în documentație, în afara jurnalului și a anexei de istoric, niciun rând nu are un cuvânt
-din lista `grele` a fișierului excepțiilor, iar cuvântul cu care tabelul unic marchează rezultatele scoase din uz, în
-oricare formă a lui, apare doar în subcapitolul tabelului unic, la începutul § 9, și în Anexa A, unde marchează
-fișierele lor. La capăt stă lista trimiterilor rupte, fiecare cu documentul, rândul, secțiunea, felul și ținta.
+fișierul excepțiilor și numărate pe secțiuni, în afara jurnalului și a anexei de istoric. Un cuvânt din lista `grele`
+se numără doar ca marcă a unei casete: scris cu literă mare și lipit de steluțele textului îngroșat ori cursiv sau de
+ghilimelele de deschidere, ca atunci când titlul casetei e citat. Același cuvânt, scris în frază ca oricare altul, nu
+se numără. Celelalte cuvinte ale listei se caută oriunde în rând, fără deosebire de litere mari și mici. Rândul „Ținta
+straturilor” spune dacă ținta e atinsă: în documentație, în afara jurnalului și a anexei de istoric, niciun rând nu are
+o marcă de casetă, iar cuvântul cu care tabelul unic marchează rezultatele scoase din uz, în oricare formă a lui, apare
+doar în subcapitolul tabelului unic, la începutul § 9, în Anexa A, unde marchează fișierele lor, ori într-o bucată de
+text care trimite la tabelul unic. Bucata e un rând de tabel, judecat singur, un element de listă, cu rândurile care îl
+continuă, ori paragraful dintre două rânduri goale. Un titlu se judecă împreună cu prima bucată de text de sub el, peste
+rândurile goale; când sub el urmează direct alt titlu ori un bloc de cod, titlul se judecă singur. A doua bucată de sub
+titlu nu contează. Bucata trimite la tabel când citează codul TU al unui rând din tabel care are, în coloana „Starea”,
+chiar acest cuvânt, ori când numește tabelul, cu una dintre formele din grupa `retras_ingaduit_trimiteri` a fișierului
+excepțiilor. Un cod TU care nu e în tabel ori al cărui rând are altă stare nu ajunge. În raportul JSON, fiecare rând
+îngăduit își are scris temeiul: titlul secțiunii, codurile TU găsite ori forma numelui tabelului. La capăt stă lista
+trimiterilor rupte, fiecare cu documentul, rândul, secțiunea, felul și ținta.
 
 Codul de ieșire e `0` când nu e nicio trimitere ruptă, `1` când e cel puțin una ori, cu `--cere-strat`, când ținta
 straturilor nu e atinsă, și `2` la o eroare de folosire, de pildă când dosarul nu e un depozit git ori ramura de

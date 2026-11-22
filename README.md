@@ -111,7 +111,7 @@ Drumul cel mai scurt, după instalare:
 | Ce doriți să faceți | Comanda |
 |---|---|
 | Testele automate, la fel în cmd și în PowerShell. Unele au nevoie de Chrome, de Node.js sau de SUMO și, fără ele, sunt sărite ([§ 11.3](docs/DOCUMENTATIE.md#113-verificarea-rapidă-fără-cameră-10-minute)) | `scripts\teste.bat` |
-| O comparație în geamăn, pe vârful din 26.10: planul de referință, planul observat și Presiune maximă, 15 simulări. Agentul IA, retras, intră doar cu `--cu-agent`, ca istoric. Comparația arată cum se compară strategiile, nu care e mai bună; fișierele de lucru ajung în `outputs\demo`, nu printre rezultatele publicate ([§ 11.3](docs/DOCUMENTATIE.md#113-verificarea-rapidă-fără-cameră-10-minute)) | `scripts\9_demo_comparatie.bat` |
+| O comparație în geamăn, pe vârful din 26.10: planul de referință, planul observat și Presiune maximă, 15 simulări. Agentul IA, retras (TU-35), intră doar cu `--cu-agent`, ca istoric. Comparația arată cum se compară strategiile, nu care e mai bună; fișierele de lucru ajung în `outputs\demo`, nu printre rezultatele publicate ([§ 11.3](docs/DOCUMENTATIE.md#113-verificarea-rapidă-fără-cameră-10-minute)) | `scripts\9_demo_comparatie.bat` |
 | Demonstrația bornelor M4 și M5, fără cameră: dispeceratul și geamănul, pe profilul de referință, o ipoteză. Cere Windows Terminal, comanda `curl` și Chrome, în care deschide prezentarea M5 ori, dacă ea lipsește (intră în depozit în ziua bornei, 6.12.2026), prezentarea M4; cu `proba`, nu deschide Chrome ([§ 11.5](docs/DOCUMENTATIE.md#115-demonstrația-în-timp-real-20-de-minute)) | `scripts\M4_demonstratie.bat` |
 
 Restul, de la rularea completă, pas cu pas, la reproducerea rezultatelor și la verificarea cifrelor din text, e în
