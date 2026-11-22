@@ -1,7 +1,7 @@
 # Ciorna inițială (asistent generativ: modulul AI Google din Chrome)
 
 Acest director păstrează **neschimbată** versiunea inițială a proiectului, așa cum a fost generată
-până la data de 18.10.2026 cu ajutorul modulului AI de la Google integrat în Chrome. Fișierele au
+până la data de 18.10.2026 cu ajutorul modulului AI Google din Chrome. Fișierele au
 fost mutate aici (cu `git mv`, deci istoricul lor rămâne vizibil) la începutul Bornei 0, ca reper
 pentru evaluarea evoluției proiectului.
 

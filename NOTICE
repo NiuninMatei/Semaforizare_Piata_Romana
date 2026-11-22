@@ -60,7 +60,7 @@ Excluse din oricare dintre licențele de mai sus (rămân ale titularilor lor):
 - orice imagine din camera Piața Romană: drepturile aparțin operatorului camerei. Singurele din depozit,
   docs/imagini/camera_piata_romana.jpg și docs/imagini/camera_zone.jpg (din același cadru, 28.10.2026,
   reproduse și în docs/DOCUMENTATIE.pdf, figurile 4.1 și 4.2, iar același cadru apare și în
-  docs/prezentari/Prezentare_M1.pdf și în docs/prezentari/Prezentare_M4.pdf, pagina 4), plus
+  docs/prezentari/Prezentare_M1.pdf și pe pagina 4 din docs/prezentari/Prezentare_M4.pdf), plus
   src/romana/dashboard/static/imagini/camera_arhiva.jpg
   (copie identică a primei, arătată de pagina dispeceratului), sunt publicate cu acordul scris al Webcam
   România (§ 6 de mai jos) și poartă LicenseRef-Toate-drepturile-rezervate (LICENSES/, REUSE.toml).
@@ -208,7 +208,8 @@ publicarea a 1–2 capturi ale camerei, cu persoanele estompate. Orice altă uti
 Fluxul a fost analizat în memorie până la încheierea colectării, pe 15.11.2026; pentru previzualizarea
 locală se suprascria continuu un singur cadru estompat; capturile și clipurile de calibrare au fost
 păstrate doar local și șterse după folosire, iar clipurile de verificare din 1–7.11, păstrate tot doar
-local, au fost șterse pe 22.11.2026; nimic din ele nu s-a publicat. În limitele acordului, documentația
+local, au fost șterse pe 22.11.2026, ca și foile de contact și feliile timp-spațiu făcute din ele; nimic din
+acestea nu s-a publicat. În limitele acordului, documentația
 conține două imagini dintr-un singur cadru (28.10.2026, 09:30): vederea camerei și zonele de numărare (docs/imagini/camera_*.jpg), cu persoanele,
 plăcuțele tuturor vehiculelor și textul publicitar suprapus de cameră estompate și cu sursa indicată pe
 imagine. Pagina dispeceratului arată prima dintre ele, decupată la afișare, dintr-o copie identică, octet

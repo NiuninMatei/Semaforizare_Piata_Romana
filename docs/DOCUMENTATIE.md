@@ -312,8 +312,8 @@ trebuie să funcționeze:
   cadru estompat (§ 4.5). Cât a mers colectarea, pe laptop au rămas doar previzualizarea estompată, suprascrisă
   continuu, și, temporar, capturi și clipuri scurte folosite la calibrare și la numărătoarea de referință. Cele de la
   calibrarea zonelor și de la numărătoarea din 26.10 s-au șters după folosire, iar clipurile din săptămâna 1–7.11 au
-  rămas doar pe calculatorul autorului și au fost șterse pe 22.11.2026. Imaginile citite de asistentul Claude au
-  fost trimise spre analiză la Anthropic (§ 4.5).
+  rămas doar pe calculatorul autorului și au fost șterse pe 22.11.2026, ca și foile de contact și feliile timp-spațiu
+  făcute din ele. Imaginile citite de asistentul Claude au fost trimise spre analiză la Anthropic (§ 4.5).
 - **Reproductibilitatea.** Rețeaua, cererea de trafic și rezultatele se pot reface din scripturi.
 - **Rularea pe un laptop Windows fără placă grafică dedicată.** Detecția rulează pe placa grafică Intel integrată
   (§ 4.1).
@@ -863,10 +863,13 @@ Măsurile luate sunt următoarele.
   nou, temporar, câteva clipuri de câte 5 minute. Regulile au fost aceleași: clipurile nu au intrat în Git și nu s-au
   publicat. Ele au rămas doar pe calculatorul autorului și au fost șterse pe 22.11.2026, la hotărârea lui: acordul din
   27.10.2026 (§ 14.1) nu pomenește clipurile. Salvarea lor temporară fusese tot decizia autorului, ca parte a analizei
-  automate, și nu a lărgit ce se publică. Foile de contact și feliile timp-spațiu făcute din clipuri (§ 4.3) rămân
-  doar pe calculatorul autorului și se șterg cel târziu odată cu jurnalul local, după evaluarea academică. Foile și
-  feliile citite de adnotatori au ajuns spre analiză la Anthropic, de data aceasta în loturi, prin interfața de
-  programare, cu o cheie păstrată în afara depozitului (`romana.vision.referinta_lot`).
+  automate, și nu a lărgit ce se publică. În aceeași zi, tot la hotărârea autorului, s-au șters foile de contact și
+  feliile timp-spațiu făcute din clipuri (§ 4.3), împreună cu cadrele micșorate salvate la capturare pentru
+  potrivirea în timp a clipurilor cu traiectoriile colectării. Nici aceste imagini nu sunt prevăzute de acord. Din
+  lucrul numărătorii de referință au rămas local, în afara copiilor din jurnalele sesiunilor asistentului, doar
+  fișiere cu numere: metadatele clipurilor, arhivele de traiectorii și numărătorile adnotatorilor. Rezultatele
+  publicate nu se schimbă. Foile și feliile citite de adnotatori au ajuns spre analiză la Anthropic, de data aceasta
+  în loturi, prin interfața de programare, cu o cheie păstrată în afara depozitului (`romana.vision.referinta_lot`).
 * **Sondarea cu oameni.** Pe 3–7.11, persoanele invitate de autor au putut folosi dispeceratul pe propriul calculator,
   într-o pagină publică (§ 8, § 12.3). Sondarea s-a închis pe 7.11, la 18:00. Temeiul este consimțământul lor,
   conform art. 6 alin. (1) lit. a) GDPR, dat pe un ecran separat; ele se puteau opri oricând. Pagina nu cere nume,
@@ -943,16 +946,17 @@ publicată aici.
   științifică prevăzute de art. 89 GDPR și de art. 8 din Legea nr. 190/2018.
 * **Datele:** pozițiile și traiectoriile participanților la trafic, extrase automat din fluxul public al camerei
   Piața Romană. Înregistrări video nu se păstrează: clipurile temporare de verificare, ținute doar pe calculatorul
-  autorului, au fost șterse pe 22.11.2026. Din ele au rămas acolo, până la ștergerea jurnalului local, foile de
-  contact și feliile timp-spațiu ale numărătorii de referință.
+  autorului, au fost șterse pe 22.11.2026. În aceeași zi s-au șters și foile de contact și feliile timp-spațiu făcute
+  din ele, împreună cu cadrele micșorate salvate la capturare. Din lucrul numărătorii de referință au rămas local,
+  în afara copiilor din jurnalele sesiunilor asistentului („Stocarea”), doar fișiere cu numere.
 * **Destinatarii:** publicul și Anthropic. Numărătorile agregate și, pentru zilele de până la 7.11, traiectoriile
   vehiculelor sunt publicate deschis în depozitul GitHub. Anthropic, furnizorul asistentului Claude, a primit spre
   analiză capturile, foile de contact și feliile timp-spațiu folosite la calibrarea zonelor și la numărătoarea de
   referință.
-* **Stocarea:** jurnalul local complet, foile de contact și feliile timp-spațiu ale numărătorii de referință și
-  copiile acestor imagini din jurnalele locale ale sesiunilor asistentului se păstrează pe durata proiectului și a
-  evaluării academice, apoi se șterg. Clipurile temporare de verificare au fost șterse pe 22.11.2026. Datele
-  publicate rămân în depozit.
+* **Stocarea:** jurnalul local complet și copiile imaginilor citite de asistent, din jurnalele locale ale sesiunilor
+  lui, se păstrează pe durata proiectului și a evaluării academice, apoi se șterg. Pe 22.11.2026 s-au șters clipurile
+  temporare de verificare, foile de contact și feliile timp-spațiu făcute din ele, precum și cadrele micșorate salvate
+  la capturare. Datele publicate rămân în depozit.
 * **Drepturile:** persoanele vizate au drepturile prevăzute de art. 15–18 și 21 GDPR, adică dreptul de acces, dreptul
   la rectificare, dreptul la ștergerea datelor, dreptul la restricționarea prelucrării și dreptul la opoziție.
   Drepturile din art. 15–18 se aplică în limitele art. 11: operatorul nu poate identifica persoanele fără informații
@@ -4124,8 +4128,8 @@ stau doar pe calculatorul autorului. Numărătorile lui sunt publicate în `docs
 
 Clipurile, foile de contact și suprapunerile conțin imagini ale camerei. De aceea, rămân doar local, în `outputs\`,
 director exclus din Git. Cele de la calibrarea zonelor și de la numărătoarea din 26.10 s-au șters după folosire.
-Clipurile din săptămâna 1–7.11 au fost șterse pe 22.11.2026; foile și feliile făcute din ele se șterg cel târziu
-odată cu jurnalul local, după evaluarea academică (§ 4.5, § 14.1). În depozit ajung numai date fără imagini:
+Clipurile din săptămâna 1–7.11 au fost șterse pe 22.11.2026; în aceeași zi s-au șters și foile și feliile făcute
+din ele, împreună cu cadrele micșorate salvate la capturare (§ 4.5, § 14.1). În depozit ajung numai date fără imagini:
 numărătorile adnotatorilor;
 traiectoriile vehiculelor din clipuri, fără pietoni, ca la
 `recount --publica`; factorii de corecție; corespondențele calibrării, care sunt doar coordonate. Pe aceste fișiere,
@@ -4415,7 +4419,8 @@ proiectului. Mesajele commit-urilor care țin de o bornă, adică de un pas mare
 trebuie să fie fidelă realității, în simulare intră toți participanții, datele sunt reale și se schimbă doar
 programul semaforului. Tot el a verificat pe teren și în imagini, a corectat greșelile și a venit cu ideile-cheie.
 Implementarea a făcut-o asistentul AI Claude, dezvoltat de Anthropic, prin programul Claude Code, rulat local pe
-laptopul autorului. Pentru ciorna inițială, până la 18.10.2026, asistentul a fost modulul AI Google (capitolul 13).
+laptopul autorului. Pentru ciorna inițială, până la 18.10.2026, asistentul a fost modulul AI Google din Chrome
+(capitolul 13).
 
 ### 12.1 Etapele proiectului
 
@@ -5408,7 +5413,7 @@ cu cea a etapelor din § 12.1.
 
 | Bornă | Data | Ce cuprinde |
 |---|---|---|
-| Ciornă | 18.10.2026 | ciorna făcută cu modulul AI Google: un scenariu `osmWebWizard` cu trafic aleatoriu, un script YOLOv8 cu 3 linii de numărare și un agent PPO cu 2 000 de pași de antrenare |
+| Ciornă | 18.10.2026 | ciorna făcută cu modulul AI Google din Chrome: un scenariu `osmWebWizard` cu trafic aleatoriu, un script YOLOv8 cu 3 linii de numărare și un agent PPO cu 2 000 de pași de antrenare |
 | B0 | 20.10.2026 | verificarea amănunțită a ciornei: erori de sintaxă, funcția `hash()` nedeterministă, adică cu alte valori la fiecare rulare, lipsa galbenului între faze, scenariul în blocaj; restructurarea proiectului |
 | B1 | 20.10.2026 | rețeaua SUMO, generată reproductibil din OSM, cu semafoarele identificate după poziția lor geografică |
 | B2 | 20.10.2026 | viziunea: fluxul HLS, detecția cu YOLO11 și urmărirea cu ByteTrack, zonele, matricea O–D, adică de unde vin și încotro merg vehiculele |
@@ -6063,8 +6068,8 @@ Regulile de integritate academică cer ca folosirea asistenților generativi să
 este un program de inteligență artificială (AI) care scrie text și cod la cerere. Proiectul a folosit doi astfel de
 asistenți:
 
-* **până la 18.10.2026 inclusiv**, pentru ciorna păstrată în `legacy/google_ai_draft/`: modulul AI integrat de Google
-  în browserul Chrome[^google-ai];
+* **până la 18.10.2026 inclusiv**, pentru ciorna păstrată în `legacy/google_ai_draft/`: modulul AI Google din
+  Chrome[^google-ai];
 * **începând cu 20.10.2026**, pentru Bornele 0–9, adică reperele de lucru ale proiectului, și pentru lucrul la bornele
   cursului, M1–M5 (§ 12.3): Claude, asistentul AI dezvoltat de Anthropic. Până pe 10.11.2026, Claude a lucrat cu
   modelul Claude Opus 5.5. Din 10.11.2026, în timpul pregătirii bornei M3, modelul de lucru este Claude Fable 5.2, ales
@@ -6236,9 +6241,10 @@ Până la încheierea colectării, pe 15.11.2026, proiectul a analizat fluxul î
 a suprascris continuu un singur cadru estompat. Capturile și scurtele clipuri folosite la desenarea zonelor și la
 numărătoarea de referință nu sunt acte provizorii, adică nu sunt copii trecătoare, făcute automat în cursul unui proces
 tehnic. Sunt copii păstrate local și nepublicate. Cele de la calibrarea zonelor și de la numărătoarea de referință din
-26.10 s-au șters după folosire, iar clipurile din săptămâna 1–7.11 au fost șterse pe 22.11.2026. Foile de contact și
-feliile timp-spațiu făcute din ele rămân doar pe calculatorul autorului. Și ele, și copiile celor citite de asistentul
-Claude, rămase în jurnalele locale ale sesiunilor lui, se șterg odată cu jurnalul local complet (§ 4.5).
+26.10 s-au șters după folosire, iar clipurile din săptămâna 1–7.11 au fost șterse pe 22.11.2026. În aceeași zi s-au
+șters și foile de contact și feliile timp-spațiu făcute din ele, împreună cu cadrele micșorate salvate la capturare:
+ca și clipurile, ele nu sunt prevăzute de acordul din 27.10.2026. Copiile imaginilor citite de asistentul Claude,
+rămase în jurnalele locale ale sesiunilor lui, se șterg odată cu jurnalul local complet (§ 4.5).
 
 Temeiul principal invocat este excepția pentru actele provizorii de reproducere, prevăzută de art. 35 alin. (3) din
 Legea nr. 8/1996[^legea8]. Prevederea transpune art. 5 alin. (1) din Directiva 2001/29/CE[^infosoc] și se aplică,
@@ -6406,7 +6412,7 @@ dependențe care nu apar în tabel, sunt enumerate în secțiunile 3–5 din `NO
 [^shneiderman]: B. Shneiderman, C. Plaisant, M. Cohen, S. Jacobs, N. Elmqvist, N. Diakopoulos, *Designing the User Interface*, ed. a 6-a, Pearson, 2016; https://www.cs.umd.edu/users/ben/goldenrules.html.
 [^flask]: Pallets, *Flask*, https://flask.palletsprojects.com (BSD-3-Clause).
 [^barlow]: J. Tribby, *Barlow* și *Barlow Semi Condensed* (familii de fonturi), Google Fonts, https://fonts.google.com/specimen/Barlow (SIL OFL 1.1, https://openfontlicense.org). Subseturile latin și latin-ext sunt incluse în `src/romana/dashboard/static/fonturi` și în `docs/sondare/fonturi`; textul licenței, în `LICENSES/OFL-1.1.txt`.
-[^google-ai]: Google, modulul de asistență AI integrat în browserul Chrome, folosit pentru ciorna proiectului până la 18.10.2026. Termenii Google, https://policies.google.com/terms, secțiunea „Your content”: „Some of our services allow you to generate original content. Google won't claim ownership over that content.”
+[^google-ai]: Google, modulul AI Google din Chrome, folosit pentru ciorna proiectului până la 18.10.2026. Termenii Google, https://policies.google.com/terms, secțiunea „Your content”: „Some of our services allow you to generate original content. Google won't claim ownership over that content.”
 [^claude]: Anthropic, *Claude* (modelul Claude Opus 5.5, ID `claude-opus-5-5`, din 20.10.2026, iar din 10.11.2026 modelul de lucru Claude Fable 5.2, ID `claude-fable-5-2`, lângă care instanțe separate, cu Claude Opus 5.5, citesc și verifică, iar pentru bornele M4 și M5 au scris și o parte din cod și din texte), asistent AI generativ, rulat prin *Claude Code* (aplicația Claude pentru desktop), https://www.anthropic.com/claude, https://www.anthropic.com/claude-code; termeni: Consumer Terms, § 4 („we assign to you all our right, title, and interest (if any) in Outputs”), https://www.anthropic.com/legal/consumer-terms; Usage Policy, care interzice predarea lucrărilor asistate de AI fără permisiune sau atribuire („Plagiarize or submit AI-assisted work without proper permission or attribution”), https://www.anthropic.com/legal/aup; accesate 26.10.2026. Folosit începând cu 20.10.2026 pentru implementare, experimente și documentație (contribuția detaliată în § 13). Pentru loturile prin interfața de programare, din 1.11.2026: Commercial Terms, https://www.anthropic.com/legal/commercial-terms.
 
 [^anthropic-sdk]: Anthropic, *anthropic-sdk-python* 2.3.0, https://github.com/anthropics/anthropic-sdk-python (Apache-2.0).

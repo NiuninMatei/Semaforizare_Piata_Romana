@@ -162,11 +162,11 @@ citesc. Așa a lucrat și colectarea proiectului, încheiată pe 15.11.2026; de 
 cere previzualizarea și arată fotografia de arhivă a camerei. Capturile și clipurile scurte folosite la calibrarea zonelor
 și la numărătoarea de referință din 26.10 au fost păstrate doar local și șterse după folosire. Clipurile din săptămâna
 1–7.11, salvate pentru verificarea numărării pe întuneric și pe ploaie, au rămas doar pe calculatorul autorului și au
-fost șterse pe 22.11.2026; foile de contact și feliile timp-spațiu făcute din ele rămân acolo și se șterg cel târziu
-odată cu jurnalul local, după evaluarea academică. Imaginile citite de asistentul Claude, adică capturile, foile de
+fost șterse pe 22.11.2026. În aceeași zi s-au șters și foile de contact și feliile timp-spațiu făcute din ele, împreună
+cu cadrele micșorate salvate la capturarea clipurilor. Imaginile citite de asistentul Claude, adică capturile, foile de
 contact ale clipurilor și feliile timp-spațiu, au fost însă trimise spre analiză la Anthropic, cele din 1–7.11 în
 loturi, prin interfața de programare. Copiile celor citite în sesiunile asistentului au rămas în jurnalele lor locale
-și se șterg odată cu jurnalul local complet (§ 4.3, § 4.5).
+și se șterg odată cu jurnalul local complet, după evaluarea academică (§ 4.3, § 4.5).
 
 Singurele imagini ale camerei publicate sunt cele două figuri estompate din `docs/imagini/`, verificate bucată cu bucată
 înainte de publicare, și reproducerile aceluiași cadru din PDF-uri și din dispecerat. Butonul „În direct” al
