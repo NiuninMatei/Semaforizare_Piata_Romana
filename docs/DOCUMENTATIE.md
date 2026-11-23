@@ -1799,6 +1799,20 @@ vechi și un sfert din afara ferestrei printre ele. Toate trei au trecut; rezult
 09:00 e și cel al demonstrației, scris în `config/redare_zi.json` (§ 11.5). Testele: `tests/test_salt_redare.py` și
 `tests/test_live_twin_salt.py`, al doilea și cu bucla geamănului în SUMO.
 
+**Anduranța demonstrației.** Cu o regulă scrisă tot înaintea rulării, geamănul a rulat o dată trei ore în timp real pe
+cererea zilei, de la 07:00, sub „Planul observat”, fără comenzi, cu trei salturi la un sfert, la sferturile 09:00,
+09:00 și 07:00, scrise de alt proces, ca de serverul dispeceratului. Proba n-a trecut, pe un singur criteriu,
+golurile dintre stări: cel mai mare gol dintre două stări scrise a fost de 2,12 s, peste pragul de 2 s, și a fost
+singurul peste prag. Măsurat informativ și pe ceasul monoton al calculatorului, fără să fie judecat de regulă, cel mai
+mare gol a fost de 1,32 s; cauza golului nu e dovedită. Celelalte criterii au ținut: geamănul n-a avut nicio oprire și
+n-a lipsit starea niciunei secunde simulate; fiecare salt s-a aplicat în toleranța regulii, cu ecoul „aplicat”;
+fereastra s-a reluat de la 07:00 de două ori, cum cerea regula; pe fiecare sfert de oră s-au ținut pragurile ei.
+Ceasul redării merge cu secundele simulate și nu recuperează: în trei ore a rămas în urmă cu ≈74 s față de ceasul
+calculatorului (pragul: 216 s), deci sfertul de pe ecran nu se leagă la secundă de ora reală. Proba arată doar cât
+merge demonstrația, nu calitatea simulării, și n-a cuprins serverul, pagina ori Chrome; simularea nu e validată față
+de cameră. Rezultatul stă în `docs/rezultate/andurare_redare_2026-11-08.json`, iar testul lui,
+`tests/test_andurare_redare.py`, îl rejudecă din fișier.
+
 **Anunțul „Ce urmează” și intervențiile (borna M4).** Cât conduce un plan fix, geamănul publică în fiecare secundă, în
 starea lui, sub cheia `urmeaza`, ce verde urmează și peste câte secunde, rejucând planul pe o copie a controlerului
 (`src/romana/control/urmeaza.py`). În fiecare secundă citește și fișierul `outputs/live/interventie.json`, după
@@ -4030,7 +4044,14 @@ arhivei `outputs/live/comenzi_vechi.jsonl` și se șterge, ca „Ultimele comenz
 demonstrației; nimic nu se pierde, iar arhiva nu intră în depozit. La prima pornire pe o copie nouă a depozitului,
 geamănul își scrie întâi rutele candidate, deci pornește mai încet; comanda din § 11.2 le poate scrie dinainte. Ceasul
 redării pornește la ora calculatorului, dacă ea cade între 07:00 și 09:30, altfel la 07:00, merge cu secundele simulate
-și, la 09:30, se reia de la 07:00. Subsolul spune sfertul de acum, de pildă „Trafic: după numărătorile camerei,
+și, la 09:30, se reia de la 07:00.
+Anduranța de trei ore a geamănului, pornit o dată pe cererea zilei, fără serverul dispeceratului și fără pagină, n-a
+trecut, pe un singur criteriu al regulii scrise înaintea ei, golurile dintre stări: cel mai mare gol dintre două stări
+scrise a fost de 2,12 s, peste pragul de 2 s. Celelalte criterii au ținut: geamănul a mers fără oprire, a primit cele
+trei salturi la un sfert și s-a reluat de două ori de la 07:00; ceasul redării a rămas în urmă cu ≈74 s față de ceasul
+calculatorului, deci sfertul de pe ecran nu se leagă la secundă de ora reală. Cifrele și limitele probei sunt în
+`docs/rezultate/andurare_redare_2026-11-08.json` (Anexa A).
+Subsolul spune sfertul de acum, de pildă „Trafic: după numărătorile camerei,
 8.11.2026, 08:00–08:15.”, iar „Detalii” arată cererea lui, la fel pe orice copie a depozitului. Pornit de mână, cu pasul
 6 din § 11.4, geamănul acceptă `--ora-zilei HH:MM`, o oră din fereastră de la care începe redarea, ori
 `--trafic profil`, care îl trece pe profilul de referință, o ipoteză, ca la borna M4: e ieșirea de urgență, folosită
@@ -4127,7 +4148,7 @@ Tabelul este harta depozitului: ce conține fiecare director și fiecare fișier
 | `data/counts/`, `data/counts_cor/`, `data/trajectories/` | datele reale colectate: numărătorile agregate și traiectoriile vehiculelor, fără imagini și fără identificatori, adică pseudonimizate. Licența lor este în `data/LICENTA.txt`. Jurnalul complet, cu pietoni, rămâne doar local, în `data/trajectories_brute/`, exclus din Git |
 | `sumo/scenarios/` | scenariile construite din date reale: `cor_zi_*` și `indisciplinat_cor_zi_*` sunt cele ale măsurii noi, pe geamănul corectat (§ 6.5, § 9.2); `zi_*`, `indisciplinat_zi_*` și `capacitate_*` sunt cele ale măsurii vechi, pe geamănul cu defectul din § 6.5, păstrate pentru istoric; `referinta_*` sunt scenariile ipotetice de la începutul proiectului. Din 8.11 se publică doar numărătorile zilelor noi: scenariile `cor_zi_*` și `indisciplinat_cor_zi_*` ale zilelor de după 7.11 și dosarele lor de cerere rămân locale, după `.gitignore`, și se refac cu pașii din § 11.8. Cererea fiecărui scenariu stă în `sumo/demand/`, într-un dosar cu numele lui; unele dosare păstrează fișiere vechi, iar scenariul folosește doar ce listează fișierul lui `.sumocfg` |
 | `models/` | cei 20 de agenți PPO antrenați, fiecare în până la trei feluri de fișiere: `.zip`, în formatul bibliotecii Stable-Baselines3; `.npz`, aceeași politică, pentru rulare fără PyTorch, varianta preferată la rulare, care lipsește la trei agenți; `.json`, cu scenariile, hiperparametrii antrenării și setările citite la rulare |
-| `docs/rezultate/` | datele brute ale evaluărilor, adică tabele CSV, grafice și tabelul detaliat generat automat, plus numărătorile de referință (`referinta/`, `referinta_v2/`). Tot aici stau cererea zilei redate de geamăn, `cerere_zi_2026-11-08.json`, și rezultatul probei ferestrei și al probelor saltului, `poarta_redare_2026-11-08.json` (§ 5.5, § 11.8). Cele mai multe fișiere sunt descrise în Anexa A; evaluările dispeceratului (`evaluare_m1/`, `evaluare_m2/`), în § 8, iar cele trei fișe ale senzorului (`fisa_senzor_2026-11-06_0000.json`, `fisa_senzor_2026-11-14_0000.json` și fișa de închidere, `fisa_senzor_2026-11-15_0908.json`, fiecare cu tabelul ei, în fișierul `.md` cu același nume), în § 4.6 |
+| `docs/rezultate/` | datele brute ale evaluărilor, adică tabele CSV, grafice și tabelul detaliat generat automat, plus numărătorile de referință (`referinta/`, `referinta_v2/`). Tot aici stau cererea zilei redate de geamăn, `cerere_zi_2026-11-08.json`, rezultatul probei ferestrei și al probelor saltului, `poarta_redare_2026-11-08.json`, și anduranța demonstrației, `andurare_redare_2026-11-08.json` (§ 5.5, § 11.8). Cele mai multe fișiere sunt descrise în Anexa A; evaluările dispeceratului (`evaluare_m1/`, `evaluare_m2/`), în § 8, iar cele trei fișe ale senzorului (`fisa_senzor_2026-11-06_0000.json`, `fisa_senzor_2026-11-14_0000.json` și fișa de închidere, `fisa_senzor_2026-11-15_0908.json`, fiecare cu tabelul ei, în fișierul `.md` cu același nume), în § 4.6 |
 | `docs/imagini/` | figurile documentației. Două sunt imaginile camerei, figurile 4.1 și 4.2 (`camera_*.jpg`), obținute dintr-un singur cadru estompat din 28.10.2026 și publicate cu acordul scris al Webcam România; ele nu intră sub licențele proiectului (`LicenseRef-Toate-drepturile-rezervate`, § 14.1). Celelalte, figurile 6.1, 6.2, 8.1 și 8.2 și imaginea ecranului de la M4, `dispecerat_m4.jpg`, păstrată în depozit, sunt imagini proprii, fără imagini ale camerei, sub licența documentației, CC BY 4.0 |
 | `docs/prezentari/` | prezentările bornelor cursului, la disciplinele *Interfețe om-calculator* și *Internet of Things*, în PDF. Prezentările M1 și M4 folosesc același cadru estompat al camerei, cu sursa indicată (M4, pe pagina 4, în captura ecranului nou); prezentările M2 și M3 nu au imagini ale camerei |
 | `docs/sondare/` | pagina publică a sondării (§ 8), construită cu `python -m romana.dashboard.sondare --pachet` din sursele dispeceratului și servită de GitHub Pages |
@@ -4188,8 +4209,9 @@ Se pot verifica șapte lucruri:
    reface, dar fișele sunt publicate. Comanda e în ultimul paragraf al secțiunii.
 6. **Cererea zilei redate de geamăn** (§ 5.5) se reface din numărătorile publicate, fără nicio simulare, și se compară
    cu tabelul publicat. Comanda e în antepenultimul paragraf al secțiunii.
-7. **Proba ferestrei și probele saltului** (§ 5.5) sunt publicate, cu regulile scrise înaintea rulărilor, iar un test
-   le rejudecă din fișier; rulările lor nu se refac cu o comandă publicată. Paragraful lor e penultimul al secțiunii.
+7. **Proba ferestrei, probele saltului și anduranța demonstrației** (§ 5.5) sunt publicate, cu regulile scrise
+   înaintea rulărilor, iar câte un test le rejudecă din fișier; rulările lor nu se refac cu o comandă publicată.
+   Paragraful lor e penultimul al secțiunii.
 
 **Pentru specialiști.** Toate comenzile se dau din rădăcina depozitului, adică din directorul principal al proiectului,
 după `set PYTHONPATH=src`; în PowerShell, echivalentul este `$env:PYTHONPATH="src"`. Comenzile Python încep toate cu
@@ -4367,6 +4389,10 @@ publicată, iar măsurătorile lor pe secundă au rămas locale. Fișierul se ve
 `scripts\teste.bat -p "test_poarta_redare.py"`: testul rejudecă din el, cu pragurile scrise înaintea rulărilor,
 fiecare sfert al redării, fereastra și verdictul, fiecare bucată a probelor saltului, întoarcerea, ordinea sferturilor
 și sfertul demonstrației.
+**Anduranța demonstrației** (§ 5.5) e în `docs/rezultate/andurare_redare_2026-11-08.json`: regula și pragurile, scrise
+înaintea rulării, verdictul, picată pe golurile dintre stări, fiecare criteriu cu cifrele lui, mersul pe bucăți de un
+sfert de oră și limitele probei. Nici ea nu are o comandă publicată, iar măsurătorile ei pe secundă au rămas locale;
+fișierul se verifică cu `scripts\teste.bat -p "test_andurare_redare.py"`.
 
 **Fișa senzorului** (§ 4.6) se calculează cu
 `romana.vision.fisa_senzor --pana-la "AAAA-LL-ZZ HH:MM" --out-json outputs/fisa.json --out-md outputs/fisa.md`.
@@ -6869,6 +6895,7 @@ vechi apar aici ca text simplu, fiindcă nu mai trimit la niciun commit.
 | `proba_clona_curata_2026-11-21.json` | Proba ghidului pe o clonă curată a ramurii formei finale, din 21.11.2026 (§ 11.2, § 11.3): sistemul; instalarea de la zero, cu commit-ul ei, codul, durata, numărul pachetelor și `pip check` (`instalare`); comanda care scrie rutele candidate ale geamănului și ce a arătat `git status` după ea; cele patru rute candidate, cu mărimea, amprenta și potrivirea cu cele de pe calculatorul de lucru (`rute_candidate`); cele două rulări ale suitei, fără și cu rutele candidate, cu testele rulate, trecute, sărite și căzute, clasele sărite întregi și durata (`suite`); limitele probei (`limite`). | – (o clonă a depozitului, fără simulări de evaluare) | `scripts\0_instalare.bat`, comanda din § 11.2 și `scripts\teste.bat`, pe o clonă nouă; fișierul s-a scris cu un script de lucru nepublicat |
 | `cerere_zi_2026-11-08.json` | Cererea zilei de 8.11.2026, estimată din numărătorile publicate ale camerei, `data/counts_cor/numaratori_2026-11-08.csv`, cu aceeași estimare și cu aceiași factori de corecție ca scenariile (§ 5.1), dar fără traficul de fond, pe 96 de sferturi de oră (`sferturi`): intrările pe cele patru brațe, matricea origine–destinație spre cele șase ieșiri, ponderile claselor de vehicule și pietonii, care sunt agenți ai simulării, nu persoane. Lipsesc două sferturi, cele de la 11:00 și de la 11:15, atinse de o oprire anunțată a colectării în acea zi, cu motivul scris (`excluderi`, `lipsa`). Fișierul are și amprentele numărătorilor și ale configurării cererii, valorile alese, nu măsurate (`metoda.ipoteze`), și sferturile cu factorii brațelor extrapolați (`metoda.factori_extrapolati`). Geamănul dispeceratului folosește din el doar fereastra 07:00–09:30, scrisă în `config/redare_zi.json` (§ 5.5); capătul ferestrei l-a păstrat proba ferestrei, din rândul următor. E cererea estimată din numărători, o ipoteză (TU-100), nu traficul pieței; simularea nu e validată față de cameră (TU-17). | – (din numărători, fără simulări) | `romana.bridge.cerere_zi`, care scrie tabelul zilei alese în `config/redare_zi.json`; cu `--verifica`, îl reface și îl compară cu cel publicat, fără să scrie |
 | `poarta_redare_2026-11-08.json` | Proba ferestrei și probele saltului la un sfert, pentru cererea zilei de 8.11.2026 în geamănul dispeceratului (§ 5.5). Proba ferestrei (`poarta_redarii`) are regula, scrisă înaintea rulărilor, cu pragurile ei; cele 10 sferturi ale ferestrei 07:00–09:30, fiecare cu măsurile rulării pe cererea zilei și ale rulării de comparație pe profilul de referință, cerută de regulă, și cu regulile pe care le-ar fi călcat; primul sfert care ar fi tăiat fereastra, niciunul; fereastra care rămâne și verdictul: trecută, pe toată fereastra. Probele saltului (`portile_saltului`) au pragurile, scrise tot înaintea rulărilor, sferturile ferestrei în ordinea cererii, sfertul demonstrației, 09:00–09:15, și trei probe: sfertul ținut o oră, cu salturi repetate la el (`sarcina_tinuta`), ținerea lui urmată de întoarcerea la 07:00 (`tinere_si_intoarcere`) și salturile dese (`salturi_dese`), fiecare cu bucățile ei de câte un sfert de oră, cu salturile scrise și cu verdictul; toate trei trec. Cifrele sunt ale simulării, pe cererea estimată din numărători (TU-100); simularea nu e validată față de cameră (TU-17). Măsurătorile pe secundă au rămas locale, nepublicate. | – (rulări ale geamănului dispeceratului, cu `--viteza 0`, nu scenarii) | nicio comandă publicată nu reface rulările; testul `tests/test_poarta_redare.py` rejudecă din fișier fiecare sfert al probei ferestrei, fereastra și verdictul ei, apoi pragurile, salturile și verdictele probelor saltului și sfertul demonstrației |
+| `andurare_redare_2026-11-08.json` | Anduranța demonstrației bornei M5 (§ 5.5, § 11.5): geamănul dispeceratului, rulat o dată trei ore în timp real pe cererea estimată din numărătorile camerei pentru 8.11.2026 (TU-100), sub „Planul observat”, fără comenzi, cu trei salturi la un sfert scrise de alt proces, ca de serverul dispeceratului. Fișierul are regula, scrisă înaintea rulării, cu pragurile ei (`regula`, `praguri`); comanda, data și commit-ul codului (`proba`); verdictul, picată pe golurile dintre stări, și fiecare criteriu cu cifrele lui (`criterii`): nicio oprire, cererea zilei și „Planul observat” pe fiecare stare, salturile cu ecoul lor, cele două reluări ale ferestrei, golul cel mai mare dintre două stări scrise, de 2,12 s (pragul: 2 s), singurul peste prag, și rămânerea în urmă a ceasului redării la capăt, de ≈74 s (pragul: 216 s); criteriile celelalte au ținut; mersul pe cele 12 bucăți de câte 900 s (`mers_pe_bucati`); limitele probei (`limite`): fără server, fără pagină și fără Chrome, la prioritate scăzută, o singură rulare. Proba arată doar cât merge demonstrația, nu calitatea simulării; simularea nu e validată față de cameră (TU-17). Măsurătorile pe secundă au rămas locale, nepublicate. | – (o rulare a geamănului dispeceratului, cu `--viteza 1`, nu scenarii) | nicio comandă publicată nu reface rularea; testul `tests/test_andurare_redare.py` rejudecă din fișier bucățile, salturile, reluările, golurile și rămânerea în urmă, cu pragurile scrise înaintea rulării |
 
 ## Anexa B. Istoricul evaluărilor
 

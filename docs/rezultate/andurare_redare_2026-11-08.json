@@ -1,0 +1,820 @@
+{
+ "_descriere": "Anduranța demonstrației bornei M5: geamănul dispeceratului, pe cererea estimată din numărătorile camerei pentru 8.11.2026, sfert cu sfert, pe fereastra 07:00–09:30, reluată la capăt, rulat trei ore în timp real, sub „Planul observat”, fără comenzi, cu trei salturi la un sfert scrise de alt proces, ca de serverul dispeceratului. Regula și pragurile s-au scris înaintea rulării și nu s-au schimbat după. Proba arată doar dacă demonstrația merge atâta timp: stările scrise fără goluri, ceasul redării, salturile primite, reluarea ferestrei, sub pragurile porților. Nu spune nimic despre calitatea simulării și nici despre efectul saltului asupra cozilor; simularea nu e validată față de cameră.",
+ "zi": "2026-11-08",
+ "tabel": "docs/rezultate/cerere_zi_2026-11-08.json",
+ "fereastra": {
+  "inceput": "07:00",
+  "sfarsit": "09:30"
+ },
+ "proba": {
+  "data": "2026-11-23",
+  "comanda": "geamănul dispeceratului (romana.bridge.live_twin) cu --trafic zi --ora-zilei 07:00 --viteza 1 --durata 10800, sămânța lui random 20261108",
+  "pas": "1 s simulată, în 5 subpași de 0,2 s",
+  "semafor": "„Planul observat”, fără comenzi și fără intervenții",
+  "salturi_planificate": [
+   {
+    "dupa_starea": 600,
+    "sfert": "09:00"
+   },
+   {
+    "dupa_starea": 3600,
+    "sfert": "09:00"
+   },
+   {
+    "dupa_starea": 7200,
+    "sfert": "07:00"
+   }
+  ],
+  "cine_scrie_salturile": "un proces separat de geamăn, ca serverul dispeceratului: fișierul saltului, cu sfertul și ora trimiterii, prin fișier temporar înlocuit dintr-o mișcare, cel mult 5 încercări la 20 ms, îndată ce vede starea dată; starea geamănului e citită de 4 ori pe secundă",
+  "cod": {
+   "ramura": "m5-forma-finala",
+   "commit": "99bec005114b5bfc146712eadf001a2da38da5e6",
+   "fara_schimbari_necomise": true
+  },
+  "rulare_hotarata": true,
+  "regula_sha256": "0ad4d77229dc82f040f087fd58dcd7437bd688d9ed7ec542f4d0b2d5ebb6a741",
+  "_regula_sha256": "Amprenta regulii scrise înaintea rulării; regula a rămas locală.",
+  "durata_reala_s": 10876.6,
+  "pana_la_prima_stare_s": 2.8
+ },
+ "regula": {
+  "stari": "Starea n e cea scrisă de geamăn după a n-a secundă simulată; se judecă toate stările 1 … durata.",
+  "fara_oprire": "geamănul iese cu codul 0, fără excepție, iar ultima stare e cea a ultimei secunde; nu l-a oprit capătul",
+  "masuratori_intregi": "există starea fiecărei secunde; nicio eroare a măsurării",
+  "cererea_zilei": "pe fiecare stare, sursa cererii e „zi” și sfertul e cel în care cade ora redării",
+  "planul_observat": "pe fiecare stare, modul „program”, cu programul „plan_observat”",
+  "salturi": "fiecare salt planificat e scris; ecoul lui e „aplicat”, cu sfertul cerut, într-o iterație între T și T + 3 (fără așteptare în timp real: exact T); starea următoare are ora HH:MM:00 a sfertului; niciun alt ecou",
+  "ceasul_redarii": "pe fiecare stare, ora redării: pornire la ora dată, câte o secundă pe stare, reluare de la 07:00:00 după 09:29:59, ora sfertului după fiecare salt aplicat",
+  "reluari": "trecerile 09:29:59 → 07:00:00 fără salt sunt cele așteptate din planul salturilor, fiecare cu cel mult 3 stări întârziere",
+  "praguri_bucati": "pe fiecare bucată de 900 s: Tp (teleportări începute) ≤ 3; Nf (vehicule care așteaptă intrarea, la ultima stare) ≤ 20; Qm (media cozii totale) ≤ 100; Vf (vehicule în rețea, la ultima stare) ≤ 541",
+  "goluri": "între două stări scrise una după alta, cel mult 1/viteză + 1 s (în timp real: 2 s), fără excepție; o scriere eșuată nu e stare scrisă",
+  "intarziere": "rămânerea în urmă a ceasului redării față de ceasul calculatorului, R(n) = (ora stării n − ora stării 1) − (n − 1)/viteză: la capăt cel mult 2 % din durata așteptată, iar pe fiecare bucată creșterea cel mult 2 % din 900 s (18 s)",
+  "nejudecate": "fără așteptare în timp real, golurile și rămânerea în urmă nu se judecă; B2 (|I − E| ≤ 4·√E + 2) pe bucată și pragul de 60 s al rămânerii în urmă sunt doar informative",
+  "verdict": "„TRECUTĂ” dacă țin toate criteriile judecate, „PICATĂ” dacă unul nu ține; o rulare oprită de capăt ori întreruptă e „NEÎNCHEIATĂ” și nu se publică"
+ },
+ "praguri": {
+  "bucata_s": 900,
+  "Tp_max": 3,
+  "Nf_max": 20,
+  "Qm_max": 100,
+  "Vf_max": 541,
+  "gol_peste_pas_s": 1.0,
+  "intarziere_cota": 0.02,
+  "toleranta_salt_stari": 3,
+  "intarziere_informativ_s": 60
+ },
+ "verdict": "PICATĂ",
+ "criterii_picate": [
+  "goluri"
+ ],
+ "criterii": {
+  "fara_oprire": {
+   "trece": true,
+   "cod_iesire_geaman": 0,
+   "exceptie": null,
+   "ultima_stare": 10800,
+   "oprit_de_capat": false
+  },
+  "masuratori_intregi": {
+   "trece": true,
+   "stari_lipsa": 0,
+   "primele_lipsa": [],
+   "erori_masurare": 0
+  },
+  "cererea_zilei": {
+   "trece": true,
+   "stari_rele": 0,
+   "primele": []
+  },
+  "planul_observat": {
+   "trece": true,
+   "cerut": "mod „program”, programul „plan_observat”",
+   "stari_rele": 0,
+   "primele": []
+  },
+  "salturi": {
+   "trece": true,
+   "planificate": 3,
+   "scrise": 3,
+   "toleranta_stari": 3,
+   "ecouri_straine": 0,
+   "salturi": [
+    {
+     "dupa_starea": 600,
+     "sfert": "09:00",
+     "trimis_dupa_starea": 600,
+     "trimis_la_s_dupa_prima_stare": 603.4,
+     "scris": true,
+     "incercari_de_scriere": 1,
+     "ecou": "aplicat",
+     "aplicat_la_iteratia": 601,
+     "prima_stare_cu_sfertul": 602,
+     "ora_redarii_pe_ea": "09:00:00",
+     "ecou_la_s_dupa_prima_stare": 605.2,
+     "citit_dupa_scriere_s": 0.851,
+     "de_la_scriere_la_starea_noua_s": 1.854,
+     "rele": []
+    },
+    {
+     "dupa_starea": 3600,
+     "sfert": "09:00",
+     "trimis_dupa_starea": 3600,
+     "trimis_la_s_dupa_prima_stare": 3625.0,
+     "scris": true,
+     "incercari_de_scriere": 1,
+     "ecou": "aplicat",
+     "aplicat_la_iteratia": 3601,
+     "prima_stare_cu_sfertul": 3602,
+     "ora_redarii_pe_ea": "09:00:00",
+     "ecou_la_s_dupa_prima_stare": 3626.9,
+     "citit_dupa_scriere_s": 0.885,
+     "de_la_scriere_la_starea_noua_s": 1.861,
+     "rele": []
+    },
+    {
+     "dupa_starea": 7200,
+     "sfert": "07:00",
+     "trimis_dupa_starea": 7200,
+     "trimis_la_s_dupa_prima_stare": 7249.7,
+     "scris": true,
+     "incercari_de_scriere": 1,
+     "ecou": "aplicat",
+     "aplicat_la_iteratia": 7201,
+     "prima_stare_cu_sfertul": 7202,
+     "ora_redarii_pe_ea": "07:00:00",
+     "ecou_la_s_dupa_prima_stare": 7251.6,
+     "citit_dupa_scriere_s": 0.979,
+     "de_la_scriere_la_starea_noua_s": 1.968,
+     "rele": []
+    }
+   ]
+  },
+  "ceasul_redarii": {
+   "trece": true,
+   "stari_rele": 0,
+   "primele": []
+  },
+  "reluari": {
+   "trece": true,
+   "asteptate_la_stari": [
+    2401,
+    5401
+   ],
+   "vazute_la_stari": [
+    2402,
+    5402
+   ],
+   "ora_dinainte_si_de_dupa": [
+    [
+     "09:29:59",
+     "07:00:00"
+    ],
+    [
+     "09:29:59",
+     "07:00:00"
+    ]
+   ]
+  },
+  "praguri_bucati": {
+   "trece": true,
+   "bucati_picate": []
+  },
+  "goluri": {
+   "trece": false,
+   "prag_s": 2.0,
+   "gol_max_s": 2.117,
+   "la_starea": 8763,
+   "peste_prag": 1,
+   "primele_peste_prag": [
+    {
+     "stare": 8763,
+     "gol_s": 2.117,
+     "scrieri_esuate_inainte": 0
+    }
+   ],
+   "scrieri_esuate": 0,
+   "goluri_peste_1_1_s": 2,
+   "ceas_monoton_informativ": {
+    "gol_max_s": 1.324,
+    "peste_prag": 0,
+    "abatere_max_fata_de_ceasul_de_perete_s": 1.312
+   }
+  },
+  "intarziere": {
+   "trece": true,
+   "la_capat_s": 74.247,
+   "prag_la_capat_s": 216.0,
+   "crestere_max_pe_bucata_s": 6.751,
+   "prag_pe_bucata_s": 18.0,
+   "pe_secunda_simulata_ms": 6.9,
+   "peste_60_s_informativ": true,
+   "_peste_60_s_informativ": "Nejudecat: peste 60 s, sfertul de pe ecran nu se leagă de ora reală în textul demonstrației."
+  }
+ },
+ "mers_pe_bucati": [
+  {
+   "secunde": [
+    1,
+    900
+   ],
+   "ore_redarii": [
+    "07:00:00",
+    "09:04:58"
+   ],
+   "Tp": 0,
+   "Nf": 0,
+   "Qm": 6.44,
+   "Vf": 58,
+   "calcate": [],
+   "trece": true,
+   "stari": 900,
+   "scrieri_esuate": 0,
+   "gol_max_s": 1.03,
+   "coada_max": 37,
+   "vehicule_in_retea_min_max": [
+    0,
+    87
+   ],
+   "sferturile_redarii": [
+    "07:00",
+    "09:00"
+   ],
+   "B2_informativ": {
+    "I": 414,
+    "E": 411.74,
+    "tine": true
+   },
+   "intarziere_crestere_s": 6.386
+  },
+  {
+   "secunde": [
+    901,
+    1800
+   ],
+   "ore_redarii": [
+    "09:04:59",
+    "09:19:58"
+   ],
+   "Tp": 0,
+   "Nf": 0,
+   "Qm": 14.25,
+   "Vf": 88,
+   "calcate": [],
+   "trece": true,
+   "stari": 900,
+   "scrieri_esuate": 0,
+   "gol_max_s": 1.026,
+   "coada_max": 54,
+   "vehicule_in_retea_min_max": [
+    48,
+    110
+   ],
+   "sferturile_redarii": [
+    "09:00",
+    "09:15"
+   ],
+   "B2_informativ": {
+    "I": 642,
+    "E": 614.51,
+    "tine": true
+   },
+   "intarziere_crestere_s": 6.316
+  },
+  {
+   "secunde": [
+    1801,
+    2700
+   ],
+   "ore_redarii": [
+    "09:19:59",
+    "07:04:58"
+   ],
+   "Tp": 0,
+   "Nf": 0,
+   "Qm": 9.7,
+   "Vf": 26,
+   "calcate": [],
+   "trece": true,
+   "stari": 900,
+   "scrieri_esuate": 0,
+   "gol_max_s": 1.027,
+   "coada_max": 52,
+   "vehicule_in_retea_min_max": [
+    21,
+    98
+   ],
+   "sferturile_redarii": [
+    "09:15",
+    "07:00"
+   ],
+   "B2_informativ": {
+    "I": 492,
+    "E": 490.02,
+    "tine": true
+   },
+   "intarziere_crestere_s": 6.618
+  },
+  {
+   "secunde": [
+    2701,
+    3600
+   ],
+   "ore_redarii": [
+    "07:04:59",
+    "07:19:58"
+   ],
+   "Tp": 0,
+   "Nf": 0,
+   "Qm": 5.46,
+   "Vf": 36,
+   "calcate": [],
+   "trece": true,
+   "stari": 900,
+   "scrieri_esuate": 0,
+   "gol_max_s": 1.025,
+   "coada_max": 26,
+   "vehicule_in_retea_min_max": [
+    14,
+    53
+   ],
+   "sferturile_redarii": [
+    "07:00",
+    "07:15"
+   ],
+   "B2_informativ": {
+    "I": 299,
+    "E": 299.79,
+    "tine": true
+   },
+   "intarziere_crestere_s": 6.547
+  },
+  {
+   "secunde": [
+    3601,
+    4500
+   ],
+   "ore_redarii": [
+    "07:19:59",
+    "09:14:58"
+   ],
+   "Tp": 0,
+   "Nf": 0,
+   "Qm": 10.66,
+   "Vf": 80,
+   "calcate": [],
+   "trece": true,
+   "stari": 900,
+   "scrieri_esuate": 0,
+   "gol_max_s": 1.026,
+   "coada_max": 44,
+   "vehicule_in_retea_min_max": [
+    36,
+    101
+   ],
+   "sferturile_redarii": [
+    "07:15",
+    "09:00"
+   ],
+   "B2_informativ": {
+    "I": 618,
+    "E": 629.8,
+    "tine": true
+   },
+   "intarziere_crestere_s": 6.751
+  },
+  {
+   "secunde": [
+    4501,
+    5400
+   ],
+   "ore_redarii": [
+    "09:14:59",
+    "09:29:58"
+   ],
+   "Tp": 0,
+   "Nf": 0,
+   "Qm": 12.96,
+   "Vf": 71,
+   "calcate": [],
+   "trece": true,
+   "stari": 900,
+   "scrieri_esuate": 0,
+   "gol_max_s": 1.022,
+   "coada_max": 53,
+   "vehicule_in_retea_min_max": [
+    48,
+    106
+   ],
+   "sferturile_redarii": [
+    "09:00",
+    "09:15"
+   ],
+   "B2_informativ": {
+    "I": 592,
+    "E": 583.08,
+    "tine": true
+   },
+   "intarziere_crestere_s": 6.647
+  },
+  {
+   "secunde": [
+    5401,
+    6300
+   ],
+   "ore_redarii": [
+    "09:29:59",
+    "07:14:58"
+   ],
+   "Tp": 0,
+   "Nf": 0,
+   "Qm": 5.17,
+   "Vf": 23,
+   "calcate": [],
+   "trece": true,
+   "stari": 900,
+   "scrieri_esuate": 0,
+   "gol_max_s": 1.025,
+   "coada_max": 31,
+   "vehicule_in_retea_min_max": [
+    21,
+    70
+   ],
+   "sferturile_redarii": [
+    "09:15",
+    "07:00"
+   ],
+   "B2_informativ": {
+    "I": 308,
+    "E": 303.39,
+    "tine": true
+   },
+   "intarziere_crestere_s": 6.391
+  },
+  {
+   "secunde": [
+    6301,
+    7200
+   ],
+   "ore_redarii": [
+    "07:14:59",
+    "07:29:58"
+   ],
+   "Tp": 0,
+   "Nf": 0,
+   "Qm": 5.53,
+   "Vf": 46,
+   "calcate": [],
+   "trece": true,
+   "stari": 900,
+   "scrieri_esuate": 0,
+   "gol_max_s": 1.325,
+   "coada_max": 25,
+   "vehicule_in_retea_min_max": [
+    19,
+    48
+   ],
+   "sferturile_redarii": [
+    "07:00",
+    "07:15"
+   ],
+   "B2_informativ": {
+    "I": 314,
+    "E": 293.19,
+    "tine": true
+   },
+   "intarziere_crestere_s": 4.973
+  },
+  {
+   "secunde": [
+    7201,
+    8100
+   ],
+   "ore_redarii": [
+    "07:29:59",
+    "07:14:58"
+   ],
+   "Tp": 0,
+   "Nf": 0,
+   "Qm": 4.39,
+   "Vf": 32,
+   "calcate": [],
+   "trece": true,
+   "stari": 900,
+   "scrieri_esuate": 0,
+   "gol_max_s": 1.095,
+   "coada_max": 21,
+   "vehicule_in_retea_min_max": [
+    19,
+    49
+   ],
+   "sferturile_redarii": [
+    "07:15",
+    "07:00"
+   ],
+   "B2_informativ": {
+    "I": 304,
+    "E": 303.06,
+    "tine": true
+   },
+   "intarziere_crestere_s": 4.637
+  },
+  {
+   "secunde": [
+    8101,
+    9000
+   ],
+   "ore_redarii": [
+    "07:14:59",
+    "07:29:58"
+   ],
+   "Tp": 0,
+   "Nf": 0,
+   "Qm": 5.2,
+   "Vf": 36,
+   "calcate": [],
+   "trece": true,
+   "stari": 900,
+   "scrieri_esuate": 0,
+   "gol_max_s": 2.117,
+   "coada_max": 22,
+   "vehicule_in_retea_min_max": [
+    14,
+    49
+   ],
+   "sferturile_redarii": [
+    "07:00",
+    "07:15"
+   ],
+   "B2_informativ": {
+    "I": 291,
+    "E": 293.19,
+    "tine": true
+   },
+   "intarziere_crestere_s": 6.002
+  },
+  {
+   "secunde": [
+    9001,
+    9900
+   ],
+   "ore_redarii": [
+    "07:29:59",
+    "07:44:58"
+   ],
+   "Tp": 0,
+   "Nf": 0,
+   "Qm": 5.29,
+   "Vf": 33,
+   "calcate": [],
+   "trece": true,
+   "stari": 900,
+   "scrieri_esuate": 0,
+   "gol_max_s": 1.027,
+   "coada_max": 27,
+   "vehicule_in_retea_min_max": [
+    20,
+    53
+   ],
+   "sferturile_redarii": [
+    "07:15",
+    "07:30"
+   ],
+   "B2_informativ": {
+    "I": 326,
+    "E": 337.9,
+    "tine": true
+   },
+   "intarziere_crestere_s": 6.255
+  },
+  {
+   "secunde": [
+    9901,
+    10800
+   ],
+   "ore_redarii": [
+    "07:44:59",
+    "07:59:58"
+   ],
+   "Tp": 0,
+   "Nf": 0,
+   "Qm": 6.19,
+   "Vf": 38,
+   "calcate": [],
+   "trece": true,
+   "stari": 900,
+   "scrieri_esuate": 0,
+   "gol_max_s": 1.029,
+   "coada_max": 30,
+   "vehicule_in_retea_min_max": [
+    25,
+    65
+   ],
+   "sferturile_redarii": [
+    "07:30",
+    "07:45"
+   ],
+   "B2_informativ": {
+    "I": 376,
+    "E": 391.04,
+    "tine": true
+   },
+   "intarziere_crestere_s": 6.725
+  }
+ ],
+ "ceasul_redarii_la_5_minute": [
+  {
+   "stare": 300,
+   "ora_redarii": "07:04:59",
+   "intarziere_s": 2.118
+  },
+  {
+   "stare": 600,
+   "ora_redarii": "07:09:59",
+   "intarziere_s": 4.227
+  },
+  {
+   "stare": 900,
+   "ora_redarii": "09:04:58",
+   "intarziere_s": 6.386
+  },
+  {
+   "stare": 1200,
+   "ora_redarii": "09:09:58",
+   "intarziere_s": 8.452
+  },
+  {
+   "stare": 1500,
+   "ora_redarii": "09:14:58",
+   "intarziere_s": 10.604
+  },
+  {
+   "stare": 1800,
+   "ora_redarii": "09:19:58",
+   "intarziere_s": 12.702
+  },
+  {
+   "stare": 2100,
+   "ora_redarii": "09:24:58",
+   "intarziere_s": 14.886
+  },
+  {
+   "stare": 2400,
+   "ora_redarii": "09:29:58",
+   "intarziere_s": 17.112
+  },
+  {
+   "stare": 2700,
+   "ora_redarii": "07:04:58",
+   "intarziere_s": 19.319
+  },
+  {
+   "stare": 3000,
+   "ora_redarii": "07:09:58",
+   "intarziere_s": 21.511
+  },
+  {
+   "stare": 3300,
+   "ora_redarii": "07:14:58",
+   "intarziere_s": 23.689
+  },
+  {
+   "stare": 3600,
+   "ora_redarii": "07:19:58",
+   "intarziere_s": 25.866
+  },
+  {
+   "stare": 3900,
+   "ora_redarii": "09:04:58",
+   "intarziere_s": 28.137
+  },
+  {
+   "stare": 4200,
+   "ora_redarii": "09:09:58",
+   "intarziere_s": 30.326
+  },
+  {
+   "stare": 4500,
+   "ora_redarii": "09:14:58",
+   "intarziere_s": 32.617
+  },
+  {
+   "stare": 4800,
+   "ora_redarii": "09:19:58",
+   "intarziere_s": 34.835
+  },
+  {
+   "stare": 5100,
+   "ora_redarii": "09:24:58",
+   "intarziere_s": 37.015
+  },
+  {
+   "stare": 5400,
+   "ora_redarii": "09:29:58",
+   "intarziere_s": 39.265
+  },
+  {
+   "stare": 5700,
+   "ora_redarii": "07:04:58",
+   "intarziere_s": 41.476
+  },
+  {
+   "stare": 6000,
+   "ora_redarii": "07:09:58",
+   "intarziere_s": 43.657
+  },
+  {
+   "stare": 6300,
+   "ora_redarii": "07:14:58",
+   "intarziere_s": 45.656
+  },
+  {
+   "stare": 6600,
+   "ora_redarii": "07:19:58",
+   "intarziere_s": 47.386
+  },
+  {
+   "stare": 6900,
+   "ora_redarii": "07:24:58",
+   "intarziere_s": 48.893
+  },
+  {
+   "stare": 7200,
+   "ora_redarii": "07:29:58",
+   "intarziere_s": 50.628
+  },
+  {
+   "stare": 7500,
+   "ora_redarii": "07:04:58",
+   "intarziere_s": 52.368
+  },
+  {
+   "stare": 7800,
+   "ora_redarii": "07:09:58",
+   "intarziere_s": 53.903
+  },
+  {
+   "stare": 8100,
+   "ora_redarii": "07:14:58",
+   "intarziere_s": 55.265
+  },
+  {
+   "stare": 8400,
+   "ora_redarii": "07:19:58",
+   "intarziere_s": 56.732
+  },
+  {
+   "stare": 8700,
+   "ora_redarii": "07:24:58",
+   "intarziere_s": 58.402
+  },
+  {
+   "stare": 9000,
+   "ora_redarii": "07:29:58",
+   "intarziere_s": 61.267
+  },
+  {
+   "stare": 9300,
+   "ora_redarii": "07:34:58",
+   "intarziere_s": 63.433
+  },
+  {
+   "stare": 9600,
+   "ora_redarii": "07:39:58",
+   "intarziere_s": 65.436
+  },
+  {
+   "stare": 9900,
+   "ora_redarii": "07:44:58",
+   "intarziere_s": 67.522
+  },
+  {
+   "stare": 10200,
+   "ora_redarii": "07:49:58",
+   "intarziere_s": 69.795
+  },
+  {
+   "stare": 10500,
+   "ora_redarii": "07:54:58",
+   "intarziere_s": 72.058
+  },
+  {
+   "stare": 10800,
+   "ora_redarii": "07:59:58",
+   "intarziere_s": 74.247
+  }
+ ],
+ "citirile_starii": {
+  "reusite": 42515,
+  "esuate": 10,
+  "cea_mai_veche_stare_vazuta_s": 2.085
+ },
+ "limite": [
+  "Fără serverul dispeceratului, fără pagină, fără Chrome și fără fereastră: drumul de la clic la server și la pagină nu e cuprins; salturile le-a scris un proces separat, în același fel ca serverul.",
+  "Starea, fișierul saltului și lacătul geamănului au stat într-un dosar separat de cel al demonstrației; nicio comandă și nicio intervenție.",
+  "Rularea a mers la prioritate scăzută, pe calculatorul de lucru; măsurarea, făcută în procesul geamănului, adaugă lucru pe fiecare secundă, deci rămânerea în urmă e mai degrabă pesimistă.",
+  "O singură rulare, cu o singură sămânță: nu e o medie și nu spune cât de des ar apărea un gol.",
+  "Ora redării merge cu secundele simulate și nu se leagă la secundă de ora calculatorului (criteriul „intarziere”).",
+  "Proba nu spune nimic despre calitatea simulării, despre efectul saltului asupra cozilor ori despre vreo comparație cu profilul de referință; simularea nu e validată față de cameră."
+ ],
+ "masuratori_pe_secunda": "păstrate local, nepublicate"
+}
