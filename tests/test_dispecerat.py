@@ -2074,11 +2074,17 @@ def ruleaza_cu_maus(d: Path, pagina: str, ecran: tuple[int, int], gesturi) -> di
     ws = None
     try:
         port_f, t0 = d / "profil" / "DevToolsActivePort", time.time()
-        while not port_f.exists() or not port_f.read_text().strip():
-            if time.time() - t0 > 30:
-                raise AssertionError("Chrome n-a deschis portul de depanare în 30 s")
-            time.sleep(0.2)
-        port = int(port_f.read_text().splitlines()[0])
+        port_text = ""
+        while not port_text:
+            try:                    # Chrome scrie fișierul chiar când e citit: pe Windows, citirea poate da atunci PermissionError
+                port_text = port_f.read_text().strip()
+            except OSError:         # fișierul încă lipsește ori e ținut de Chrome: se reîncearcă
+                port_text = ""
+            if not port_text:
+                if time.time() - t0 > 30:
+                    raise AssertionError("Chrome n-a deschis portul de depanare în 30 s")
+                time.sleep(0.2)
+        port = int(port_text.splitlines()[0])
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list", timeout=10) as r:
             tinte = json.loads(r.read().decode("utf-8"))
         ws = _Depanare(next(t for t in tinte if t.get("type") == "page")["webSocketDebuggerUrl"])
