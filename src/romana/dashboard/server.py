@@ -3,8 +3,8 @@
 Servește pagina dispeceratului, care arată în timp real starea semaforului din geamănul digital SUMO, cozile, ce urmează și
 istoricul cozilor, cu sursa traficului din setul de date închis (config/set_date.json). Primește comenzile ecranului,
 „Planul observat” (modul `program`) și comanda manuală (trecerile de la un mod la altul și fazele cu risc se confirmă întâi
-în pagină), și intervențiile (amână, schimbă). Modurile `ai`, `fix` și `max_pressure` le primește încă, fiindcă le trimit
-paginile istorice static/m1 și static/m2.
+în pagină), intervențiile (amână, schimbă) și saltul la un sfert al ferestrei redate (din „Detalii”). Modurile `ai`, `fix`
+și `max_pressure` le primește încă, fiindcă le trimit paginile istorice static/m1 și static/m2.
 
 Rulare:  python -m romana.dashboard.server     → http://localhost:8050
 """
@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import threading
 import time
 from pathlib import Path
@@ -167,7 +168,7 @@ FAZE_MANUALE = 5       # etapa scurtă, a șasea afișată, nu se cere: ea vine 
 
 
 def _cerere_refuzata():
-    """Paza celor două drumuri care scriu (comanda și intervenția). Un `Origin` dat, altul decât `http://127.0.0.1:PORT` ori
+    """Paza celor trei drumuri care scriu (comanda, intervenția și saltul). Un `Origin` dat, altul decât `http://127.0.0.1:PORT` ori
     `http://localhost:PORT`, dă 403: o pagină din alt loc, deschisă în același browser, nu scrie în numele dispeceratului.
     Un corp trimis altfel decât ca application/json dă 415: paginile trimit doar JSON, iar o cerere simplă din alt loc
     (text/plain, formular) nu-l poate trimite fără o întrebare prealabilă, la care serverul nu dă voie. Întoarce
@@ -272,6 +273,57 @@ def interventie():
         except OSError:
             pass
     return jsonify({"ok": True, **iv})
+
+
+# Saltul la un sfert („Detalii”: un clic pe bara unui sfert al ferestrei): alt drum decât comanda și intervenția, cu
+# fișierele lui. Serverul validează doar forma (un început de sfert, pe grila de 15 min) și o scrie; fereastra, ziua
+# redată și `--fara-salt` le judecă geamănul (romana/bridge/salt_redare.py).
+CERERE_SALT_OCTETI_MAX = 1024
+_salt_lacat = threading.Lock()                # o scriere o dată, cu timestamp-uri strict crescătoare
+_salt_ultim_ts = 0.0
+_SFERT = re.compile(r"([0-9]{2}):([0-9]{2})")   # cu fullmatch: doar cifre ASCII, fără rând nou la capăt
+
+
+def _sfert_bun(body) -> bool:
+    """Un obiect JSON cu exact cheia `inceput`: un text „HH:MM”, cu ora sub 24 și minutul 00, 15, 30 ori 45."""
+    if type(body) is not dict or set(body) != {"inceput"} or type(body["inceput"]) is not str:
+        return False
+    m = _SFERT.fullmatch(body["inceput"])
+    return m is not None and int(m.group(1)) < 24 and m.group(2) in ("00", "15", "30", "45")
+
+
+@app.post("/api/salt")
+def salt():
+    """Saltul la un sfert: corpul e un obiect JSON cu exact cheia `inceput` („HH:MM”, un început de sfert), trimis ca
+    application/json. Timestamp-ul, identitatea saltului, îl pune serverul; după el își recunoaște pagina ecoul din
+    `simulare.salt`. Fereastra n-o judecă serverul: un sfert din afara ei îl respinge geamănul, cu ecou."""
+    global _salt_ultim_ts
+    refuz = _cerere_refuzata()
+    if refuz is not None:
+        return refuz
+    marime = request.content_length
+    if marime is not None and marime > CERERE_SALT_OCTETI_MAX:
+        return jsonify({"eroare": "cerere prea mare"}), 413
+    if len(request.get_data()) > CERERE_SALT_OCTETI_MAX:       # și o cerere care nu-și spune mărimea
+        return jsonify({"eroare": "cerere prea mare"}), 413
+    body = request.get_json(silent=True)
+    if not _sfert_bun(body):
+        return jsonify({"eroare": "sfert necunoscut"}), 400
+    with _salt_lacat:
+        ts = time.time()
+        if ts <= _salt_ultim_ts:                  # două cereri nu pot avea aceeași identitate
+            ts = _salt_ultim_ts + 0.001
+        s = {"inceput": body["inceput"], "timestamp": ts}
+        text = json.dumps(s)
+        if not _scrie_atomic(LIVE / "salt.json", text):
+            return jsonify({"eroare": "saltul nu s-a putut scrie"}), 503
+        _salt_ultim_ts = ts
+        try:      # jurnalul spune ce s-a cerut, nu ce a răspuns geamănul; dacă nu se poate scrie, saltul e oricum pe drum
+            with open(LIVE / "salturi.jsonl", "a", encoding="utf-8", newline="\n") as f:
+                f.write(text + "\n")
+        except OSError:
+            pass
+    return jsonify({"ok": True, **s})
 
 
 def main() -> None:

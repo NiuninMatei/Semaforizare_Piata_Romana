@@ -5,7 +5,7 @@
   `null` pe loc.
 - `POST /api/command` și `POST /api/interventie` primesc doar JSON (altfel 415) și doar de la paginile serverului (un
   `Origin` străin dă 403); un refuz nu scrie nimic, iar o comandă al cărei corp JSON nu e obiect dă 400.
-- TN-01: serverul are doar rutele de care e nevoie; `/api/frame.jpg` a ieșit.
+- TN-01: serverul are doar rutele de care e nevoie; `/api/frame.jpg` a ieșit, `/api/salt` (saltul la un sfert) a intrat.
 
 Doar clientul de test al lui Flask, cu `LIVE` într-un dosar temporar: niciun server pornit, niciun port.
 
@@ -224,12 +224,12 @@ class TestCereriDinAltaParte(CuStare):
 
 class TestTN01Rutele(CuStare):
     """TN-01: serverul are doar rutele de care e nevoie: `/api/frame.jpg` a ieșit, `/api/senzor` a rămas (hotărârea
-    din 22.11)."""
+    din 22.11), iar `/api/salt` a intrat (saltul la un sfert din „Detalii”, borna M5)."""
 
     def test_tn01_regulile_serverului(self):
         reguli = sorted(r.rule for r in S.app.url_map.iter_rules())
-        self.assertEqual(reguli, sorted(["/", "/api/state", "/api/video", "/api/command", "/api/interventie", "/api/senzor",
-                                         "/static/<path:filename>"]))
+        self.assertEqual(reguli, sorted(["/", "/api/state", "/api/video", "/api/command", "/api/interventie", "/api/salt",
+                                         "/api/senzor", "/static/<path:filename>"]))
 
     def test_tn01_cadrul_nu_mai_are_ruta(self):
         (self.d / "frame.jpg").write_bytes(b"\xff\xd8\xff\xd9")

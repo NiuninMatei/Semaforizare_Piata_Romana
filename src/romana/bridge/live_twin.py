@@ -9,7 +9,9 @@ cade în fereastra din config (altfel la începutul ei; `--ora-zilei HH:MM` îl 
 capătul ferestrei, se reia de la începutul ei. E cererea estimată din numărători, nu traficul pieței; simularea nu e
 validată față de cameră. Profilul de referință (`profil_referinta` din cerere, o ipoteză) rămâne rezerva: la un sfert lipsă
 din tabel și la orice greșeală a redării (spuse în stare, fără oprirea buclei), iar `--trafic profil` e ieșirea de urgență.
-Cererea folosită pleacă la dispecerat în cheia `cerere` a stării.
+Cererea folosită pleacă la dispecerat în cheia `cerere` a stării. Din „Detalii”, un clic pe bara unui sfert al ferestrei
+mută ceasul redării la începutul acelui sfert (saltul la un sfert: /api/salt → outputs/live/salt.json, salt_redare.py),
+cu ecoul în cheia `salt` a stării; `--fara-salt` îl oprește, iar cererea zilei merge mai departe, sfert cu sfert.
 
 Colectarea de la cameră s-a încheiat pe 15.11.2026. Citirea stării camerei vii (outputs/live/state.json – debite pe brațe,
 viraje observate, pietoni pe treceri) a rămas în cod, ca istoric, doar cu `--trafic profil`: o stare mai nouă de 60 s s-ar
@@ -26,7 +28,7 @@ Starea publicată arată și pașii unei schimbări de fază (src/romana/control
 `comanda_citita_ts`, dispeceratul urmărește o comandă pas cu pas, până la verdele cerut. Starea se scrie în fiecare secundă
 în outputs/live/sim_state.json (`scrie_stare`).
 
-Rulare:  python -m romana.bridge.live_twin [--gui] [--trafic zi|profil] [--ora-zilei HH:MM]
+Rulare:  python -m romana.bridge.live_twin [--gui] [--trafic zi|profil] [--ora-zilei HH:MM] [--fara-salt]
 (`--model`, implicit models/ppo_romana.zip, e agentul retras, istoric: conduce semaforul doar la o comandă „ai”.)
 """
 from __future__ import annotations
@@ -43,6 +45,7 @@ from datetime import datetime
 from pathlib import Path
 
 from romana.bridge.cerere_zi import banda, ceas_redarii, cerere_sfert, incarca, minut, secunda_de_pornire, stare_profil, stare_zi
+from romana.bridge.salt_redare import SaltRedare, citeste_saltul
 from romana.common import DEMAND_DIR, MODELS_DIR, NET_DIR, OUTPUT_DIR, load_json
 from romana.control.canal import MARIME_MAX_OCTETI, Canal
 from romana.control.faze import controler, faze_romana
@@ -328,6 +331,8 @@ def main(argv=None) -> None:
                     help="zi = cererea estimată din numărătorile camerei pentru ziua din config/redare_zi.json, sfert cu sfert; "
                          "profil = profilul de referință (ipoteză), ieșirea de urgență")
     ap.add_argument("--ora-zilei", default=None, metavar="HH:MM", help="doar cu --trafic zi: ora din fereastră de la care pornește redarea")
+    ap.add_argument("--fara-salt", action="store_true",
+                    help="fără saltul la un sfert din „Detalii” (/api/salt); cererea zilei merge mai departe, sfert cu sfert")
     args = ap.parse_args(argv)
     if VARIANTA_PROGRAM not in VARIANTE_PROGRAM:
         raise SystemExit(f"VARIANTA_PROGRAM necunoscută: {VARIANTA_PROGRAM!r}; variantele: {', '.join(VARIANTE_PROGRAM)}")
@@ -451,6 +456,7 @@ def main(argv=None) -> None:
     n_fara_ruta = 0                 # vehiculele cerute pentru care setul candidat n-are nicio rută (o-d), sărite
     cmd = None
     canal = Canal(time.time())      # intervențiile „Ce urmează” (canal.py): ce era în interventie.json dinaintea pornirii nu se aplică
+    salt = SaltRedare(time.time(), redare is not None and not args.fara_salt)   # saltul la un sfert (salt_redare.py), doar pe ziua redată
     good_cam, good_t = None, 0.0
     hist = []
     LIVE.mkdir(parents=True, exist_ok=True)
@@ -469,6 +475,8 @@ def main(argv=None) -> None:
                 # primul minut al unui interval nou de 15 min (debite încă nesigure) sau o citire eșuată:
                 # păstrăm ultimele debite bune ale camerei în loc să revenim la profilul de referință
                 cam = good_cam
+            # saltul la un sfert, citit în fiecare secundă înaintea cererii ei: chiar secunda aceasta are sfertul ales (salt_redare.py)
+            pornire_s = salt.inainte(citeste_saltul(LIVE / "salt.json"), redare, t, pornire_s, time.time())
             if redare is not None:
                 # ziua redată: sfertul ceasului redării; la sfert lipsă ori la o greșeală, profilul, spus în cerere_st
                 rates, ratios, shares, ped_rate, debit, src, cerere_st = cererea_secundei(redare, t, pornire_s, banda_f, ref, cfg)
@@ -621,6 +629,7 @@ def main(argv=None) -> None:
                          "pietoni_in_retea": traci.person.getIDCount(), "pietoni_injectati": n_ped,
                          "debite_folosite": rates, "debit_echilibrat_veh_h": round(debit), "pietoni_h_folositi": round(ped_rate),
                          "cerere": cerere_st, "vehicule_fara_ruta": n_fara_ruta,     # cererea secundei de dinainte (cerere_zi.py), pentru „Detalii”
+                         "salt": salt.stare(t),       # dacă se primește saltul la un sfert și ecoul ultimului (salt_redare.py)
                          "istoric_coada": ist_trimis}
                 scrie_stare(LIVE, state)       # cu reîncercări, cât serverul citește fișierul; nu aruncă
     except (KeyboardInterrupt, traci.exceptions.FatalTraCIError):

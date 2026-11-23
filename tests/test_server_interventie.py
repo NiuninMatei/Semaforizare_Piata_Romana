@@ -128,7 +128,8 @@ class TestT22CereriGresite(CuServer):
 
 
 class TestT23DrumulComenzii(CuServer):
-    """T23: drumul comenzii de la M3 rămâne neatins, iar cele două drumuri nu-și ating fișierele."""
+    """T23: drumul comenzii de la M3 rămâne neatins, iar cele trei drumuri (comanda, intervenția și saltul la un sfert) nu-și
+    ating fișierele."""
 
     def test_t23_interventia_nu_atinge_comanda(self):
         self.cere("amana")
@@ -153,6 +154,29 @@ class TestT23DrumulComenzii(CuServer):
         self.assertEqual(st["comanda"]["mod"], "manual")
         self.assertEqual((S.MODES, S.FAZE_MANUALE), ({"ai", "fix", "max_pressure", "manual", "program"}, 5))
 
+    def test_t23_saltul_nu_atinge_comanda_si_interventia(self):
+        self.cere("amana")
+        self.assertEqual(self.c.post("/api/command", json={"mod": "manual", "faza": 1}).status_code, 200)
+        inainte = {n: ((self.d / n).read_bytes(), (self.d / n).stat().st_mtime_ns)
+                   for n in ("command.json", "comenzi.jsonl", "interventie.json", "interventii.jsonl")}
+        for inceput in ("09:00", "07:00", "09:07"):                                  # două bune și una refuzată (400)
+            self.c.post("/api/salt", json={"inceput": inceput})
+        self.assertEqual({n: ((self.d / n).read_bytes(), (self.d / n).stat().st_mtime_ns) for n in inainte}, inainte)
+        self.assertEqual(self.in_dosar(), ["comenzi.jsonl", "command.json", "interventie.json", "interventii.jsonl", "salt.json",
+                                           "salturi.jsonl"])
+        self.assertEqual(len((self.d / "salturi.jsonl").read_text(encoding="utf-8").splitlines()), 2)
+
+    def test_t23_comanda_si_interventia_nu_ating_saltul(self):
+        self.assertEqual(self.c.post("/api/salt", json={"inceput": "09:00"}).status_code, 200)
+        salt, jurnal = self.d / "salt.json", self.d / "salturi.jsonl"
+        inainte = (salt.read_bytes(), salt.stat().st_mtime_ns, jurnal.read_bytes(), jurnal.stat().st_mtime_ns)
+        self.cere("amana")
+        self.cere("schimba")
+        self.c.post("/api/command", json={"mod": "program"})
+        self.c.post("/api/command", json={"mod": "manual", "faza": 2})
+        self.assertEqual((salt.read_bytes(), salt.stat().st_mtime_ns, jurnal.read_bytes(), jurnal.stat().st_mtime_ns), inainte)
+        self.assertEqual(json.loads(self.fisier.read_bytes())["tip"], "schimba")
+
     def test_t23_ecoul_ajunge_la_pagina_prin_starea_simularii(self):
         # /api/state trimite sim_state.json întreg: cheia `urmeaza`, cu ecoul, ajunge la pagină neschimbată
         urmeaza = C.Canal(0.0).stare(None, None, 1, 5.0)
@@ -167,6 +191,7 @@ class TestT23DrumulComenzii(CuServer):
         self.assertEqual([rand for rand in importuri if "romana" in rand], ["from romana.common import CONFIG_DIR, OUTPUT_DIR", "from romana.dashboard import senzor"])
         self.assertEqual(sursa.count('@app.post("/api/command")'), 1)
         self.assertEqual(sursa.count('@app.post("/api/interventie")'), 1)
+        self.assertEqual(sursa.count('@app.post("/api/salt")'), 1)
 
 
 class TestT24Reincercarile(CuServer):
