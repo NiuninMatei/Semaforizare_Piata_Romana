@@ -20,17 +20,21 @@ lucrului stă într-un fișier local, neversionat.
 - În simulare intră **toți participanții observabili pe cameră**: autoturisme, autobuze/troleibuze,
   camioane, motociclete, bicicliști, pietoni (și orice altă categorie care apare).
 - Cererea de trafic se calibrează pe datele camerei, nu trafic aleatoriu; ipotezele se declară explicit.
-- Bibliografia: note de subsol cu licențe. Asistent generativ: modulul AI Google (ciorna, până la
+- Bibliografia: note de subsol cu licențe. Asistent generativ: modulul AI Google din Chrome (ciorna, până la
   18.10.2026), apoi Claude (Anthropic) de la 20.10.2026: cu modelul Opus 5.5 până pe 10.11.2026, cu Fable 5.2 de atunci
   (declarat în § 13, § 14 și README).
 - **Consumul (cererea autorului din 10.11.2026):** munca se eșalonează, iar limita săptămânală se atinge cel mult vineri,
   la 23:00, niciodată înainte (un blocaj oprește lucrul); cele mai bune rezultate la consumurile cele mai mici, cu consum
   mai mare doar unde aduce rezultate net superioare. Detaliile și măsurătorile: memoria buget-tokeni.
 - Lucrați **local, pe calculatorul autorului** cât timp e posibil; cloud doar dacă local nu se poate.
-- **Lucrul greu pe laptop (din 13.11.2026):** testele, SUMO, capturile, exporturile și Chrome fără fereastră rulează doar
-  când calculatorul stă nefolosit, după controlul din `outputs/plan_m4/unelte/inactiv.ps1`, și se opresc la prima folosire;
-  altfel, local rulează doar text, git și citire. Colectarea continuă s-a încheiat duminică, 15.11.2026, după borna M3; de
-  atunci, nimic al proiectului nu mai rulează de la sine. Hotărârile de după o analiză le ia asistentul și le spune scurt.
+- **Lucrul greu pe laptop (din 22.11.2026):** testele, SUMO, capturile, exporturile și Chrome fără fereastră rulează în
+  fundal, câte o rulare grea deodată, la prioritate scăzută, cu capăt și fără nimic pe ecran, și cât autorul lucrează la
+  calculator (hotărârea lui din 22.11.2026; între 13.11 și 22.11 rulau doar cât calculatorul stătea nefolosit). Colectarea
+  continuă s-a încheiat duminică, 15.11.2026, după borna M3; de atunci, nimic al proiectului nu mai rulează de la sine.
+  Hotărârile de după o analiză le ia asistentul și le spune scurt.
+- **Prezentările (din 22.11.2026):** cât mai vizuale, cu cât mai puțin text, în registru obiectiv și profesional, fără
+  adresare directă și fără text de rostit pe pagini; fiecare bornă arată ceva nou în folosire față de cea dinainte;
+  înainte de a ajunge la autor, o prezentare trece prin corectori independenți de limbă.
 - **Doar proiectul (regulă din 14.11.2026):** în depozit intră doar proiectul. Despre autor apar numele, calitatea de autor
   și de student și hotărârile lui despre proiect; nimic despre viața cuiva din afara proiectului. Regula privește fișierele,
   mesajele de commit, documentația, prezentările și orice alt loc public. Starea amănunțită a lucrului și arhiva ei stau
@@ -52,19 +56,20 @@ lucrului stă într-un fișier local, neversionat.
 `src/romana/control` (SignalController sigur, mediu Gymnasium, PPO, Webster/actuated/Max-Pressure, evaluare) →
 `src/romana/dashboard` (Flask, http://localhost:8050). Config în `config/*.json`.
 
-## Stare curentă (22.11.2026)
+## Stare curentă (6.12.2026)
 
-- Bornele M1 (01.11), M2 (08.11), M3 (15.11) și M4 (22.11) s-au ținut; prezentarea M4 e în
-  `docs/prezentari/Prezentare_M4.pdf`.
+- Bornele M1 (01.11), M2 (08.11), M3 (15.11) și M4 (22.11) s-au ținut; M5, ultima, e duminică, 6.12.2026, online:
+  prezentarea cap-coadă, cu proiectul în forma lui finală (observația C3 din `docs/DOCUMENTATIE.md` § 12.2).
+- Noutatea bornei M5, doar în simulare: geamănul primește cererea estimată din numărătorile publicate ale camerei pentru
+  8.11.2026, sfert cu sfert, în locul profilului de referință presupus, iar în „Detalii” un clic pe bara unui sfert îi
+  aplică simulării cererea acelui sfert („saltul la un sfert”), fără să atingă semaforul (§ 5.5, § 8, § 11.5; rândul
+  TU-100 din § 9, cu starea „ipoteză”). Simularea rămâne nevalidată față de cameră.
+- Lucrul pentru M5 s-a pregătit pe o ramură locală, încheiată pe 23.11.2026, la termenul pus de autor, și se publică în
+  dimineața bornei, ca la M4. Prezentarea M5 (`docs/prezentari/Prezentare_M5.pdf`) intră în depozit după bornă.
 - Colectarea continuă de la cameră s-a încheiat duminică, 15.11, la 09:08, după M3, printr-o oprire anunțată; setul de
   numărători s-a închis cu ziua de 14.11 și e publicat întreg. Ziua de 15.11, neîncheiată, rămâne local.
-- M4, duminică, 22.11.2026, online: ecranul simplu al dispeceratului, cu anunțul „Ce urmează” și cele două intervenții,
-  doar în simulare. Ramura bornei, unită în `main` pe 19.11, s-a publicat în dimineața bornei.
-- Observațiile profesorului coordonator la M3 (`docs/DOCUMENTATIE.md` § 12.2, C1–C3): simplificarea ecranului
-  dispeceratului și scurtul rezumat al drumului de până atunci, la fiecare prezentare, s-au aplicat la M4 (C1, C2).
-- M5, duminică, 6.12.2026 (data aleasă de autor dintre cele două anunțate la M4; cealaltă: 24.01.2027): prezentarea cap-coadă,
-  cu proiectul adus în forma lui finală, matură, bună de evaluat de la un capăt la celălalt (C3). Lucrul pentru ea se
-  pregătește pe o ramură locală și se publică în ziua bornei.
+- Clipurile de verificare ale camerei și imaginile făcute din ele au fost șterse pe 22.11.2026, la hotărârea autorului:
+  acordul cu Webcam România acoperă analiza automată a fluxului și 1–2 capturi estompate (§ 4.5, § 14.1).
 - Pe 14.11.2026, istoricul public a fost rescris: versiunile mai vechi ale acestui fișier și arhiva stărilor de lucru au
   fost retrase, iar nouă mesaje de commit au fost reformulate. De aceea, codurile commit-urilor s-au schimbat începând cu
   al 17-lea, din 21.10.2026 (primele 16 au rămas aceleași); conținutul celorlalte fișiere a rămas același, la fiecare pas.
@@ -88,8 +93,9 @@ lucrului stă într-un fișier local, neversionat.
   de zone se fac prin renumărare pe traiectoriile păstrate, fără colectare nouă. `signals.py` nu se schimbă. Scenariile
   `zi_2026-10-2[89]_*` nu se regenerează sub același nume. Calculele grele merg la prioritate scăzută.
 - **Date și imagini:** pietonii doar agregat; traiectoriile brute rămân local, public doar vehiculele. Imaginile camerei:
-  cel mult 1–2 capturi estompate, cu sursa „Webcam România – https://webcamromania.ro”. Clipurile de calibrare rămân doar
-  local, nu intră în commit, se șterg după folosire (memoria borne-curs).
+  cel mult 1–2 capturi estompate, cu sursa „Webcam România – https://webcamromania.ro”. Nu se salvează clipuri ale
+  camerei: ce nu e prevăzut de acordul cu Webcam România nu se păstrează (clipurile de verificare din 1–2.11 și imaginile
+  făcute din ele au fost șterse pe 22.11.2026).
 - **Rămase pentru autor:** după evaluarea academică, ștergerea jurnalului local
   complet (data/trajectories_brute, outputs/referinta, outputs/sondare, outputs/copie_scratchpad_*, copia istoricului
   original din 26.10, imaginile și textele sondării din jurnalele sesiunilor, copiile de lucru ale sondării din scratchpad; § 4.5), plus formularul și
