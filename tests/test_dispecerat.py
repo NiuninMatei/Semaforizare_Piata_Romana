@@ -56,7 +56,7 @@ NUME_BRATE = {"magheru": "Magheru", "catargiu": "Lascăr Catargiu", "dacia_est":
 
 # Saltul la un sfert (borna M5): textele paginii, în „Detalii” (#deb-nota) și în „Ajutor”; geamănul de acum (__SIM_PASI) are `salt.permis`
 SALT_INDEMN = "Clic pe bara unui sfert: simularea primește cererea lui."
-SALT_AJUTOR = "; în „Detalii”, un clic pe o bară aplică simulării cererea acelui sfert, iar cozile se schimbă în minutele următoare."
+SALT_AJUTOR = "; în „Detalii”, un clic pe o bară aplică simulării cererea acelui sfert."
 SALT_GRUP = "Sferturile ferestrei: un clic aplică simulării cererea sfertului ales."
 SALT_ASTEAPTA = "Se aplică cererea sfertului 09:00–09:15…"
 SALT_APLICAT = "Aplicat la 08:10:00: cererea sfertului 09:00–09:15."
