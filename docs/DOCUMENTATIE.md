@@ -6319,7 +6319,14 @@ prezentarea M4 e în `docs/prezentari/Prezentare_M4.pdf`. Pe scurt:
   barele sferturilor au devenit butoane care îl trimit (`8851291`; § 5.5, § 8, § 11.5). Proba ferestrei și probele
   saltului au fost publicate, cu figura 8.1 și măsura ecranului aduse la zi: la prima vedere, 90 de cuvinte și 7 locuri,
   cu un cuvânt în plus, în subsolul cererii zilei (`1128b99`). Documentația a fost adusă la zi cu cererea zilei în
-  `131d970`.
+  `131d970`, iar cu saltul la un sfert și cu proba ferestrei, în `99bec00`.
+* **Pașii demonstrației, ghidul și anduranța (23.11):** cei șapte pași ai demonstrației poartă aceleași nume în cod,
+  în teste și în text (`6a635c5`; § 8, § 11.5). Rândul TU-23, ghidul și README spun rezerva profilului de referință:
+  la proba ferestrei, simularea pe profil a avut prea multe teleportări; § 8 și README spun la ce folosește saltul la
+  un sfert, iar § 8 și ghidul, comanda capturilor, cu mediul proiectului (`6e9a40c`). Pagina și ghidul nu mai spun
+  că, după un salt, cozile se schimbă (`782fa01`). Anduranța demonstrației, trei ore pe cererea estimată din
+  numărători, e publicată cu verdictul regulii, „picată”, pe un singur criteriu, golurile dintre stări (`6d0be95`;
+  § 5.5, § 11.5, Anexa A, `docs/rezultate/andurare_redare_2026-11-08.json`).
 * **A doua probă pe o clonă curată (23.11):** instalarea, testele și, nou, pornirea scurtă a geamănului pe cererea
   estimată din numărători, urmate pe o clonă nouă a ramurii, la commit-ul `6588894` (§ 11.2, § 11.3, § 11.5,
   TU-95). Primele două rulări ale probei au prins două teste care cereau, în copia de lucru, sfârșituri de rând LF
