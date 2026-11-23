@@ -80,7 +80,7 @@ folosite des, cu trimitere la locul unde sunt prezentate în detaliu.
 | 28.10, AAAA-LL-ZZ | Datele scurte sunt din 2026: 28.10 înseamnă 28 octombrie 2026. În numele fișierelor, data se scrie an-lună-zi, ca în `zi_2026-10-28_varf`; orele sunt în formatul de 24 de ore. | tot documentul |
 | s, m, m/s, px | Secunde, metri, metri pe secundă și pixeli, adică punctele din care e formată imaginea. | tot documentul |
 | Borna N, B0–B9, M1–M5 | Bornele B0–B9 sunt etapele lucrului; fiecare apare în istoricul GitHub prin commit-uri care încep cu „Borna N: …”. M1–M5 sunt bornele cursului, adică prezentările proiectului, notat la ambele discipline, *Interfețe om-calculator* și *Internet of Things*: M1 s-a ținut pe 1.11, M2 pe 8.11, M3 pe 15.11 și M4 pe 22.11, iar M5, prezentarea cap-coadă, se ține pe 6.12.2026, data aleasă de autor dintre cele două anunțate la M4 (cealaltă: 24.01.2027). Commit-urile dintre două prezentări încep cu „Borna M2: …”, „Borna M3: …” și așa mai departe. | § 12.3 |
-| R1–R8, O1–O19, P1–P10, C1–C3 | R1–R8 sunt cerințele din tema proiectului; O1–O19, observațiile autorului; P1–P10, problemele găsite la rularea sistemului; C1–C3, observațiile și cerințele profesorului coordonator de la borne. | § 2, § 12.2 |
+| R1–R8, O1–O20, P1–P10, C1–C3 | R1–R8 sunt cerințele din tema proiectului; O1–O20, observațiile autorului; P1–P10, problemele găsite la rularea sistemului; C1–C3, observațiile și cerințele profesorului coordonator de la borne. | § 2, § 12.2 |
 
 **Traficul și semafoarele**
 
@@ -1569,7 +1569,8 @@ ea pe brațele lor. Așa se respectă cerința ca agentul să nu fie antrenat pe
 Scenariul de vârf de mai jos, cu pietonii și compoziția lui, este și **profilul de referință**. În dispecerat, el e
 rezerva geamănului: traficul folosit cu `--trafic profil`, ieșirea de urgență, pe un sfert fără numărători ori la o
 eroare a redării cererii zilei; implicit, geamănul primește cererea estimată din numărătorile camerei pentru 8.11.2026
-(§ 5.5). Profilul e o ipoteză, aleasă pe geamănul de dinainte de 2.11 și neverificată pe cel corectat (TU-23).
+(§ 5.5). Profilul e o ipoteză, aleasă pe geamănul de dinainte de 2.11; pe cel corectat, rularea de comparație din
+proba ferestrei n-a îndeplinit condiția de sănătate a regulii (§ 5.5, TU-23).
 
 Pentru Piața Romană nu există date oficiale publice despre volumul traficului. Singura cifră publică găsită este o
 estimare neoficială din 2011/2012: ~3 446 veh/h pe Magheru spre Romană, obținută dintr-un singur ciclu de semafor,
@@ -2548,8 +2549,10 @@ ora la care geamănul a citit saltul. Odată cu acest răspuns se schimbă bara 
 cartonașului, tabelul intrărilor și al ieșirilor și, în „Semaforul, în cifre”, rândul „Simularea: aprox. … vehicule/oră
 prin piață.”. Cozile din simulare nu se schimbă pe loc, ci în minutele de după, cum spune și „Ajutor”; niciun efect al
 saltului asupra lor nu e măsurat. Saltul nu atinge semaforul, de aceea nu cere confirmare și nu intră în „Ultimele
-comenzi”. Barele se apasă și cu Enter ori cu Spațiu, cititorul de ecran spune pentru fiecare sfertul și cererea lui, iar
-un dublu clic trimite o singură cerere. Ele nu se pot apăsa cât geamănul rulează pe profilul de referință ori cu saltul
+comenzi”. Cu el, intervențiile și comanda manuală se pot încerca pe cererea unui sfert ales, de pildă pe a sfertului
+09:00–09:15, cea mai mare din fereastră, fără să se aștepte ca redarea să ajungă la el. Barele se apasă și cu Enter ori
+cu Spațiu, cititorul de ecran spune pentru fiecare sfertul și cererea lui, iar un dublu clic trimite o singură cerere.
+Ele nu se pot apăsa cât geamănul rulează pe profilul de referință ori cu saltul
 oprit, cât starea simulării e mai veche de trei secunde, cât se așteaptă răspunsul unui salt ori cât e deschisă o
 confirmare; bara sfertului de acum și cea a unui sfert fără numărători nu se pot apăsa niciodată. Un salt neaplicat își
 spune motivul: „Nu s-a aplicat: sfertul nu e în fereastra redată.”, „Nu s-a aplicat: sfertul nu are numărători.”, „Nu
@@ -2756,8 +2759,9 @@ fiindcă bara sfertului de acum nu se poate apăsa. Direcția aleasă e una care
 Catargiu”, alteori „Verde pe Bd. Dacia, est și vest”. Pe direcția care are deja verde, pagina ar spune doar că faza e
 deja activă. Între „Comandă manuală” și „Da, preiau comanda” nu se zăbovește: dacă între timp semaforul pornește o
 schimbare, confirmarea se retrage singură. Capturile pașilor, fiecare cu textul de pe ecran, se fac fără server și fără
-rețea cu
-`python -m romana.dashboard.capturi --versiune curent --demonstratie`, la 1536 × 730. Ceasul lor e dat cu `--ceas` ori,
+rețea, din rădăcina depozitului, după `set PYTHONPATH=src` (§ 11.3), cu
+`.venv\Scripts\python -m romana.dashboard.capturi --versiune curent --demonstratie`, la 1536 × 730. Ceasul lor e dat
+cu `--ceas` ori,
 fără el, luat din clipa pornirii comenzii, iar o oră din afara ferestrei 07:00–09:30 dă primul ei sfert. Până la salt,
 o captură primește cererea sfertului în care cade ceasul ei, socotită cu aceleași funcții ca geamănul: cu `--ceas` la
 08:10, „Detalii” arată cartonașul cererii sfertului 08:00–08:15 (`tests/test_capturi_prezentare.py`,
@@ -3124,7 +3128,7 @@ Numerele TU rămân aceleași și când textul se mută. Un număr scos din tabe
 | TU-20 | Cât acoperă valurile măsurate semaforul rejucat | 78–95% la orele încărcate, 0–44% la cele liniștite | măsurat, fără comparație | camera | § 6.5 | `validare_geaman.csv` |
 | TU-21 | Diagnoza din 4.11: pe Dacia vest, geamănul descarcă prea încet după linia de oprire | ≈0,4 vehicule pe secundă de verde; 17–21 față de 33–37 pe ciclu | ipoteză | geamănul corectat; rata pe ciclu, fără fișier public | § 9.2 | `geaman_cor_2026-11-03.csv` (debitele); rata pe ciclu, fără fișier public |
 | TU-22 | Lascăr Catargiu în geamănul în timp real, cu debitele brute ale colectării | de 2–3 ori (25–26.10, 1.11) și de 4–7 ori (2–4.11) sub real | măsurat, fără comparație | geamănul în timp real, cu cameră; azi fără obiect | § 5.5 | `data/counts/numaratori_*.csv` și `data/counts_cor/numaratori_*.csv` (25–26.10, 1–4.11) |
-| TU-23 | Profilul de referință, rezerva traficului din dispecerat: cu `--trafic profil` și pentru un sfert lipsă ori o eroare a redării | 2 060 veh/h | ipoteză | geamănul vechi; neverificat pe geamănul corectat | § 5.3, § 8 | `config/demand_v2.json` (`profil_referinta`) |
+| TU-23 | Profilul de referință, rezerva traficului din dispecerat: cu `--trafic profil` și pentru un sfert lipsă ori o eroare a redării | 2 060 veh/h | ipoteză | geamănul vechi; pe geamănul corectat, rularea de comparație din proba ferestrei, sub „Planul observat”, n-a îndeplinit condiția de sănătate a regulii: prea multe teleportări | § 5.3, § 5.5, § 8, § 11.5 | `config/demand_v2.json` (`profil_referinta`); `poarta_redare_2026-11-08.json` (`poarta_redarii.profil`) |
 | TU-24 | Simulările sunt deterministe: aceeași strategie, același scenariu și același seed dau același rezultat | rulări din 4 fișiere publicate, identice | măsurat, fără comparație | testele; reproducerea descrisă în Anexa A, nerefăcută aici | § 11.8, Anexa A | fișierele refăcute din Anexa A |
 
 **C. Ce s-a ales: rezultatul de azi**
@@ -4013,11 +4017,15 @@ scrie doar pagina HTML, fără Chrome, pentru verificări. Testele exportului, c
 **Demonstrația de acum, fără cameră (bornele M4 și M5).** Colectarea de la cameră s-a încheiat pe 15.11.2026, la
 09:08, și nu se repornește. Demonstrația arată dispeceratul și geamănul, care primește cererea estimată din
 numărătorile camerei pentru 8.11.2026, sfert cu sfert, pe fereastra 07:00–09:30 (§ 5.5), și se pornește cu
-`scripts\M4_demonstratie.bat`. Fără Windows Terminal ori fără `curl`, lansatorul se oprește de la început, cu codul 4
+`scripts\M4_demonstratie.bat`, care își păstrează numele de la borna M4, la care a apărut (§ 12.3). Fără Windows
+Terminal ori fără `curl`, lansatorul se oprește de la început, cu codul 4
 (§ 11.1). Altfel pornește doar ce lipsește, fiecare într-o filă numită a unei ferestre Windows Terminal: dispeceratul,
-dacă nu răspunde, și geamănul, fără SUMO-GUI, dacă nu rulează deja unul. Înainte șterge intervenția și saltul la un
-sfert rămase de la o probă, iar dacă geamănul nu rulează, și comanda și starea simulării rămase, ca demonstrația să
-înceapă pe „Planul observat”. Tot atunci, jurnalul comenzilor, `outputs/live/comenzi.jsonl`, se adaugă la capătul
+dacă nu răspunde, și geamănul, fără SUMO-GUI, dacă nu rulează deja unul. Un geamăn care rulează deja rămâne cu
+opțiunile cu care a fost pornit, de pildă `--trafic profil`; ca demonstrația să pornească pe cererea zilei, el se
+oprește întâi, cu Ctrl+C în fila ori în fereastra lui, apoi se pornește lansatorul. La pornire, lansatorul
+șterge intervenția și saltul la un sfert rămase de la o probă, iar dacă geamănul nu rulează, și comanda și starea
+simulării rămase, ca demonstrația să înceapă pe „Planul observat”.
+Tot atunci, jurnalul comenzilor, `outputs/live/comenzi.jsonl`, se adaugă la capătul
 arhivei `outputs/live/comenzi_vechi.jsonl` și se șterge, ca „Ultimele comenzi” din „Detalii” să arate doar comenzile
 demonstrației; nimic nu se pierde, iar arhiva nu intră în depozit. La prima pornire pe o copie nouă a depozitului,
 geamănul își scrie întâi rutele candidate, deci pornește mai încet; comanda din § 11.2 le poate scrie dinainte. Ceasul
@@ -4025,8 +4033,10 @@ redării pornește la ora calculatorului, dacă ea cade între 07:00 și 09:30, 
 și, la 09:30, se reia de la 07:00. Subsolul spune sfertul de acum, de pildă „Trafic: după numărătorile camerei,
 8.11.2026, 08:00–08:15.”, iar „Detalii” arată cererea lui, la fel pe orice copie a depozitului. Pornit de mână, cu pasul
 6 din § 11.4, geamănul acceptă `--ora-zilei HH:MM`, o oră din fereastră de la care începe redarea, ori
-`--trafic profil`, care îl trece pe profilul de referință, o ipoteză, ca la borna M4: e ieșirea de urgență, iar
-subsolul scrie atunci „Trafic: profil de referință (ipoteză).” Cu `--fara-salt`, redarea merge mai departe, fără
+`--trafic profil`, care îl trece pe profilul de referință, o ipoteză, ca la borna M4: e ieșirea de urgență, folosită
+doar dacă redarea nu merge, iar subsolul scrie atunci „Trafic: profil de referință (ipoteză).” Pe geamănul corectat,
+simularea pe profil a avut, la proba ferestrei, prea multe teleportări (§ 5.5, TU-23).
+Cu `--fara-salt`, redarea merge mai departe, fără
 saltul la un sfert. Cu `--trafic profil` ori cu `--fara-salt`, barele sferturilor din „Detalii” nu se pot apăsa. Când
 dispeceratul răspunde, lansatorul deschide o fereastră nouă de Chrome, mărită, cu prezentarea M5,
 `docs\prezentari\Prezentare_M5.pdf`, ori, dacă ea lipsește, cu prezentarea M4, `docs\prezentari\Prezentare_M4.pdf`, și
@@ -4048,16 +4058,17 @@ ei se fac în această ordine, fiecare din starea lăsată de cel dinainte:
 | Pasul | Ce se face | Ce se vede |
 |---|---|---|
 | 1. Prima vedere | Ctrl+0 în fila dispeceratului, ca navigatorul să arate pagina la 100% | schema, faza de acum, „Urmează: verde pe …, peste ≈N s.”, butoanele „Amână cu 15 s” și „Schimbă acum”, „Culorile le schimbă: un calculator, singur, cu «Planul observat».”, cu butonul „Comandă manuală”, și, dedesubt, fotografia de arhivă a camerei; secundele din „Urmează” scad și sunt singurul lucru care se schimbă în fiecare secundă; în subsol, sfertul cererii redate, de pildă „Trafic: după numărătorile camerei, 8.11.2026, 08:00–08:15.” |
-| 2. Cererea unui sfert | un clic pe „Detalii”; în cartonașul „Trafic din numărătorile camerei, folosit în simulare”, un clic pe bara sfertului 09:00–09:15; apoi încă un clic pe „Detalii”, care se închid. Bara sfertului de acum nu se poate apăsa: dacă redarea e chiar în 09:00–09:15, se alege alt sfert | butonul „Detalii” deschide trei cartonașe pe lățime, sub rândul de sus: graficul din ultimele 10 minute, „Semaforul, în cifre”, cu cât ține verdele, cozile pe străzi și ultimele comenzi, și cererea folosită în simulare, cu nota sfertului de acum, care spune și „Simularea nu e validată față de cameră.”, cu o bandă a sferturilor ferestrei, în care sfertul de acum e scos în evidență, lângă linia punctată a profilului de referință, cu intrările și ieșirile pe brațe și cu pietonii; sub tabel scrie „Clic pe bara unui sfert: simularea primește cererea lui.” După clic, tot acolo scrie „Se aplică cererea sfertului 09:00–09:15…”, apoi, în aproximativ două secunde, cel mult trei, „Aplicat la …: cererea sfertului 09:00–09:15.”; bara scoasă în evidență, tabelul și subsolul trec pe sfertul ales, „Trafic: după numărătorile camerei, 8.11.2026, 09:00–09:15.”, iar cozile se schimbă în minutele următoare. Saltul nu cere confirmare, nu schimbă semaforul și nu intră în „Ultimele comenzi” |
+| 2. Cererea unui sfert | un clic pe „Detalii”; în cartonașul „Trafic din numărătorile camerei, folosit în simulare”, un clic pe bara sfertului 09:00–09:15; după rândul „Aplicat la …”, încă un clic pe „Detalii”, care se închid. Bara sfertului de acum nu se poate apăsa: dacă redarea e chiar în 09:00–09:15, se alege alt sfert | butonul „Detalii” deschide trei cartonașe pe lățime, sub rândul de sus: graficul din ultimele 10 minute, „Semaforul, în cifre”, cu cât ține verdele, cozile pe străzi și ultimele comenzi, și cererea folosită în simulare, cu nota sfertului de acum, care spune și „Simularea nu e validată față de cameră.”, cu o bandă a sferturilor ferestrei, în care sfertul de acum e scos în evidență, lângă linia punctată a profilului de referință, cu intrările și ieșirile pe brațe și cu pietonii; sub tabel scrie „Clic pe bara unui sfert: simularea primește cererea lui.” După clic, tot acolo scrie „Se aplică cererea sfertului 09:00–09:15…”, apoi, în aproximativ două secunde, cel mult trei, „Aplicat la …: cererea sfertului 09:00–09:15.”; bara scoasă în evidență, tabelul și subsolul trec pe sfertul ales, „Trafic: după numărătorile camerei, 8.11.2026, 09:00–09:15.”, iar cozile se schimbă în minutele următoare. Saltul nu cere confirmare, nu schimbă semaforul și nu intră în „Ultimele comenzi” |
 | 3. „Amână cu 15 s” | un clic pe buton | secundele din „Urmează” cresc, iar sub butoane scrie „Se aplică «Amână»: verdele următor vine cu 15 s mai târziu.”; dacă încă o amânare ar trece de 90 s de verde, în locul butonului stă „Nu se mai poate amâna” |
 | 4. „Schimbă acum” | un clic pe buton | verdele următor vine de îndată ce verdele minim o permite; la verde scrie „Aplicat la …: «Schimbă acum», cu N s mai devreme decât în plan.” |
 | 5. „Comandă manuală”, cu confirmare | un clic pe „Comandă manuală” | confirmarea „Preluați comanda manuală de la «Planul observat»? …”, cu „Da, preiau comanda” și „Renunț”; cât e deschisă, anunțul și butoanele lui lipsesc |
 | 6. O direcție aleasă | „Da, preiau comanda”, fără zăbavă, apoi un clic pe direcția fără „● acum”; ea depinde de verdele pe care a căzut „Schimbă acum”: la probe a fost uneori „Verde pe Magheru și Lascăr Catargiu”, alteori „Verde pe Bd. Dacia, est și vest” | „Culorile le schimbă: un om, de la acest ecran.”; direcția aleasă e urmărită pas cu pas: cât mai cere verdele minim al fazei de acum, pietonii care își termină traversarea, galbenul și roșul, până la verdele ei, apoi „Aplicat la …”, cu numele direcției alese |
 | 7. Revenirea la „Planul observat” | „Revino la «Planul observat»”, apoi „Da, trec la «Planul observat»” | confirmarea, apoi planul conduce din nou, iar anunțul și butoanele revin |
 
-Capturile acestor șapte pași, în stări fixate și în aceeași ordine, se fac fără server cu
-`python -m romana.dashboard.capturi --versiune curent --demonstratie` (§ 8); pasul 2 are două, cu „Detalii”
-deschise înainte și după clic. Tot atunci se mai fac două capturi ajutătoare, din starea primului pas:
+Capturile acestor șapte pași, în stări fixate și în aceeași ordine, se fac fără server, din rădăcina depozitului,
+după `set PYTHONPATH=src` (§ 11.3), cu
+`.venv\Scripts\python -m romana.dashboard.capturi --versiune curent --demonstratie` (§ 8); pasul 2 are două,
+cu „Detalii” deschise înainte și după clic. Tot atunci se mai fac două capturi ajutătoare, din starea primului pas:
 camera ascunsă și „Detalii” deschise pe sfertul ceasului. Primul pas primește cererea pe care ar trimite-o
 geamănul la ceasul capturii, dat cu `--ceas` ori, fără el, luat din clipa pornirii comenzii, socotită cu
 aceleași funcții ca în geamăn: sfertul în care cade ceasul, dacă e între 07:00 și 09:30, altfel primul sfert

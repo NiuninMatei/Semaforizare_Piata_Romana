@@ -13,7 +13,7 @@ rem Daca geamanul nu ruleaza, se sterg si outputs\live\command.json si outputs\l
 rem "Planul observat", nu in modul ramas de la o proba (geamanul citeste comanda si daca e dinaintea pornirii lui), iar dispeceratul
 rem nu mai citeste starea ramasa de la geamanul de data trecuta. Tot atunci, outputs\live\comenzi.jsonl se adauga la sfarsitul lui
 rem outputs\live\comenzi_vechi.jsonl (arhiva, nimic nu se pierde) si se sterge: "Ultimele comenzi" din "Detalii" arata doar
-rem comenzile demonstratiei. outputs\live\state.json (ultima masuratoare a camerei) ramane, cum spune "Ajutor".
+rem comenzile demonstratiei. outputs\live\state.json (ultima masuratoare a camerei) ramane; pagina dispeceratului nu il foloseste.
 rem Se porneste doar ce lipseste: dispeceratul, daca nu raspunde; geamanul, daca lacatul lui (outputs\live\geaman.lock) e liber.
 rem Proba fara Chrome:  scripts\M4_demonstratie.bat proba   (iese cu codul 1 daca dispeceratul nu raspunde in 90 s).
 rem Fara Windows Terminal (wt) ori fara curl: un mesaj si codul 4, inainte sa se stearga ori sa porneasca ceva.
