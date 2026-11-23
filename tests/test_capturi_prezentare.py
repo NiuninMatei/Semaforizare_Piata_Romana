@@ -3,8 +3,9 @@
 Dacă duratele semaforului se schimbă (verdele minim, degajarea, galbenul, cadența), capturile ar arăta secunde care nu mai sunt
 adevărate. Testul rejoacă aceeași comandă pe controler, în ordinea buclei din live_twin, și caută valorile lui în codul stărilor.
 
-Tot aici, drumul --prezentare: ceasul fixat al paginii și scara capturii; pașii demonstrației de la M4 (capturi.DEMONSTRATIE), înlănțuiți ca
-pe viu, cu stările lui „Amână”, „Schimbă acum” și ale comenzii manuale din Dacia, legate de controlerul real și de bucla geamănului.
+Tot aici, drumul --prezentare: ceasul fixat al paginii și scara capturii; pașii demonstrației (capturi.DEMONSTRATIE, lista unică
+capturi.PASI_DEMONSTRATIE), înlănțuiți ca pe viu: saltul la un sfert (M5), apoi stările lui „Amână”, „Schimbă acum” și ale comenzii manuale
+din Dacia, legate de controlerul real și de bucla geamănului.
 Stările evaluării din § 12.3 (STARI, ECRANE) trebuie să rămână cum au fost.
 """
 import contextlib
@@ -240,8 +241,9 @@ class TestMain(Temporar):
         self.assertNotIn("senzor", capturi.STARI)                              # starea „senzor” a ieșit odată cu panoul
 
     # amprenta stărilor din afara demonstrației: o schimbare a pașilor demonstrației nu le atinge. Scrisă din nou la M5, cu bună știință:
-    # SIMULARI are acum cererea geamănului de acum (const __CERERE, cheia `cerere` a lui __SIM_PASI); __SIM, STARI și restul, neschimbate
-    AMPRENTA_ALTE_STARI = "ddde9f166cff616c27106371e0c8835fcd4f11901f8377bd8f33a7a7222bb4cf"
+    # SIMULARI are acum cererea geamănului de acum (const __CERERE, cheia `cerere` a lui __SIM_PASI); apoi, la saltul la un sfert, ruta
+    # /api/salt, cererea sfertului ales (const __SALTC) și cheia `salt` a lui __SIM_PASI; __SIM, STARI și restul, neschimbate
+    AMPRENTA_ALTE_STARI = "f509e1a172c4c345791fa7edb3976a30feca50f446039c3589d646c81eb4ea16"
 
     def test_celelalte_stari_raman_aceleasi(self):
         """Stările evaluării (STARI, ECRANE), ale prezentării (PREZENTARE), simularea paginii (SIMULARI, cu __SIM),
@@ -448,8 +450,13 @@ class TestDemonstratie(Temporar):
     """--demonstratie, fără Chrome: pașii demonstrației de la M4 (DEMONSTRATIE), câte o stare pe pas, la 1536 × 730, pe ecranul de
     acum: camera în starea „arhivă”, în afară de pasul 7 (ascunsă); niciun pas nu deschide playerul camerei.
     Pașii 2–6 se înlănțuie ca pe viu: fiecare pornește din cel dinainte."""
-    NUME = ["m4_1_pornire", "m4_2_amana", "m4_3_schimba", "m4_4_manual_confirmare", "m4_5_manual_directie", "m4_6_revenire",
-            "m4_7_camera_ascunsa", "m4_8_detalii"]
+    NUME = ["m4_1_pornire", "m5_2_detalii", "m5_2_salt", "m4_2_amana", "m4_3_schimba", "m4_4_manual_confirmare", "m4_5_manual_directie",
+            "m4_6_revenire", "m4_7_camera_ascunsa", "m4_8_detalii"]
+    # lista unică a pașilor (prezentarea, P8): numărul, eticheta, capturile
+    PASI = [(1, "Prima vedere", ("m4_1_pornire",)), (2, "Cererea unui sfert", ("m5_2_detalii", "m5_2_salt")),
+            (3, "„Amână cu 15 s”", ("m4_2_amana",)), (4, "„Schimbă acum”", ("m4_3_schimba",)),
+            (5, "„Comandă manuală”, confirmată", ("m4_4_manual_confirmare",)), (6, "Direcție aleasă", ("m4_5_manual_directie",)),
+            (7, "Revenire la „Planul observat”", ("m4_6_revenire",))]
     ruleaza = TestMain.ruleaza
 
     def test_starile_demonstratiei(self):
@@ -461,12 +468,15 @@ class TestDemonstratie(Temporar):
     def test_cate_o_captura_pe_pas_cu_textul_ei(self):
         chemari, rezumat, erori = self.ruleaza("--versiune", "curent", "--demonstratie", "--ceas", CEAS_TEXT)
         self.assertEqual([a[2].stem for a, _ in chemari], self.NUME)
-        for (a, k), cod in zip(chemari, capturi.DEMONSTRATIE.values()):
+        for (a, k), (nume, cod) in zip(chemari, capturi.DEMONSTRATIE.items()):
             self.assertEqual((a[3], a[4]), (1536, 730))
-            self.assertEqual(a[1], cod)                                        # codul stării, așa cum e
+            # codul stării, așa cum e; în pașii saltului, și măsurarea cutiilor din „Detalii” (CUTII_JS), pentru lupe
+            self.assertEqual(a[1], cod + (capturi.CUTII_JS if nume in ("m5_2_detalii", "m5_2_salt") else ""))
             self.assertEqual(k, {"text": self.d / "out" / f"{a[2].stem}.txt", "ceas": CEAS, "scara": 1, "fara_focus": True})
-        self.assertEqual(set(rezumat), {"versiune", "stari", "ceas", "scara"})
-        self.assertEqual(rezumat, {"versiune": "curent", "stari": ", ".join(self.NUME), "ceas": CEAS_TEXT, "scara": 1})
+        self.assertEqual(set(rezumat), {"versiune", "stari", "ceas", "scara", "pasi", "cutii"})
+        pasi_ = [{"pas": n, "eticheta": e, "stari": list(s)} for n, e, s in self.PASI]
+        self.assertEqual(rezumat, {"versiune": "curent", "stari": ", ".join(self.NUME), "ceas": CEAS_TEXT, "scara": 1, "pasi": pasi_,
+                                   "cutii": {}})                                # randeaza, înlocuită: nicio cutie măsurată
         self.assertEqual(erori, "")
 
     def test_doar_cu_pagina_de_acum_si_fara_prezentare(self):
@@ -478,14 +488,37 @@ class TestDemonstratie(Temporar):
 
     def test_simularea_raspunde_si_la_interventie(self):
         self.assertIn('includes("/api/interventie")', capturi.SIMULARI)
+        # și la salt, ca serverul: răspunsul 200 poartă `timestamp`-ul (crescător), după care pagina își recunoaște ecoul
+        i = capturi.SIMULARI.index('includes("/api/salt")')
+        ramura = capturi.SIMULARI[i:capturi.SIMULARI.index("}; }", i)]
+        self.assertIn("window.__ultimTs=Math.max(Date.now()/1000,window.__ultimTs+0.001)", ramura)
+        self.assertIn("({ok:true,inceput:corp.inceput,timestamp:window.__ultimTs})", ramura)
+        self.assertIn("salt:{permis:true,ecou:null}", capturi.SIMULARI)        # geamănul de acum, pe --trafic zi, fără --fara-salt
+
+    def test_ordinea_pasilor(self):
+        """(M22, E6) Lista unică a pașilor: numerele 1–7, etichetele, capturile în ordinea din DEMONSTRATIE; capturile auxiliare (camera
+        ascunsă, „Detalii” din starea de bază) rămân în afara ei. Saltul (pasul 2) vine înaintea intervențiilor: pașii 3–7 pornesc din el,
+        cu „Detalii” închise după el."""
+        self.assertEqual([(n, e, tuple(s)) for n, e, s in capturi.PASI_DEMONSTRATIE], self.PASI)
+        in_lista = [s for _, _, l in capturi.PASI_DEMONSTRATIE for s in l]
+        self.assertEqual(in_lista, [n for n in capturi.DEMONSTRATIE if n not in ("m4_7_camera_ascunsa", "m4_8_detalii")])
+        self.assertEqual(list(capturi.DEMONSTRATIE)[-2:], ["m4_7_camera_ascunsa", "m4_8_detalii"])
+        salt = capturi.DEMO_BAZA + capturi.SALT_CLIC + capturi.DETALII
+        for nume in ("m4_2_amana", "m4_3_schimba", "m4_4_manual_confirmare", "m4_5_manual_directie", "m4_6_revenire"):
+            cod = capturi.DEMONSTRATIE[nume]
+            self.assertTrue(cod.startswith(salt), nume)
+            self.assertLess(cod.index("#banda-sferturi"), cod.index('$("cu-amana").click();'), nume)
+        for nume in ("m4_1_pornire", "m4_7_camera_ascunsa", "m4_8_detalii", "m5_2_detalii"):
+            self.assertNotIn("#banda-sferturi", capturi.DEMONSTRATIE[nume], nume)       # fără salt: sfertul ceasului
 
     def test_amana_si_schimba_arata_efectul(self):
         """m4_2 și m4_3 nu se opresc după clic: urmează stările geamănului de după citirea intervenției (EFECT), în
         ordine. m4_3 e m4_2 întreg, apoi clicul pe „Schimbă acum”, pe ultima stare a amânării (SCHIMBA_T), și stările
         lui."""
-        amana = capturi.DEMONSTRATIE["m4_2_amana"][len(capturi.DEMO_BAZA):]
+        inainte = len(capturi.DEMO_BAZA + capturi.SALT_CLIC + capturi.DETALII)     # pașii 3–7 pornesc din saltul pasului 2
+        amana = capturi.DEMONSTRATIE["m4_2_amana"][inainte:]
         self.assertEqual(amana, capturi.efect("amana"))
-        schimba = capturi.DEMONSTRATIE["m4_3_schimba"][len(capturi.DEMO_BAZA):]
+        schimba = capturi.DEMONSTRATIE["m4_3_schimba"][inainte:]
         self.assertEqual(schimba, capturi.efect("schimba"))
         self.assertTrue(schimba.startswith(amana))                             # pasul 3 pornește din pasul 2
         # clicul pe „Amână”, pe starea de la EFECT_T
@@ -517,13 +550,19 @@ class TestDemonstratie(Temporar):
             capturi.efect("manual")
 
     def test_pasii_cu_clic(self):
-        """Ce apasă fiecare pas: pașii 2–6 pornesc din cel dinainte, ca pe viu („Schimbă acum” după „Amână”, „Comandă
-        manuală” pe verdele Daciei adus de „Schimbă acum”, apoi „Da” și direcția, apoi „Revino…”); camera ascunsă și
-        „Detalii”, din starea de bază."""
+        """Ce apasă fiecare pas: „Detalii”, apoi clicul pe bara sfertului ales (pasul 2); pașii 3–7 pornesc din salt, cu „Detalii”
+        închise, și fiecare din cel dinainte, ca pe viu („Schimbă acum” după „Amână”, „Comandă manuală” pe verdele Daciei adus de
+        „Schimbă acum”, apoi „Da” și direcția, apoi „Revino…”); camera ascunsă și „Detalii”, din starea de bază."""
         d, baza = capturi.DEMONSTRATIE, capturi.DEMO_BAZA
+        salt = baza + capturi.SALT_CLIC + capturi.DETALII
         self.assertEqual(d["m4_1_pornire"], baza)
-        self.assertEqual(d["m4_2_amana"], baza + capturi.efect("amana"))
-        self.assertEqual(d["m4_3_schimba"], baza + capturi.efect("schimba"))
+        self.assertEqual(d["m5_2_detalii"], baza + '$("b-detalii").click(); ')
+        self.assertEqual(d["m5_2_salt"], baza + capturi.SALT_CLIC + capturi.SALT_ECOU)
+        self.assertTrue(capturi.SALT_CLIC.startswith('$("b-detalii").click(); '))
+        self.assertIn('document.querySelector(`#banda-sferturi [data-inceput="${__SALTC.inceput}"]`).click();', capturi.SALT_CLIC)
+        self.assertTrue(capturi.SALT_CLIC.endswith("window.__saltTs=__ultimTs; "))   # timestamp-ul răspunsului, după care pagina ia ecoul
+        self.assertEqual(d["m4_2_amana"], salt + capturi.efect("amana"))
+        self.assertEqual(d["m4_3_schimba"], salt + capturi.efect("schimba"))
         self.assertTrue(d["m4_3_schimba"].startswith(d["m4_2_amana"]))
         self.assertEqual(d["m4_4_manual_confirmare"], d["m4_3_schimba"] + '$("b-alege").click(); ')
         self.assertEqual(d["m4_5_manual_directie"], d["m4_4_manual_confirmare"] + capturi.comanda_manuala())
@@ -587,6 +626,71 @@ class TestDemonstratie(Temporar):
         self.assertEqual(pozitii, sorted(pozitii))
         self.assertIn('mod:"manual",mod_program:null,comanda_citita_ts:ts', capturi.MANUAL_JS)
         self.assertIn("window.__stare.simulare.urmeaza.interventie", capturi.MANUAL_JS)   # ecoul lui „Schimbă acum”, din ultima stare arătată
+
+
+class TestSaltInDemonstratie(unittest.TestCase):
+    """Fără Chrome: sfertul saltului din demonstrație (H*) și cererea lui. H* e cheia `sfert_demonstratie` din config/redare_zi.json, dacă
+    e, altfel sfertul ferestrei cu cererea cea mai mare; pe 8.11.2026 coincid: „09:00”, 2 521 vehicule/oră. Cererea saltului e a lui H*, de
+    la începutul lui; în stările de după salt (timp_sim ≥ 589), __D o dă paginii cu `ora` = H* + (timp_sim − 589) s, cu ecoul aplicat
+    în stările 589…618 (salt_redare.ECOU_APLICAT_S), ca geamănul."""
+
+    def test_sfertul_cel_mai_incarcat(self):
+        redare, banda_f = capturi._redare_si_banda()
+        cu = [q for q in banda_f["sferturi"] if q["veh_h"] is not None]
+        maxim = max(cu, key=lambda q: q["veh_h"])
+        self.assertEqual((maxim["inceput"], maxim["veh_h"]), ("09:00", 2521))
+        self.assertEqual(capturi.sfert_demonstratie(), "09:00")
+
+    def test_cheia_din_config(self):
+        cfg = L.load_json("redare_zi.json")
+        with mock.patch.object(capturi, "load_json", lambda n: dict(cfg, sfert_demonstratie="08:45") if n == "redare_zi.json" else L.load_json(n)):
+            self.assertEqual(capturi.sfert_demonstratie(), "08:45")
+        for rau in ("10:00", "9:00", "06:45"):
+            with mock.patch.object(capturi, "load_json", lambda n, r=rau: dict(cfg, sfert_demonstratie=r) if n == "redare_zi.json" else L.load_json(n)):
+                with self.assertRaises(ValueError):
+                    capturi.sfert_demonstratie()
+
+    def test_cererea_saltului(self):
+        c = capturi.cerere_saltului(CEAS_M5)
+        self.assertEqual((c["sursa"], c["zi"], c["inceput"], c["sfarsit"], c["ora"]), ("zi", "2026-11-08", "09:00", "09:15", "09:00:00"))
+        self.assertAlmostEqual(sum(c["intrari"].values()), 2521, delta=2)        # fiecare intrare, rotunjită pe rând
+        self.assertEqual(c["fereastra"], capturi.cerere_capturii(CEAS_M5)["fereastra"])
+        # cu ceasul chiar în sfertul ales, saltul merge la primul sfert al ferestrei (ținta sfertului de acum e dezactivată)
+        self.assertEqual(capturi.cerere_saltului(datetime(2026, 12, 6, 9, 5).timestamp())["inceput"], FER[:5])
+
+    def test_sfertul_gresit_opreste_doar_pasii_saltului(self):
+        cfg = L.load_json("redare_zi.json")
+        with mock.patch.object(capturi, "load_json", lambda n: dict(cfg, sfert_demonstratie="10:00") if n == "redare_zi.json" else L.load_json(n)):
+            p = capturi.pagina(sursa(), capturi.DEMONSTRATIE["m4_1_pornire"], CEAS_M5)          # figura și celelalte stări merg
+        self.assertIn("const __SALTC=null;", p)
+        self.assertIn('if(!__SALTC) throw new Error(', capturi.SALT_CLIC)
+
+    def test_saltul_care_nu_pleaca_opreste_pasul(self):
+        # clicul trebuie să fi trimis exact o cerere nouă, cu sfertul ales, înainte ca __D să dea pașilor de după cererea lui
+        s = capturi.SALT_CLIC
+        self.assertIn("const n=__posts.length; ", s)
+        self.assertIn('if(__posts.length!==n+1||__posts[n].inceput!==__SALTC.inceput) throw new Error("capturi: saltul nu a plecat")', s)
+        self.assertLess(s.index("throw new Error(\"capturi: saltul nu a plecat\")"), s.index("window.__saltTs=__ultimTs"))
+
+    def test_cererea_saltului_in_pagina(self):
+        p = capturi.pagina(sursa(), capturi.DEMONSTRATIE["m5_2_salt"], CEAS_M5)
+        (text,) = re.findall(r"const __SALTC=(\{.*?\});\n", p)
+        self.assertEqual(json.loads(text.replace("<\\/", "</")), capturi.cerere_saltului(CEAS_M5))
+        self.assertNotIn("%SALTC%", p)
+
+    def test_D_dupa_salt(self):
+        """__D: cererea saltului doar după clic (window.__saltTs) și doar pentru timp_sim > EFECT_T; ora, de la începutul sfertului, cu
+        secundele de după 589; ecoul aplicat, citit la EFECT_T, în stările până la EFECT_T + ECOU_APLICAT_S."""
+        from romana.bridge import salt_redare as SR
+        d = capturi.DEMO_BAZA
+        self.assertIn(f"if(window.__saltTs!=null&&s.timp_sim>{capturi.EFECT_T}){{ s.cerere=JSON.parse(JSON.stringify(__SALTC)); "
+                      f"s.cerere.ora=__hms(__SALTC.ora,s.timp_sim-{capturi.EFECT_T + 1}); ", d)
+        self.assertIn(f"ecou:s.timp_sim-{capturi.EFECT_T}<={SR.ECOU_APLICAT_S}?{{timestamp:window.__saltTs,inceput:__SALTC.inceput,"
+                      f'stare:"aplicat",motiv:null,t:{capturi.EFECT_T},citit_la:window.__saltTs}}:null', d)
+        self.assertEqual(capturi.SALT_ECOU_S, SR.ECOU_APLICAT_S)
+        self.assertTrue(set(SR.CHEI_ECOU) <= {"timestamp", "inceput", "stare", "motiv", "t", "citit_la"})
+        self.assertIn('"timp_sim":589', capturi.SALT_ECOU)
+        self.assertIn('s.sursa=`cererea zilei ${__SALTC.zi}, sfertul ${__SALTC.inceput}–${__SALTC.sfarsit}`', d)
 
 
 def rotunjeste_js(x: float) -> int:
@@ -1142,6 +1246,9 @@ class TestEfectulInChrome(Temporar):
         self.assertIn("Nu se mai poate amâna", t)                            # în locul butonului folosit
         self.assertNotIn("Amână cu", t)
         self.assertIn("Schimbă acum", t)
+        # pașii 3–7 pornesc din saltul pasului 2: subsolul spune sfertul ales (09:00), nu pe cel al ceasului (08:30)
+        self.assertIn("Trafic: după numărătorile camerei, 8.11.2026, 09:00–09:15.", t)
+        self.assertNotIn("08:30–08:45", t)
 
     def test_schimba(self):
         t = self.text("m4_3_schimba")
@@ -1233,6 +1340,87 @@ class TestCerereaInChrome(Temporar):
         for nu in ("Trafic din numărătorile camerei", "profil de referință (", "Sfertul 08:00"):
             self.assertNotIn(nu, t)
 
+
+@unittest.skipUnless(Path(capturi.CHROME).exists(), "Chrome nu e instalat aici")
+class TestSaltInChrome(Temporar):
+    """La 1536 × 730, cu ceasul prezentării M5 (CEAS_M5, 08:10): pasul 2 („Detalii” cu țintele și îndemnul, apoi ecoul saltului la 09:00),
+    pașii 3–7 pe cererea sfertului 09:00 (subsolul lui), capturile auxiliare pe sfertul ceasului; două rulări ale lui --demonstratie, pe
+    pașii 1 și 2, dau aceleași texte și același stari.json, cu cutiile din „Detalii”."""
+    PROBA_BANDA = TestCerereaInChrome.PROBA_BANDA
+
+    def text(self, cod: str, nume: str) -> str:
+        png, text = self.d / f"{nume}.png", self.d / f"{nume}.txt"
+        self.assertTrue(capturi.randeaza(sursa(), cod, png, 1536, 730, text=text, ceas=CEAS_M5, fara_focus=True))
+        return text.read_text(encoding="utf-8")
+
+    def test_pasul_2(self):
+        t = self.text(capturi.DEMONSTRATIE["m5_2_detalii"] + self.PROBA_BANDA, "detalii")
+        self.assertIn("Clic pe bara unui sfert: simularea primește cererea lui.", t)
+        self.assertIn("Trafic: după numărătorile camerei, 8.11.2026, 08:00–08:15.", t)
+        self.assertEqual(t.split("__banda ", 1)[1].split(" ; ")[2], "4")              # „acum” pe 08:00
+        s = self.text(capturi.DEMONSTRATIE["m5_2_salt"] + self.PROBA_BANDA, "salt")
+        self.assertIn("Aplicat la 08:10:00: cererea sfertului 09:00–09:15.", s)
+        self.assertIn("Sfertul 09:00–09:15 din 8.11.2026, cu factorii de corecție.", s)
+        self.assertIn("Trafic: după numărătorile camerei, 8.11.2026, 09:00–09:15.", s)
+        self.assertEqual(s.split("__banda ", 1)[1].split(" ; ")[2], "8")              # „acum” pe 09:00
+        c = capturi.cerere_saltului(CEAS_M5)
+        for numar in (c["intrari"]["magheru"], c["iesiri"]["catargiu"], c["pietoni_h"]):
+            self.assertRegex(s, numarul_paginii(numar))
+        for nu in ("Se aplică cererea", "Nu s-a aplicat", "nu a răspuns", "traficul real", "reproduce", "prognoz"):
+            self.assertNotIn(nu, s)
+
+    def test_pasii_de_dupa_salt(self):
+        t = self.text(capturi.DEMONSTRATIE["m4_3_schimba"], "schimba")
+        self.assertIn("Trafic: după numărătorile camerei, 8.11.2026, 09:00–09:15.", t)
+        self.assertIn("Aplicat la 08:10:12: „Schimbă acum”, cu 29\u00a0s mai devreme decât în plan.", t)
+        a = self.text(capturi.DEMONSTRATIE["m4_8_detalii"], "auxiliar")
+        self.assertIn("Trafic: după numărătorile camerei, 8.11.2026, 08:00–08:15.", a)
+
+    PROBA_GEOMETRIE = (' { const b=document.getElementById("banda-cerere"), T=[...b.querySelectorAll("text")], A=T.find(x=>x.textContent=="acum"), '
+                       'F=T.find(x=>x.textContent.includes("–")), q=A.getBBox(), f=F.getBoundingClientRect(), '
+                       'S=[...document.querySelectorAll("#banda-sferturi .sfert")].map(x=>x.getBoundingClientRect().bottom); '
+                       'document.body.append(" __geom "+JSON.stringify({linia:+b.querySelector("line").getAttribute("y1"),acum:[q.y,q.height],'
+                       'tinte_jos:Math.max(...S),fereastra:[f.top,f.bottom],'
+                       'ivl:[...document.querySelectorAll("#deb-nota .ivl")].map(x=>x.getClientRects().length)})+" __gata "); } ')
+
+    def test_geometria_benzii_si_a_notei(self):
+        """Pe datele publicate (bara de acum, 08:00, sub linia profilului; apoi 09:00, deasupra ei), la 1536 × 700 și × 730: linia punctată a
+        profilului nu trece prin eticheta „acum”; țintele nu acoperă eticheta ferestrei, de sub bare; intervalul din „Aplicat la …” stă pe
+        un singur rând."""
+        for h in (700, 730):
+            for nume in ("m5_2_detalii", "m5_2_salt"):
+                with self.subTest(h=h, stare=nume):
+                    png, text = self.d / f"geom_{nume}_{h}.png", self.d / f"geom_{nume}_{h}.txt"
+                    self.assertTrue(capturi.randeaza(sursa(), capturi.DEMONSTRATIE[nume] + self.PROBA_GEOMETRIE, png, 1536, h, text=text,
+                                                     ceas=CEAS_M5, fara_focus=True))
+                    g = json.loads(text.read_text(encoding="utf-8").split("__geom ", 1)[1].split(" __gata", 1)[0])
+                    y, hh = g["acum"]
+                    self.assertFalse(y <= g["linia"] <= y + hh, g)
+                    self.assertLessEqual(g["tinte_jos"], (g["fereastra"][0] + g["fereastra"][1]) / 2, g)
+                    self.assertEqual(g["ivl"], [1] if nume == "m5_2_salt" else [], g)
+
+    def test_doua_rulari_la_fel(self):
+        pasi_12 = {n: capturi.DEMONSTRATIE[n] for n in ("m4_1_pornire", "m5_2_detalii", "m5_2_salt")}
+        iesiri = []
+        for k in (1, 2):
+            out = self.d / f"rulare{k}"
+            with mock.patch.object(capturi, "DEMONSTRATIE", pasi_12), contextlib.redirect_stdout(io.StringIO()):
+                capturi.main(["--demonstratie", "--ceas", "2026-12-06 08:10:00", "--out", str(out)])
+            iesiri.append(out)
+        a, b = iesiri
+        for f in ("stari.json", "m4_1_pornire.txt", "m5_2_detalii.txt", "m5_2_salt.txt"):
+            self.assertEqual((a / f).read_bytes(), (b / f).read_bytes(), f)
+        self.assertEqual(sorted(x.name for x in a.iterdir()), sorted(x.name for x in b.iterdir()))
+        self.assertFalse(list(a.glob("*.cutii.json")))                           # fișierele de lucru ale cutiilor nu rămân
+        r = json.loads((a / "stari.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(r["cutii"]), {"m5_2_detalii", "m5_2_salt"})
+        for nume, cutii in r["cutii"].items():
+            self.assertEqual(set(cutii), set(capturi.CUTII), nume)
+            loc, deb = cutii["#banda-loc"], cutii["#p-deb"]
+            self.assertGreaterEqual(loc[2], 250, nume)                             # zece ținte de cel puțin 25 px
+            self.assertTrue(deb[0] <= loc[0] and loc[0] + loc[2] <= deb[0] + deb[2] and deb[1] <= loc[1], (nume, cutii))
+            self.assertLessEqual(deb[1] + deb[3], 730, nume)
+        self.assertEqual(r["pasi"][1], {"pas": 2, "eticheta": "Cererea unui sfert", "stari": ["m5_2_detalii", "m5_2_salt"]})
 
 if __name__ == "__main__":
     unittest.main()

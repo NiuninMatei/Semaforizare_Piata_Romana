@@ -9,7 +9,8 @@ Prezentarea, ecranul de acum (cu --versiune m2, cel de „înainte”), implicit
 Cu --prezentare, ceasul paginii e fixat la clipa pornirii (ori la --ceas "AAAA-LL-ZZ HH:MM:SS"), iar --scara 2 dă capturi de două ori mai
 mari. A doua versiune se rulează cu ceasul celei dintâi, scris în stari.json:
          python -m romana.dashboard.capturi --versiune m2 --prezentare --ceas "2026-11-10 16:00:00"
-Demonstrația de la M4, pas cu pas, la 1536 × 730:  python -m romana.dashboard.capturi --versiune curent --demonstratie
+Demonstrația, pas cu pas, la 1536 × 730 (pașii din PASI_DEMONSTRATIE, cu saltul la un sfert de la M5; stari.json primește și lista pașilor,
+`pasi`, și cutiile din „Detalii” ale pașilor saltului, `cutii`):  python -m romana.dashboard.capturi --versiune curent --demonstratie
 Geamănul de acum trimite în stare și cererea pe care o folosește (cheia `cerere`, src/romana/bridge/cerere_zi.py): în capturi, sfertul zilei
 redate în care cade ceasul paginii, socotit cu aceleași funcții ca geamănul (`cerere_capturii`); cu --ceas "2026-12-06 08:10:00", sfertul
 08:00–08:15 din 8.11.2026. Opțiunea --camera (starea camerei din fișierul colectării) s-a retras la M5: „Detalii” arată cererea folosită în
@@ -31,6 +32,7 @@ from datetime import datetime
 from pathlib import Path
 
 from romana.bridge import cerere_zi as CZ
+from romana.bridge import salt_redare as SR
 from romana.common import CONFIG_DIR, OUTPUT_DIR, load_json
 
 RADACINA = Path(__file__).resolve().parents[3]
@@ -54,6 +56,9 @@ window.fetch=async(url,opt)=>{
   if(String(url).includes("/api/interventie")){   // ca serverul: intervenția „Ce urmează”, cu `timestamp`-ul ei (crescător)
     const corp=JSON.parse(opt.body); window.__posts.push(corp); window.__ultimTs=Math.max(Date.now()/1000,window.__ultimTs+0.001);
     return {ok:true,status:200,json:async()=>({ok:true,tip:corp.tip,timestamp:window.__ultimTs})}; }
+  if(String(url).includes("/api/salt")){   // ca serverul: saltul la un sfert, cu `timestamp`-ul lui (crescător), după care pagina își recunoaște ecoul
+    const corp=JSON.parse(opt.body); window.__posts.push(corp); window.__ultimTs=Math.max(Date.now()/1000,window.__ultimTs+0.001);
+    return {ok:true,status:200,json:async()=>({ok:true,inceput:corp.inceput,timestamp:window.__ultimTs})}; }
   throw new TypeError("necunoscut");
 };
 const __FAZE=%FAZE%;
@@ -66,10 +71,14 @@ const __SIM={_varsta_s:0.5,timp_sim:500,mod:"program",mod_program:"plan_observat
   istoric_coada:Array.from({length:40},(_,i)=>[i*5,10+Math.round(8*Math.sin(i/4))])};
 // geamănul de acum publică și pașii schimbării de fază (src/romana/control/pasi.py): __SIM_PASI e __SIM cu ei, cu valorile controlerului real
 // (faze.SemaforCuPietoni) la timp_sim 500, după 9 s de verde pe Magheru–Catargiu, și cererea pe care o folosește (cheia `cerere`, __CERERE: sfertul
-// zilei redate în care cade ceasul capturii, ca în geamăn; cerere_capturii). __SIM rămâne fără ei, ca un geamăn mai vechi: așa îl folosesc testele (teste-15)
+// zilei redate în care cade ceasul capturii, ca în geamăn; cerere_capturii) și starea saltului la un sfert (cheia `salt`: geamănul pe --trafic zi, fără
+// --fara-salt, deci `permis`, fără niciun salt cerut). __SIM rămâne fără ei, ca un geamăn mai vechi: așa îl folosesc testele (teste-15).
+// __SALTC: cererea sfertului ales pentru saltul din demonstrație, de la începutul lui (cerere_saltului)
 const __CERERE=%CERERE%;
+const __SALTC=%SALTC%;
 const __SIM_PASI=Object.assign(JSON.parse(JSON.stringify(__SIM)),{pas:"verde",pas_ramas_s:null,faza_tinta:0,pana_la_tinta_s:0,verde_min_s:35,verde_max_s:90,cadenta_s:5,
-  citire_peste_s:0,pana_la_faza_s:[0,41,35,41,41],durate_s:{galben:3,rosu:2,degajare:6},comanda_citita_ts:1000,cerere:JSON.parse(JSON.stringify(__CERERE))});
+  citire_peste_s:0,pana_la_faza_s:[0,41,35,41,41],durate_s:{galben:3,rosu:2,degajare:6},comanda_citita_ts:1000,cerere:JSON.parse(JSON.stringify(__CERERE)),
+  salt:{permis:true,ecou:null}});
 const __pasi=o=>{ const s=Object.assign(JSON.parse(JSON.stringify(__SIM_PASI)),o); s.etapa={verde:"green",degajare:"green",galben:"yellow",rosu:"red"}[s.pas]; return s };   // etapa, din pas, ca în geamăn
 // setul de date închis, ca în config/set_date.json (serverul trimite doar aceste trei câmpuri)
 const __SET={sursa_trafic:"profil de referință (ipoteză)",ultima_zi:"2026-11-14",colectare_incheiata:"2026-11-15T09:08"};
@@ -123,7 +132,7 @@ PREZENTARE = {"ecran": "", "comanda_citita": PASI_M3, "comanda_degajare": PASI_M
 # cu cheia `urmeaza` ca în contractul canalului (cele 1 100 ms: butoanele se armează). „Detalii” arată cererea folosită în simulare, din
 # starea simulării; starea camerei nu mai intră în pagină.
 # Starea de bază e chiar starea de la EFECT_T (EFECT["inainte"]: verde de 36 s pe Magheru–Catargiu, Dacia peste
-# 41 s), din care pornește clicul pasului 2 (pasul 3 pornește din pasul 2): altfel „Detalii” ar arăta „e verde de
+# 41 s), din care pornesc saltul pasului 2 și clicul pe „Amână” (pasul 4 pornește din pasul 3): altfel „Detalii” ar arăta „e verde de
 # 9 s” lângă anunțul scris pentru verdele de 36 s.
 # Fiecare stare a demonstrației trece prin __D, care o potrivește ca în geamăn (live_twin): istoricul cozii ține
 # același total în timp, deci ultimul lui punct, la timp_sim, e coada_total de acum (suma celor patru brațe), iar
@@ -134,19 +143,30 @@ PREZENTARE = {"ecran": "", "comanda_citita": PASI_M3, "comanda_degajare": PASI_M
 # captură.
 # Ceasul: o singură regulă, ca la geamănul pornit de lansator, la viteza 1: la starea cu timp_sim t, ceasul
 # paginii arată ceasul dat (--ceas) plus (t − EFECT_T) s. Clicul de la EFECT_T poartă deci chiar ora dată, iar
-# orele de pe ecran cresc odată cu secundele simulate, de la un pas la altul („Aplicat la” 08:10:12 la pașii 3–4,
-# 08:10:33 la pașii 5–6, cu ceasul 08:10:00); Date.now() se mută, nu se oprește: fără ceas fixat, pagina are
+# orele de pe ecran cresc odată cu secundele simulate, de la un pas la altul („Aplicat la” 08:10:00 la saltul din pasul 2,
+# 08:10:12 la pașii 4–5, 08:10:33 la pașii 6–7, cu ceasul 08:10:00); Date.now() se mută, nu se oprește: fără ceas fixat, pagina are
 # ceasul lui Chrome, mutat la fel.
+# Saltul la un sfert (pasul 2, SALT_CLIC): clicul pe bara sfertului ales vine pe starea de la EFECT_T, iar geamănul îl citește în aceeași
+# secundă simulată ca „Amână” (588); după clic (window.__saltTs, timestamp-ul răspunsului), __D dă fiecărei stări de după EFECT_T cererea
+# acelui sfert (__SALTC), cu `ora` = începutul lui + (timp_sim − 589) s, și sursa ei, ca geamănul care și-a mutat ceasul redării; ecoul
+# aplicat (cheia `salt.ecou`, ca în src/romana/bridge/salt_redare.py) rămâne în stările t + 1 … t + SALT_ECOU_S, apoi `null`.
 EFECT_T = 588
+SALT_ECOU_S = SR.ECOU_APLICAT_S
 _BAZA = {"timp_sim": EFECT_T, "verde_s": 36, "citire_peste_s": 2, "pana_la_faza_s": [0, 13, 7, 13, 13]}     # ce diferă de __SIM_PASI
 DEMO_BAZA = ('const __U=(k,sec)=>({anunt:{verde_urmator:k,pana_la_pornire_s:Math.max(1,sec-10),pana_la_verde_s:sec,amanat_s:0,devreme:false,'
              'amanare:"ok",schimbare:"ok",daca_amana_s:sec+15,daca_schimba_s:Math.max(1,sec-30)},primeste:true,interventie:null,respinsa:null}); '
              'const __N0=Date.now; '
+             'const __hms=(x,d)=>{ const v=x.split(":").map(Number), q=v[0]*3600+v[1]*60+v[2]+d; '
+             'return [Math.floor(q/3600),Math.floor(q/60)%60,q%60].map(n=>String(n).padStart(2,"0")).join(":") }; '
              'const __SURSA=__CERERE.sursa=="zi"?`cererea zilei ${__CERERE.zi}, sfertul ${__CERERE.inceput}–${__CERERE.sfarsit}`'
              ':__CERERE.motiv=="sfert lipsă"?`profil de referință (sfert lipsă în ${__CERERE.zi})`:"profil de referință"; '
              'const __D=(o,u)=>{ const s=Object.assign(JSON.parse(JSON.stringify(__SIM_PASI)),{sursa:__SURSA},o||{},{urmeaza:u}); '
              's.istoric_coada=Array.from({length:121},'
              '(_,i)=>[s.timp_sim-600+i*5,s.coada_total+Math.round(8*Math.sin((i-120)/4))]); '
+             f'if(window.__saltTs!=null&&s.timp_sim>{EFECT_T}){{ s.cerere=JSON.parse(JSON.stringify(__SALTC)); s.cerere.ora=__hms(__SALTC.ora,s.timp_sim-{EFECT_T + 1}); '
+             's.sursa=`cererea zilei ${__SALTC.zi}, sfertul ${__SALTC.inceput}–${__SALTC.sfarsit}`; '
+             f's.salt={{permis:true,ecou:s.timp_sim-{EFECT_T}<={SALT_ECOU_S}?{{timestamp:window.__saltTs,inceput:__SALTC.inceput,stare:"aplicat",motiv:null,'
+             f't:{EFECT_T},citit_la:window.__saltTs}}:null}} }} '
              f'Date.now=()=>__N0()+(s.timp_sim-{EFECT_T})*1000; return s }}; '
              f'__st(null,__D({json.dumps(_BAZA, separators=(",", ":"))},__U(1,41))); await actualizeaza(); await new Promise(r=>setTimeout(r,1100)); ')
 # „Amână” și „Schimbă acum”, cu efectul lor (m4_2, m4_3): stările scrise de geamăn, pe „Planul observat” (72/48/3).
@@ -303,32 +323,65 @@ def comanda_manuala() -> str:
             "".join(_stare_manual(s, u, "__tsD") for s, u in MANUAL["directie"]))
 
 
-# Pașii demonstrației, pe ecranul de acum, înlănțuiți ca pe viu: pașii 2–6 pornesc fiecare din cel dinainte.
-# În toți, camera e în starea „arhivă” (fotografia publicată), în afară de pasul 7, unde e ascunsă. Niciun pas nu
-# apasă „În direct”: playerul camerei nu se fotografiază niciodată. Ce se vede:
-#   1. pornirea: „Planul observat”, verdele Daciei peste ≈41 s, cu „Amână” și „Schimbă acum”;
-#   2. „Amână cu 15 s”: verdele Daciei, cu 15 s mai târziu; în locul butonului folosit, „Nu se mai poate amâna”;
-#   3. din pasul 2, „Schimbă acum”: verdele Daciei a venit, „Aplicat la …: „Schimbă acum”, cu 29 s mai devreme
+# Saltul la un sfert, pe starea de la EFECT_T: „Detalii” se deschid, clicul cade pe bara sfertului ales (__SALTC.inceput, ținta lui din
+# #banda-sferturi), iar timestamp-ul din răspunsul serverului simulat rămâne în window.__saltTs, de unde îl iau ecoul și cererea din __D.
+# Dacă pagina n-a trimis saltul (o singură cerere nouă, cu sfertul ales), ori dacă sfertul lipsește (__SALTC null, vezi `pagina`), scriptul
+# stării se oprește: pașii de după nu primesc cererea unui salt care n-a plecat.
+DETALII = '$("b-detalii").click(); '
+SALT_CLIC = (DETALII + 'await new Promise(r=>setTimeout(r,60)); '
+             'if(!__SALTC) throw new Error("capturi: sfertul saltului lipsește (config/redare_zi.json › sfert_demonstratie)"); '
+             '{ const n=__posts.length; '
+             'document.querySelector(`#banda-sferturi [data-inceput="${__SALTC.inceput}"]`).click(); await new Promise(r=>setTimeout(r,60)); '
+             'if(__posts.length!==n+1||__posts[n].inceput!==__SALTC.inceput) throw new Error("capturi: saltul nu a plecat") } '
+             'window.__saltTs=__ultimTs; ')
+# prima stare de după salt (589), fără nicio intervenție: ca starea de bază, cu o secundă mai târziu (Dacia peste 40 s), cu ecoul aplicat
+SALT_ECOU = '__st(null,__D({"timp_sim":589,"verde_s":37,"citire_peste_s":1,"pana_la_faza_s":[0,12,6,12,12]},__U(1,40))); await actualizeaza(); '
+# Pașii demonstrației, pe ecranul de acum, înlănțuiți ca pe viu: pașii 3–7 pornesc din saltul pasului 2 („Detalii” se închid după el),
+# iar fiecare dintre pașii 4–7, din cel dinainte. În toți, camera e în starea „arhivă” (fotografia publicată); niciun pas nu apasă
+# „În direct”: playerul camerei nu se fotografiază niciodată. Ce se vede (PASI_DEMONSTRATIE: numărul pasului, eticheta lui, capturile):
+#   1. pornirea: „Planul observat”, verdele Daciei peste ≈41 s, cu „Amână” și „Schimbă acum”; subsolul, sfertul ceasului (08:00–08:15);
+#   2. „Detalii” deschise: banda cu țintele sferturilor, „acum” pe sfertul ceasului, îndemnul (m5_2_detalii); apoi clicul pe bara sfertului
+#      ales și ecoul: „Aplicat la …: cererea sfertului 09:00–09:15.”, „acum” pe el, tabelul și subsolul lui (m5_2_salt);
+#   3. „Amână cu 15 s”: verdele Daciei, cu 15 s mai târziu; în locul butonului folosit, „Nu se mai poate amâna”;
+#   4. din pasul 3, „Schimbă acum”: verdele Daciei a venit, „Aplicat la …: „Schimbă acum”, cu 29 s mai devreme
 #      decât în plan.” (față de verdele planului, cel anunțat în pasul 1, nu față de cel amânat);
-#   4. din pasul 3, „Comandă manuală”: confirmarea „Rămâne faza de acum” (Dacia), cu schema pe Dacia;
-#   5. din pasul 4, „Da”, apoi se apasă direcția fără „● acum”, „Verde pe Magheru și Lascăr Catargiu”: pașii schimbării, până la
+#   5. din pasul 4, „Comandă manuală”: confirmarea „Rămâne faza de acum” (Dacia), cu schema pe Dacia;
+#   6. din pasul 5, „Da”, apoi se apasă direcția fără „● acum”, „Verde pe Magheru și Lascăr Catargiu”: pașii schimbării, până la
 #      „Aplicat la …: Verde pe Magheru și Lascăr Catargiu.”, cu „Revino la „Planul observat”” în panou;
-#   6. din pasul 5, „Revino la „Planul observat””: confirmarea predării, sub rândul „Aplicat la …” al direcției;
-#   7. camera ascunsă (oblonul), din starea de bază;
-#   8. „Detalii” deschise, din starea de bază.
-_M4_3 = DEMO_BAZA + efect("schimba")
+#   7. din pasul 6, „Revino la „Planul observat””: confirmarea predării, sub rândul „Aplicat la …” al direcției.
+# În afara listei, capturi auxiliare din starea de bază, pe sfertul ceasului: camera ascunsă (oblonul) și „Detalii” deschise.
+_SALT = DEMO_BAZA + SALT_CLIC + DETALII            # pașii 3–7: saltul pasului 2, apoi „Detalii” se închid
+_M4_3 = _SALT + efect("schimba")
 _M4_4 = _M4_3 + '$("b-alege").click(); '
 _M4_5 = _M4_4 + comanda_manuala()
 DEMONSTRATIE = {
     "m4_1_pornire": DEMO_BAZA,
-    "m4_2_amana": DEMO_BAZA + efect("amana"),
+    "m5_2_detalii": DEMO_BAZA + DETALII,
+    "m5_2_salt": DEMO_BAZA + SALT_CLIC + SALT_ECOU,
+    "m4_2_amana": _SALT + efect("amana"),
     "m4_3_schimba": _M4_3,
     "m4_4_manual_confirmare": _M4_4,
     "m4_5_manual_directie": _M4_5,
     "m4_6_revenire": _M4_5 + '$("revino").click(); ',
     "m4_7_camera_ascunsa": DEMO_BAZA + '$("cam-ascunde").click(); ',
-    "m4_8_detalii": DEMO_BAZA + '$("b-detalii").click(); ',
+    "m4_8_detalii": DEMO_BAZA + DETALII,
 }
+# Lista unică a pașilor (prezentarea, P8): (numărul, eticheta, capturile lui, în ordinea din DEMONSTRATIE); capturile auxiliare nu intră.
+PASI_DEMONSTRATIE = (
+    (1, "Prima vedere", ("m4_1_pornire",)),
+    (2, "Cererea unui sfert", ("m5_2_detalii", "m5_2_salt")),
+    (3, "„Amână cu 15 s”", ("m4_2_amana",)),
+    (4, "„Schimbă acum”", ("m4_3_schimba",)),
+    (5, "„Comandă manuală”, confirmată", ("m4_4_manual_confirmare",)),
+    (6, "Direcție aleasă", ("m4_5_manual_directie",)),
+    (7, "Revenire la „Planul observat”", ("m4_6_revenire",)),
+)
+# cutiile din stari.json (px CSS, [stânga, sus, lățime, înălțime]), pentru decupajul lupelor prezentării: în pașii saltului
+CUTII = ("#p-deb", "#banda-loc", "#deb-nota")
+CUTII_PASI = ("m5_2_detalii", "m5_2_salt")
+CUTII_JS = (' try{ const e=parent.document.createElement("pre"); e.id="__cutii"; e.hidden=true; parent.document.body.appendChild(e); '
+            f'const f=()=>{{ const o={{}}; for(const q of {json.dumps(list(CUTII))}){{ const x=document.querySelector(q), r=x&&x.getClientRects().length?x.getBoundingClientRect():null; '
+            'o[q]=r?[r.left,r.top,r.width,r.height].map(v=>Math.round(v*10)/10):null } e.textContent=JSON.stringify(o) }; f(); setInterval(f,200) }catch(_){} ')
 RETRASA_CAMERA = ("--camera s-a retras: din M5, „Detalii” arată cererea folosită în simulare (cheia cerere a stării), "
                   "nu starea camerei.")
 
@@ -355,6 +408,38 @@ def cerere_capturii(ceas: float | None = None) -> dict:
     intrari = {k: float(v) for k, v in ref["intrari_veh_h"].items()}
     return CZ.stare_profil(intrari, turning_ratios(load_json("demand_v2.json"), {}), float(ref.get("pietoni_h", 0)), "sfert lipsă",
                            redare, secunda, banda_f)
+
+
+def _redare_si_banda() -> tuple:
+    redare = CZ.incarca()
+    ref = load_json("demand_v2.json")["profil_referinta"]
+    return redare, CZ.banda(redare.tabel, redare.fereastra, sum(ref["intrari_veh_h"].values()))
+
+
+def sfert_demonstratie() -> str:
+    """Sfertul ales pentru saltul din demonstrație („HH:MM”): cheia `sfert_demonstratie` din config/redare_zi.json, dacă e; altfel
+    sfertul din fereastra redării cu cererea cea mai mare (suma intrărilor, din banda ferestrei; la egalitate, cel dintâi). Pe 8.11.2026,
+    amândouă dau „09:00”. ValueError dacă sfertul din config nu e un sfert cu numărători al ferestrei."""
+    redare, banda_f = _redare_si_banda()
+    cu_numere = [q for q in banda_f["sferturi"] if q["veh_h"] is not None]
+    ales = load_json("redare_zi.json").get("sfert_demonstratie")
+    if ales is None:
+        return max(cu_numere, key=lambda q: q["veh_h"])["inceput"]       # max() ia primul dintre cei egali
+    if ales not in [q["inceput"] for q in cu_numere]:
+        raise ValueError(f"config/redare_zi.json › sfert_demonstratie = {ales!r}: nu e un sfert cu numărători al ferestrei redate")
+    return ales
+
+
+def cerere_saltului(ceas: float | None = None) -> dict:
+    """Cheia `cerere` a geamănului în prima secundă după saltul din demonstrație: sfertul `sfert_demonstratie()`, de la începutul lui
+    (`ora` = „HH:MM:00”), cu banda ferestrei, ca `cerere_capturii`. Dacă sfertul ceasului capturii (`ceas`) e chiar el, saltul merge la
+    primul sfert cu numărători al ferestrei (ținta sfertului de acum e dezactivată pe pagină)."""
+    redare, banda_f = _redare_si_banda()
+    ales = sfert_demonstratie()
+    if ales == cerere_capturii(ceas).get("inceput"):
+        ales = next(q["inceput"] for q in banda_f["sferturi"] if q["veh_h"] is not None)
+    secunda = CZ.minut(ales) * 60
+    return CZ.stare_zi(redare, CZ.cerere_sfert(redare.tabel, secunda / 60), secunda, banda_f)
 
 
 # numele stării → lățimea ferestrei, dacă nu e cea implicită
@@ -407,8 +492,13 @@ def pagina(sursa: str, cod_stare: str, ceas: float | None = None, fara_focus: bo
     Cu `fara_focus`, după starea pregătită focusul rămâne doar pe confirmare, dacă ea îl are (FARA_FOCUS); fără el, scriptul stării rămâne cum era."""
     fonturi = (STATIC / "fonturi" / "fonturi.css").as_uri()
     foto = "data:image/jpeg;base64," + base64.b64encode(FOTOGRAFIE.read_bytes()).decode("ascii")
-    cerere = json.dumps(cerere_capturii(ceas), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")     # fără „</script>”
-    simulari = SIMULARI.replace("%FAZE%", json.dumps(fazele(), ensure_ascii=False)).replace("%CERERE%", cerere)
+    js = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")     # fără „</script>”
+    try:
+        saltc = cerere_saltului(ceas)
+    except ValueError:             # un sfert_demonstratie greșit în config: cad doar pașii saltului (SALT_CLIC), nu și celelalte capturi
+        saltc = None
+    simulari = (SIMULARI.replace("%FAZE%", json.dumps(fazele(), ensure_ascii=False)).replace("%CERERE%", js(cerere_capturii(ceas)))
+                .replace("%SALTC%", js(saltc)))
     if ceas is not None:
         simulari = CEAS_FIX.replace("%CEAS%", str(round(ceas * 1000))) + simulari
     if "<script>\nconst NUME=" not in sursa:
@@ -460,6 +550,9 @@ def randeaza(sursa: str, cod_stare: str, cale: Path, latime: int = 1366, inaltim
         gasit = re.search(r'<pre id="__text"[^>]*>(.*?)</pre>', dom, re.S)
         if gasit:                    # pe Windows, ieșirea lui Chrome are deja CR LF, iar write_text ar mai pune un CR la fiecare rând
             text.write_text(html.unescape(gasit.group(1)).replace(chr(13) + chr(10), chr(10)), encoding="utf-8")
+        cutii = re.search(r'<pre id="__cutii"[^>]*>(.*?)</pre>', dom, re.S)     # CUTII_JS, dacă e în codul stării
+        if cutii:
+            cale.with_suffix(".cutii.json").write_text(html.unescape(cutii.group(1)), encoding="utf-8")
     temp.unlink(missing_ok=True)
     return cale.exists()
 
@@ -477,7 +570,7 @@ def main(argv=None) -> None:
                                                    "starea m4_1_pornire la 1536 × 730, fără fotografia camerei "
                                                    "(figura 8.1, docs/imagini/dispecerat_m5.jpg)")
     ap.add_argument("--prezentare", action="store_true", help="doar stările prezentării (PREZENTARE), fără ecranele mici")
-    ap.add_argument("--demonstratie", action="store_true", help="doar pașii demonstrației de la M4 (DEMONSTRATIE), la 1536 × 730, cu textul fiecărei stări")
+    ap.add_argument("--demonstratie", action="store_true", help="doar pașii demonstrației (DEMONSTRATIE), la 1536 × 730, cu textul fiecărei stări")
     ap.add_argument("--ceas", default=None, help="cu --prezentare, --demonstratie ori --figura pe pagina de acum: ceasul paginii, „AAAA-LL-ZZ HH:MM:SS”; implicit, clipa pornirii. A doua versiune "
                                                  "se rulează cu ceasul celei dintâi (cheia „ceas” din stari.json)")
     ap.add_argument("--scara", type=int, choices=(1, 2, 3), default=1, help="cu --prezentare ori --demonstratie: capturi de atâtea ori mai mari, cu același așezat al paginii")
@@ -528,9 +621,13 @@ def main(argv=None) -> None:
         lista = [(n, 1366, cod, a.inaltime) for n, cod in PREZENTARE.items()]
     else:
         lista = [(n, 1366, cod, a.inaltime) for n, cod in STARI.items()] + [(n, w, STARI[s], 2400 if w < 500 else 1800) for n, (w, s) in ECRANE.items()]
+    cutii = {}
     for nume, latime, cod, inaltime in lista:
         png = dosar / f"{nume}.png"
         png.unlink(missing_ok=True)
+        if a.demonstratie and nume in CUTII_PASI:         # cutiile pentru lupe, din aceeași stare, în trecerea a doua
+            cod += CUTII_JS
+            png.with_suffix(".cutii.json").unlink(missing_ok=True)
         if a.prezentare or a.demonstratie:
             ok = randeaza(sursa, cod, png, latime, inaltime, text=dosar / f"{nume}.txt", ceas=ceas, scara=a.scara,
                           fara_focus=a.versiune == "curent")     # paginile vechi (m2), fotografiate ca până acum
@@ -539,11 +636,17 @@ def main(argv=None) -> None:
         if ok:                                   # evaluatorii primesc JPEG, mai mic; PNG-ul nu mai trebuie
             cv2.imwrite(str(dosar / f"{nume}.jpg"), cv2.imread(str(png)), [cv2.IMWRITE_JPEG_QUALITY, 88])
             png.unlink()
+        f = png.with_suffix(".cutii.json")
+        if a.demonstratie and nume in CUTII_PASI and f.exists():
+            cutii[nume] = json.loads(f.read_text(encoding="utf-8"))
+            f.unlink()
         print(f"{nume}: {'gata' if ok else 'EȘEC'}")
     shutil.rmtree(dosar / "profil", ignore_errors=True)
     rezumat = {"versiune": a.versiune, "stari": html.escape(", ".join(n for n, *_ in lista))}
     if a.prezentare or a.demonstratie:           # ceasul, în forma lui --ceas, ca a doua versiune să fie rulată cu același
         rezumat.update(ceas=datetime.fromtimestamp(ceas).strftime(FORMAT_CEAS), scara=a.scara)
+    if a.demonstratie:                           # lista pașilor (prezentarea) și cutiile lupelor, în px CSS
+        rezumat.update(pasi=[{"pas": n, "eticheta": e, "stari": list(s)} for n, e, s in PASI_DEMONSTRATIE], cutii=cutii)
     (dosar / "stari.json").write_text(json.dumps(rezumat, ensure_ascii=False), encoding="utf-8")
 
 

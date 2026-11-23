@@ -54,6 +54,19 @@ NUME_BRATE = {"magheru": "Magheru", "catargiu": "Lascăr Catargiu", "dacia_est":
               "mendeleev": "Mendeleev", "caderea_bastiliei": "Căderea Bastiliei"}     # în ordinea tabelului din „Detalii”
 
 
+# Saltul la un sfert (borna M5): textele paginii, în „Detalii” (#deb-nota) și în „Ajutor”; geamănul de acum (__SIM_PASI) are `salt.permis`
+SALT_INDEMN = "Clic pe bara unui sfert: simularea primește cererea lui."
+SALT_AJUTOR = "; în „Detalii”, un clic pe o bară aplică simulării cererea acelui sfert, iar cozile se schimbă în minutele următoare."
+SALT_GRUP = "Sferturile ferestrei: un clic aplică simulării cererea sfertului ales."
+SALT_ASTEAPTA = "Se aplică cererea sfertului 09:00–09:15…"
+SALT_APLICAT = "Aplicat la 08:10:00: cererea sfertului 09:00–09:15."
+SALT_RESPINS = {"fereastra": "Nu s-a aplicat: sfertul nu e în fereastra redată.", "lipsa": "Nu s-a aplicat: sfertul nu are numărători.",
+                **{m: "Nu s-a aplicat: simularea nu primește acum alt sfert." for m in ("profil", "oprit", "prea_veche", "ceas")}}
+SALT_REFUZAT = "Nu s-a aplicat: serverul a refuzat cererea."
+SALT_FARA_SERVER = "Nu s-a aplicat: serverul nu răspunde."
+SALT_FARA_ECOU = "Simularea nu a răspuns."
+
+
 def nr_ro(v) -> str:
     """Un număr întreg cum îl scrie pagina (`nr`, ro-RO): cu punctul miilor."""
     return f"{round(v):,}".replace(",", ".")
@@ -683,7 +696,7 @@ class TestPagina(unittest.TestCase):
             self.assertIn("Simularea nu mai trimite date", x["alerte"][0])
             self.assertNotIn("camer", x["alerte"][0].lower())
         z = self.r["cerere"]["zi"]
-        self.assertEqual((z["vechi"], z["nesigur"], z["nota"]), (False, False, ""))
+        self.assertEqual((z["vechi"], z["nesigur"], z["nota"]), (False, False, SALT_INDEMN))     # la zi: doar îndemnul saltului
         # subsolul urmează ultima stare primită, și când e veche ori legătura a căzut: tot cererea zilei, nu setul de date
         for x in (s["detalii"], self.r["server_cerere"]):
             self.assertEqual((x["subsol"], x["subsol_ascuns"]), ("Trafic: după numărătorile camerei, 8.11.2026, 08:00–08:15.", False))
@@ -701,7 +714,7 @@ class TestPagina(unittest.TestCase):
         self.assertEqual(z["pietoni_antet"], ["Pietoni în simulare", "pe oră"])
         self.assertEqual((z["subsol"], z["subsol_ascuns"]), ("Trafic: după numărătorile camerei, 8.11.2026, 08:00–08:15.", False))
         self.assertEqual(z["ajutor"], f"e cererea estimată din numărătorile camerei din 8.11.2026, fereastra {FER}, reluată; "
-                                      "simularea nu e validată față de cameră.")
+                                      "simularea nu e validată față de cameră" + SALT_AJUTOR)      # cu salt.permis: și saltul
         self.assertTrue(z["camera"])                                          # „Numărătorile: camera …”, doar cu ziua redată
         self.assertIsNone(z["eticheta"])                                      # eticheta „până pe …” a ieșit odată cu traficul camerei
         for nu in ("traficul real", "reproduce", "traficul de acum", "Numărări brute"):
@@ -730,15 +743,16 @@ class TestPagina(unittest.TestCase):
 
     def test_banda_cererii(self):
         """Banda din „Detalii”: o bară pe sfertul ferestrei din config (10, pe 07:00–09:30), sfertul de acum în albastru (al cincilea, la 08:10), linia
-        punctată a profilului pe toată lățimea, trei etichete de 10 px, înăuntrul desenului, și `aria-label` cu cifrele."""
+        punctată a profilului pe toată lățimea, trei etichete de 12 unități, înăuntrul desenului de 250 × 58, și `aria-label` cu cifrele (M5:
+        desenul a crescut de la 240 × 40, cu etichete de 10, ca țintele saltului să aibă cel puțin 24 × 24 px, iar literele, cel puțin 12 px)."""
         b, f = self.r["cerere"]["zi"]["banda"], CERERI["zi"]["fereastra"]
         self.assertFalse(b["ascunsa"])
         self.assertEqual((b["bare"], b["acum"], b["lipsa"]), (N_SFERTURI, 4, []))
         self.assertEqual([x["culoare"] for x in b["bare_cutii"]], ["#c9cec7"] * 4 + ["#1d5fa8"] + ["#c9cec7"] * (N_SFERTURI - 5))
         self.assertEqual(b["linie"]["dash"], "3 3")
-        self.assertEqual((b["linie"]["x1"], b["linie"]["x2"], b["linie"]["y1"]), (0, 240, b["linie"]["y2"]))
+        self.assertEqual((b["linie"]["x1"], b["linie"]["x2"], b["linie"]["y1"]), (0, 250, b["linie"]["y2"]))
         self.assertEqual([e["t"] for e in b["etichete"]], [FER, "acum", "profilul"])
-        self.assertEqual({e["marime"] for e in b["etichete"]}, {"10"})
+        self.assertEqual({e["marime"] for e in b["etichete"]}, {"12"})
         self.assertEqual(b["etichete"][1]["culoare"], "#1d5fa8")
         acum = b["bare_cutii"][4]
         self.assertAlmostEqual(b["etichete"][1]["x"], acum["x"] + acum["w"] / 2, delta=1.01)    # „acum”, centrat deasupra barei ei
@@ -747,40 +761,40 @@ class TestPagina(unittest.TestCase):
                                     f"profilul de referință: {nr_ro(2060)}.")
         vmax = 1.05 * max(f["profil_veh_h"], *(q["veh_h"] for q in f["sferturi"]))
         for q, x in zip(f["sferturi"], b["bare_cutii"]):
-            self.assertAlmostEqual(x["y"] + x["h"], 28, delta=0.11)          # baza comună
-            self.assertAlmostEqual(x["h"], 17 * q["veh_h"] / vmax, delta=0.11)   # înălțimea, după vmax
-            self.assertAlmostEqual(x["w"], round(240 / N_SFERTURI - 2, 1), delta=0.01)   # 240 / n, cu 2 px mai îngustă
-        self.assertAlmostEqual(b["linie"]["y1"], 28 - 17 * 2060 / vmax, delta=0.11)
+            self.assertAlmostEqual(x["y"] + x["h"], 44, delta=0.11)          # baza comună
+            self.assertAlmostEqual(x["h"], 28 * q["veh_h"] / vmax, delta=0.11)   # înălțimea, după vmax
+            self.assertAlmostEqual(x["w"], round(250 / N_SFERTURI - 4, 1), delta=0.01)   # 250 / n, cu 4 mai îngustă
+        self.assertAlmostEqual(b["linie"]["y1"], 44 - 28 * 2060 / vmax, delta=0.11)
         for k in ("zi", "capat", "reluare", "lipsa", "bara_lipsa", "inalta"):
             for e in self.r["cerere"][k]["banda"]["etichete"]:
-                self.assertTrue(9 <= e["y"] <= 39 and 0 <= e["x"] <= 240, (k, e))   # înăuntrul desenului de 240 × 40
+                self.assertTrue(12 <= e["y"] <= 55 and 0 <= e["x"] <= 250, (k, e))   # înăuntrul desenului de 250 × 58 (litere de 12)
             for x in self.r["cerere"][k]["banda"]["bare_cutii"]:
-                self.assertTrue(x["y"] >= 0 and x["y"] + x["h"] <= 28.11 and 0 <= x["x"] and x["x"] + x["w"] <= 240, (k, x))
+                self.assertTrue(x["y"] >= 16 - 0.11 and x["y"] + x["h"] <= 44.11 and 0 <= x["x"] and x["x"] + x["w"] <= 250, (k, x))
         for k in ("banda_text", "banda_fara_cheie", "banda_negativa"):        # un veh_h care nu e număr ≥ 0 ori null: banda se ascunde
             x = self.r["cerere"][k]["banda"]
             self.assertEqual((x["ascunsa"], x["bare"], x["aria"], x["html"]), (True, 0, None, ""), k)
             self.assertEqual(self.r["cerere"][k]["titlu"], "Trafic din numărătorile camerei, folosit în simulare", k)   # tabelul rămâne
         g = self.r["cerere"]["bara_lipsa"]["banda"]                           # un sfert fără date: doar linia de bază, gri
-        self.assertEqual((g["lipsa"], g["bare_cutii"][2]["culoare"], g["bare_cutii"][2]["y"]), ([2], "#5d6873", 27))
+        self.assertEqual((g["lipsa"], g["bare_cutii"][2]["culoare"], g["bare_cutii"][2]["y"]), ([2], "#5d6873", 43))
         self.assertNotIn("NaN", json.dumps(self.r["cerere"], ensure_ascii=False))
         self.assertNotIn(chr(160), b["html"])
 
     def test_profilul_nu_se_scrie_peste_bare(self):
         """Eticheta „profilul” stă la capătul cu barele mai scunde (la 08:10, în stânga: 07:00 și 07:15 sunt sub profil), la dreapta când
         sfertul de acum e unul dintre primele două și la stânga când e unul dintre ultimele două; niciodată deasupra sfertului de acum, iar
-        barele de sub ea nu urcă în ea (dacă trec de linie, eticheta urcă deasupra lor, cel mult până la 9)."""
+        barele de sub ea nu urcă în ea (dacă trec de linie, eticheta urcă deasupra lor, cu 5, cel mult până la 12)."""
         for k, partea in (("zi", "start"), ("capat", "start"), ("reluare", "end"), ("inalta", "start")):
             b = self.r["cerere"][k]["banda"]
             (p,) = [e for e in b["etichete"] if e["t"] == "profilul"]
             self.assertEqual(p["ancora"], partea, k)
-            # „profilul” are ≈36 px la 10 px: de la x spre dreapta (start) ori spre stânga (end)
-            st, dr = (p["x"], p["x"] + 38) if partea == "start" else (p["x"] - 38, p["x"])
+            # „profilul” are ≈43 de unități la 12: de la x spre dreapta (start) ori spre stânga (end)
+            st, dr = (p["x"], p["x"] + 46) if partea == "start" else (p["x"] - 46, p["x"])
             if b["acum"] >= 0:
                 acum = b["bare_cutii"][b["acum"]]
                 self.assertTrue(dr <= acum["x"] or st >= acum["x"] + acum["w"], (k, p, acum))
             sub = [x for x in b["bare_cutii"] if x["x"] < dr and x["x"] + x["w"] > st]
-            self.assertTrue(p["y"] == 9 or all(x["y"] >= p["y"] + 1 - 0.11 for x in sub), (k, p, sub))
-            self.assertLessEqual(p["y"], b["linie"]["y1"] - 2 + 0.11, k)       # deasupra liniei profilului
+            self.assertTrue(p["y"] == 12 or all(x["y"] >= p["y"] + 5 - 0.11 for x in sub), (k, p, sub))   # coada literelor, plus 2 liberi
+            self.assertLessEqual(p["y"], b["linie"]["y1"] - 3 + 0.11, k)       # deasupra liniei profilului
 
     def test_reluarea_ferestrei(self):
         """La ultima secundă a ferestrei din config, ultimul sfert; o secundă mai târziu, redarea se reia de la 07:00: subsolul și bara „acum” o urmează."""
@@ -917,7 +931,7 @@ class TestPagina(unittest.TestCase):
         self.assertIn("Pietonii: roșu", " ".join(self.r["normal"]["lumini"]))
         self.assertIn("Pietonii: verde", " ".join(self.r["pietoni"]["lumini"]))
         self.assertIn("Da, trec la „Planul observat”", self.r["buton_da"])
-        self.assertEqual((self.r["fara_camera"]["vechi"], self.r["fara_camera"]["nota"]), (False, ""))   # fără cameră: cererea simulării, la zi
+        self.assertEqual((self.r["fara_camera"]["vechi"], self.r["fara_camera"]["nota"]), (False, SALT_INDEMN))   # fără cameră: cererea simulării, la zi
         self.assertEqual(self.r["fara_camera"]["titlu"], "Trafic din numărătorile camerei, folosit în simulare")
         self.assertIn("urmeaza", self.r["faza_urmeaza"])
         self.assertEqual(self.r["taste_oprite"], False)
@@ -968,9 +982,9 @@ class TestPagina(unittest.TestCase):
 
     def test_starea_camerei_nu_mai_intra_in_detalii(self):
         """Camera în reconectare, cu cererea zilei la zi: „Detalii” arată cererea folosită în simulare, fără chenarul „valori nesigure” și
-        fără notă (starea camerei nu mai e a cartonașului traficului)."""
+        fără notă despre cameră (starea camerei nu mai e a cartonașului traficului): doar îndemnul saltului, ca la orice cerere a zilei la zi."""
         s = self.r["reconectare"]
-        self.assertEqual((s["nesigur"], s["vechi"], s["nota"]), (False, False, ""))
+        self.assertEqual((s["nesigur"], s["vechi"], s["nota"]), (False, False, SALT_INDEMN))
 
     def test_ce_aveti_de_facut_se_spune_o_singura_data(self):
         # pe ecran stă cel mult o alertă (serverul ori simularea), deci paza e ca îndemnul să nu se adauge a doua oară la o nouă desenare
@@ -3339,7 +3353,7 @@ class TestEcranSimplu(unittest.TestCase):
                 self.assertTrue((a["manual"] or "").startswith("Schimbarea se face singură"), a["manual"])
                 self.assertIn("Traficul din simulare", a["text"])
                 self.assertIn(f"Traficul din simulare e cererea estimată din numărătorile camerei din 8.11.2026, fereastra {FER}, reluată; "
-                              "simularea nu e validată față de cameră.", " ".join(a["text"].split()))   # cu ziua redată (prima vedere)
+                              "simularea nu e validată față de cameră" + SALT_AJUTOR, " ".join(a["text"].split()))   # cu ziua redată și saltul permis
                 for bucata in ("Urmează", "Amână cu 15", "Schimbă acum", "Comandă manuală", "În direct", "Ascunde", "nu e estompată",
                                "playerul public al Webcam România", "comparațiile din documentație"):
                     self.assertIn(bucata, a["text"])
@@ -3403,7 +3417,7 @@ class TestEcranSimpluSursa(unittest.TestCase):
         self.assertNotIn("senzor", self.idx.lower())
         self.assertEqual(self.idx.count("setInterval("), 1)                 # doar citirea stării, o dată pe secundă
         self.assertIn("setInterval(actualizeaza,1000)", self.idx)
-        self.assertEqual(sorted(re.findall(r'fetch\("([^"]+)"', self.idx)), ["/api/command", "/api/interventie", "/api/state"])
+        self.assertEqual(sorted(re.findall(r'fetch\("([^"]+)"', self.idx)), ["/api/command", "/api/interventie", "/api/salt", "/api/state"])
 
     def test_detaliile_un_panou_ascuns(self):
         """„Detalii” (D4): un buton sub schemă și un panou separat, ascuns la pornire, nu un `<details>`."""
@@ -3792,11 +3806,11 @@ STARE_CERERE = CERERI_JS + CAM_UNELTE + r"""
     patru_zi:cu(__CER.zi,{intrari:{magheru:1234,catargiu:876,dacia_est:765,dacia_vest:654},
       iesiri:{magheru:1876,catargiu:1987,dacia_est:888,dacia_vest:555,mendeleev:777,caderea_bastiliei:4444},pietoni_h:999}),
     profil:__CER.profil,lipsa:__CER.lipsa};
-  const sim=(c,viu)=>{ const s=__pasi(Object.assign({mod:"program",mod_program:"plan_observat",timp_sim:900},debit,{faza:0,faza_nume:__FAZE[0],faza_tinta:0,pas:"verde",
+  const sim=(c,viu,x)=>{ const s=__pasi(Object.assign({mod:"program",mod_program:"plan_observat",timp_sim:900},debit,{faza:0,faza_nume:__FAZE[0],faza_tinta:0,pas:"verde",
     pas_ramas_s:null,verde_s:10,vehicule_in_retea:123,pietoni_in_retea:8})); if(VAR=="cu") s.urmeaza=URM(1,41);
-    if(c) s.cerere=JSON.parse(JSON.stringify(c)); else delete s.cerere; if(!viu) s._varsta_s=40; return s };
-  const aplica=async(c,tip,viu)=>{ cerere=null; istoric.length=0; refacut=false; modAnterior=null; modVazut=null; banda.classList.remove("urmarire"); rezultat(""); notaIstoric();
-    __st(__CAM,sim(c,viu),{comenzi:COMENZI[tip],ora_server:t0}); await actualizeaza(); await asteapta(30);
+    if(c) s.cerere=JSON.parse(JSON.stringify(c)); else delete s.cerere; if(!viu) s._varsta_s=40; if(x) Object.assign(s,x); return s };
+  const aplica=async(c,tip,viu,x)=>{ cerere=null; istoric.length=0; refacut=false; modAnterior=null; modVazut=null; banda.classList.remove("urmarire"); rezultat(""); notaIstoric();
+    __st(__CAM,sim(c,viu,x),{comenzi:COMENZI[tip],ora_server:t0}); await actualizeaza(); await asteapta(30);
     if(tip!="repaus"){ banda.classList.add("urmarire"); if(!$("rezultat").textContent.startsWith("Aplicat")) rezultat("Aplicat la 08:10:40: Verde pe Magheru și Lascăr Catargiu.","bun") }
     await actualizeaza(); oreFixe(); await asteapta(30); window.scrollTo(0,0) };
   const masura=(cn,viu,tip)=>{ const s=sec(), p=$("p-deb"), cs=getComputedStyle(p), c=viz(p), vede=e=>arata(e)&&R(e).height>0;
@@ -3804,7 +3818,7 @@ STARE_CERERE = CERERI_JS + CAM_UNELTE + r"""
     let jos=c.sus+parseFloat(cs.paddingTop); for(const k of copii) jos=Math.max(jos,R(k).bottom+(parseFloat(getComputedStyle(k).marginBottom)||0));
     const cuText=[p,...p.querySelectorAll("*")].filter(vede).filter(e=>!(e instanceof SVGElement)).filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim()));
     const litere=cuText.map(e=>parseFloat(getComputedStyle(e).fontSize)); if(p.classList.contains("vechi")) litere.push(parseFloat(getComputedStyle($("t-deb"),"::after").fontSize));
-    const zc=zona(s[0]), b=$("banda-cerere");
+    const zc=zona(s[0]), b=$("banda-cerere"), kb=arata(b)&&R(b).width>0?R(b).width/250:0;
     return {cer:cn,viu,tip,deschis:!$("detalii").hidden,urmarire:banda.classList.contains("urmarire"),rezultat:$("rezultat").textContent,
       afara:{schema:Q(document.querySelector(".col.harta>.schema")),banda:Q(banda),camera:Q($("camera")),vedere:Q($("cam-vedere")),b_detalii:Q($("b-detalii")),
         alege:Q($("b-alege")),detalii:Q($("detalii")),cifre:Q(s[0]),grafic:Q(s[1]),trafic:Q(s[2]),
@@ -3816,7 +3830,9 @@ STARE_CERERE = CERERI_JS + CAM_UNELTE + r"""
       trafic:{vechi:p.classList.contains("vechi"),nota:$("deb-nota").textContent,nota_n:nl($("deb-nota")),sfert:$("deb-sfert").textContent,sfert_n:nl($("deb-sfert")),
         debite:$("debite").textContent,titlu:$("t-deb").textContent,titlu_n:nl($("t-deb")),eticheta:$("t-deb").getAttribute("data-eticheta"),
         debite_n:$("debite").querySelectorAll("tr").length,pietoni_n:$("pietoni").querySelectorAll("tr").length,pietoni_ascuns:$("t-pietoni").hidden,
-        banda_ascunsa:b.hasAttribute("hidden"),banda:Q(b),
+        banda_ascunsa:b.hasAttribute("hidden"),banda:Q(b),banda_loc:Q($("banda-loc")),scara:z(kb*1000)/1000,
+        tinte:[...document.querySelectorAll("#banda-sferturi .sfert")].filter(vede).map(e=>({i:e.dataset.inceput,dis:e.disabled,w:z(R(e).width),h:z(R(e).height)})),
+        litere_banda:[...b.querySelectorAll("text")].map(e=>z(parseFloat(e.getAttribute("font-size"))*kb)),
         etichete:[...b.querySelectorAll("text")].map(e=>{ const q=e.getBBox(); return {t:e.textContent,x:z(q.x),y:z(q.y),w:z(q.width),h:z(q.height)} }),
         numere:[...p.querySelectorAll("td.n")].map(e=>e.textContent),
         fel:[...copii.map(e=>[e.tagName+(e.id?"#"+e.id:""),fel(e,c)]),...randuri.map((e,i)=>["tr"+i,fel(e,c)])],
@@ -3826,6 +3842,14 @@ STARE_CERERE = CERERI_JS + CAM_UNELTE + r"""
   for(const viu of [true,false]){
     for(const tip of ["repaus","urmarire","cinci"]){ await aplica(null,tip,viu); o.stari.push(masura("fara",viu,tip)) }
     for(const cn of Object.keys(CERERI)) for(const tip of ["repaus","urmarire","cinci"]){ await aplica(CERERI[cn],tip,viu); o.stari.push(masura(cn,viu,tip)) } }
+  // saltul la un sfert, cu ziua redată la zi: așteptarea, ecoul aplicat și un respins (cel mai lung text), pe lângă îndemnul de mai sus
+  o.salt=[]; const ECOU=(stare,motiv)=>({salt:{permis:true,ecou:{timestamp:77,inceput:"09:00",stare,motiv,t:899,citit_la:new Date(2026,11,6,8,10,0).getTime()/1000}}});
+  const SALT_ST={asteapta:()=>{ salt.asteapta={inceput:"09:00",ts:null,la:performance.now()}; salt.ecouTs=null; salt.mesaj=null; return null },
+    aplicat:()=>{ salt.asteapta=null; salt.ecouTs=77; salt.mesaj=null; return ECOU("aplicat",null) },
+    respins:()=>{ salt.asteapta=null; salt.ecouTs=77; salt.mesaj=null; return ECOU("respins","ceas") }};
+  for(const cn of ["trei_zi","patru_zi"]) for(const tip of ["repaus","urmarire","cinci"]) for(const [st,f] of Object.entries(SALT_ST)){
+    const x=f(); await aplica(CERERI[cn],tip,true,x); o.salt.push(Object.assign(masura(cn,true,tip),{salt:st})) }
+  salt.asteapta=null; salt.ecouTs=null; salt.mesaj=null;
   $("b-detalii").click(); await asteapta(100); banda.classList.remove("urmarire"); rezultat(""); rez.cerere=o }
 """
 
@@ -4679,9 +4703,11 @@ class TestDetaliiCuCererea(unittest.TestCase):
     (fără bandă) și la un sfert lipsă (cu bandă), cu simularea vie ori veche. Cartonașul are titlul și nota cererii, banda doar cu fereastră,
     cele șase rânduri ale intrărilor și ieșirilor și rândul pietonilor; cu simularea veche, clasa datelor vechi și nota „Ultimele valori,
     vechi de 40 s.” pe un singur rând. Tot ce e în el se vede întreg (niciun copil și niciun rând tăiat ori ascuns), sub conținut rămân cel
-    puțin 10 px liberi, iar rezerva (ca în DETALII_LAT) e de cel puțin 10 px; literele au cel puțin 12 px (etichetele benzii, desenate în
-    SVG, 10 px, nu se suprapun); niciun cartonaș n-are bară, pagina nu se derulează, iar în afara cartonașului traficului nimic nu se mută
-    și nu-și schimbă mărimea față de starea fără cerere cu aceeași simulare (±0,5 px), nici rândurile din „Ultimele comenzi”."""
+    puțin 10 px liberi, iar rezerva (ca în DETALII_LAT) e de cel puțin 10 px; literele au cel puțin 12 px (și etichetele benzii, desenate în
+    SVG: mărimea lor înmulțită cu scara desenului, și nu se suprapun); niciun cartonaș n-are bară, pagina nu se derulează, iar în afara
+    cartonașului traficului nimic nu se mută și nu-și schimbă mărimea față de starea fără cerere cu aceeași simulare (±0,5 px), nici rândurile
+    din „Ultimele comenzi”. M5, saltul la un sfert: cu ziua redată la zi, cele zece ținte ale benzii au fiecare cel puțin 24 × 24 px, iar
+    aceleași reguli țin și în așteptarea saltului, cu ecoul aplicat și cu un respins (#deb-nota cu textul lor)."""
 
     ECRANE = ((1536, 730), (1536, 700))
     TITLURI = {"trei_zi": "Trafic din numărătorile camerei, folosit în simulare", "patru_zi": "Trafic din numărătorile camerei, folosit în simulare",
@@ -4692,11 +4718,12 @@ class TestDetaliiCuCererea(unittest.TestCase):
     def setUpClass(cls):
         cls.d = Path(tempfile.mkdtemp())
         cls.addClassCleanup(shutil.rmtree, cls.d, True)
-        cls.r = {}
+        cls.r, cls.salt = {}, {}
         for w, h in cls.ECRANE:
             dosar = cls.d / f"{w}x{h}"
             dosar.mkdir()
-            cls.r[(w, h)] = ruleaza_pagina(dosar, pagina_martor(STARE_CERERE), buget_ms=120000, ecran=(w, h))["cerere"]["stari"]
+            o = ruleaza_pagina(dosar, pagina_martor(STARE_CERERE), buget_ms=180000, ecran=(w, h))["cerere"]
+            cls.r[(w, h)], cls.salt[(w, h)] = o["stari"], o["salt"]
 
     def cu_cerere(self, r):
         return [x for x in r if x["cer"] != "fara"]
@@ -4717,8 +4744,10 @@ class TestDetaliiCuCererea(unittest.TestCase):
                         self.assertEqual(t["debite"], "Nu sunt date ale simulării de arătat aici.")
                         continue
                     self.assertEqual(t["vechi"], not x["viu"], t)
-                    self.assertEqual(t["nota"], "" if x["viu"] else "Ultimele valori, vechi de 40\u00a0s.", t)
-                    self.assertEqual(t["nota_n"], 0 if x["viu"] else 1, t)
+                    zi_viu = x["viu"] and x["cer"].endswith("_zi")                 # doar atunci are pagina ținte și îndemnul saltului
+                    self.assertEqual(t["nota"], SALT_INDEMN if zi_viu else "" if x["viu"] else "Ultimele valori, vechi de 40\u00a0s.", t)
+                    self.assertEqual(t["nota_n"], 2 if zi_viu else 0 if x["viu"] else 1, t)
+                    self.assertEqual(len(t["tinte"]), N_SFERTURI if zi_viu else 0, t["tinte"])
                     self.assertGreaterEqual(t["sfert_n"], 1, t)
                     self.assertEqual((t["debite_n"], t["pietoni_n"], t["pietoni_ascuns"]), (6, 1, False), t)
                     self.assertEqual(t["banda_ascunsa"], x["cer"] == "profil", t)
@@ -4740,17 +4769,64 @@ class TestDetaliiCuCererea(unittest.TestCase):
                     self.assertGreaterEqual(x["rezerva"], 10, x)
                     self.assertGreaterEqual(t["litera_min"], 12, t)
 
-    def test_etichetele_benzii_nu_se_suprapun(self):
-        """Etichetele benzii (getBBox, în unitățile desenului de 240 × 40) stau înăuntrul lui și nu se suprapun una peste alta."""
+    def test_tintele_si_literele_benzii(self):
+        """(E5) Fiecare țintă a benzii are cel puțin 24 × 24 px, iar etichetele desenului, cu scara lui, cel puțin 12 px; în toate stările cu
+        bandă, și în cele ale saltului."""
         for ecran, r in self.r.items():
-            for x in self.cu_cerere(r):
+            for x in self.cu_cerere(r) + self.salt[ecran]:
+                t = x["trafic"]
+                if t["banda_ascunsa"]:
+                    continue
+                with self.subTest(ecran=ecran, cer=x["cer"], viu=x["viu"], tip=x["tip"], salt=x.get("salt")):
+                    self.assertTrue(t["litere_banda"] and min(t["litere_banda"]) >= 12, t["litere_banda"])
+                    for q in t["tinte"]:
+                        self.assertTrue(q["w"] >= 24 and q["h"] >= 24, q)
+                    if t["tinte"]:                                               # cât e locul benzii, nu mai mult (fără derulare în lățime)
+                        self.assertAlmostEqual(sum(q["w"] for q in t["tinte"]), t["banda_loc"][2], delta=0.6)
+
+    def test_starile_saltului(self):
+        """Saltul la un sfert, cu ziua redată la zi (trei și patru cifre), în repaus, în urmărire și cu cinci comenzi: în așteptare, toate
+        țintele sunt dezactivate, iar #deb-nota spune sfertul; cu ecoul aplicat ori respins, textul lui. Cartonașul rămâne întreg, cu cel puțin
+        10 px liberi și 10 px rezervă, fără bare și fără derulare, iar în afara lui nimic nu se mută față de starea fără cerere."""
+        texte = {"asteapta": SALT_ASTEAPTA, "aplicat": SALT_APLICAT, "respins": SALT_RESPINS["ceas"]}
+        for ecran, r in self.r.items():
+            ref = {(x["tip"], x["viu"]): x for x in r if x["cer"] == "fara"}
+            self.assertEqual(len(self.salt[ecran]), 2 * 3 * 3)
+            for x in self.salt[ecran]:
+                t = x["trafic"]
+                with self.subTest(ecran=ecran, cer=x["cer"], tip=x["tip"], salt=x["salt"]):
+                    self.assertEqual(t["nota"], texte[x["salt"]], t)
+                    self.assertLessEqual(t["nota_n"], 2, t)
+                    self.assertEqual(len(t["tinte"]), N_SFERTURI)
+                    if x["salt"] == "asteapta":
+                        self.assertTrue(all(q["dis"] for q in t["tinte"]), t["tinte"])
+                    self.assertEqual([f for _, f in t["fel"]], ["intreg"] * len(t["fel"]), t["fel"])
+                    self.assertGreaterEqual(t["liber"], 10, t)
+                    self.assertGreaterEqual(x["rezerva"], 10, x)
+                    self.assertGreaterEqual(t["litera_min"], 12, t)
+                    self.assertEqual(x["bare"], [False, False, False], x)
+                    self.assertLessEqual(x["sh"], x["vh"], x)
+                    self.assertLessEqual(x["sw"], x["cw"], x)
+                    a = ref[(x["tip"], True)]
+                    for k, v in a["afara"].items():
+                        if v is None:
+                            self.assertIsNone(x["afara"][k], k)
+                            continue
+                        for p_, q in zip(v, x["afara"][k]):
+                            self.assertAlmostEqual(p_, q, delta=0.5, msg=(k, v, x["afara"][k]))
+                    self.assertEqual(x["li"], a["li"])
+
+    def test_etichetele_benzii_nu_se_suprapun(self):
+        """Etichetele benzii (getBBox, în unitățile desenului de 250 × 58) stau înăuntrul lui și nu se suprapun una peste alta."""
+        for ecran, r in self.r.items():
+            for x in self.cu_cerere(r) + self.salt[ecran]:
                 e = x["trafic"]["etichete"]
                 if x["trafic"]["banda_ascunsa"]:
                     continue
                 with self.subTest(ecran=ecran, cer=x["cer"], viu=x["viu"], tip=x["tip"]):
                     self.assertEqual(len(e), 2 if x["cer"] == "lipsa" else 3, e)
                     for q in e:
-                        self.assertTrue(q["x"] >= -0.5 and q["y"] >= -0.5 and q["x"] + q["w"] <= 240.5 and q["y"] + q["h"] <= 40.5, q)
+                        self.assertTrue(q["x"] >= -0.5 and q["y"] >= -0.5 and q["x"] + q["w"] <= 250.5 and q["y"] + q["h"] <= 58.5, q)
                     for i, a in enumerate(e):
                         for b in e[i + 1:]:
                             separat = a["x"] + a["w"] <= b["x"] or b["x"] + b["w"] <= a["x"] or a["y"] + a["h"] <= b["y"] or b["y"] + b["h"] <= a["y"]
@@ -4781,6 +4857,277 @@ class TestDetaliiCuCererea(unittest.TestCase):
                     self.assertEqual(x["li"], a["li"], (x["li"], a["li"]))
                     self.assertNotIn("taiat", x["li"], x["li"])
 
+
+# Saltul la un sfert (borna M5): serverul simulat pentru POST /api/salt (`__saltMod`: "ok", un cod HTTP de eroare, "retea", "mut" — nu răspunde,
+# pagina renunță după TIMP_MAXIM_CERERE_MS —, "fara_ts" — 200 fără `timestamp`), cu fiecare cerere ținută minte (corpul, tipul, metoda);
+# `vazut()`: țintele (câte, care sunt active, care e ocupată, etichetele), eticheta grupului și #deb-nota; `ecou(ts, …)`: cheia `salt` a
+# geamănului, cu ecoul unui salt (implicit aplicat, sfertul 09:00, citit la 08:10:00). Uneltele, și pe `window.__S`, pentru clicurile adevărate.
+SALT_UNELTE = r"""
+window.__saltMod="ok"; window.__saltPost=[]; { const f0=window.fetch;
+  window.fetch=async(url,opt)=>{ const u=String(url); if(!u.includes("/api/salt")) return f0(url,opt);
+    const m=window.__saltMod; __saltPost.push({corp:opt.body,tip:(opt.headers||{})["Content-Type"],metoda:opt.method,mod:m});
+    if(m=="retea") throw new TypeError("Failed to fetch");
+    if(m=="mut") return new Promise((_,rej)=>opt.signal.addEventListener("abort",()=>rej(Object.assign(new Error("oprit"),{name:"AbortError"}))));
+    if(/^[0-9]+$/.test(m)) return {ok:false,status:+m,json:async()=>({eroare:"cerere refuzată"})};
+    window.__ultimTs=Math.max(Date.now()/1000,window.__ultimTs+0.001); const t=window.__ultimTs; __saltPost[__saltPost.length-1].ts=t;
+    const inc=JSON.parse(opt.body).inceput;
+    return {ok:true,status:200,json:async()=>m=="fara_ts"?{ok:true,inceput:inc}:{ok:true,inceput:inc,timestamp:t}} } }
+const TT=()=>[...document.querySelectorAll("#banda-sferturi button.sfert")], tt=i=>document.querySelector(`#banda-sferturi [data-inceput="${i}"]`);
+const vazut=()=>{ const g=$("banda-sferturi"); return {arata:arata(g),n:TT().length,active:TT().filter(b=>!b.disabled&&arata(b)).map(b=>b.dataset.inceput),
+  ocupat:TT().filter(b=>b.getAttribute("aria-busy")=="true").map(b=>b.dataset.inceput),etichete:TT().map(b=>b.getAttribute("aria-label")),
+  grup:g.getAttribute("aria-label"),rol:g.getAttribute("role"),tipuri:TT().map(b=>b.type),nota:$("deb-nota").textContent,trimise:__saltPost.map(q=>q.corp)} };
+const ecou=(ts,o)=>({permis:true,ecou:Object.assign({timestamp:ts,inceput:"09:00",stare:"aplicat",motiv:null,t:900,citit_la:new Date(2026,11,6,8,10,0).getTime()/1000},o||{})});
+const puneS=async(o,ms)=>{ __st(__CAM,SIMP(Object.assign({timp_sim:901},o||{}))); await actualizeaza(); await asteapta(ms===undefined?30:ms) };
+const curataS=async()=>{ salt.asteapta=null; salt.ecouTs=null; salt.mesaj=null; window.__saltMod="ok"; __saltPost.length=0; if($("confirm").classList.contains("vizibil")) $("nu").click(); await puneS() };
+const ultimTs=()=>__saltPost[__saltPost.length-1].ts;
+window.__S={mijloc,vazut,puneS,curataS,ecou,ultimTs,tt,trimise:()=>__saltPost.map(q=>q.corp)};
+if($("detalii").hidden) $("b-detalii").click(); await asteapta(150);
+"""
+
+# Stările și drumul saltului, pe pagina martor (citirile de fundal ale paginii merg; fiecare stare o dă scenariul), cu „Detalii” deschise.
+SALT_STARI = SALT_UNELTE + r"""
+{ const o={};
+  await curataS(); o.zi=vazut();
+  await puneS({cerere:__CER.profil}); o.profil=vazut();
+  await puneS({salt:{permis:false,ecou:null}}); o.oprit=vazut();
+  await puneS({salt:{permis:"true",ecou:null}}); o.permis_text=vazut();
+  await puneS({_varsta_s:5}); o.veche_5=vazut();
+  await puneS({_varsta_s:40}); o.veche_40=vazut();
+  { const s=SIMP({timp_sim:901}); delete s.salt; __st(__CAM,s); await actualizeaza(); await asteapta(30); o.fara_cheie=vazut() }
+  { const c=JSON.parse(JSON.stringify(__CER.zi)); c.fereastra.sferturi[2].veh_h=null; await puneS({cerere:c}); o.lipsa=vazut() }
+  await puneS({cerere:__CER.reluare}); o.reluare=vazut();
+  await curataS(); window.__netOK=false; await actualizeaza(); await asteapta(30); o.fara_legatura=vazut(); window.__netOK=true;
+  // cu o confirmare deschisă, toate țintele sunt dezactivate, iar un clic nu trimite nimic
+  await curataS(); __saltPost.length=0; $("b-alege").click(); await asteapta(60);
+  o.confirmare=Object.assign(vazut(),{deschisa:$("confirm").classList.contains("vizibil")}); tt("09:00").click(); await asteapta(30); o.confirmare_trimise=__saltPost.length;
+  $("nu").click(); await asteapta(60); o.dupa_confirmare=vazut();
+  // clicul: o singură cerere, cu JSON-ul sfertului; apoi așteptarea, un ecou străin, ecoul lui, ecoul cu simularea veche
+  await curataS(); __saltPost.length=0; tt("09:00").click(); await asteapta(30);
+  o.post=__saltPost.map(q=>({corp:q.corp,tip:q.tip,metoda:q.metoda})); o.asteapta=vazut();
+  tt("08:30").click(); await asteapta(30); o.al_doilea=__saltPost.length;
+  const ts=ultimTs();
+  await puneS({salt:ecou(ts+5)}); o.alt_ecou=vazut();
+  await puneS({salt:ecou(ts)}); o.aplicat=vazut();
+  await puneS({salt:ecou(ts+7,{inceput:"07:30"})}); o.ecou_strain_dupa=vazut();   // alt salt (altă filă), după ecoul paginii
+  await puneS({salt:ecou(ts),_varsta_s:40}); o.aplicat_vechi=vazut();
+  o.respins={};
+  for(const m of ["fereastra","lipsa","profil","oprit","prea_veche","ceas"]){ await curataS(); tt("09:00").click(); await asteapta(30);
+    await puneS({salt:ecou(ultimTs(),{stare:"respins",motiv:m})}); o.respins[m]=vazut() }
+  o.http={};
+  for(const m of ["400","403","413","415","503","retea","fara_ts"]){ await curataS(); window.__saltMod=m; tt("09:00").click(); await asteapta(60); o.http[m]=vazut() }
+  await curataS(); window.__saltMod="mut"; tt("09:00").click(); await asteapta(1000); o.mut_1s=vazut(); await asteapta(3300); o.mut=vazut();
+  // fără ecou: răbdarea paginii, apoi mesajul, apoi îndemnul din nou
+  await curataS(); tt("09:00").click(); await asteapta(30); o.fara_ecou_0=vazut(); await asteapta(7500); o.fara_ecou_75=vazut();
+  await asteapta(700); o.fara_ecou=vazut(); await asteapta(10300); o.dupa_mesaj=vazut();
+  o.SALT_FARA_ECOU_MS=SALT_FARA_ECOU_MS; o.TIMP_MAXIM_CERERE_MS=TIMP_MAXIM_CERERE_MS;
+  // „Ajutor”: adaosul saltului doar cu salt.permis
+  await curataS(); o.ajutor=$("ajutor-trafic").textContent;
+  await puneS({salt:{permis:false,ecou:null}}); o.ajutor_oprit=$("ajutor-trafic").textContent;
+  { const s=SIMP({timp_sim:901}); delete s.salt; __st(__CAM,s); await actualizeaza(); o.ajutor_fara_cheie=$("ajutor-trafic").textContent }
+  await puneS({cerere:__CER.profil}); o.ajutor_profil=$("ajutor-trafic").textContent;
+  await puneS({_varsta_s:5}); o.ajutor_veche=$("ajutor-trafic").textContent;   // fără ținte, fără promisiunea clicului
+  // la urmă, fără citirile de fundal ale paginii: „Simularea nu a răspuns.” vine la timp și singur (setTimeout-ul din saltTrimite)
+  await curataS(); { const u=setTimeout(()=>{},0); for(let i=1;i<=u;i++) clearInterval(i) }
+  tt("09:00").click(); await asteapta(8300); o.fara_ecou_fara_citiri=vazut();
+  await curataS(); rez.salt=o }
+"""
+
+
+class TestSalt(unittest.TestCase):
+    """Saltul la un sfert, pe pagina martor, la 1536 × 730: țintele există doar cu ziua redată, banda bună, `salt.permis === true` și starea
+    vie (mai nouă de 3 s); sfertul de acum și un sfert lipsă au țintă dezactivată; cu o confirmare deschisă și în așteptare, toate sunt
+    dezactivate. Un clic trimite o singură cerere, `{"inceput": "HH:MM"}`, JSON; pagina își ia doar ecoul cu `timestamp`-ul din răspuns.
+    Textele: îndemnul, așteptarea, „Aplicat la …” (ora din `citit_la`), cele trei respinse, refuzul serverului, lipsa serverului și lipsa
+    ecoului după SALT_FARA_ECOU_MS, mai mult decât vârsta maximă a fișierului citit de geamăn. Cu clicuri și taste adevărate (protocolul de
+    depanare): Enter și Spațiu pe o țintă în focus trimit sfertul ei, un dublu clic trimite o singură cerere."""
+
+    @staticmethod
+    def gesturi(ws) -> dict:
+        import time
+        o = {}
+
+        def asteapta_ecoul(inceput):
+            ws.js(f"(async()=>{{ await __S.puneS({{salt:__S.ecou(__S.ultimTs(),{{inceput:'{inceput}'}})}}) }})()")
+            time.sleep(0.1)
+
+        ws.js("(async()=>{ await __S.curataS() })()")
+        ws.js("__S.tt('09:00').focus()")
+        o["focus"] = ws.js("document.activeElement.dataset.inceput||null")
+        ws.cere("Input.dispatchKeyEvent", type="keyDown", key="Enter", code="Enter", windowsVirtualKeyCode=13, text="\r")
+        ws.cere("Input.dispatchKeyEvent", type="keyUp", key="Enter", code="Enter", windowsVirtualKeyCode=13)
+        time.sleep(0.2)
+        o["enter"] = ws.js("__S.trimise()")
+        asteapta_ecoul("09:00")
+        ws.js("(async()=>{ await __S.curataS() })()")
+        ws.js("__S.tt('08:30').focus()")
+        ws.cere("Input.dispatchKeyEvent", type="keyDown", key=" ", code="Space", windowsVirtualKeyCode=32, text=" ")
+        ws.cere("Input.dispatchKeyEvent", type="keyUp", key=" ", code="Space", windowsVirtualKeyCode=32)
+        time.sleep(0.2)
+        o["spatiu"] = ws.js("__S.trimise()")
+        asteapta_ecoul("08:30")
+        ws.js("(async()=>{ await __S.curataS() })()")
+        x, y = ws.js("__S.mijloc(__S.tt('07:15'))")
+        ws.clic(x, y)
+        time.sleep(0.2)
+        o["clic"] = ws.js("__S.trimise()")
+        asteapta_ecoul("07:15")
+        ws.js("(async()=>{ await __S.curataS() })()")
+        x, y = ws.js("__S.mijloc(__S.tt('09:15'))")
+        ws.clic(x, y, 2)
+        time.sleep(0.3)
+        o["dublu"] = ws.js("__S.trimise()")
+        asteapta_ecoul("09:15")
+        ws.js("(async()=>{ await __S.curataS() })()")
+        ws.js("__S.tt('07:00').focus()")
+        ws.cere("Input.dispatchKeyEvent", type="keyDown", key="Tab", code="Tab", windowsVirtualKeyCode=9)
+        ws.cere("Input.dispatchKeyEvent", type="keyUp", key="Tab", code="Tab", windowsVirtualKeyCode=9)
+        time.sleep(0.1)
+        o["contur"] = ws.js("(()=>{ const a=document.activeElement, s=getComputedStyle(a); "
+                            "return {focus:a.dataset.inceput||a.id,fv:a.matches(':focus-visible'),stil:s.outlineStyle,latime:s.outlineWidth} })()")
+        return o
+
+    @classmethod
+    def setUpClass(cls):
+        cls.d = Path(tempfile.mkdtemp())
+        cls.addClassCleanup(shutil.rmtree, cls.d, True)
+        (cls.d / "stari").mkdir()
+        cls.r = ruleaza_pagina(cls.d / "stari", pagina_martor(CERERI_JS + CAM_UNELTE + SALT_STARI), buget_ms=60000, ecran=(1536, 730))["salt"]
+        (cls.d / "maus").mkdir()
+        cls.m = ruleaza_cu_maus(cls.d / "maus", pagina_cu(CERERI_JS + SALT_UNELTE + "rez.ok=true;"), (1536, 730), cls.gesturi)
+
+    def etichete_asteptate(self, c=None) -> list:
+        f = (c or CERERI["zi"])["fereastra"]["sferturi"]
+        out = []
+        for q in f:
+            a = q["inceput"]
+            b = CZ._hhmm(CZ.minut(a) * 60 + 900)
+            if q["veh_h"] is None:
+                out.append(f"Sfertul {a}–{b}: fără numărători.")
+            else:
+                out.append(f"Cererea sfertului {a}–{b}: {nr_ro(q['veh_h'])} vehicule/oră" + ("; folosită acum" if a == (c or CERERI["zi"])["inceput"] else "") + ".")
+        return out
+
+    def test_tintele_cu_ziua_redata(self):
+        z = self.r["zi"]
+        inceputuri = [q["inceput"] for q in CERERI["zi"]["fereastra"]["sferturi"]]
+        self.assertEqual((z["arata"], z["n"], z["rol"], z["grup"]), (True, N_SFERTURI, "group", SALT_GRUP))
+        self.assertEqual(set(z["tipuri"]), {"button"})
+        self.assertEqual(z["etichete"], self.etichete_asteptate())
+        self.assertEqual((z["nota"], z["ocupat"], z["trimise"]), (SALT_INDEMN, [], []))
+        self.assertEqual(z["active"], [i for i in inceputuri if i != "08:00"])
+
+    def test_sfertul_de_acum_dezactivat(self):
+        """(M11) Ținta sfertului redat acum există, dar e dezactivată; la reluare, „acum” e 07:00, iar ținta lui se dezactivează."""
+        self.assertNotIn("08:00", self.r["zi"]["active"])
+        self.assertNotIn("07:00", self.r["reluare"]["active"])
+        self.assertIn("08:00", self.r["reluare"]["active"])
+        self.assertEqual(len(self.r["reluare"]["active"]), N_SFERTURI - 1)
+
+    def test_sfertul_lipsa_dezactivat(self):
+        x = self.r["lipsa"]
+        inc = CERERI["zi"]["fereastra"]["sferturi"][2]["inceput"]
+        self.assertTrue(x["arata"])
+        self.assertNotIn(inc, x["active"])
+        self.assertIn(f"Sfertul {inc}–{CZ._hhmm(CZ.minut(inc) * 60 + 900)}: fără numărători.", x["etichete"])
+
+    def test_tintele_doar_cu_stare_vie(self):
+        """(M10) Fără ținte și fără îndemn: profilul, `permis` fals ori alt fel decât `true`, fără cheia `salt` (geamănul mai vechi), starea
+        mai veche de 3 s (5 s: simularea încă se arată ca vie), starea veche de 40 s și fără legătură (atunci, doar nota datelor vechi)."""
+        for k in ("profil", "oprit", "permis_text", "veche_5", "fara_cheie", "veche_40", "fara_legatura"):
+            with self.subTest(stare=k):
+                x = self.r[k]
+                self.assertFalse(x["arata"], x)
+                self.assertEqual(x["active"], [], x)
+                self.assertNotIn(x["nota"], (SALT_INDEMN,), x)
+        for k in ("profil", "oprit", "permis_text", "veche_5", "fara_cheie"):
+            self.assertEqual(self.r[k]["nota"], "", k)
+        for k in ("veche_40", "fara_legatura"):
+            self.assertTrue(self.r[k]["nota"].startswith("Ultimele valori, vechi de "), self.r[k]["nota"])
+        self.assertTrue(self.r["aplicat_vechi"]["nota"].startswith("Ultimele valori, vechi de "))
+        self.assertFalse(self.r["aplicat_vechi"]["arata"])
+
+    def test_dezactivate_cat_e_confirmarea(self):
+        """(M19) Cu o confirmare deschisă, toate țintele sunt dezactivate și un clic nu trimite nimic; după „Renunț”, revin."""
+        c = self.r["confirmare"]
+        self.assertTrue(c["deschisa"])
+        self.assertEqual(c["active"], [])
+        self.assertEqual(self.r["confirmare_trimise"], 0)
+        self.assertEqual(self.r["dupa_confirmare"]["active"], self.r["zi"]["active"])
+
+    def test_clicul_trimite_sfertul(self):
+        self.assertEqual(self.r["post"], [{"corp": '{"inceput":"09:00"}', "tip": "application/json", "metoda": "POST"}])
+        a = self.r["asteapta"]
+        self.assertEqual((a["nota"], a["active"], a["ocupat"]), (SALT_ASTEAPTA, [], ["09:00"]))
+        self.assertEqual(self.r["al_doilea"], 1)                                # în așteptare, alt clic nu pleacă
+
+    def test_ecoul_altui_salt_nu_se_ia(self):
+        """(M12) Un ecou cu alt `timestamp` decât cel din răspunsul serverului nu e al paginii: așteptarea rămâne."""
+        x = self.r["alt_ecou"]
+        self.assertEqual((x["nota"], x["ocupat"], x["active"]), (SALT_ASTEAPTA, ["09:00"], []))
+        # nici după ecoul propriu: un ecou cu alt `timestamp` (alt salt, din altă filă) nu se arată ca „Aplicat”
+        y = self.r["ecou_strain_dupa"]
+        self.assertEqual((y["nota"], y["ocupat"], y["active"]), (SALT_INDEMN, [], self.r["zi"]["active"]))
+
+    def test_textele_ecoului(self):
+        x = self.r["aplicat"]
+        self.assertEqual((x["nota"], x["ocupat"]), (SALT_APLICAT, []))            # ora, din `citit_la`
+        self.assertEqual(x["active"], self.r["zi"]["active"])
+        for m, text in SALT_RESPINS.items():
+            with self.subTest(motiv=m):
+                self.assertEqual(self.r["respins"][m]["nota"], text)
+                self.assertEqual(self.r["respins"][m]["active"], self.r["zi"]["active"])
+
+    def test_serverul_refuza_ori_nu_raspunde(self):
+        for m in ("400", "403", "413", "415", "503", "fara_ts"):
+            with self.subTest(raspuns=m):
+                self.assertEqual(self.r["http"][m]["nota"], SALT_REFUZAT)
+                self.assertEqual(self.r["http"][m]["active"], self.r["zi"]["active"])
+        self.assertEqual(self.r["http"]["retea"]["nota"], SALT_FARA_SERVER)
+        self.assertEqual(self.r["mut_1s"]["nota"], SALT_ASTEAPTA)
+        self.assertEqual((self.r["mut"]["nota"], self.r["mut"]["active"]), (SALT_FARA_SERVER, self.r["zi"]["active"]))
+
+    def test_fara_ecou_in_opt_secunde(self):
+        self.assertEqual(self.r["fara_ecou_0"]["nota"], SALT_ASTEAPTA)
+        self.assertEqual(self.r["fara_ecou_75"]["nota"], SALT_ASTEAPTA)
+        f = self.r["fara_ecou"]
+        self.assertEqual((f["nota"], f["active"], f["ocupat"]), (SALT_FARA_ECOU, self.r["zi"]["active"], []))
+        self.assertEqual(self.r["dupa_mesaj"]["nota"], SALT_INDEMN)
+        self.assertEqual(self.r["fara_ecou_fara_citiri"]["nota"], SALT_FARA_ECOU)    # și fără citirile de fundal ale paginii
+
+    def test_rabdarea_paginii_peste_varsta_maxima(self):
+        """(M20) Pagina așteaptă ecoul mai mult decât vârsta maximă a unui salt citit de geamăn (salt_redare.VARSTA_MAX_S) și mai mult decât
+        termenul cererii; altfel ar spune „nu a răspuns” despre un salt pe care geamănul încă îl poate aplica."""
+        from romana.bridge import salt_redare as SR
+        self.assertEqual(self.r["SALT_FARA_ECOU_MS"], 8000)
+        self.assertGreater(self.r["SALT_FARA_ECOU_MS"], 1000 * SR.VARSTA_MAX_S)
+        self.assertGreater(self.r["SALT_FARA_ECOU_MS"], self.r["TIMP_MAXIM_CERERE_MS"])
+
+    def test_ajutorul(self):
+        baza = f"e cererea estimată din numărătorile camerei din 8.11.2026, fereastra {FER}, reluată; simularea nu e validată față de cameră"
+        self.assertEqual(self.r["ajutor"], baza + SALT_AJUTOR)
+        self.assertEqual(self.r["ajutor_oprit"], baza + ".")
+        self.assertEqual(self.r["ajutor_fara_cheie"], baza + ".")
+        self.assertEqual(self.r["ajutor_veche"], baza + ".")                    # starea de 5 s: țintele lipsesc, deci și adaosul
+        self.assertEqual(self.r["ajutor_profil"], "e un profil de referință, o ipoteză, nu o numărătoare a camerei.")
+        for interzis in ("vă", "încercați", "arăt", "comandă", "prognoz", "traficul real", "reproduce", "măsurat"):
+            for k in ("ajutor",):
+                self.assertNotIn(interzis, self.r[k].lower(), interzis)
+        texte = [SALT_INDEMN, SALT_ASTEAPTA, SALT_APLICAT, SALT_REFUZAT, SALT_FARA_SERVER, SALT_FARA_ECOU, SALT_GRUP, *SALT_RESPINS.values(),
+                 *self.r["zi"]["etichete"]]
+        for text in texte:
+            for interzis in (" vă ", "încercați", "arăt", "comandă", "prognoz", "traficul real", "reproduce", "măsurat"):
+                self.assertNotIn(interzis, text.lower(), (text, interzis))
+
+    def test_taste_si_clicuri_adevarate(self):
+        """Cu evenimente adevărate: Enter și Spațiu pe ținta în focus trimit sfertul ei, un clic de maus trimite sfertul de sub cursor, un
+        dublu clic trimite o singură cerere; ținta în focus de la tastatură are conturul albastru (:focus-visible)."""
+        m = self.m
+        self.assertEqual(m["focus"], "09:00")
+        self.assertEqual(m["enter"], ['{"inceput":"09:00"}'])
+        self.assertEqual(m["spatiu"], ['{"inceput":"08:30"}'])
+        self.assertEqual(m["clic"], ['{"inceput":"07:15"}'])
+        self.assertEqual(m["dublu"], ['{"inceput":"09:15"}'])
+        self.assertEqual((m["contur"]["focus"], m["contur"]["fv"], m["contur"]["stil"], m["contur"]["latime"]), ("07:15", True, "solid", "2px"), m["contur"])
 
 # Întoarcerea în „Planul observat”: citirile de fundal ale paginii sunt oprite, fiecare stare o dă scenariul, citire cu
 # citire. Pentru fiecare caz: repausul în plan, „Comandă manuală” și „Da”, starea manuală aplicată, „Revino la «Planul observat»” și „Da”,
@@ -5342,7 +5689,7 @@ class TestDemonstratiaM4(unittest.TestCase):
                                      buget_ms=30000, ecran=(1536, 700))
 
     def test_fara_derulare(self):
-        self.assertEqual(len(self.r), 8)
+        self.assertEqual(len(self.r), 10)                                      # cu cele două capturi ale saltului (pasul 2)
         for n, r in self.r.items():
             with self.subTest(stare=n):
                 self.assertEqual(r["ecran"], [1536, 700])
@@ -5358,6 +5705,12 @@ class TestDemonstratiaM4(unittest.TestCase):
             self.assertEqual((x["camera"], x["cam_iframe"], x["detalii"]), ("arhiva", 0, False), x)
             for i in ("faza", "cu-anunt", "cu-amana", "b-alege", "cam-comuta", "cadru"):
                 self.assertTrue(x["in_ecran"][i], (i, x))
+        for n in ("m5_2_detalii", "m5_2_salt"):        # pasul 2: „Detalii” deschise, fără derulare; pașii 3–7 le au închise
+            with self.subTest(stare=n):
+                self.assertTrue(r[n]["detalii"], r[n])
+        for n in ("m4_2_amana", "m4_3_schimba", "m4_4_manual_confirmare", "m4_5_manual_directie", "m4_6_revenire"):
+            with self.subTest(stare=n):
+                self.assertFalse(r[n]["detalii"], r[n])
         with self.subTest(stare="m4_2_amana"):       # captura arată efectul: anunțul mutat mai târziu, iar în locul butonului folosit, „Nu se mai poate amâna”
             x = r["m4_2_amana"]
             self.assertEqual(x["rezultat"], "Se aplică „Amână”: verdele următor vine cu 15\u00a0s mai târziu.")
