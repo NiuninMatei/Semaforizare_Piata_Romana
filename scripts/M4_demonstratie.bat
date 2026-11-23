@@ -3,9 +3,12 @@ rem Borna M4 (22.11.2026), lansatorul demonstratiei si la M5 (6.12.2026): demons
 rem dispeceratul si geamanul (fara --gui), in file numite ale Windows Terminal, apoi, cand raspunde dispeceratul, o fereastra
 rem noua de Chrome, marita: fila 1 = prezentarea M5 (docs\prezentari\Prezentare_M5.pdf) ori, daca ea lipseste, prezentarea M4
 rem (docs\prezentari\Prezentare_M4.pdf), incadrata in pagina; fila 2 = dispeceratul. Adresa e 127.0.0.1, ca serverul.
-rem Fara camera: colectarea s-a incheiat pe 15.11.2026 si nu se reporneste (lacatul outputs\live\fara_repornire). Geamanul ruleaza
-rem pe profilul de referinta, o ipoteza, nu o masuratoare (dispeceratul o scrie in subsol: "Trafic: profil de referinta (ipoteza).").
+rem Fara camera: colectarea s-a incheiat pe 15.11.2026 si nu se reporneste (lacatul outputs\live\fara_repornire). Geamanul foloseste
+rem cererea estimata din numaratorile camerei pentru 8.11.2026 (config\redare_zi.json), sfert cu sfert, pe fereastra 07:00-09:30,
+rem reluata; dispeceratul o scrie in subsol ("Trafic: dupa numaratorile camerei, ..."). Iesirea de urgenta: geamanul pornit de mana
+rem cu --trafic profil (profilul de referinta, o ipoteza, nu o numaratoare a camerei).
 rem La pornire se sterge outputs\live\interventie.json: nicio interventie "Ce urmeaza" ramasa de la o proba nu ajunge in demonstratie.
+rem Tot la pornire se sterge outputs\live\salt.json: niciun salt la un sfert ramas de la o proba nu ajunge in demonstratie.
 rem Daca geamanul nu ruleaza, se sterg si outputs\live\command.json si outputs\live\sim_state.json: demonstratia porneste mereu pe
 rem "Planul observat", nu in modul ramas de la o proba (geamanul citeste comanda si daca e dinaintea pornirii lui), iar dispeceratul
 rem nu mai citeste starea ramasa de la geamanul de data trecuta. Tot atunci, outputs\live\comenzi.jsonl se adauga la sfarsitul lui
@@ -26,6 +29,7 @@ if not exist "%PDF%" echo Atentie: lipsesc docs\prezentari\Prezentare_M5.pdf si 
 if exist "%PDF%" echo Prezentarea din fila 1: %PDF%
 set "PDF=%PDF:\=/%"
 if exist "%RAD%\outputs\live\interventie.json" del /q "%RAD%\outputs\live\interventie.json"
+if exist "%RAD%\outputs\live\salt.json" del /q "%RAD%\outputs\live\salt.json"
 set "PYTHONPATH=%RAD%\src"
 if not exist "%RAD%\.venv\Scripts\python.exe" echo Lipseste .venv in %RAD%: rulati scripts\0_instalare.bat.
 if not exist "%RAD%\.venv\Scripts\python.exe" exit /b 2

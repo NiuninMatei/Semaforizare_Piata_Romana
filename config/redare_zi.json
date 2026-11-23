@@ -3,7 +3,9 @@
  "zi": "2026-11-08",
  "tabel": "docs/rezultate/cerere_zi_2026-11-08.json",
  "fereastra": {"inceput": "07:00", "sfarsit": "09:30"},
- "_fereastra": "Începutul, 07:00, și cel mult 09:30 (de la 09:30 până seara, cererea trece de 1,3 × profilul de referință). Capătul se alege printr-o poartă cu regulă scrisă înaintea rulării: o rulare la --viteza 0 pe 07:00–09:30, comparată cu aceeași rulare pe profilul de referință. Poarta, rulată pe 23.11.2026, ține fereastra întreagă, 07:00–09:30: niciun sfert al redării nu calcă regula (coada medie pe sfert, cel mult 12,8 vehicule; nicio teleportare; cel mult un vehicul în așteptarea intrării). Rularea pe profil n-a fost sănătoasă (156 de teleportări, până la 185 de vehicule în așteptarea intrării), deci pe redare s-au aplicat doar pragurile absolute.",
+ "_fereastra": "Începutul, 07:00; capătul, 09:30, l-a dat poarta din 23.11.2026, cu regula scrisă înaintea rulării: docs/rezultate/poarta_redare_2026-11-08.json.",
+ "sfert_demonstratie": "09:00",
+ "_sfert_demonstratie": "Sfertul saltului din demonstrație: sfertul cu cea mai mare cerere din fereastră care trece poarta sarcinii ținute (3 600 s pe el; același fișier).",
  "excluderi": {"11:00-11:30": "oprirea anunțată a colectării, 11:12:54–11:28:43 (docs/rezultate/fisa_senzor_2026-11-14_0000.json, cheia opriri)"},
  "_excluderi": "Sferturile scoase din tabel, cu motivul, pe grila de 15 min (capătul din dreapta nu intră). Un sfert lipsă din fereastră se redă pe profilul de referință, spus pe ecran."
 }

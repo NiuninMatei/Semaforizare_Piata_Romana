@@ -1,0 +1,685 @@
+{
+ "_descriere": "Porțile cererii zilei de 8.11.2026 în geamănul dispeceratului (live_twin --trafic zi): poarta redării, care a dat capătul ferestrei, și porțile saltului la un sfert din „Detalii”. Regulile și pragurile s-au scris înaintea rulărilor și nu s-au schimbat după. Cifrele sunt ale simulării, pe cererea estimată din numărătorile camerei ori pe profilul de referință; simularea nu e validată față de cameră.",
+ "zi": "2026-11-08",
+ "tabel": "docs/rezultate/cerere_zi_2026-11-08.json",
+ "tabel_sha256": "de032517211df362",
+ "fereastra": {
+  "inceput": "07:00",
+  "sfarsit": "09:30"
+ },
+ "rulari": {
+  "data": "2026-11-23",
+  "viteza": 0,
+  "pas": "1 s simulată, în 5 subpași de 0,2 s",
+  "samanta": 20261108,
+  "semafor": "„Planul observat”, fără comenzi și fără intervenții",
+  "cod": "ramura m5-forma-finala: poarta redării, pe codul cererii zilei (comis în 0131ebf, 112e93e și eb38c5c); porțile saltului, pe același cod, cu saltul la un sfert (comis imediat după eb38c5c)"
+ },
+ "poarta_redarii": {
+  "_descriere": "Poarta care a dat capătul ferestrei redate: o rulare a geamănului pe cererea zilei (redare) și una pe profilul de referință (profil), pe 07:00–09:30, judecate pe sferturi cu regula scrisă înaintea rulărilor.",
+  "regula": {
+   "rulari": "redare: --trafic zi --ora-zilei 07:00 --durata 9000 --viteza 0 (fereastra 07:00–09:30, fără reluare); profil: --trafic profil --durata 9000 --viteza 0.",
+   "notatii": "R = rularea pe redare, P = rularea pe profil, k = sfertul; QmaxP și VmaxP = cel mai mare Qm și cel mai mare Vf ai lui P.",
+   "masuri": "Pe sfertul k (secundele 900k+1 … 900(k+1)): Qm = media cozii totale; Vf = vehiculele din rețea la ultima secundă; Nf = vehiculele care așteaptă intrarea la ultima secundă; Tp = teleportările începute în sfert; I = creșterea lui vehicule_injectate + vehicule_fara_ruta; E = Σ debite_folosite pe secunde / 3 600; X = oprire ori excepție în sfert.",
+   "B1": "rularea pe profil e sănătoasă: niciun X; Σ Tp ≤ 10; toate Qm ≤ 100. Dacă nu ține, pe redare se aplică doar pragurile absolute: R1, R2 cu 3, R3, R4 cu 100.",
+   "B2": "în fiecare sfert, pe amândouă rulările: |I − E| ≤ 4 √E + 2 (altfel, defect al codului: poarta e NEÎNCHEIATĂ)",
+   "R1": "X: geamănul s-a oprit ori a aruncat în sfert",
+   "R2": "Tp(R_k) > max(3, 2 · Tp(P_k))",
+   "R3": "Nf(R_k) > 20",
+   "R4": "Qm(R_k) > min(100, max(40, 1,5 · QmaxP))",
+   "R5": "Vf(R_k) > 1,5 · VmaxP",
+   "fereastra": "W = 07:00 + 15 min × k₁, k₁ = primul sfert care calcă R1–R5; fără niciunul, W = 09:30; W < 08:30: poarta pică"
+  },
+  "praguri_absolute": {
+   "X": "niciunul",
+   "Tp_max": 3,
+   "Nf_max": 20,
+   "Qm_max": 100
+  },
+  "B1": false,
+  "lectura": "B1 nu ține: pe redare s-au aplicat doar pragurile absolute (R1, R2 cu 3, R3, R4 cu 100); R5 nu s-a aplicat.",
+  "profil": {
+   "sanatoasa": false,
+   "motiv": "156 de teleportări, până la 185 de vehicule în așteptarea intrării"
+  },
+  "sferturi": [
+   {
+    "sfert": "07:00",
+    "redare": {
+     "Qm": 5.3,
+     "Vf": 23,
+     "Nf": 0,
+     "Tp": 0,
+     "I": 302,
+     "E": 303.07,
+     "B2": true,
+     "X": false
+    },
+    "profil": {
+     "Qm": 14.94,
+     "Vf": 90,
+     "Nf": 0,
+     "Tp": 0,
+     "I": 537,
+     "E": 515.0,
+     "B2": true,
+     "X": false
+    },
+    "calcate": []
+   },
+   {
+    "sfert": "07:15",
+    "redare": {
+     "Qm": 5.79,
+     "Vf": 37,
+     "Nf": 0,
+     "Tp": 0,
+     "I": 287,
+     "E": 293.18,
+     "B2": true,
+     "X": false
+    },
+    "profil": {
+     "Qm": 21.17,
+     "Vf": 93,
+     "Nf": 0,
+     "Tp": 0,
+     "I": 543,
+     "E": 515.0,
+     "B2": true,
+     "X": false
+    },
+    "calcate": []
+   },
+   {
+    "sfert": "07:30",
+    "redare": {
+     "Qm": 4.99,
+     "Vf": 35,
+     "Nf": 0,
+     "Tp": 0,
+     "I": 320,
+     "E": 337.95,
+     "B2": true,
+     "X": false
+    },
+    "profil": {
+     "Qm": 21.84,
+     "Vf": 121,
+     "Nf": 2,
+     "Tp": 0,
+     "I": 547,
+     "E": 515.0,
+     "B2": true,
+     "X": false
+    },
+    "calcate": []
+   },
+   {
+    "sfert": "07:45",
+    "redare": {
+     "Qm": 8.91,
+     "Vf": 46,
+     "Nf": 0,
+     "Tp": 0,
+     "I": 386,
+     "E": 391.1,
+     "B2": true,
+     "X": false
+    },
+    "profil": {
+     "Qm": 33.11,
+     "Vf": 134,
+     "Nf": 0,
+     "Tp": 2,
+     "I": 524,
+     "E": 515.0,
+     "B2": true,
+     "X": false
+    },
+    "calcate": []
+   },
+   {
+    "sfert": "08:00",
+    "redare": {
+     "Qm": 6.54,
+     "Vf": 31,
+     "Nf": 0,
+     "Tp": 0,
+     "I": 358,
+     "E": 370.4,
+     "B2": true,
+     "X": false
+    },
+    "profil": {
+     "Qm": 44.86,
+     "Vf": 214,
+     "Nf": 0,
+     "Tp": 11,
+     "I": 548,
+     "E": 515.0,
+     "B2": true,
+     "X": false
+    },
+    "calcate": []
+   },
+   {
+    "sfert": "08:15",
+    "redare": {
+     "Qm": 9.14,
+     "Vf": 61,
+     "Nf": 0,
+     "Tp": 0,
+     "I": 426,
+     "E": 412.55,
+     "B2": true,
+     "X": false
+    },
+    "profil": {
+     "Qm": 58.21,
+     "Vf": 287,
+     "Nf": 0,
+     "Tp": 25,
+     "I": 525,
+     "E": 515.0,
+     "B2": true,
+     "X": false
+    },
+    "calcate": []
+   },
+   {
+    "sfert": "08:30",
+    "redare": {
+     "Qm": 8.37,
+     "Vf": 62,
+     "Nf": 0,
+     "Tp": 0,
+     "I": 526,
+     "E": 522.5,
+     "B2": true,
+     "X": false
+    },
+    "profil": {
+     "Qm": 58.65,
+     "Vf": 361,
+     "Nf": 62,
+     "Tp": 53,
+     "I": 496,
+     "E": 515.0,
+     "B2": true,
+     "X": false
+    },
+    "calcate": []
+   },
+   {
+    "sfert": "08:45",
+    "redare": {
+     "Qm": 10.3,
+     "Vf": 72,
+     "Nf": 0,
+     "Tp": 0,
+     "I": 483,
+     "E": 519.45,
+     "B2": true,
+     "X": false
+    },
+    "profil": {
+     "Qm": 48.26,
+     "Vf": 337,
+     "Nf": 125,
+     "Tp": 22,
+     "I": 534,
+     "E": 515.0,
+     "B2": true,
+     "X": false
+    },
+    "calcate": []
+   },
+   {
+    "sfert": "09:00",
+    "redare": {
+     "Qm": 11.88,
+     "Vf": 70,
+     "Nf": 0,
+     "Tp": 0,
+     "I": 653,
+     "E": 630.17,
+     "B2": true,
+     "X": false
+    },
+    "profil": {
+     "Qm": 45.11,
+     "Vf": 358,
+     "Nf": 174,
+     "Tp": 23,
+     "I": 494,
+     "E": 515.0,
+     "B2": true,
+     "X": false
+    },
+    "calcate": []
+   },
+   {
+    "sfert": "09:15",
+    "redare": {
+     "Qm": 12.81,
+     "Vf": 70,
+     "Nf": 0,
+     "Tp": 0,
+     "I": 572,
+     "E": 583.02,
+     "B2": true,
+     "X": false
+    },
+    "profil": {
+     "Qm": 37.15,
+     "Vf": 303,
+     "Nf": 184,
+     "Tp": 20,
+     "I": 472,
+     "E": 515.0,
+     "B2": true,
+     "X": false
+    },
+    "calcate": []
+   }
+  ],
+  "primul_sfert_calcat": null,
+  "fereastra": {
+   "inceput": "07:00",
+   "sfarsit": "09:30"
+  },
+  "verdict": "TRECUTĂ"
+ },
+ "portile_saltului": {
+  "_descriere": "Porțile saltului la un sfert din „Detalii” (un clic pe bara unui sfert aplică simulării cererea lui): rulări ale geamănului pe cererea zilei, --trafic zi --ora-zilei 07:00 --viteza 0, cu salturi scrise în fișierul saltului la secunde simulate fixe. Saltul de după starea T se citește la secunda T; prima stare cu sfertul nou e T + 1.",
+  "praguri": {
+   "bucata": "fiecare bucată de 900 s (secundele 900 k + 1 … 900 (k + 1)); aceleași măsuri ca la poarta redării",
+   "X": "niciunul",
+   "Tp_max": 3,
+   "Nf_max": 20,
+   "Qm_max": 100,
+   "Vf_max": 541,
+   "B2": "|I − E| ≤ 4·√E + 2",
+   "intoarcere_Qm_max": 40,
+   "intoarcere_Vf_raport_max": 1.2
+  },
+  "ordinea_sferturilor": [
+   {
+    "inceput": "09:00",
+    "veh_h": 2521
+   },
+   {
+    "inceput": "09:15",
+    "veh_h": 2332
+   },
+   {
+    "inceput": "08:30",
+    "veh_h": 2090
+   },
+   {
+    "inceput": "08:45",
+    "veh_h": 2078
+   },
+   {
+    "inceput": "08:15",
+    "veh_h": 1650
+   },
+   {
+    "inceput": "07:45",
+    "veh_h": 1564
+   },
+   {
+    "inceput": "08:00",
+    "veh_h": 1482
+   },
+   {
+    "inceput": "07:30",
+    "veh_h": 1352
+   },
+   {
+    "inceput": "07:00",
+    "veh_h": 1212
+   },
+   {
+    "inceput": "07:15",
+    "veh_h": 1173
+   }
+  ],
+  "sfertul_cel_mai_incarcat": "09:00",
+  "sfertul_demonstratiei": "09:00",
+  "_sfertul_demonstratiei": "Primul sfert, în ordinea descrescătoare a cererii, care trece poarta sarcinii ținute; sferturile încercate sunt în „sarcina_tinuta”.",
+  "sarcina_tinuta": {
+   "regula": "3 600 s pe un sfert, cu salt înapoi la el la T = 1, 900, 1 800 și 2 700. Trece dacă cele 4 bucăți țin pragurile și fiecare stare de după primul salt (2 … 3 600) are sfertul cerut.",
+   "incercate": [
+    {
+     "sfert": "09:00",
+     "X": false,
+     "bucati": [
+      {
+       "secunde": [
+        1,
+        900
+       ],
+       "Tp": 0,
+       "Nf": 0,
+       "Qm": 10.9,
+       "Vf": 71,
+       "I": 666,
+       "E": 629.81,
+       "calcate": [],
+       "trece": true
+      },
+      {
+       "secunde": [
+        901,
+        1800
+       ],
+       "Tp": 0,
+       "Nf": 0,
+       "Qm": 15.53,
+       "Vf": 87,
+       "I": 634,
+       "E": 630.17,
+       "calcate": [],
+       "trece": true
+      },
+      {
+       "secunde": [
+        1801,
+        2700
+       ],
+       "Tp": 0,
+       "Nf": 0,
+       "Qm": 11.67,
+       "Vf": 59,
+       "I": 627,
+       "E": 630.17,
+       "calcate": [],
+       "trece": true
+      },
+      {
+       "secunde": [
+        2701,
+        3600
+       ],
+       "Tp": 0,
+       "Nf": 0,
+       "Qm": 12.9,
+       "Vf": 87,
+       "I": 622,
+       "E": 630.17,
+       "calcate": [],
+       "trece": true
+      }
+     ],
+     "stari_cu_alt_sfert": 0,
+     "trece": true
+    }
+   ],
+   "salturi": [
+    {
+     "dupa_starea": 1,
+     "inceput": "09:00"
+    },
+    {
+     "dupa_starea": 900,
+     "inceput": "09:00"
+    },
+    {
+     "dupa_starea": 1800,
+     "inceput": "09:00"
+    },
+    {
+     "dupa_starea": 2700,
+     "inceput": "09:00"
+    }
+   ],
+   "verdict": "TRECE"
+  },
+  "tinere_si_intoarcere": {
+   "regula": "3 600 s: salt la sfertul demonstrației la T = 1 și T = 900, salt la 07:00 la T = 1 800, apoi niciunul. Trece dacă cele 4 bucăți țin pragurile, salturile s-au aplicat (sfertul cerut pe stările 2–1 800, 07:00:00 pe starea 1 801, apoi ceasul redării câte o secundă) și întoarcerea: Qm(2 701–3 600) ≤ 40 și Vf(3 600) ≤ 1,2 · Vf(1 800).",
+   "sfert": "09:00",
+   "X": false,
+   "bucati": [
+    {
+     "secunde": [
+      1,
+      900
+     ],
+     "Tp": 0,
+     "Nf": 0,
+     "Qm": 10.9,
+     "Vf": 71,
+     "I": 666,
+     "E": 629.81,
+     "calcate": [],
+     "trece": true
+    },
+    {
+     "secunde": [
+      901,
+      1800
+     ],
+     "Tp": 0,
+     "Nf": 0,
+     "Qm": 15.53,
+     "Vf": 87,
+     "I": 634,
+     "E": 630.17,
+     "calcate": [],
+     "trece": true
+    },
+    {
+     "secunde": [
+      1801,
+      2700
+     ],
+     "Tp": 0,
+     "Nf": 0,
+     "Qm": 6.14,
+     "Vf": 35,
+     "I": 335,
+     "E": 303.07,
+     "calcate": [],
+     "trece": true
+    },
+    {
+     "secunde": [
+      2701,
+      3600
+     ],
+     "Tp": 0,
+     "Nf": 0,
+     "Qm": 5.57,
+     "Vf": 38,
+     "I": 293,
+     "E": 293.18,
+     "calcate": [],
+     "trece": true
+    }
+   ],
+   "intoarcere": {
+    "Qm_2701_3600": 5.57,
+    "Vf_1800": 87,
+    "Vf_3600": 38,
+    "trece": true
+   },
+   "salturi": [
+    {
+     "dupa_starea": 1,
+     "inceput": "09:00"
+    },
+    {
+     "dupa_starea": 900,
+     "inceput": "09:00"
+    },
+    {
+     "dupa_starea": 1800,
+     "inceput": "07:00"
+    }
+   ],
+   "salturi_rele": [],
+   "verdict": "TRECE"
+  },
+  "salturi_dese": {
+   "regula": "900 s: câte un salt la T = 1 + 30 j (j = 0 … 29), pe șirul 07:00, sfertul demonstrației, 09:15, sfertul demonstrației, 07:00, …; după starea 450, un fișier stricat; după 480, unul valid cu timestamp mai mic decât al celui de dinainte; după 510, unul cu 09:30 (în afara ferestrei). Trece dacă fiecare salt valid se aplică în starea T + 1 (sfertul cerut, ora HH:MM:00, ecoul „aplicat” cu t = T) și ceasul merge apoi câte o secundă; la 450 și 480 ceasul merge mai departe și ecoul rămâne cel de dinainte; la 510, ecoul e „respins”, cu motivul „fereastra”, iar ceasul merge mai departe; bucata unică ține pragurile.",
+   "sfert": "09:00",
+   "X": false,
+   "bucati": [
+    {
+     "secunde": [
+      1,
+      900
+     ],
+     "Tp": 0,
+     "Nf": 0,
+     "Qm": 10.08,
+     "Vf": 63,
+     "I": 579,
+     "E": 531.58,
+     "calcate": [],
+     "trece": true
+    }
+   ],
+   "salturi": [
+    {
+     "dupa_starea": 1,
+     "inceput": "07:00"
+    },
+    {
+     "dupa_starea": 31,
+     "inceput": "09:00"
+    },
+    {
+     "dupa_starea": 61,
+     "inceput": "09:15"
+    },
+    {
+     "dupa_starea": 91,
+     "inceput": "09:00"
+    },
+    {
+     "dupa_starea": 121,
+     "inceput": "07:00"
+    },
+    {
+     "dupa_starea": 151,
+     "inceput": "09:00"
+    },
+    {
+     "dupa_starea": 181,
+     "inceput": "09:15"
+    },
+    {
+     "dupa_starea": 211,
+     "inceput": "09:00"
+    },
+    {
+     "dupa_starea": 241,
+     "inceput": "07:00"
+    },
+    {
+     "dupa_starea": 271,
+     "inceput": "09:00"
+    },
+    {
+     "dupa_starea": 301,
+     "inceput": "09:15"
+    },
+    {
+     "dupa_starea": 331,
+     "inceput": "09:00"
+    },
+    {
+     "dupa_starea": 361,
+     "inceput": "07:00"
+    },
+    {
+     "dupa_starea": 391,
+     "inceput": "09:00"
+    },
+    {
+     "dupa_starea": 421,
+     "inceput": "09:15"
+    },
+    {
+     "dupa_starea": 450,
+     "fisier": "fișier stricat"
+    },
+    {
+     "dupa_starea": 451,
+     "inceput": "09:00"
+    },
+    {
+     "dupa_starea": 480,
+     "inceput": "09:00",
+     "fisier": "fișier valid, cu timestamp mai mic decât al celui de dinainte"
+    },
+    {
+     "dupa_starea": 481,
+     "inceput": "07:00"
+    },
+    {
+     "dupa_starea": 510,
+     "inceput": "09:30"
+    },
+    {
+     "dupa_starea": 511,
+     "inceput": "09:00"
+    },
+    {
+     "dupa_starea": 541,
+     "inceput": "09:15"
+    },
+    {
+     "dupa_starea": 571,
+     "inceput": "09:00"
+    },
+    {
+     "dupa_starea": 601,
+     "inceput": "07:00"
+    },
+    {
+     "dupa_starea": 631,
+     "inceput": "09:00"
+    },
+    {
+     "dupa_starea": 661,
+     "inceput": "09:15"
+    },
+    {
+     "dupa_starea": 691,
+     "inceput": "09:00"
+    },
+    {
+     "dupa_starea": 721,
+     "inceput": "07:00"
+    },
+    {
+     "dupa_starea": 751,
+     "inceput": "09:00"
+    },
+    {
+     "dupa_starea": 781,
+     "inceput": "09:15"
+    },
+    {
+     "dupa_starea": 811,
+     "inceput": "09:00"
+    },
+    {
+     "dupa_starea": 841,
+     "inceput": "07:00"
+    },
+    {
+     "dupa_starea": 871,
+     "inceput": "09:00"
+    }
+   ],
+   "salturi_rele": [],
+   "verdict": "TRECE"
+  }
+ },
+ "masuratori_pe_secunda": "păstrate local, nepublicate"
+}

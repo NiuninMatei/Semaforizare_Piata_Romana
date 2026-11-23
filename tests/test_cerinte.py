@@ -135,6 +135,18 @@ class TestScripturi(unittest.TestCase):
         self.assertLess(text.index("where wt"), text.index("del /q"))
         self.assertLess(text.index("where curl"), text.index("del /q"))
 
+    def test_lansatorul_sterge_saltul_ramas(self):
+        """La pornire, ca `interventie.json`, se șterge și `salt.json`, oricum (nu doar fără geamăn): niciun salt la un sfert rămas de
+        la o probă nu ajunge în demonstrație."""
+        text = (ROOT / "scripts" / "M4_demonstratie.bat").read_text(encoding="ascii")
+        rand = 'if exist "%RAD%\\outputs\\live\\salt.json" del /q "%RAD%\\outputs\\live\\salt.json"'
+        randuri = [r.strip() for r in text.splitlines()]
+        self.assertEqual(randuri.count(rand), 1)
+        self.assertEqual(text.count("salt.json\" del /q"), 1)
+        self.assertLess(text.index("where wt"), text.index(rand))
+        self.assertLess(text.index("where curl"), text.index(rand))
+        self.assertLess(text.index(rand), text.index('start "" chrome'))
+
     def test_lansatorul_cauta_intai_prezentarea_m5(self):
         """Fila 1 deschide `Prezentare_M5.pdf`, iar dacă lipsește, `Prezentare_M4.pdf`."""
         text = (ROOT / "scripts" / "M4_demonstratie.bat").read_text(encoding="ascii")
