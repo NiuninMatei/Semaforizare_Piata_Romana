@@ -46,7 +46,9 @@ class TestAndurareRedare(unittest.TestCase):
     # --- fișierul
 
     def test_fisierul_se_citeste_si_are_lf(self):
-        self.assertNotIn("\r", PUBLICAT.read_bytes().decode("utf-8"))
+        # În depozit fișierul stă cu LF; o copie de lucru de pe Windows îl poate avea cu CRLF (text=auto). Se judecă
+        # forma din depozit: fără CR-ul pus de Git la scoatere, nu rămâne niciun CR.
+        self.assertNotIn("\r", PUBLICAT.read_bytes().decode("utf-8").replace("\r\n", "\n"))
         self.assertTrue(self.text.endswith("}\n"))
         self.assertEqual(set(self.d), {"_descriere", "zi", "tabel", "fereastra", "proba", "regula", "praguri", "verdict",
                                        "criterii_picate", "criterii", "mers_pe_bucati", "ceasul_redarii_la_5_minute",

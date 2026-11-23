@@ -47,7 +47,9 @@ class TestPoartaRedare(unittest.TestCase):
     # --- fișierul și legătura lui cu config/redare_zi.json
 
     def test_fisierul_se_citeste_si_are_lf(self):
-        self.assertNotIn("\r", PUBLICAT.read_bytes().decode("utf-8"))
+        # În depozit fișierul stă cu LF; o copie de lucru de pe Windows îl poate avea cu CRLF (text=auto). Se judecă
+        # forma din depozit: fără CR-ul pus de Git la scoatere, nu rămâne niciun CR.
+        self.assertNotIn("\r", PUBLICAT.read_bytes().decode("utf-8").replace("\r\n", "\n"))
         self.assertEqual(set(self.d), {"_descriere", "zi", "tabel", "tabel_sha256", "fereastra", "rulari", "poarta_redarii",
                                        "portile_saltului", "masuratori_pe_secunda"})
         self.assertEqual(self.d["masuratori_pe_secunda"], "păstrate local, nepublicate")
