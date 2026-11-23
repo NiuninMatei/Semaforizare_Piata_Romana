@@ -22,10 +22,11 @@ Geamănul din SUMO, corectat pe 2.11 și înghețat pe 3.11, nu e validat față
 niciun program nou nu a trecut regulile scrise dinainte (§ 9.2), iar în geamăn rulează
 planul observat, 72/48/3: asta nu arată că e cel mai bun, ci doar că geamănul nu a putut judeca (TU-25). Rezultatul
 arătat la borna M1, testul din 28–29.10, e retras, fiindcă geamănul de atunci avea coliziuni și teleportări în masă
-(TU-30). Dispeceratul, cu ecranul simplu arătat la M4, comandă doar semaforul din simulare, al cărui trafic
-e profilul de referință, o ipoteză (TU-23, § 8). Tabelul „Ce e dovedit, ce e retras, ce e ipoteză”, de la începutul
-§ 9, le adună pe toate, pe rânduri numerotate TU-01, TU-02 și așa mai departe; limitele sunt în § 10, iar
-drumul până aici, în § 12.
+(TU-30). Dispeceratul, cu ecranul simplu arătat la M4, comandă doar semaforul din simulare. Traficul simulării e
+cererea estimată din numărătorile publicate ale camerei pentru duminică, 8.11.2026, sfert cu sfert: o ipoteză, nu
+traficul pieței, iar simularea nu e validată față de cameră (TU-100, § 5.5). Tabelul
+„Ce e dovedit, ce e retras, ce e ipoteză”, de la începutul § 9, le adună pe toate, pe rânduri numerotate TU-01, TU-02
+și așa mai departe; limitele sunt în § 10, iar drumul până aici, în § 12.
 
 ## Cuprins
 
@@ -71,7 +72,7 @@ folosite des, cu trimitere la locul unde sunt prezentate în detaliu.
 | p | Rezultatul unui test statistic: cât de probabil ar fi să apară doar din întâmplare o diferență cel puțin la fel de mare, dacă strategiile ar fi de fapt la fel de bune. Sub 0,05, diferența se numește semnificativă. 7·10⁻⁸ înseamnă 0,00000007; „p (t / Wilcoxon)” dă valorile celor două teste, în această ordine. | § 9.1 |
 | mai bun în k din n, k / n | În câte dintre cele n perechi de simulări strategia a pierdut mai puțin timp decât cea cu care e comparată. | § 9.1 |
 | ×1,2 și ×0,8 | Scenariile de sensibilitate: aceeași oră, cu numărul de vehicule înmulțit cu 1,2 la vârf, respectiv cu 0,8 la ora liniștită; pietonii rămân aceiași. Ele trebuiau să acopere incertitudinea măsurării, dar pe unele brațe ea e mai mare: pe Dacia vest, la vârfurile zilelor lucrătoare, debitul real poate fi de ordinul 750–1 250 de vehicule pe oră (§ 6.5). | § 5.4 |
-| intervalele de 15 minute | Unitatea de timp a numărătorilor: camera adună vehiculele și pietonii pe sferturi de oră. Pe aceeași grilă se aleg ferestrele scenariilor. Un program pe cazuri de trafic ar comuta în geamănul în timp real după debitul sfertului de oră în curs; geamănul rulează însă implicit planul observat, un plan fix, care nu comută (§ 5.5). | § 4.3, § 5.4, Anexa B.9 |
+| intervalele de 15 minute | Unitatea de timp a numărătorilor: camera adună vehiculele și pietonii pe sferturi de oră. Pe aceeași grilă se aleg ferestrele scenariilor. Un program pe cazuri de trafic ar comuta în geamănul în timp real după debitul sfertului de oră în curs; geamănul rulează însă implicit planul observat, un plan fix, care nu comută (§ 5.5). Tot pe sferturi de oră își ia geamănul din dispecerat și cererea: pe cea a sfertului în care cade ceasul redării (§ 5.5). | § 4.3, § 5.4, § 5.5, Anexa B.9 |
 | § | Trimitere la un capitol sau subcapitol al acestui document: § 9.2 înseamnă capitolul 9, subcapitolul 2; la fel, Anexa B.10 înseamnă subcapitolul 10 al Anexei B. După numele unei licențe, de exemplu AGPL § 13, trimite la o secțiune a acelei licențe. | tot documentul |
 | ≈, –, … | ≈ înseamnă „aproximativ”; 4–6 sau −6,0…−7,2% arată un interval, de la prima valoare la a doua. | tot documentul |
 | ± | „Media ± abaterea standard”: valoarea medie și cât se abat de obicei rezultatele de la ea, de la un seed la altul. | § 7.5 |
@@ -114,18 +115,20 @@ folosite des, cu trimitere la locul unde sunt prezentate în detaliu.
 | Termen sau notație | Ce înseamnă, pe scurt | Unde |
 |---|---|---|
 | SUMO | Simulatorul de trafic cu sursă deschisă folosit în proiect, Eclipse SUMO 1.28; numele vine de la *Simulation of Urban MObility*. Simulează fiecare vehicul, biciclist și pieton în parte, pe o rețea construită din OpenStreetMap cu unealta `netconvert`. Programele proiectului îl comandă prin interfața TraCI sau prin biblioteca `libsumo`, mai rapidă. | § 6, § 7.3 |
-| geamăn digital | Replica Pieței Romane în SUMO: străzile, benzile, trecerile și semafoarele reale, după OpenStreetMap, cu traficul reconstituit din datele camerei. Geamănul în timp real, numit „live” în titlul § 5.5, rulează continuu; cât a mers colectarea, a primit debitele măsurate de cameră, iar de la încheierea ei merge pe profilul de referință, o ipoteză (§ 5.3). | § 5.5, § 6 |
+| geamăn digital | Replica Pieței Romane în SUMO: străzile, benzile, trecerile și semafoarele reale, după OpenStreetMap, cu traficul reconstituit din datele camerei. Geamănul în timp real, numit „live” în titlul § 5.5, rulează continuu; cât a mers colectarea, a primit debitele măsurate de cameră, iar acum primește cererea estimată din numărătorile publicate ale camerei pentru 8.11.2026, sfert cu sfert, pe fereastra 07:00–09:30, reluată de la capăt. Profilul de referință, o ipoteză, rămâne rezerva (§ 5.3). Simularea nu e validată față de cameră. | § 5.5, § 6 |
 | dispecerat | Consola web a operatorului. De la borna M4, ecranul ei simplu umple fereastra: în stânga, schema semaforului din simulare; în dreapta, panoul comenzilor, cu faza de acum, anunțul „Ce urmează”, cele două intervenții și cine conduce, iar sub el camera, cu o fotografie de arhivă a pieței; restul stă în „Detalii”. De aici, operatorul preia comanda manuală ori o dă înapoi „Planului observat”, de fiecare dată după o confirmare, iar ecranul spune pas cu pas cum ajunge semaforul la faza cerută. | § 8 |
 | „Ce urmează”, anunțul | Rândul din dispecerat „Urmează: verde pe …, peste ≈N s.”: ce stradă primește următorul verde și peste câte secunde, dacă planul merge mai departe. Îl calculează `src/romana/control/urmeaza.py`, rejucând planul pe o copie a controlerului; se arată doar cât conduce „Planul observat”. | § 8 |
 | intervenție: „Amână cu 15 s”, „Schimbă acum” | Apăsarea unuia dintre cele două butoane de lângă anunț. „Amână cu 15 s” ține verdele de acum cu 15 s mai mult, cel mult până la verdele maxim de 90 s; „Schimbă acum” cere schimbarea de îndată ce verdele minim o permite. Amândouă mută doar clipa schimbării din plan, pe etapa de acum, și doar în simulare. | § 7.2, § 8 |
 | canalul intervențiilor, ecou | Drumul unei intervenții: de la pagină, prin `POST /api/interventie` și fișierul `outputs/live/interventie.json`, la geamăn, care o judecă prin `src/romana/control/canal.py`. Ecoul e răspunsul geamănului, citit de pagină: primită, aplicată, depășită ori respinsă, cu motivul. | § 5.5, § 8 |
-| „Comandă manuală”, „Detalii” | Două butoane ale dispeceratului. „Comandă manuală” cere preluarea comenzii de către om, cu o confirmare. „Detalii” deschide, pe toată lățimea ecranului, trei cartonașe: graficul cozilor, cifrele semaforului cu ultimele comenzi și traficul măsurat de cameră. | § 8 |
+| „Comandă manuală”, „Detalii” | Două butoane ale dispeceratului. „Comandă manuală” cere preluarea comenzii de către om, cu o confirmare. „Detalii” deschide, pe toată lățimea ecranului, trei cartonașe: graficul cozilor, cifrele semaforului cu ultimele comenzi și traficul folosit în simulare, cu o bandă a cererii pe sferturile ferestrei redate. | § 8 |
 | camera din dispecerat: arhivă, „În direct”, „Ascunde” | La fiecare pornire, dispeceratul arată fotografia publicată ca figura 4.1, cu persoanele și plăcuțele estompate, și sursa ei în bara de dedesubt. „În direct”, care devine „Oprește” cât playerul e deschis, încarcă în pagină, abia la clic, playerul public al Webcam România, cu imaginea neestompată, pe care proiectul nu o citește și nu o păstrează. „Ascunde” acoperă locul imaginii cu o hașură, iar „Arată” aduce înapoi fotografia; la lățimea demonstrației, nimic altceva nu se mută (§ 8). | § 4.5, § 8 |
 | la prima vedere, loc de privit | Măsura ecranului, răspunsul la observația C1: ce se vede fără niciun clic, cu pagina sus, la 1536 × 730 px. Un loc de privit e un element dintr-o listă fixă, care se vede și are text ori e o imagine. | § 8 |
-| setul de date închis, `config/set_date.json` | Fișierul care spune sursa traficului din demonstrație, „profil de referință (ipoteză)”, ultima zi a setului publicat de numărători, 14.11.2026, și clipa încheierii colectării, 15.11.2026, 09:08. Subsolul și „Detalii” se scriu din el. | § 5.5, § 8 |
+| setul de date închis, `config/set_date.json` | Fișierul care spune ultima zi a setului publicat de numărători, 14.11.2026, și clipa încheierii colectării, 15.11.2026, 09:08. Sursa traficului din subsol o trimite geamănul, în starea lui; textul fișierului, „profil de referință (ipoteză)”, apare în subsol doar pentru un geamăn mai vechi, care nu o trimite. | § 5.5, § 8 |
 | pașii schimbării de fază | Drumul semaforului spre faza cerută, arătat de dispecerat în panoul comenzilor: întâi verdele de acum, cât îl mai cere verdele minim, apoi, pe geamănul corectat, cele 6 s în care pietonii își termină traversarea, dacă li se închide trecerea, galbenul de 3 s și roșul de 2 s. Îi calculează `src/romana/control/pasi.py`. Nu se confundă cu pasul unei traiectorii, din tabelul camerei. | § 7.2, § 8 |
 | scenariu | O oră de trafic reconstituită din numărătorile unei zile reale, urmată de 15 minute de golire, în care participanții rămași își termină drumul. Numele arată ziua și fereastra, adică ora aleasă: liniștit, ora cu cel mai puțin trafic; dimineața, 07:30–08:30; prânz, 12:00–13:00; vârf, ora cu cel mai mult trafic; seara, 17:30–18:30. Ferestrele cu oră fixă intră doar dacă datele le acoperă complet și nu se suprapun cu vârful. Prefixul `indisciplinat_` marchează varianta cu participanți indisciplinați, iar `referinta_*` sunt scenariile ipotetice de dinaintea datelor reale. | § 5.3, § 5.4 |
 | cererea calibrată, marginea de jos, marginea de sus | Cererea calibrată, folosită din 26.10, pornește de la intrările numărate pe fiecare braț, înmulțite cu factorii de corecție; ieșirile dau doar proporțiile de viraj. Înainte au existat două calibrări: marginea de jos, cu volumele doar din intrări, și marginea de sus, cu media dintre intrări și ieșiri. Se credea că cererea reală e între ele; s-a dovedit că e de circa două ori marginea de sus. | § 5.1, § 9.1 |
+| profilul de referință | Cererea ipotetică a scenariului de vârf din § 5.3: 2 060 veh/h pe cele patru intrări și 1 200 de pietoni/h, aceleași în fiecare secundă. În dispecerat, geamănul o folosește doar cu `--trafic profil`, ieșirea de urgență, ori pe un sfert fără numărători ori la o eroare a redării cererii zilei; banda din „Detalii” o arată ca linie punctată (TU-23). | § 5.3, § 5.5 |
+| cererea zilei | Cererea estimată din numărătorile publicate ale camerei, în măsura nouă, pentru duminică, 8.11.2026, pe cele 96 de sferturi de oră ale zilei, dintre care lipsesc două, în afara ferestrei; pe fiecare sfert, ea cuprinde intrările pe brațe, cu factorii de corecție, matricea O–D, ponderile claselor de vehicule și pietonii, ca agenți ai simulării. Geamănul din dispecerat o redă implicit, sfert cu sfert, după ceasul redării, pe fereastra 07:00–09:30, reluată de la capăt. E o estimare, deci o ipoteză, nu traficul pieței; simularea nu e validată față de cameră (TU-100). | § 5.1, § 5.5, § 8 |
 | metoda Furness, `routeSampler` | Metoda Furness, numită și IPF, potrivește matricea O–D cu totalurile numărate pe brațe; în varianta implicită, doar cu intrările. Unealta SUMO `routeSampler.py` alege apoi traseele vehiculelor simulate astfel încât să reproducă virajele numărate. Indicatorul GEH arată cât de aproape e un debit simulat de cel numărat: cu cât e mai mic, cu atât potrivirea e mai bună. | § 5.1, § 5.2, § 5.4 |
 | lanțul de prelucrare | Șirul de pași executați automat, unul după altul. În timp real, lanțul duce de la imaginea camerei la detecție, urmărire și numărători. La testul final și la confirmare, lanțul a rulat noaptea, fără intervenție: verificarea înregistrării, renumărarea, publicarea jurnalului, scenariile, simulările, analizele și regula de decizie. Pe zilele din noiembrie, cât a mers colectarea, prelucrarea a pornit singură în fiecare noapte, în două lanțuri: `romana.lant_zilnic`, la 00:15, pentru măsura veche, și `romana.lant_cor`, la 03:30, pentru măsura nouă; după o repornire a laptopului, lanțurile se porneau de mână. | § 4.3, Anexa B.10, § 9.2 |
 | seed | Valoarea care pornește generatorul de numere aleatoare al simulării: de ea depind variațiile din felul în care conduc șoferii. Momentele în care pleacă participanții sunt fixate în scenariu, deci nu se schimbă de la un seed la altul. Aceeași strategie, pe același scenariu și cu același seed, dă exact același rezultat. Alegerile se fac pe seed-urile de validare 11–15, la primele alegeri 11–13, iar rezultatele se raportează pe seed-urile de test 1–10, unele doar pe 1–5. Lista candidaților din 3.11 s-a alcătuit pe zilele de antrenare, cu seed-urile 1–3, iar comparația geamănului cu camera folosește câte 5 seed-uri (§ 6.5, § 9.2). | § 9.1, § 11.8 |
@@ -232,7 +235,10 @@ e un plan fix, adică un program de semaforizare care se repetă identic, indife
 face cel mai bun: arată doar că geamănul n-a putut judeca. O fază este perioada în care au verde doar anumite direcții
 de mers. Cele trei numere ale unui plan fix sunt duratele de verde, în secunde, ale celor trei faze: cea pentru axa
 nord–sud, cea pentru axa est–vest și cea pentru pietoni; la planul observat, a treia e doar o golire scurtă
-a centrului, fără pietoni. Rezultatele retrase pe parcurs stau în tabelul unic de la începutul § 9.
+a centrului, fără pietoni. Dispeceratul, consola web a operatorului, comandă semaforul din geamăn, iar geamănul
+primește cererea estimată din numărătorile camerei pentru o zi a setului publicat, 8.11.2026, sfert cu sfert;
+simularea rămâne nevalidată față de cameră (§ 5.5). Rezultatele retrase pe parcurs stau în tabelul unic de la
+începutul § 9.
 
 Piața Romană este nodul în care axa nord–sud Lascăr Catargiu – Magheru, paralelă cu magistrala de metrou M2, se
 intersectează cu axa est–vest a Bulevardului Dacia[^wiki-romana]. Din piață mai pornesc două străzi cu sens unic,
@@ -297,7 +303,7 @@ unde este cazul, trimite la secțiunea cu detalii.
 |---|---|---|
 | R1 | Preluarea în timp real a datelor de pe camera publică | `vision/stream.py` citește fluxul video al camerei, transmis prin internet în format HLS, și se reconectează automat dacă legătura cade. `run_vision.py` analizează ≈5–6 cadre/s: pe 1–5.11, mediana a fost de 5,98, după fișa senzorului (§ 4.6); un cadru este o imagine din fluxul video. |
 | R2 | Direcțiile **din care vin** și **spre care se îndreaptă** vehiculele, cât mai aproape de adevăr | Pe imaginea camerei sunt definite 10 zone poligonale de intrare și de ieșire pe brațele pieței, calibrate pe traiectorii reale; măsura nouă, `cor_`, are 11, cu două zone de intrare pe Lascăr Catargiu (§ 4.3). Din ele rezultă, pe intervale de 15 min, matricea origine–destinație (O–D): câte vehicule merg de la fiecare intrare la fiecare ieșire. Alte 10 zone acoperă trecerile de pietoni, în forma corectată pe 28.10 (§ 4.4). |
-| R3 | Transformarea datelor în flux de trafic simulat în SUMO, nu trafic aleator | Matricea O–D se estimează cu metoda Furness, care o potrivește cu totalurile de intrare numărate. Apoi unealta SUMO `routeSampler.py` alege rutele vehiculelor simulate astfel încât să reproducă virajele numărate, pe tipuri de vehicule, inclusiv biciclete. Cererea de pietoni vine din numărătorile de pe treceri. Traficul de fond, adică traficul de pe străzile vecine care nu trece prin piață, intră doar ca o fracțiune declarată. |
+| R3 | Transformarea datelor în flux de trafic simulat în SUMO, nu trafic aleator | Matricea O–D se estimează cu metoda Furness, care o potrivește cu totalurile de intrare numărate. Apoi unealta SUMO `routeSampler.py` alege rutele vehiculelor simulate astfel încât să reproducă virajele numărate, pe tipuri de vehicule, inclusiv biciclete. Cererea de pietoni vine din numărătorile de pe treceri. Traficul de fond, adică traficul de pe străzile vecine care nu trece prin piață, intră doar ca o fracțiune declarată. Geamănul din dispecerat primește cererea estimată la fel, sfert cu sfert, din numărătorile publicate ale zilei de 8.11.2026, dar fără `routeSampler.py` și fără traficul de fond: vehiculele intră pe destinațiile matricei O–D a sfertului (§ 5.5). |
 | R4 | Model AI care recunoaște semafoarele intersecției și le controlează | Cele 16 semafoare fizice ale pieței sunt identificate automat după coordonate și grupate într-un singur controler, așa cum în realitate sunt conduse de un singur automat. Un agent antrenat cu PPO, un algoritm de învățare prin întărire, alege ordinea și durata fazelor reale. Agenții au fost candidați pentru programul pe cazuri de trafic, alături de planurile fixe (Anexa B.9). |
 | R5 | Antrenare până la fluidizarea optimă a intersecției | Agenții se antrenează pe mai multe scenarii de trafic, în procese paralele. Rezultatele se compară cu 4 strategii de referință pe seed-urile de test 1–10, iar alegerile se fac pe seed-urile de validare 11–15. Un seed este valoarea care pornește generatorul de numere aleatoare al simulării. În evaluare intră toți participanții: vehicule, bicicliști și pietoni. Fluidizarea optimă se caută pe cazuri de trafic: fiecare caz primește strategia care câștigă pe el, plan fix sau agent, aleasă pe validare și verificată pe o zi nouă, nefolosită la alegere (Anexa B.9). Fluidizarea optimă nu e dovedită: pe geamănul corectat, care în ziua de validare, 4.11, nu s-a potrivit cu camera pe nicio oră, niciun candidat, plan fix sau agent, n-a trecut regulile din § 9.2, deci rămâne planul observat, 72/48/3 (tabelul de la începutul § 9, TU-09 și TU-25). |
 | R6 | Extindere la intersecțiile principale conexe | Varianta „coridor” controlează simultan Piața Romană și cele 4 intersecții imediat vecine care o alimentează. Rezultatul a fost negativ: într-una dintre primele încercări, un singur agent pentru toate cele cinci intersecții a pierdut cu 35,4% mai mult timp decât planul fix, rezultat retras (§ 6.1, Anexa B.5, TU-52). |
@@ -313,7 +319,9 @@ trebuie să funcționeze:
   continuu, și, temporar, capturi și clipuri scurte folosite la calibrare și la numărătoarea de referință. Cele de la
   calibrarea zonelor și de la numărătoarea din 26.10 s-au șters după folosire, iar clipurile din săptămâna 1–7.11 au
   rămas doar pe calculatorul autorului și au fost șterse pe 22.11.2026, ca și foile de contact și feliile timp-spațiu
-  făcute din ele. Imaginile citite de asistentul Claude au fost trimise spre analiză la Anthropic (§ 4.5).
+  făcute din ele, împreună cu cadrele micșorate salvate la capturare. Ultimul cadru estompat al previzualizării, din
+  15.11.2026, a rămas doar pe calculatorul autorului și se șterge odată cu jurnalul local complet. Imaginile citite de
+  asistentul Claude au fost trimise spre analiză la Anthropic (§ 4.5).
 - **Reproductibilitatea.** Rețeaua, cererea de trafic și rezultatele se pot reface din scripturi.
 - **Rularea pe un laptop Windows fără placă grafică dedicată.** Detecția rulează pe placa grafică Intel integrată
   (§ 4.1).
@@ -324,8 +332,10 @@ Sistemul este construit după principiile Internetului lucrurilor (IoT, din engl
 dispozitiv conectat la internet culege date, iar alte programe le prelucrează și le folosesc. Arhitectura urmează
 modelul pe straturi din recomandarea ITU-T Y.2060[^itu-y2060] a Uniunii Internaționale a Telecomunicațiilor.
 Diagrama de mai jos prezintă straturile și drumul datelor, de la cameră până la operator; săgețile indică sensul în
-care circulă datele și comenzile. Săgețile care pleacă de la cameră arată drumul datelor cât a mers colectarea,
-până pe 15.11; de atunci, geamănul ia debitele din profilul de referință, o ipoteză (§ 5.3).
+care circulă datele și comenzile. Săgețile care pleacă de la cameră arată drumul datelor cât a mers colectarea, până
+pe 15.11; de atunci, geamănul primește cererea estimată din numărătorile publicate ale camerei pentru o zi, 8.11.2026,
+sfert cu sfert (§ 5.5). Pe acest drum, cererea trece tot prin estimarea O–D, dar pleacă din numărătorile publicate în
+depozit, nu din fișierele colectării.
 
 ```mermaid
 flowchart LR
@@ -396,7 +406,8 @@ dintr-odată pe cel vechi, astfel încât niciun program nu citește un fișier 
 pietonii care intră în simulare. În diagramă apar metoda de estimare, Furness, și unealta SUMO `routeSampler.py`,
 care alege rutele vehiculelor. Cererea ajunge în geamănul digital, replica pieței din simulatorul SUMO. Cât a mers
 colectarea, geamănul care rulează în timp real a citit debitele și direct din fișierele scrise de modulul de viziune;
-de la încheierea ei, le ia din profilul de referință, o ipoteză (§ 5.3).
+de la încheierea ei, primește cererea estimată cu aceeași metodă, sfert cu sfert, din numărătorile publicate ale zilei
+de 8.11.2026. E o estimare, nu traficul pieței; profilul de referință, o ipoteză, rămâne rezerva (§ 5.3, § 5.5).
 
 **Aplicația.** Aici se află controlerul semaforului și dispeceratul. Controlerul aplică una dintre următoarele
 strategii: un plan fix, adică planul observat, dedus din cameră și implicit din 2.11, sau planul de referință, păstrat pentru
@@ -410,8 +421,8 @@ semafoarelor ei și cozile de după ele este cea mai mare. Controlerul comunică
 program din afară citește starea simulării SUMO și comandă semafoarele. Dispeceratul arată starea simulării, cine conduce
 și, cât conduce „Planul observat”, anunțul „Ce urmează”, cu cele două intervenții, „Amână cu 15 s” și „Schimbă acum”, care mută
 doar clipa schimbării următoare din plan. Operatorul îi trimite de acolo comenzi controlerului; panoul comenzilor urmărește
-fiecare comandă ori intervenție până se aplică, iar o fază aleasă de mână, pas cu pas, până la verdele ei. Debitele măsurate de
-cameră până la încheierea colectării stau în „Detalii” (§ 8).
+fiecare comandă ori intervenție până se aplică, iar o fază aleasă de mână, pas cu pas, până la verdele ei. În
+„Detalii” stă cererea folosită în simulare, cu o bandă a sferturilor ferestrei redate (§ 8).
 
 ## 4. Modulul de viziune artificială
 
@@ -805,6 +816,8 @@ detector (§ 6.5, cauza 8), iar pe toată piața, tot prin ipoteză, de 3,27 ori
 Restul se împarte în mod egal între celelalte trei brațe cu treceri comandate de semafor. Valorile sunt în
 `config/factori_v2.json`. Măsura veche folosea în locul lor înmulțirea cu `factor_extrapolare_pietoni` = 2,5,
 valoare stabilită în `config/demand.json`. Și acest factor este ales, nu calculat, deci rămâne o ipoteză declarată.
+Valorile măsurii noi intră și în cererea zilei pe care o primește geamănul din dispecerat (§ 5.5): pietonii ei sunt
+agenți ai simulării, nu persoane.
 
 **Dublurile.** Numărarea se face pe zone, nu pe persoane: cine traversează ambele zebre ale trecerii duble de pe Dacia est
 apare în ambele. Dublurile sunt 13–21% din sumă, pe 8 zile, și ≈18% pe Dacia est, pe 29.10. Numărarea pe persoane intră ca
@@ -844,15 +857,17 @@ publică. Singurul cadru publicat are persoanele și plăcuțele estompate.
 Măsurile luate sunt următoarele.
 
 * **Prelucrare doar în memorie.** Cadrele se prelucrează în memorie, iar modulul de viziune nu salvează nicio
-  înregistrare video. Cât a mers colectarea, în funcționarea normală, singura imagine scrisă pe disc era previzualizarea
-  pentru dispecerat. Ea avea persoanele estompate, era micșorată la 960 px lățime, se suprascria continuu și se afișa
-  doar local, pe calculatorul care rula sistemul. Colectarea s-a încheiat, iar pagina dispeceratului nu mai cere imaginea
-  de la server. La pornire, arată fotografia publicată ca figura 4.1, dintr-o copie identică păstrată lângă pagină.
-  Butonul „În direct” deschide în pagină playerul public al Webcam România. Imaginea din player nu e estompată și
-  vine direct de la webcamromania.ro în navigator: proiectul nu o citește, nu o prelucrează și nu păstrează nimic din
-  ea. „Oprește”, care stă în locul lui „În direct” cât playerul e deschis, și „Ascunde” scot playerul din pagină.
-  Până la un clic pe „În direct”, pagina nu încarcă nimic din afara calculatorului; după el,
-  ca la orice vizită pe site-ul lui, webcamromania.ro vede adresa IP a calculatorului (§ 8).
+  înregistrare video. Cât a mers colectarea, în funcționarea normală, singura imagine scrisă pe disc era
+  previzualizarea pentru dispecerat. Ea avea persoanele estompate, era micșorată la 960 px lățime, se suprascria
+  continuu și se afișa doar local, pe calculatorul care rula sistemul. Ultimul cadru al previzualizării, din
+  15.11.2026, cu persoanele estompate, a rămas doar pe calculatorul autorului, în `outputs/live/frame.jpg`,
+  nepublicat, și se șterge odată cu jurnalul local complet. Colectarea s-a încheiat, iar pagina dispeceratului nu mai
+  cere imaginea de la server. La pornire, arată fotografia publicată ca figura 4.1, dintr-o copie identică păstrată
+  lângă pagină. Butonul „În direct” deschide în pagină playerul public al Webcam România. Imaginea din player nu e
+  estompată și vine direct de la webcamromania.ro în navigator: proiectul nu o citește, nu o prelucrează și nu
+  păstrează nimic din ea. „Oprește”, care stă în locul lui „În direct” cât playerul e deschis, și „Ascunde” scot
+  playerul din pagină. Până la un clic pe „În direct”, pagina nu încarcă nimic din afara calculatorului; după el, ca
+  la orice vizită pe site-ul lui, webcamromania.ro vede adresa IP a calculatorului (§ 8).
 * **Imaginile folosite la calibrare.** Pentru calibrarea zonelor s-au folosit, temporar, capturi și scurte clipuri ale
   camerei. Ele au fost păstrate local, nu au fost publicate și au fost șterse după calibrare. Capturile, foile de
   contact ale clipurilor și decupajele lor au fost însă citite, neestompate, de asistentul Claude (§ 13). O foaie de
@@ -953,10 +968,10 @@ publicată aici.
   vehiculelor sunt publicate deschis în depozitul GitHub. Anthropic, furnizorul asistentului Claude, a primit spre
   analiză capturile, foile de contact și feliile timp-spațiu folosite la calibrarea zonelor și la numărătoarea de
   referință.
-* **Stocarea:** jurnalul local complet și copiile imaginilor citite de asistent, din jurnalele locale ale sesiunilor
-  lui, se păstrează pe durata proiectului și a evaluării academice, apoi se șterg. Pe 22.11.2026 s-au șters clipurile
-  temporare de verificare, foile de contact și feliile timp-spațiu făcute din ele, precum și cadrele micșorate salvate
-  la capturare. Datele publicate rămân în depozit.
+* **Stocarea:** jurnalul local complet, ultimul cadru estompat al previzualizării și copiile imaginilor citite de
+  asistent, din jurnalele locale ale sesiunilor lui, se păstrează pe durata proiectului și a evaluării academice, apoi
+  se șterg. Pe 22.11.2026 s-au șters clipurile temporare de verificare, foile de contact și feliile timp-spațiu făcute
+  din ele, precum și cadrele micșorate salvate la capturare. Datele publicate rămân în depozit.
 * **Drepturile:** persoanele vizate au drepturile prevăzute de art. 15–18 și 21 GDPR, adică dreptul de acces, dreptul
   la rectificare, dreptul la ștergerea datelor, dreptul la restricționarea prelucrării și dreptul la opoziție.
   Drepturile din art. 15–18 se aplică în limitele art. 11: operatorul nu poate identifica persoanele fără informații
@@ -1425,7 +1440,8 @@ Camera numără vehiculele care intră în piață și ies din ea, dar simularea
 traseul lui prin rețea. Puntea descrisă în acest capitol transformă numărătorile în **cererea de trafic** a simulării:
 câte vehicule vor să treacă prin piață, de unde vin și încotro merg. Cererea este calibrată, adică volumele ei vin din
 datele camerei. Astfel, agentul de inteligență artificială care învață să comande semafoarele se antrenează pe
-**trafic real**, nu pe trafic aleatoriu.
+**trafic real**, nu pe trafic aleatoriu. Din aceleași numărători, puntea face și cererea pe care o primește geamănul
+din dispecerat: cererea estimată a zilei de duminică, 8.11.2026, sfert cu sfert (§ 5.5).
 
 ### 5.1 Estimarea matricei O–D (Furness)
 
@@ -1482,7 +1498,9 @@ corecție din 26.10 (§ 4.3), tot în modul `doar_intrari`; ea servește doar is
 scris de `python -m romana.bridge.cerere_v2` din `config/demand.json`, care a rămas neatins, și din factorii din
 `config/factori_v2.json`. Valorile s-au înghețat pe 3.11, la commit-ul `ab181e3`, înainte de a privi datele din 3.11
 (§ 9.2). Cererea nouă se deosebește de cea veche în mai multe puncte, descrise mai jos. Intrările vin din zonele noi
-(§ 4.3), iar pietonii sunt numărați pe persoane.
+(§ 4.3), iar pietonii sunt numărați pe persoane. Cu aceeași estimare și cu aceleași valori,
+`python -m romana.bridge.cerere_zi` face și tabelul zilei pe care îl primește geamănul din dispecerat, fără traficul
+de fond (§ 5.5).
 
 Un braț poate avea un factor de corecție pentru zi și altul pentru întuneric; valorile lor sunt în § 4.3. Eticheta unui
 sfert de oră se ia după înălțimea Soarelui la începutul lui, cu pragul de 3,5° sub orizont. Detecția nu se schimbă la
@@ -1545,9 +1563,10 @@ ea pe brațele lor. Așa se respectă cerința ca agentul să nu fie antrenat pe
 
 ### 5.3 Scenariul de referință
 
-Scenariul de vârf de mai jos, cu pietonii și compoziția lui, este și **profilul de referință**: de la încheierea
-colectării, pe 15.11.2026, el e traficul geamănului din dispecerat (§ 5.5). E o ipoteză, aleasă pe geamănul de dinainte
-de 2.11 și neverificată pe cel corectat (TU-23).
+Scenariul de vârf de mai jos, cu pietonii și compoziția lui, este și **profilul de referință**. În dispecerat, el e
+rezerva geamănului: traficul folosit cu `--trafic profil`, ieșirea de urgență, pe un sfert fără numărători ori la o
+eroare a redării cererii zilei; implicit, geamănul primește cererea estimată din numărătorile camerei pentru 8.11.2026
+(§ 5.5). Profilul e o ipoteză, aleasă pe geamănul de dinainte de 2.11 și neverificată pe cel corectat (TU-23).
 
 Pentru Piața Romană nu există date oficiale publice despre volumul traficului. Singura cifră publică găsită este o
 estimare neoficială din 2011/2012: ~3 446 veh/h pe Magheru spre Romană, obținută dintr-un singur ciclu de semafor,
@@ -1675,39 +1694,68 @@ comparație, dar agenții sunt antrenați **doar** pe scenariile din date reale.
 
 ### 5.5 Geamănul digital live
 
-Geamănul digital este o copie a pieței în simulator. El rulează în paralel cu traficul real: programul
-`bridge/live_twin.py` ține SUMO pornit continuu, în timp real, opțional cu interfața grafică SUMO-GUI. Traficul din
-simulare a urmat debitele măsurate de cameră cât a mers colectarea, până pe 15.11.2026, la 09:08; de atunci, fără cameră,
-geamănul rulează pe profilul de referință (§ 5.3), o ipoteză, nu o măsurătoare. Rețeaua, tipurile de vehicule, rutele
-și pietonii sunt cei ai geamănului corectat (§ 6.5), iar planul implicit este planul observat. Modul de control în
-vigoare conduce semaforul simulat; de pe ecranul dispeceratului se aleg doar două dintre moduri (mai jos).
+Geamănul digital este o copie a pieței în simulator. El rulează în timp real: programul `bridge/live_twin.py` ține
+SUMO pornit continuu, opțional cu interfața grafică SUMO-GUI. Cât a mers colectarea, până pe 15.11.2026, la 09:08,
+traficul din simulare a urmat debitele camerei. Acum, geamănul primește implicit cererea estimată din numărătorile
+publicate ale camerei pentru duminică, 8.11.2026, sfert cu sfert, pe fereastra 07:00–09:30, reluată de la capăt. E o
+estimare, deci o ipoteză, nu traficul pieței, iar simularea nu e validată față de cameră (TU-100). Profilul de referință
+(§ 5.3), tot o ipoteză, rămâne rezerva: cu `--trafic profil`, pe un sfert fără numărători ori la o eroare a redării.
+Rețeaua, tipurile de vehicule, rutele și pietonii sunt cei ai geamănului corectat (§ 6.5), iar planul implicit este
+planul observat. Modul de control în vigoare conduce semaforul simulat; de pe ecranul dispeceratului se aleg doar două
+dintre moduri (mai jos).
 
-**Vehiculele.** Acum, fără cameră, geamănul introduce pe fiecare braț de intrare debitul din profilul de referință
-(§ 5.3). Traficul de fond (§ 5.2) nu intră în geamăn. Vehiculele apar la momente întâmplătoare, dar numărul lor mediu
-pe oră este cel din profil: sosirile urmează un proces Poisson, modelul obișnuit pentru sosiri independente unele de
-altele. Fără viraje observate, destinațiile se aleg după distribuția a priori (§ 5.1). Pe geamănul corectat, rândul
-Dacia est și virajul Lascăr Catargiu → Dacia vest au cotele fixe din § 5.1, iar virajul Magheru → Dacia est nu se ia
-din numărul lui, ca în scenarii, ci dintr-o cotă declarată, 0,14. Tipurile de vehicule se aleg după compoziția
-ipotetică din profilul de referință (§ 5.3), nu după compoziția măsurată (§ 5.4), iar bicicliștii primesc rute permise
-bicicletelor. Cât a mers colectarea, geamănul citea în fiecare secundă debitele curente publicate de modulul de
-viziune, cele brute ale camerei, fără factorii de corecție (§ 5.1), iar destinațiile se alegeau după proporțiile de
-viraj observate.
+**Cererea zilei, redată.** Tabelul zilei, `docs/rezultate/cerere_zi_2026-11-08.json`, îl face
+`python -m romana.bridge.cerere_zi` din numărătorile publicate ale măsurii noi,
+`data/counts_cor/numaratori_2026-11-08.csv`, cu aceeași estimare și cu aceiași factori de corecție ca scenariile
+(§ 5.1), dar fără traficul de fond. Tabelul are cele 96 de sferturi de oră ale zilei; pe fiecare, intrările pe brațe,
+matricea O–D, ponderile claselor de vehicule și pietonii. Două sferturi, cele de la 11:00 și de la 11:15, lipsesc, cu
+motivul scris: o oprire anunțată a colectării în acea zi (§ 4.6); amândouă sunt în afara ferestrei. Ziua, tabelul,
+fereastra și sferturile scoase, cu motivul lor, stau în `config/redare_zi.json`. Ceasul redării pornește la ora
+calculatorului, dacă ea cade între 07:00 și 09:30, altfel la 07:00; înaintează odată cu secundele simulate, iar la 09:30
+se întoarce la 07:00. Opțiunea `--ora-zilei HH:MM` fixează ora de pornire. Pe fereastră, cererea estimată la intrări
+merge de la ≈1 173 veh/h, în sfertul de la 07:15, la ≈2 521 veh/h, în cel de la 09:00; profilul de referință are, în
+fiecare secundă, aceleași 2 060 veh/h.
+
+**Pentru specialiști.** Tabelul numește, în cheia `metoda`, ce e ales, nu măsurat: factorii pietonilor, 3,27 și 0,25,
+deci pietonii lui sunt agenți ai simulării, nu persoane (TU-77); virajul Magheru → Căderea Bastiliei, 1,94 (TU-79);
+rândul Dacia est, în afară de cota spre Lascăr Catargiu; distribuția a priori a destinațiilor. Ocolirea pe inel a
+vehiculelor de pe Magheru e în cerere sub cea din cameră, cel mai mult duminica (§ 5.1). La 07:00 și la 07:15, Soarele e
+în banda de lumină pe care clipurile de referință n-o acoperă, deci factorii brațelor sunt extrapolați (§ 5.1).
+Sferturile cu prelucrare încetinită nu sunt filtrate, fiindcă jurnalul de traiectorii al zilei nu e publicat (§ 4.5). Cu
+`--verifica`, modulul reface tabelul și îl compară cu cel publicat, fără să scrie.
+
+**Vehiculele.** La redarea cererii zilei, geamănul introduce pe fiecare braț de intrare debitul sfertului în care cade
+ceasul redării. Vehiculele apar la momente întâmplătoare, dar numărul lor mediu pe oră e cel al sfertului: sosirile
+urmează un proces Poisson, modelul obișnuit pentru sosiri independente unele de altele. Destinațiile urmează matricea
+O–D a sfertului, deci și cotele fixe și virajele de pe Magheru din § 5.1, iar tipurile de vehicule, ponderile claselor
+numărate în sfert. Traficul de fond (§ 5.2) nu intră în geamăn. Cu profilul de referință, destinațiile se aleg după
+distribuția a priori (§ 5.1). Pe geamănul corectat, rândul Dacia est și virajul Lascăr Catargiu → Dacia vest au cotele
+fixe din § 5.1, iar virajul Magheru → Dacia est nu se ia din numărul lui, ca în scenarii, ci dintr-o cotă declarată,
+0,14. Tipurile de vehicule se aleg atunci după compoziția ipotetică din profilul de referință (§ 5.3), nu după
+compoziția măsurată (§ 5.4). Bicicliștii primesc rute permise bicicletelor. Cât a mers colectarea, geamănul citea în
+fiecare secundă debitele curente publicate de modulul de viziune, cele brute ale camerei, fără factorii de corecție
+(§ 5.1), iar destinațiile se alegeau după proporțiile de viraj observate.
 
 **Pietonii.** Pietonii sunt introduși tot la momente întâmplătoare, după un proces Poisson, pe trasee pietonale care
-trec prin piață. Acum, debitul lor e cel ipotetic din profilul de referință (§ 5.3), fără alți factori. Pe geamănul
-corectat, fiecare pieton traversează o singură dată, pe un braț. Cât a mers colectarea, debitul era cel măsurat pe
-trecerile vizibile, înmulțit cu factorul de extrapolare de la aceste treceri la toată piața și, pe geamănul corectat, cu
-factorul cererii efective de pietoni, 0,25 (§ 6.5). Geamănul poate introduce însă cel mult un pieton pe secundă, deci
-peste 3 600 de pietoni/h introduce mai puțini decât cere debitul; cu profilul de referință, ca și cu cererea efectivă,
-debitul rămâne sub prag.
+trec prin piață. La redarea cererii zilei, debitul lor e cel al sfertului, cu factorii din § 4.4 puși o singură dată,
+în tabelul zilei: sunt agenți ai simulării, nu persoane. Cu profilul de referință, debitul e cel ipotetic din profil
+(§ 5.3), fără alți factori. Pe geamănul corectat, fiecare pieton traversează o singură dată, pe un braț. Cât a mers
+colectarea, debitul era cel măsurat pe trecerile vizibile, înmulțit cu factorul de extrapolare de la aceste treceri la
+toată piața și, pe geamănul corectat, cu factorul cererii efective de pietoni, 0,25 (§ 6.5). Geamănul poate introduce
+însă cel mult un pieton pe secundă, deci peste 3 600 de pietoni/h introduce mai puțini decât cere debitul; cu profilul
+de referință, cu cererea efectivă și cu cererea zilei, care pe fereastră ajunge cel mult la ≈376 de agenți pe
+oră, debitul rămâne sub prag.
 
-**Când lipsesc datele camerei.** De la încheierea colectării, pe 15.11.2026, datele camerei lipsesc de tot: geamănul
-merge pe profilul de referință și scrie în starea lui sursa traficului, „profil de referință (camera indisponibilă)”. De
-la borna M4, dispeceratul scrie sursa traficului în subsol, „Trafic: profil de referință (ipoteză).”, din fișierul
-`config/set_date.json`, nu din starea geamănului; dacă s-ar porni vreodată din nou o colectare, textul ar trebui legat
-iar de sursa geamănului (§ 10). Regula de trecere pe profil rămâne cea din cod: dacă ultima stare publicată de modulul
-de viziune e mai veche de 60 s, sau dacă intervalul de numărare de 15 minute abia a început, geamănul păstrează ultimele
-debite bune ale camerei, cel mult 20 de minute, și abia apoi trece pe profilul de referință. Pentru perioada
+**Sursa traficului, scrisă pe ecran.** Geamănul scrie în starea lui, sub cheia `cerere`, ce cerere folosește: ziua și
+sfertul redat, cu banda ferestrei, ori profilul de referință, cu motivul. Din ea, dispeceratul scrie subsolul, de pildă
+„Trafic: după numărătorile camerei, 8.11.2026, 08:00–08:15.”, iar pe profil, „Trafic: profil de referință (ipoteză).”
+(§ 8). Textul din `config/set_date.json` apare doar pentru un geamăn mai vechi, care nu trimite cheia. Un sfert fără
+numărători ori o eroare a redării trec geamănul pe profilul de referință fără să-l oprească, cu motivul spus în stare și
+în jurnalul lui. O opțiune nepotrivită, de pildă o oră din afara ferestrei, ori un tabel care nu se poate citi opresc
+geamănul înainte să pornească SUMO, cu un mesaj; la un tabel care nu se poate citi, mesajul trimite la `--trafic profil`
+(§ 11.7). Cu `--trafic profil` rămâne și regula camerei vii, din perioada colectării: dacă ultima stare publicată de
+modulul de viziune e mai veche de 60 s, sau dacă intervalul de numărare de 15 minute abia a început, geamănul păstrează
+ultimele debite bune ale camerei, cel mult 20 de minute, și abia apoi trece pe profilul de referință. Pentru perioada
 colectării, fișa senzorului arată cât timp au lipsit cadrele: opririle, pauzele notate de veghe și căderile sursei
 (§ 4.6).
 
@@ -1732,9 +1780,10 @@ geamănul corectat a primit debitele brute ale colectării continue, numărate c
 `config/camera.json` neschimbat, ca măsura veche să rămână comparabilă (§ 9.2). Lascăr Catargiu era deci sub traficul
 real și ziua, nu doar seara, când aproape dispărea: între 07:00 și 16:00, zona veche numără de 2–3 ori mai puțin decât
 zona nouă înmulțită cu factorul ei de zi, 1,16 (§ 4.3), pe 25–26.10 și pe 1.11, iar pe 2–4.11, de 4–7 ori mai puțin
-(intrările din `data/counts`, față de cele din `data/counts_cor`; TU-22). Dispeceratul nu arată cererea măsurii noi. Din
-geamănul în timp real nu iese nicio cifră raportată. Opțiunea `--geaman-vechi` pornește varianta de dinainte de 2.11,
-doar pentru comparație.
+(intrările din `data/counts`, față de cele din `data/counts_cor`; TU-22). Cererea zilei, pe care geamănul o primește
+acum, vine în schimb din numărătorile măsurii noi (mai sus). Din geamănul în timp real nu iese niciun rezultat despre
+programele semaforului. Opțiunea `--geaman-vechi` pornește varianta de dinainte de 2.11, doar pentru comparație și
+doar cu `--trafic profil`.
 
 **Modurile de control.** Geamănul rulează unul dintre modurile de mai jos. Din dispecerat se aleg doar „Planul observat” și
 comanda manuală; celelalte trei nu se aleg de pe ecran: se pornesc doar printr-o comandă trimisă direct serverului
@@ -1747,8 +1796,9 @@ dispeceratului ori scrisă în fișierul de comenzi al geamănului, `outputs/liv
   dinaintea semaforului și cele de după el;
 - manual, în care operatorul alege direcția, iar semaforul ajunge la ea pe pași siguri, urmăriți în dispecerat (§ 7.2, § 8);
 - „Planul observat” (modul se numea la M1 „Program pe cazuri de trafic”; Legenda, Anexa B.2 și B.9). În cod, acest mod
-  poate comuta automat între strategii după debitul echilibrat măsurat de cameră, adică media dintre intrări și ieșiri,
-  dar varianta lui implicită e un plan fix, care nu comută.
+  poate comuta automat între strategii după debitul echilibrat măsurat de cameră, adică media dintre intrări și
+  ieșiri, ori, la redarea cererii zilei, după suma intrărilor sfertului, dar varianta lui implicită e un plan fix,
+  care nu comută.
 
 Fără o comandă din dispecerat, geamănul pornește pe planul observat, 72/48/3. În cod, varianta se alege cu
 `VARIANTA_PROGRAM`. Un plan fix este același în toate cazurile de trafic, deci programul nu comută.
@@ -2132,9 +2182,12 @@ lucrătoare debitul real poate fi de ordinul 750–1 250 de vehicule pe oră. Pe
 pierde mult mai multe vehicule decât acoperă factorul; rândul porții prinde asta doar la trafic mare, iar pragul lui
 stă pe o singură seară. Semafoarele vecine au programele generate de `netconvert`. Pe Dacia est, primele vehicule
 vin la ≈12 s după începutul etapei din program, iar în geamăn imediat, din cauze nelămurite. Nu există o măsurare a
-lungimii cozilor, deci potrivirea e verificată pe ce trece prin zone, nu direct pe timpii de așteptare. Geamănul în
-timp real din dispecerat are proporții declarate, iar debitele lui au fost, cât a mers colectarea, cele brute ale
-camerei, deci nu arată geamănul de mai sus (§ 5.5).
+lungimii cozilor, deci potrivirea e verificată pe ce trece prin zone, nu direct pe timpii de așteptare. Geamănul în timp
+real din dispecerat are rețeaua și rutele geamănului corectat, dar nu e rularea comparată mai sus cu camera. El primește
+cererea estimată din numărătorile publicate ale camerei pentru 8.11.2026, sfert cu sfert, cu aceeași estimare și cu
+aceiași factori de corecție ca scenariile măsurii noi, dar fără traficul de fond, și o pune în simulare cu pașii din
+§ 5.5. Nicio oră din 8.11.2026 nu e printre orele comparate mai sus cu camera, iar simularea nu e validată față de
+cameră (TU-100, TU-17). Cât a mers colectarea, el primea debitele brute ale camerei, cu proporții declarate.
 
 ## 7. Controlul inteligent al semafoarelor
 
@@ -2228,9 +2281,10 @@ pornește schimbarea abia când acesta s-a încheiat, iar degajarea pietonilor, 
 planului, controlerul nu încheie singur verdele la 90 s, așa că plafonul îl verifică `control/urmeaza.py` înainte să
 primească o amânare: una care ar duce verdele peste 90 s e refuzată, iar pe ecran butonul devine „Nu se mai poate
 amâna”. Cât durează degajarea, galbenul, roșul ori golirea scurtă a centrului, și pe o fază din afara planului, nu se
-primește nicio intervenție. `control/signals.py`, `control/faze.py` și `control/pasi.py` au rămas neschimbate. Un operator imitat de test, care
-apasă la întâmplare pe mii de secunde simulate și pe mai multe planuri, n-a produs nicio încălcare a acestor reguli
-(`tests/test_urmeaza.py`).
+primește nicio intervenție. `control/signals.py`, `control/faze.py` și `control/pasi.py` au rămas neschimbate. Nici
+redarea cererii unei zile în geamănul dispeceratului (§ 5.5) nu le atinge: ea schimbă doar ce vehicule și pietoni intră
+în simulare și încotro merg, nu semaforul. Un operator imitat de test, care apasă la întâmplare pe mii de secunde
+simulate și pe mai multe planuri, n-a produs nicio încălcare a acestor reguli (`tests/test_urmeaza.py`).
 
 ### 7.3 Algoritmul de învățare
 
@@ -2352,11 +2406,12 @@ conduce, omul supervizează**. Comenzile ajung doar la semaforul din simulare, n
 asta tot timpul. De la borna M4, ecranul e simplu și umple fereastra. În stânga stă schema mare a semaforului din simulare. În
 dreapta, sus, panoul comenzilor spune ce face semaforul acum, ce verde urmează și peste câte secunde; lângă ele, două butoane
 amână ori grăbesc acel verde, iar dedesubt, rândul care spune cine conduce are butonul „Comandă manuală”. Sub panou stă camera:
-o fotografie de arhivă a pieței, care se poate ascunde. Restul, adică cozile pe străzi, graficul și traficul măsurat de cameră,
-e la un clic, în „Detalii”, pe toată lățimea. Ecranul arătat la borna M3 avea la prima vedere 655 de cuvinte și 10
-locuri de privit; cel de acum are 89 de cuvinte și 7 locuri („Înainte și după”, mai jos). De la încheierea colectării,
-pe 15.11.2026, traficul din simulare e profilul de referință (§ 5.3, § 5.5), o ipoteză, iar pagina o scrie în subsol.
-Cum a ajuns ecranul aici, de la M1 la M3, spune
+o fotografie de arhivă a pieței, care se poate ascunde. Restul, adică cozile pe străzi, graficul și traficul folosit în
+simulare, e la un clic, în „Detalii”, pe toată lățimea. Ecranul arătat la borna M3 avea la prima vedere 655 de cuvinte
+și 10 locuri de privit; cel de acum are 89 de cuvinte și 7 locuri („Înainte și după”, mai jos). Traficul din simulare e
+cererea estimată din numărătorile publicate ale camerei pentru duminică, 8.11.2026, sfert cu sfert, pe fereastra
+07:00–09:30, reluată de la capăt (§ 5.5); subsolul spune ziua și sfertul. Simularea nu e validată față de cameră, iar
+profilul de referință, o ipoteză (§ 5.3, TU-23), rămâne doar rezerva. Cum a ajuns ecranul aici, de la M1 la M3, spune
 § 12.3; la sfârșitul capitolului stă doar un rezumat („Drumul ecranului”, mai jos).
 
 Scriptul `scripts\7_dashboard.bat` pornește serverul și deschide pagina la `http://localhost:8050`; serverul răspunde doar pe
@@ -2381,8 +2436,9 @@ Imaginea aceluiași ecran la borna M4, `docs/imagini/dispecerat_m4.jpg`, rămân
 **Ce vede operatorul.** La prima vedere, fără niciun clic, pagina umple fereastra și nu se derulează. Sus stau
 titlul, butonul „Ajutor” și nota „Comenzile de aici schimbă doar semaforul din simulare. Semafoarele reale din piață nu se
 schimbă.” Dedesubt, în stânga, pe mai mult de jumătate din lățime, stă schema semaforului din simulare, cu culoarea fiecărei
-intrări și cu o bară pentru vehiculele oprite; în colțurile ei de jos, butonul „Detalii” și subsolul, „Trafic: profil de
-referință (ipoteză).” În dreapta, sus, panoul comenzilor spune, de sus în jos: ce fază e verde acum, de exemplu „Verde pe
+intrări și cu o bară pentru vehiculele oprite; în colțurile ei de jos, butonul „Detalii” și subsolul, care spune de unde
+vine traficul simulării, de pildă „Trafic: după numărătorile camerei, 8.11.2026, 08:00–08:15.”, cu sfertul redat acum.
+În dreapta, sus, panoul comenzilor spune, de sus în jos: ce fază e verde acum, de exemplu „Verde pe
 Magheru și Lascăr Catargiu”; ce urmează, de exemplu „Urmează: verde pe Bd. Dacia, est și vest, peste ≈41 s.”; butoanele
 „Amână cu 15 s” și „Schimbă acum”; urmarea ultimei comenzi, într-un loc ținut liber, ca panoul să nu crească
 la primul clic; și cine conduce, de exemplu „Culorile le schimbă: un calculator, singur, cu «Planul observat».”, cu
@@ -2413,24 +2469,37 @@ Simularea nu folosește imaginea camerei, iar proiectul nu citește, nu prelucre
 
 La un clic stau „Detaliile” și „Ajutor”. Butonul „Detalii” deschide, pe toată lățimea, trei cartonașe așezate sub rândul de
 sus, pe aceleași coloane: sub schemă, graficul cozilor din ultimele 10 minute; sub cameră, „Semaforul, în cifre”, cu cât
-ține verdele de acum, câte vehicule așteaptă pe fiecare stradă și ultimele comenzi; sub panoul comenzilor, traficul măsurat
-de cameră până la încheierea colectării. Pe ecranul lat, propoziția de sus din „Semaforul, în cifre”, care spune pasul
+ține verdele de acum, câte vehicule așteaptă pe fiecare stradă și ultimele comenzi; sub panoul comenzilor, traficul
+folosit în simulare: cererea sfertului de acum, cu banda sferturilor ferestrei. Pe ecranul lat, propoziția de sus din
+„Semaforul, în cifre”, care spune pasul
 semaforului, își păstrează locul, ca ecranul să nu se miște când ea se lungește. La fel, rândul celei mai lungi cozi are
 de la început loc pentru două rânduri, așa că o egalitate între străzi nu mai mută nimic de sub el. Cât sunt deschise,
 schema, camera și panoul comenzilor stau pe un singur rând, mai scund: schema în stânga, camera la mijloc, panoul în
 dreapta, cu butoanele lui pe același loc. Fotografia, mai mică, rămâne prinsă de colțul ei de sus din dreapta, ca ora
 scrisă de cameră să se vadă întreagă. Același buton le închide. „Detaliile” deschise rămân așa și după reîncărcarea
 aceleiași file, cu F5, iar o filă nouă pornește cu ele închise.
-„Ajutor” explică semnele schemei, fazele, „Urmează” și cele două intervenții, cele două moduri, camera, „Detalii”,
-tastele, comanda manuală și licențele. Direcțiile comenzii manuale, cu fazele cu risc de blocare, apar doar în modul manual.
+„Ajutor” explică semnele schemei, fazele, „Urmează” și cele două intervenții, cele două moduri, camera,
+„Detalii”, sursa traficului din simulare, cu ziua și fereastra redării, tastele, comanda manuală și
+licențele. Direcțiile comenzii manuale, cu fazele cu risc de blocare, apar doar în modul manual.
 Serverul mai răspunde la cererile pentru starea senzorului și, doar pentru paginile istorice ale bornelor M1 și M2, pentru
 fluxul camerei, dar pagina de acum nu le face; adresa pentru ultimul cadru al camerei, `/api/frame.jpg`, a fost scoasă.
-Numărătorile camerei de
-până la încheierea colectării stau în „Detalii”, sub titlul „Trafic măsurat de cameră, nefolosit în simulare”, cu
-eticheta „până pe 15.11.2026”; de la 48 de ore în sus, vârsta lor se scrie în zile. Sunt brute, fără corecții: Lascăr
-Catargiu apare ziua de 2–3 ori sub traficul real pe 25–26.10 și pe 1.11 și de 4–7 ori pe 2–4.11, iar seara, aproape
-deloc (§ 5.5). Numărătorile se văd doar pe calculatorul care a colectat: într-o copie nouă a depozitului, tabelul
-spune „Nu sunt măsurători ale camerei de arătat aici.”, iar eticheta lipsește (§ 11.5).
+
+**Traficul din simulare.** Al treilea cartonaș din „Detalii” are titlul „Trafic din numărătorile camerei, folosit în
+simulare” și o notă cu sfertul de acum, de pildă „Sfertul 08:00–08:15 din 8.11.2026, cu factorii de corecție. Simularea
+nu e validată față de cameră.” Dedesubt stau o bandă mică, cu câte o bară pentru fiecare sfert al ferestrei, cu sfertul
+de acum scos în evidență și cu linia punctată a profilului de referință, apoi tabelul intrărilor și al ieșirilor, în
+vehicule pe oră, rândul pietonilor din simulare și sursa numărătorilor. Cifrele sunt cererea estimată, nu traficul
+pieței (§ 5.5, TU-100). Dacă un sfert ar lipsi din tabel ori redarea ar da o eroare, geamănul trece singur pe profilul
+de referință, fără să se oprească, iar titlul devine „Trafic folosit în simulare: profil de referință”. Tabelul zilei e
+publicat, deci cartonașul are cifre și într-o copie nouă a depozitului, de îndată ce geamănul rulează.
+
+**Pentru specialiști.** Geamănul pornește implicit cu `--trafic zi`; `--ora-zilei HH:MM` fixează ora de pornire în
+fereastră, iar `--trafic profil` e ieșirea de urgență: subsolul scrie atunci „Trafic: profil de referință (ipoteză).”,
+ca la borna M4. Cererea pleacă spre pagină în cheia `cerere` a stării: sursa, sfertul, intrările, ieșirile, pietonii și
+banda ferestrei, cu profilul alături. Un geamăn mai vechi, fără cheie, lasă subsolul pe textul setului de date, din
+`config/set_date.json`, iar cu o cheie care nu se poate citi, subsolul nu spune nimic. Testele:
+`tests/test_cerere_zi.py`, `tests/test_live_twin_pasi.py` (`TestBuclaRedare`, cu SUMO) și, pentru pagină, `TestPagina`
+și `TestDetaliiCuCererea` din `tests/test_dispecerat.py`.
 
 **Ce rămâne de șlefuit.** Ecranul are câteva limite știute. La 1280 × 720, cartonașele
 „Detaliilor” au bare de derulare, iar când imaginea în direct e cerută ori nu se deschide, cu confirmarea revenirii la
@@ -2513,9 +2582,11 @@ nu se primește nicio intervenție (§ 7.2). Pe pagină, un buton care reapare s
 e pe drum, celălalt buton așteaptă.
 
 Ce e testat: secunda anunțată e comparată cu ce face apoi controlerul adevărat, fără nicio diferență admisă, pe mii de secunde
-și pe mai multe planuri (`tests/test_urmeaza.py`), apoi în bucla adevărată a geamănului, cu SUMO, unde și efectul celor două
-intervenții se citește din culorile semaforului (`tests/test_live_twin_bucla_interventii.py`). Un operator imitat de test, care apasă la
-întâmplare, n-a produs nicio încălcare a regulilor semaforului. Canalul, serverul și citirea fișierului au testele lor
+și pe mai multe planuri (`tests/test_urmeaza.py`), apoi în bucla adevărată a geamănului, cu SUMO, unde și efectul celor
+două intervenții se citește din culorile semaforului, pe profilul de referință, cu `--trafic profil`
+(`tests/test_live_twin_bucla_interventii.py`); redarea cererii zilei are bucla ei, tot cu SUMO
+(`tests/test_live_twin_pasi.py`, `TestBuclaRedare`). Un operator imitat de test, care apasă la întâmplare, n-a produs
+nicio încălcare a regulilor semaforului. Canalul, serverul și citirea fișierului au testele lor
 (`tests/test_canal.py`, `tests/test_server_interventie.py`, `tests/test_live_twin_canal.py`, `tests/test_live_twin_urmeaza.py`),
 iar pagina, pe ale ei, în Chrome fără fereastră (`tests/test_dispecerat.py`). Ce nu e dovedit: niciun efect al intervențiilor
 asupra traficului, adică asupra cozilor ori a timpilor de așteptare; testele privesc doar semaforul. Nici reîncărcarea paginii
@@ -2592,8 +2663,9 @@ cu oameni; sondarea din 3–7.11 a privit ecranele M1 și M2. Starea datelor din
 nu o clipă reală a pieței; doar starea senzorului dată ecranului arătat la M3 e una reală, de la 15.11.2026, 08:10.
 
 **Demonstrația bornei M4.** Demonstrația se pornește cu `scripts\M4_demonstratie.bat` (§ 11.5). El pornește doar dispeceratul
-și geamănul, fără cameră, pe profilul de referință, apoi deschide prezentarea și dispeceratul într-o fereastră nouă de
-Chrome. La pornire șterge orice intervenție rămasă de la o probă, iar dacă geamănul nu rulează, și comanda rămasă, ca un
+și geamănul, fără cameră, pe cererea estimată a zilei de 8.11.2026 (§ 5.5), apoi deschide prezentarea și dispeceratul
+într-o fereastră nouă de Chrome. La pornire șterge orice intervenție rămasă de la o probă, iar dacă geamănul nu rulează,
+și comanda rămasă, ca un
 geamăn pornit de el să înceapă pe „Planul observat”. Tot atunci mută jurnalul comenzilor vechi într-o arhivă locală, ca
 „Ultimele comenzi” din „Detalii” să arate doar comenzile demonstrației. Înaintea pașilor, Ctrl+0 în fila dispeceratului aduce
 mărirea navigatorului la 100%, mărimea la care e verificată pagina. Cei opt pași ai demonstrației sunt: pornirea; „Amână
@@ -2603,12 +2675,16 @@ observat”, cu confirmarea ei; camera ascunsă; „Detalii”. Direcția aleas�
 Catargiu”, alteori „Verde pe Bd. Dacia, est și vest”. Pe direcția care are deja verde, pagina ar spune doar că faza e deja
 activă. Între „Comandă manuală” și „Da, preiau comanda” nu se zăbovește: dacă între timp semaforul pornește o schimbare,
 confirmarea se retrage singură. Capturile pașilor, fiecare cu textul de pe ecran, se fac fără server și fără rețea cu
-`python -m romana.dashboard.capturi --versiune curent --demonstratie`, la 1536 × 730. Ca pe viu, capturile
-pașilor 4, 5 și 6 pornesc fiecare din cea dinainte; în capturi, preluarea se cere pe verdele Daciei, adus de „Schimbă acum”,
-direcția duce de acolo la Magheru și Lascăr Catargiu, iar revenirea pornește din comanda manuală aplicată. Capturile
-pașilor 2 și 3 arată efectul intervenției, iar stările pasului 5 sunt cele ale controlerului adevărat; două teste le leagă de
-cod (`tests/test_capturi_prezentare.py`, `TestEfectulInterventiilor` și `TestComandaManualaDinDacia`). Niciun pas nu apasă
-„În direct”, deci nicio captură nu arată playerul.
+`python -m romana.dashboard.capturi --versiune curent --demonstratie`, la 1536 × 730. Fiecare captură primește cererea
+sfertului în care cade ceasul ei, socotită cu aceleași funcții ca geamănul; ceasul e dat cu `--ceas` ori, fără el, luat
+din clipa pornirii comenzii, iar o oră din afara ferestrei 07:00–09:30 dă primul ei sfert. Cu `--ceas` la 08:10, pasul
+„Detalii” arată cartonașul cererii sfertului 08:00–08:15 (`tests/test_capturi_prezentare.py`,
+`TestCerereaInDemonstratie`). Ca pe viu, capturile pașilor 4, 5 și 6 pornesc fiecare din cea dinainte; în capturi,
+preluarea se cere pe verdele Daciei, adus de „Schimbă acum”, direcția duce de acolo la Magheru și Lascăr Catargiu, iar
+revenirea pornește din comanda manuală aplicată. Capturile pașilor 2 și 3 arată efectul intervenției, iar stările
+pasului 5 sunt cele ale controlerului adevărat; două teste le leagă de cod (`tests/test_capturi_prezentare.py`,
+`TestEfectulInterventiilor` și `TestComandaManualaDinDacia`). Niciun pas nu apasă „În direct”, deci nicio captură nu
+arată playerul.
 
 **Proba pe viu (16.11.2026).** Demonstrația s-a încercat pe viu pe ecranul de dinaintea reașezării, iar în urma
 scăpării găsite atunci, „Da” nu trimite nimic fără confirmarea la vedere (commit-ul `becbb4a`; povestea probei, în
@@ -2684,8 +2760,8 @@ camerei, deci cu acest cartonaș
 gol. Înaintea probei, starea aceasta a fost măsurată în Chrome fără fereastră, la 1536 × 730 și la 1536 × 700, în repaus, cu
 o comandă în urmărire și cu cinci comenzi în listă, și cu numere de trei și de patru cifre: niciun cartonaș n-a avut bară,
 nimic n-a fost tăiat, pagina nu s-a derulat, iar în afara cartonașului traficului nimic nu s-a mutat față de cartonașul gol;
-sub tabel rămâneau 10,5 px liberi. Pagina n-a trebuit schimbată, iar patru teste noi țin această stare
-(`TestDetaliiCuDateVechi`).
+sub tabel rămâneau 10,5 px liberi. Pagina n-a trebuit schimbată atunci, iar patru teste au ținut această stare; acum,
+cartonașul arată cererea folosită în simulare, cu testele lui în `TestDetaliiCuCererea`.
 
 La a cincea probă, toți pașii demonstrației și „Ajutor” au mers la 1536 × 730, iar în cadrul de 1536 × 700, comanda manuală,
 cu cele două confirmări ale ei, și „Detalii”. „Amână cu 15 s” a dat „Aplicat la 08:42:12: «Amână», cu 15 s mai târziu decât
@@ -2700,8 +2776,9 @@ fără nicio alertă; primele ≈7 s n-au fost văzute. În ele, până scrie ge
 pentru scurt timp, starea simulării rămasă din 15.11, cu alerta „Simularea nu mai trimite date.”, cum a arătat măsurarea de
 dinaintea probei. Proba a mai văzut un lucru mărunt: la întoarcerea în „Planul observat”, timp de ≈1 s, panoul comenzilor a
 rămas fără cele două butoane, iar cartonașul camerei a urcat, apoi totul a revenit la loc. Lucrul acesta s-a îndreptat tot
-pe 19.11.2026, iar a șasea probă a confirmat îndreptarea (mai jos). Capturile pașilor, făcute fără măsurătorile camerei,
-arată la pasul 8 cartonașul traficului gol. Pe pagina acestei probe, din cele 328 de teste ale paginii, 327 au trecut și unul
+pe 19.11.2026, iar a șasea probă a confirmat îndreptarea (mai jos). Capturile pașilor, făcute atunci fără măsurătorile
+camerei, arătau la pasul 8 cartonașul traficului gol; acum, el arată cererea sfertului 08:00–08:15. Pe pagina acestei
+probe, din cele 328 de teste ale paginii, 327 au trecut și unul
 a fost sărit, iar din cele 1 311 ale suitei întregi, 1 309 au trecut și 2 au fost sărite: două teste care în noaptea dinainte
 se săriseră, fiindcă le lipseau niște fișiere locale, au rulat de data aceasta și au trecut.
 
@@ -2736,11 +2813,11 @@ direct la așezarea întreagă a planului, cu „Ce urmează” în aceeași cli
 așezare intermediară. Când întoarcerea a căzut chiar înaintea unei schimbări de fază ori în ea, pe același loc a stat, în locul
 lui „Schimbă acum”, nota „Se schimbă oricum, curând”, ori, în locul ambelor butoane, nota „Schimbarea a pornit: butoanele
 revin după ea.”. La intrarea în comanda manuală, panoul a rămas 1,6–2,5 s fără „Ce urmează”, cât comanda era pe drum, cum e
-gândit: pagina scoate „Ce urmează” chiar la „Da”. Cu „Detalii” deschise, în starea pe care o arată demonstrația, cu ultimele
-valori ale camerei, ecranul a fost citit în fiecare secundă, pe câte un ciclu întreg al semaforului și cu o comandă în
-urmărire: 266 de citiri la 1536 × 730 și 261 la 1536 × 700. Fiecare element urmărit a avut o singură poziție și o singură
-mărime; niciun cartonaș n-a avut bară, niciun rând n-a fost tăiat, pagina nu s-a derulat, iar sub tabelul traficului au
-rămas 11,8 px liberi, la ambele mărimi. Consola n-a arătat niciun mesaj.
+gândit: pagina scoate „Ce urmează” chiar la „Da”. Cu „Detalii” deschise, în starea pe care o arăta atunci demonstrația,
+cu ultimele valori ale camerei, ecranul a fost citit în fiecare secundă, pe câte un ciclu întreg al semaforului și cu o
+comandă în urmărire: 266 de citiri la 1536 × 730 și 261 la 1536 × 700. Fiecare element urmărit a avut o singură poziție
+și o singură mărime; niciun cartonaș n-a avut bară, niciun rând n-a fost tăiat, pagina nu s-a derulat, iar sub tabelul
+traficului au rămas 11,8 px liberi, la ambele mărimi. Consola n-a arătat niciun mesaj.
 
 A șasea probă a măsurat și primele secunde de după pornire, fără navigator, cerând starea de la server de aproape patru ori
 pe secundă. Serverul a răspuns la 1,2 s după pornirea lansatorului, iar timp de cel mult 2,2 s a dat starea simulării rămasă
@@ -2807,8 +2884,9 @@ Fotografia camerei are un text alternativ, iar playerul, un titlu, pentru citito
 urmarea unei direcții alese de mână rostește primul pas și rezultatul, nu și pașii și secundele de la mijloc; urmarea
 celorlalte comenzi și a intervențiilor se rostește întreagă. Subsolul, în colțul schemei, arată permanent sursa traficului
 și atribuirea cerută pentru OSM; atribuirea SUMO și legătura către codul sursă, publicat sub licența AGPL-3.0, sunt în
-„Ajutor”, sursa imaginii camerei stă în bara de sub ea, iar sursa măsurătorilor camerei, Webcam România, e în „Detalii”, lângă
-tabelul lor. Toate legăturile din pagină, spre OSM, spre codul sursă și spre pagina camerei, se deschid într-o filă nouă, ca
+„Ajutor”, sursa imaginii camerei stă în bara de sub ea, iar sursa numărătorilor din care vine cererea zilei, Webcam
+România, e în „Detalii”, sub tabelul cererii. Toate legăturile din pagină, spre OSM, spre codul sursă și spre pagina
+camerei, se deschid într-o filă nouă, ca
 dispeceratul să rămână deschis.
 
 **Comanda urmărită pas cu pas.** În panoul comenzilor, fiecare comandă e urmărită până se aplică, iar o fază aleasă în
@@ -2818,8 +2896,9 @@ semaforul din nou, fiindcă hotărăște la fiecare 5 s; la fiecare pas spune ș
 cerut vine după galben, roșu și verdele minim al fazei de acum; pe geamănul corectat, și după ce pietonii de pe Dacia
 își primesc verdele și termină traversarea, deci cazul cel mai lung are 60 s simulate (§ 6.5, § 7.2). Dacă simularea
 nu citește sau nu aplică o comandă la timp, pagina o spune limpede, iar după o reîncărcare a paginii urmărirea
-continuă. Debitul de pietoni stă în „Detalii”, în „numărări/oră”, nu în „persoane/oră”, fiindcă un pieton se numără o
-dată pe fiecare trecere (§ 4.4).
+continuă. În „Detalii”, pietonii sunt cei din simulare, pe oră, pe toate trecerile: agenți ai simulării, nu persoane
+numărate, fiindcă cererea de pietoni a geamănului e socotită cu factori aleși, nu măsurați, ori, pe profilul de
+referință, e chiar ipoteza lui (§ 6.5, TU-77, TU-23).
 
 **Pentru specialiști.** Termenul unei faze cerute e timpul simulat până la ea, socotit când simularea citește comanda,
 plus 3 s; pagina anunță o comandă pe care simularea n-a citit-o în 10 s sau o fază neaplicată până la termen. După o
@@ -2956,7 +3035,7 @@ Numerele TU rămân aceleași și când textul se mută. Un număr scos din tabe
 | TU-20 | Cât acoperă valurile măsurate semaforul rejucat | 78–95% la orele încărcate, 0–44% la cele liniștite | măsurat, fără comparație | camera | § 6.5 | `validare_geaman.csv` |
 | TU-21 | Diagnoza din 4.11: pe Dacia vest, geamănul descarcă prea încet după linia de oprire | ≈0,4 vehicule pe secundă de verde; 17–21 față de 33–37 pe ciclu | ipoteză | geamănul corectat; rata pe ciclu, fără fișier public | § 9.2 | `geaman_cor_2026-11-03.csv` (debitele); rata pe ciclu, fără fișier public |
 | TU-22 | Lascăr Catargiu în geamănul în timp real, cu debitele brute ale colectării | de 2–3 ori (25–26.10, 1.11) și de 4–7 ori (2–4.11) sub real | măsurat, fără comparație | geamănul în timp real, cu cameră; azi fără obiect | § 5.5 | `data/counts/numaratori_*.csv` și `data/counts_cor/numaratori_*.csv` (25–26.10, 1–4.11) |
-| TU-23 | Profilul de referință, traficul dispeceratului de acum | 2 060 veh/h | ipoteză | geamănul vechi; neverificat pe geamănul corectat | § 5.3 | `config/demand_v2.json` (`profil_referinta`) |
+| TU-23 | Profilul de referință, rezerva traficului din dispecerat: cu `--trafic profil` și pentru un sfert lipsă ori o eroare a redării | 2 060 veh/h | ipoteză | geamănul vechi; neverificat pe geamănul corectat | § 5.3, § 8 | `config/demand_v2.json` (`profil_referinta`) |
 | TU-24 | Simulările sunt deterministe: aceeași strategie, același scenariu și același seed dau același rezultat | rulări din 4 fișiere publicate, identice | măsurat, fără comparație | testele; reproducerea descrisă în Anexa A, nerefăcută aici | § 11.8, Anexa A | fișierele refăcute din Anexa A |
 
 **C. Ce s-a ales: rezultatul de azi**
@@ -3042,6 +3121,7 @@ Numerele TU rămân aceleași și când textul se mută. Un număr scos din tabe
 | TU-83 | Fidelitatea virajelor în scenarii | GEH < 5 la 89–100% din viraje (≈94%) | măsurat, fără comparație | scenariile zi_ din 21–29.10 (35) | § 5.4 | `sumo/demand/zi_<zi>_<ora>/raport_cerere.json` (`tipuri.<tip>`, ieșirea lui `routeSampler`), cu `mismatch_*.xml` alături |
 | TU-84 | Pe întuneric, detecția se schimbă când Soarele e la ≈4° sub orizont | ≈4° ± ≈1° (6 seri, 4 dimineți) | măsurat, fără comparație | camera; fără fișier public | § 5.1 | `src/romana/bridge/od_estimation.py` (`PRAG_INTUNERIC_GRADE` și sferturile care decid); măsurătoarea pe zile, fără fișier public |
 | TU-85 | Prioritatea inversă la cele 4 treceri de pe ieșiri | fără ea: pierderea +32–42%; Dacia est la 14–18% sub cameră, față de 3–5% | măsurat, fără comparație | geamănul corectat; fără fișier public | § 6.5 | fără fișier public |
+| TU-100 | Cererea zilei de duminică, 8.11.2026, pe care o folosește geamănul dispeceratului: estimată din numărătorile publicate ale camerei, sfert cu sfert, pe fereastra 07:00–09:30, reluată | 96 de sferturi, dintre care lipsesc cele de la 11:00 și 11:15 (o oprire anunțată a colectării, în acea zi); în fereastră, de la ≈1 173 veh/h, în sfertul de la 07:15, la ≈2 521 veh/h, în cel de la 09:00 (profilul de referință, TU-23: 2 060 veh/h); la 07:00 și la 07:15, cu factorii brațelor extrapolați | ipoteză | camera: numărătorile publicate, cu estimarea și factorii măsurii noi (TU-59); o estimare, nevalidată ca cerere a pieței; nicio oră a zilei nu e printre cele pe care poarta geamănului le compară cu camera (TU-16), iar simularea nu e validată față de cameră (TU-17) | § 5.5, § 6.5, § 8, § 10 | `cerere_zi_2026-11-08.json` (`sferturi`, `metoda`, `excluderi`), `config/redare_zi.json` (`fereastra`) |
 
 TU-86 (viteza antrenării în paralel) a ieșit din tabel pe 19.11.2026: e un amănunt de lucru, nu un rezultat, iar
 povestea lui rămâne în § 7.3.
@@ -3522,7 +3602,8 @@ Primele limite țin de datele camerei:
 | 4.11 | numărătorile, cu scenariile măsurii noi | ziua de validare (§ 9.2) |
 | 5 și 6.11 | numărătorile, cu scenariile măsurii noi | zilele de test, prelucrate doar până la geamăn și poartă, fără strategii (§ 9.2) |
 | 7.11, sâmbătă | numărătorile, cu scenariile măsurii noi | ziua de generalizare, prelucrată tot doar până la geamăn și poartă |
-| 8–14.11 | doar numărătorile; 14.11 e ultima zi a setului | – |
+| 8.11, duminică | doar numărătorile | cererea zilei, estimată din ele pe sferturi, pe care o folosește geamănul dispeceratului pe fereastra 07:00–09:30 (§ 5.5, § 11.5, TU-100) |
+| 9–14.11 | doar numărătorile; 14.11 e ultima zi a setului | – |
 
 Următoarele limite țin de geamănul digital, replica pieței în simulatorul SUMO:
 
@@ -3573,6 +3654,14 @@ Următoarele limite țin de geamănul digital, replica pieței în simulatorul S
   cele 5 ore pe 7.11, sâmbătă. Dacia vest nu e un rând al porții, iar acolo geamănul rămâne sub cameră și sâmbăta,
   cu 26–28% la vârf și la prânz (TU-18): o poartă trecută nu face din geamăn unul validat (§ 9.2). Rezultatele
   geamănului arată ce se întâmplă în geamăn, nu pe stradă.
+* **Cererea zilei redate în geamăn.** Geamănul dispeceratului primește cererea estimată din numărătorile camerei pentru
+  o singură zi, duminică, 8.11.2026, și doar pe fereastra 07:00–09:30, pe care o reia de la capăt. Cererea e socotită cu
+  aceiași factori de corecție și cu aceeași distribuție a priori a destinațiilor ca scenariile măsurii noi, deci are
+  limitele datelor camerei, de mai sus. La 07:00 și la 07:15, Soarele e aproape de orizont, într-o bandă de lumină pe
+  care clipurile de referință n-o acoperă, așa că factorii brațelor sunt extrapolați. Pietonii din cerere sunt agenți ai
+  simulării, nu persoane numărate, iar ocolirea pe inel a vehiculelor de pe Magheru e în cerere sub cea din cameră, cel
+  mai mult duminica. Simularea nu e validată față de cameră: dispeceratul arată cererea estimată pusă în geamăn, nu
+  traficul pieței din acea dimineață (TU-100, TU-17).
 
 Ultimele limite privesc folosirea sistemului pe un semafor real sau într-un alt produs:
 
@@ -3600,9 +3689,9 @@ Ultimele limite privesc folosirea sistemului pe un semafor real sau într-un alt
   locuri de privit, nu cât de ușor îl folosește un om: ecranul nou n-a trecut printr-o sondare, iar cea din 3–7.11 a
   privit ecranele M1 și M2 (§ 8). „Amână cu 15 s” și „Schimbă acum” schimbă doar semaforul din simulare, doar cât
   conduce „Planul observat”; efectul lor asupra cozilor și a timpilor de așteptare nu e măsurat, iar geamănul nu e
-  validat față de cameră (§ 6.5). Traficul demonstrației e profilul de referință, o ipoteză. Textul din subsolul
-  dispeceratului vine din `config/set_date.json`, nu din starea geamănului: la o colectare nouă, ar trebui legat iar de
-  sursa traficului.
+  validat față de cameră (§ 6.5). Traficul demonstrației e cererea estimată din numărătorile camerei pentru 8.11.2026,
+  nu traficul pieței, iar subsolul dispeceratului spune sfertul ei de acum, așa cum îl trimite geamănul (§ 5.5,
+  TU-100).
 * **Playerul camerei din dispecerat.** „În direct” arată imaginea neestompată a camerei, deci nu se apasă cu
   ecranul partajat ori la o prezentare. Playerul e al Webcam România: poate lipsi, poate cere apăsarea lui ▶, iar
   din pagină nu se poate verifica ce arată. Proiectul nu citește și nu păstrează nimic din el (§ 4.5, § 8).
@@ -3625,6 +3714,9 @@ Ultimele limite privesc folosirea sistemului pe un semafor real sau într-un alt
   cine cedează pe stradă, regula keepClear și cedarea de la îmbinarea de după linia de
   oprire de pe Dacia vest (§ 9.2). Abia un geamăn care trece poarta și în zilele lucrătoare poate compara din nou
   planurile, inclusiv pe zile din alte anotimpuri;
+* redarea în geamăn a altor zile ori a unei ferestre mai lungi din 8.11, după o probă cu regula scrisă înaintea
+  rulării, apoi compararea redării cu numărătorile camerei pe aceleași sferturi, care ar spune cât de aproape e
+  simularea de cameră pe sferturile redate;
 * verificarea pe mai multe zile a pragului de încetinire, după care alegerea ferestrelor, adică a orelor simulate din
   fiecare zi, lasă deoparte intervalele în care prelucrarea imaginilor a încetinit (§ 4.6);
 * la o colectare nouă: rata de cadre, adică numărul de imagini prelucrate pe secundă, scrisă direct în jurnalul
@@ -3735,7 +3827,7 @@ fără a colecta date noi. Jurnalul de traiectorii păstrează drumurile vehicul
 
 | Pasul | Comanda | Ce trebuie să apară |
 |---|---|---|
-| Teste automate | `scripts\teste.bat`, la fel în fereastra de comandă și în PowerShell | mesajul `OK` la sfârșitul celor peste 1 000 de teste. Unele au nevoie de o unealtă în plus și, fără ea, sunt sărite: cele ale sondării folosesc Node.js și Chrome sau Edge, cele ale paginii dispeceratului, Chrome, iar cele ale pașilor din geamăn, SUMO. Testele verifică numărarea pe origine și destinație (O–D), pietonii, sensul de mers, renumărarea, statisticile pe perechi, validarea și comparația cu fișierele publicate, scenariile cu participanți indisciplinați, numărătoarea de referință, calibrarea camerei, recunoașterea prelucrării încetinite (`calitate`), veghea fluxului de cadre (`veghe`), paznicul colectării (`paznic`), fișa senzorului (`fisa_senzor`), starea senzorului (`senzor`), serverul și pagina dispeceratului (`dashboard`), cu ecranul simplu și pragurile lui, de cel mult 90 de cuvinte și 7 locuri de privit la prima vedere, camera din pagină (fotografia de arhivă, playerul și oblonul), umplerea ferestrei, „Detalii” pe lățime și un mod pornit din afara paginii, pașii schimbării de fază (`pasi`), anunțul „Ce urmează” și cele două intervenții (`urmeaza`), canalul lor (`canal`), serverul care le primește (`server_interventie`), geamănul care le citește, și în bucla cu SUMO (`live_twin_canal`, `live_twin_urmeaza`, `live_twin_bucla_interventii`), capturile prezentării și ale demonstrației bornei M4 (`capturi`), lacătul care ține geamănul într-un singur exemplar, programul real al semaforului (`program_real`), comparația geamănului cu camera și poarta (`valideaza_geaman`), lanțurile de noapte (`lant_zilnic`, `lant_cor`), verdele continuu pe treceri (`treceri`), golurile și intervalele excluse din `scenarii_zi` și exportul documentației în PDF, cu formulele și diagrama lui (`doc_pdf`), și cele două verificatoare ale textului, cel al cifrelor și cel al trimiterilor (`verifica_cifre`, `verifica_trimiteri`, § 11.9) |
+| Teste automate | `scripts\teste.bat`, la fel în fereastra de comandă și în PowerShell | mesajul `OK` la sfârșitul celor peste 1 000 de teste. Unele au nevoie de o unealtă în plus și, fără ea, sunt sărite: cele ale sondării folosesc Node.js și Chrome sau Edge, cele ale paginii dispeceratului, Chrome, iar cele ale pașilor din geamăn, SUMO. Testele verifică numărarea pe origine și destinație (O–D), pietonii, sensul de mers, renumărarea, statisticile pe perechi, validarea și comparația cu fișierele publicate, scenariile cu participanți indisciplinați, numărătoarea de referință, calibrarea camerei, recunoașterea prelucrării încetinite (`calitate`), veghea fluxului de cadre (`veghe`), paznicul colectării (`paznic`), fișa senzorului (`fisa_senzor`), starea senzorului (`senzor`), serverul și pagina dispeceratului (`dashboard`), cu ecranul simplu și pragurile lui, de cel mult 90 de cuvinte și 7 locuri de privit la prima vedere, camera din pagină (fotografia de arhivă, playerul și oblonul), umplerea ferestrei, „Detalii” pe lățime și un mod pornit din afara paginii, pașii schimbării de fază (`pasi`), anunțul „Ce urmează” și cele două intervenții (`urmeaza`), canalul lor (`canal`), serverul care le primește (`server_interventie`), geamănul care le citește, și în bucla cu SUMO (`live_twin_canal`, `live_twin_urmeaza`, `live_twin_bucla_interventii`), cererea zilei pe care o redă geamănul (`cerere_zi`), capturile prezentării și ale demonstrației bornei M4 (`capturi`), lacătul care ține geamănul într-un singur exemplar, programul real al semaforului (`program_real`), comparația geamănului cu camera și poarta (`valideaza_geaman`), lanțurile de noapte (`lant_zilnic`, `lant_cor`), verdele continuu pe treceri (`treceri`), golurile și intervalele excluse din `scenarii_zi` și exportul documentației în PDF, cu formulele și diagrama lui (`doc_pdf`), și cele două verificatoare ale textului, cel al cifrelor și cel al trimiterilor (`verifica_cifre`, `verifica_trimiteri`, § 11.9) |
 | Simulare vizuală | `scripts\8_simulare_gui.bat` | fereastra grafică a simulatorului, SUMO-GUI, cu ora de vârf din 26.10.2026, pe geamănul corectat; semaforul pieței merge pe planul observat, 72/48/3 |
 | Comparație vizuală | `scripts\8_simulare_gui.bat sumo\scenarios\cor_zi_2026-10-26_varf.sumocfg --strategie fix_referinta` | aceeași oră, cu semaforul pe planul fix de referință. Scriptul ia întâi scenariul, apoi strategia |
 | Comparația în geamăn | `scripts\9_demo_comparatie.bat` (~4 min) | vârful din 26.10, pe geamănul corectat, simulat cu planul de referință, cu planul observat și cu Presiune maximă, un algoritm clasic fără învățare: 15 simulări, 3 strategii × 5 seed-uri, cel mult 8 deodată. Rezultatele apar pe categorii de participanți, iar fișierele de lucru ale simulărilor, `tripinfo_*` și `ciocniri_*`, se scriu în `outputs\demo`, nu printre rezultatele publicate, și se șterg după citire; la sfârșit, fereastra așteaptă o tastă. Agentul IA, retras (§ 9.2, TU-35), intră doar cu `--cu-agent`, ca istoric, cu modelul `models\ppo_romana_cal.zip`. Comparația arată cum se compară strategiile, nu care e mai bună: pe o singură oră și pe câteva seed-uri, diferențele dintre planurile apropiate nu spun nimic. Pentru altă oră se adaugă `--scenariu` |
@@ -3785,9 +3877,9 @@ la camera publică, dacă fluxul ei răspunde: scripturile din al doilea tabel n
 | 3b | `3b_scenarii_zi.bat --zi AAAA-LL-ZZ` | găsește ora de vârf și ora cea mai liniștită a zilei. Adaugă dimineața, prânzul și seara, dacă sunt acoperite complet de date și nu se suprapun cu vârful. Apoi construiește scenariile SUMO, plus două variante de sensibilitate: vârful ×1,2 și liniștitul ×0,8. Implicit lucrează pe măsura veche și refuză zilele 28 și 29.10, ale căror scenarii sunt publicate (Anexa B.10), afară de `--doar-analiza`, care nu scrie nimic. Cu `--masura cor`, lucrează pe măsura nouă (§ 9.2): numărătorile din `data\counts_cor`, cererea `config\demand_v2.json` și scenariile cu prefixul `cor_`. Pentru o zi fără jurnal de traiectorii publicat, ca 8–14.11, intervalele cu prelucrarea încetinită nu se pot scoate: comanda o spune și merge mai departe. Scenariile zilelor 8–14.11 nu sunt în depozit: pe o copie, o probă cu `--masura cor` pe una dintre aceste zile nu rescrie scenarii publicate, ci doar tipurile de vehicule, ca pasul 3 | ~5 min |
 | 3 | `3_genereaza_cerere.bat --nume X --de-la "..." --pana-la "..."` | construiește un singur scenariu, pe un interval de timp ales de utilizator; fără parametri, construiește `referinta_varf`, din profilul de referință. Pe măsura nouă se adaugă `--cerere demand_v2.json --counts data\counts_cor\numaratori_AAAA-LL-ZZ.csv`, cum face 3b cu `--masura cor` | ~1 min |
 | 5 | `5_evalueaza.bat --scenarii <fișierele zi_* / referinta_*>` | compară strategiile între ele. Opțiunile `--seeds` și `--seed-start` stabilesc câte seed-uri se folosesc și care este primul dintre ele; un seed este valoarea care pornește generatorul de numere aleatoare al simulării. Alte opțiuni: `--planuri 46,48,12`, `--adauga`. Scenariile se dau cale cu cale, ca în § 11.3, pentru că `cmd.exe` nu înlocuiește `*` cu lista fișierelor. Fără `--scenarii`, scriptul se oprește cu `FileNotFoundError` înainte de orice simulare, la scenariile `capacitate_*` și `indisciplinat_*`, care nu au fișierul `od_estimat.json`. Scriptul rescrie fișierele publicate `rezultate_brute.csv`, `rezultate.md` și `comparatie_strategii.png` din `docs\rezultate\`; refacerea lor este descrisă în § 11.8 | ~1 h |
-| 6 | `6_geaman_digital.bat` | pornește geamănul digital, adică replica virtuală a intersecției, în SUMO-GUI: traficul vine din profilul de referință, o ipoteză, fiindcă de la încheierea colectării nu mai sosesc măsurători ale camerei, iar semaforul merge pe planul observat, 72/48/3 (§ 5.5, § 6.5) | continuu |
+| 6 | `6_geaman_digital.bat` | pornește geamănul digital, adică replica virtuală a intersecției, în SUMO-GUI: traficul e cererea estimată din numărătorile camerei pentru 8.11.2026, sfert cu sfert, pe fereastra 07:00–09:30, reluată de la capăt, iar semaforul merge pe planul observat, 72/48/3 (§ 5.5, § 6.5, § 11.5). Cu `6_geaman_digital.bat --trafic profil`, traficul e profilul de referință, o ipoteză | continuu |
 | 7 | `7_dashboard.bat` | pornește dispeceratul, interfața web a operatorului, și deschide pagina lui, http://localhost:8050, în navigatorul implicit; fără geamăn pornit, pagina spune că simularea nu rulează | continuu |
-| – | `M4_demonstratie.bat [proba]` | lansatorul demonstrației bornelor M4 și M5, fără cameră: pornește doar ce lipsește dintre dispecerat și geamăn, fără SUMO-GUI, fiecare într-o filă numită a unei ferestre Windows Terminal, cu traficul pe profilul de referință; fără `wt` ori fără `curl`, iese de la început cu codul 4. La pornire șterge intervenția rămasă de la o probă, iar dacă geamănul nu rulează, și comanda și starea simulării rămase, ca demonstrația să înceapă pe „Planul observat”; tot atunci, jurnalul comenzilor vechi trece într-o arhivă locală, ca „Ultimele comenzi” să arate doar comenzile demonstrației. Apoi deschide o fereastră nouă de Chrome, mărită, cu prezentarea M5, `docs\prezentari\Prezentare_M5.pdf` (intră în depozit în ziua bornei, 6.12.2026), ori, dacă ea lipsește, cu prezentarea M4, `docs\prezentari\Prezentare_M4.pdf`, și cu dispeceratul la `http://127.0.0.1:8050/`; dacă lipsesc amândouă, o spune, iar prima filă rămâne goală. Cu `proba`, nu deschide Chrome și iese cu codul 1 dacă dispeceratul nu răspunde în 90 s; fără mediul `.venv`, iese cu codul 2, înainte să pornească ceva (§ 11.5) | cât ține demonstrația |
+| – | `M4_demonstratie.bat [proba]` | lansatorul demonstrației bornelor M4 și M5, fără cameră: pornește doar ce lipsește dintre dispecerat și geamăn, fără SUMO-GUI, fiecare într-o filă numită a unei ferestre Windows Terminal, cu geamănul pe cererea estimată a zilei de 8.11.2026; fără `wt` ori fără `curl`, iese de la început cu codul 4. La pornire șterge intervenția rămasă de la o probă, iar dacă geamănul nu rulează, și comanda și starea simulării rămase, ca demonstrația să înceapă pe „Planul observat”; tot atunci, jurnalul comenzilor vechi trece într-o arhivă locală, ca „Ultimele comenzi” să arate doar comenzile demonstrației. Apoi deschide o fereastră nouă de Chrome, mărită, cu prezentarea M5, `docs\prezentari\Prezentare_M5.pdf` (intră în depozit în ziua bornei, 6.12.2026), ori, dacă ea lipsește, cu prezentarea M4, `docs\prezentari\Prezentare_M4.pdf`, și cu dispeceratul la `http://127.0.0.1:8050/`; dacă lipsesc amândouă, o spune, iar prima filă rămâne goală. Cu `proba`, nu deschide Chrome și iese cu codul 1 dacă dispeceratul nu răspunde în 90 s; fără mediul `.venv`, iese cu codul 2, înainte să pornească ceva (§ 11.5) | cât ține demonstrația |
 | 10 | `10_documentatie_pdf.bat` | transformă documentația în PDF, cu pagini numerotate (`docs\DOCUMENTATIE.pdf`) | ~1 min |
 | – | `teste.bat [argumente pentru unittest]` | pornește toate testele automate, ca în § 11.3, și întoarce codul lor: 0 dacă au trecut toate | ~8 min pe laptopul de test |
 
@@ -3826,24 +3918,27 @@ scrie doar pagina HTML, fără Chrome, pentru verificări. Testele exportului, c
 
 ### 11.5 Demonstrația în timp real (~20 de minute)
 
-**Demonstrația de acum, fără cameră (bornele M4 și M5).** Colectarea de la cameră s-a încheiat pe 15.11.2026, la 09:08,
-și nu se repornește. Demonstrația arată dispeceratul și geamănul, pe profilul de referință, o ipoteză, și se pornește cu
+**Demonstrația de acum, fără cameră (bornele M4 și M5).** Colectarea de la cameră s-a încheiat pe 15.11.2026, la
+09:08, și nu se repornește. Demonstrația arată dispeceratul și geamănul, care primește cererea estimată din
+numărătorile camerei pentru 8.11.2026, sfert cu sfert, pe fereastra 07:00–09:30 (§ 5.5), și se pornește cu
 `scripts\M4_demonstratie.bat`. Fără Windows Terminal ori fără `curl`, lansatorul se oprește de la început, cu codul 4
-(§ 11.1). Altfel pornește doar ce lipsește, fiecare într-o filă numită a unei ferestre Windows Terminal: dispeceratul, dacă
-nu răspunde, și geamănul, fără SUMO-GUI, dacă nu rulează deja unul. Înainte șterge intervenția rămasă de la o probă, iar
-dacă geamănul nu rulează, și comanda și starea simulării rămase, ca demonstrația să înceapă pe „Planul observat”. Tot
-atunci, jurnalul comenzilor, `outputs/live/comenzi.jsonl`, se adaugă la capătul arhivei
+(§ 11.1). Altfel pornește doar ce lipsește, fiecare într-o filă numită a unei ferestre Windows Terminal: dispeceratul,
+dacă nu răspunde, și geamănul, fără SUMO-GUI, dacă nu rulează deja unul. Înainte șterge intervenția rămasă de la o
+probă, iar dacă geamănul nu rulează, și comanda și starea simulării rămase, ca demonstrația să înceapă pe „Planul
+observat”. Tot atunci, jurnalul comenzilor, `outputs/live/comenzi.jsonl`, se adaugă la capătul arhivei
 `outputs/live/comenzi_vechi.jsonl` și se șterge, ca „Ultimele comenzi” din „Detalii” să arate doar comenzile
 demonstrației; nimic nu se pierde, iar arhiva nu intră în depozit. La prima pornire pe o copie nouă a depozitului,
-geamănul își scrie întâi rutele candidate, deci pornește mai încet; comanda din § 11.2 le poate scrie dinainte. Pe
-calculatorul care a colectat, ultima măsurătoare a camerei rămâne, iar „Detalii” o arată cu eticheta
-„până pe 15.11.2026” și cu vârsta ei. Într-o copie nouă a depozitului, cartonașul traficului spune doar când s-a
-încheiat colectarea, iar în tabelul lui scrie „Nu sunt măsurători ale camerei de arătat aici.” Când dispeceratul
-răspunde, lansatorul deschide o fereastră nouă de Chrome, mărită, cu prezentarea M5, `docs\prezentari\Prezentare_M5.pdf`,
-ori, dacă ea lipsește, cu prezentarea M4, `docs\prezentari\Prezentare_M4.pdf`, și cu dispeceratul la
-`http://127.0.0.1:8050/`. În fereastra lui de comandă, lansatorul scrie calea prezentării alese pentru prima filă;
-dacă lipsesc amândouă, o spune, iar prima filă rămâne goală. Prezentarea M5 intră în depozit în ziua bornei,
-6.12.2026; cât lipsește, lansatorul deschide prezentarea M4.
+geamănul își scrie întâi rutele candidate, deci pornește mai încet; comanda din § 11.2 le poate scrie dinainte. Ceasul
+redării pornește la ora calculatorului, dacă ea cade între 07:00 și 09:30, altfel la 07:00, merge cu secundele simulate
+și, la 09:30, se reia de la 07:00. Subsolul spune sfertul de acum, de pildă „Trafic: după numărătorile camerei,
+8.11.2026, 08:00–08:15.”, iar „Detalii” arată cererea lui, la fel pe orice copie a depozitului. Pornit de mână, cu pasul
+6 din § 11.4, geamănul acceptă `--ora-zilei HH:MM`, o oră din fereastră de la care începe redarea, ori
+`--trafic profil`, care îl trece pe profilul de referință, o ipoteză, ca la borna M4: e ieșirea de urgență, iar subsolul
+scrie atunci „Trafic: profil de referință (ipoteză).” Când dispeceratul răspunde, lansatorul deschide o fereastră nouă
+de Chrome, mărită, cu prezentarea M5, `docs\prezentari\Prezentare_M5.pdf`, ori, dacă ea lipsește, cu prezentarea M4,
+`docs\prezentari\Prezentare_M4.pdf`, și cu dispeceratul la `http://127.0.0.1:8050/`. În fereastra lui de comandă,
+lansatorul scrie calea prezentării alese pentru prima filă; dacă lipsesc amândouă, o spune, iar prima filă rămâne goală.
+Prezentarea M5 intră în depozit în ziua bornei, 6.12.2026; cât lipsește, lansatorul deschide prezentarea M4.
 
 Cu `scripts\M4_demonstratie.bat proba`, lansatorul nu deschide Chrome și iese cu codul 1 dacă dispeceratul nu răspunde
 în 90 s; fără mediul `.venv`, iese cu codul 2, înainte să pornească ceva. Proba verifică doar că pagina dispeceratului
@@ -3857,30 +3952,33 @@ Pașii demonstrației, în dispecerat, se fac în această ordine, fiecare din s
 
 | Pasul | Ce se face | Ce se vede |
 |---|---|---|
-| 1. Pornirea | Ctrl+0 în fila dispeceratului, ca navigatorul să arate pagina la 100% | schema, faza de acum, „Urmează: verde pe …, peste ≈N s.”, butoanele „Amână cu 15 s” și „Schimbă acum”, „Culorile le schimbă: un calculator, singur, cu «Planul observat».”, cu butonul „Comandă manuală”, și, dedesubt, fotografia de arhivă a camerei; secundele din „Urmează” scad și sunt singurul lucru care se schimbă în fiecare secundă |
+| 1. Pornirea | Ctrl+0 în fila dispeceratului, ca navigatorul să arate pagina la 100% | schema, faza de acum, „Urmează: verde pe …, peste ≈N s.”, butoanele „Amână cu 15 s” și „Schimbă acum”, „Culorile le schimbă: un calculator, singur, cu «Planul observat».”, cu butonul „Comandă manuală”, și, dedesubt, fotografia de arhivă a camerei; secundele din „Urmează” scad și sunt singurul lucru care se schimbă în fiecare secundă; în subsol, sfertul cererii redate, de pildă „Trafic: după numărătorile camerei, 8.11.2026, 08:00–08:15.” |
 | 2. „Amână cu 15 s” | un clic pe buton | secundele din „Urmează” cresc, iar sub butoane scrie „Se aplică «Amână»: verdele următor vine cu 15 s mai târziu.”; dacă încă o amânare ar trece de 90 s de verde, în locul butonului stă „Nu se mai poate amâna” |
 | 3. „Schimbă acum” | un clic pe buton | verdele următor vine de îndată ce verdele minim o permite; la verde scrie „Aplicat la …: «Schimbă acum», cu N s mai devreme decât în plan.” |
 | 4. Preluarea comenzii manuale | un clic pe „Comandă manuală” | confirmarea „Preluați comanda manuală de la «Planul observat»? …”, cu „Da, preiau comanda” și „Renunț”; cât e deschisă, anunțul și butoanele lui lipsesc |
 | 5. O direcție | „Da, preiau comanda”, fără zăbavă, apoi un clic pe direcția fără „● acum”; ea depinde de verdele pe care a căzut „Schimbă acum”: la probe a fost uneori „Verde pe Magheru și Lascăr Catargiu”, alteori „Verde pe Bd. Dacia, est și vest” | „Culorile le schimbă: un om, de la acest ecran.”; direcția aleasă e urmărită pas cu pas: cât mai cere verdele minim al fazei de acum, pietonii care își termină traversarea, galbenul și roșul, până la verdele ei, apoi „Aplicat la …”, cu numele direcției alese |
 | 6. Revenirea | „Revino la «Planul observat»”, apoi „Da, trec la «Planul observat»” | confirmarea, apoi planul conduce din nou, iar anunțul și butoanele revin |
 | 7. Camera ascunsă | un clic pe „Ascunde”, sub fotografie | locul imaginii e acoperit de o hașură deschisă, bara spune „Camera” și are „Arată”; restul ecranului rămâne pe loc |
-| 8. Detalii | un clic pe „Detalii” | trei cartonașe pe lățime, sub rândul de sus: graficul din ultimele 10 minute, „Semaforul, în cifre”, cu cât ține verdele, cozile pe străzi și ultimele comenzi, și „Trafic măsurat de cameră, nefolosit în simulare”, cu eticheta „până pe 15.11.2026” |
+| 8. Detalii | un clic pe „Detalii” | trei cartonașe pe lățime, sub rândul de sus: graficul din ultimele 10 minute, „Semaforul, în cifre”, cu cât ține verdele, cozile pe străzi și ultimele comenzi, și „Trafic din numărătorile camerei, folosit în simulare”, cu nota sfertului de acum, care spune și „Simularea nu e validată față de cameră.”, cu o bandă mică a sferturilor ferestrei, în care sfertul de acum e scos în evidență, lângă linia punctată a profilului de referință, cu intrările și ieșirile pe brațe și cu pietonii |
 
 Capturile acestor opt pași, în stări fixate și în aceeași ordine, se fac fără server cu
-`python -m romana.dashboard.capturi --versiune curent --demonstratie` (§ 8). Cu `--camera`, urmat de un fișier
-JSON cu starea camerei, cum a scris-o colectarea, de pildă `outputs/live/state.json` de pe calculatorul care a colectat,
-toți pașii primesc această stare, iar „Detalii” arată traficul măsurat, ca pe acel calculator. Opțiunea merge doar cu
-`--demonstratie`.
+`python -m romana.dashboard.capturi --versiune curent --demonstratie` (§ 8). Fiecare pas primește cererea pe care ar
+trimite-o geamănul la ceasul capturii, dat cu `--ceas` ori, fără el, luat din clipa pornirii comenzii, socotită cu
+aceleași funcții ca în geamăn: sfertul în care cade ceasul, dacă e între 07:00 și 09:30, altfel primul sfert al
+ferestrei. Opțiunea `--camera` e scoasă: comanda se oprește cu un mesaj, fiindcă „Detalii” arată cererea folosită în
+simulare, nu starea camerei.
 
 **Sistemul întreg, cu o cameră.** Cu o cameră și cu o colectare proprie, sistemul întreg se pornește, pe calculatorul
-cu camera, din pașii 2, 6 și 7 din § 11.4, fiecare în fereastra lui; scripturile colectării poartă marca „ISTORIC” și
-nu se pornesc pe o copie a depozitului (§ 11.4). Demonstrația cu camera s-a făcut până la borna M3; povestea ei e în
-§ 12.3. Ferestrele se aduc pe rând pe ecran, în ordinea în care circulă datele:
+cu camera, din pașii 2, 6 și 7 din § 11.4, fiecare în fereastra lui, cu pasul 6 pornit ca
+`6_geaman_digital.bat --trafic profil`: implicit, geamănul redă cererea zilei de 8.11.2026 și nu citește camera;
+scripturile colectării poartă marca „ISTORIC” și nu se pornesc pe o copie a depozitului (§ 11.4). Demonstrația cu
+camera s-a făcut până la borna M3; povestea ei e în § 12.3. Ferestrele se aduc pe rând pe ecran, în ordinea în care
+circulă datele:
 
 | Pasul | Fereastra | Ce se arată |
 |---|---|---|
 | 1. Ochii sistemului | „Piata Romana – viziune artificiala” | participanții la trafic recunoscuți în imagine de YOLO11 și urmăriți de la un cadru la altul de ByteTrack; zonele de intrare, de ieșire și de trecere; debitele pe fiecare braț al pieței, în vehicule pe oră. Imaginea este redată fluent, cu o întârziere de 8 s |
-| 2. Geamănul digital | SUMO-GUI | replica fidelă a rețelei, după OpenStreetMap; cele 16 semafoare ale pieței, conduse împreună, ca un singur controler; traficul generat în timp real din debitele măsurate de cameră |
+| 2. Geamănul digital | SUMO-GUI | replica fidelă a rețelei, după OpenStreetMap; cele 16 semafoare ale pieței, conduse împreună, ca un singur controler; cu `--trafic profil`, traficul generat în timp real din debitele măsurate de cameră |
 | 3. Supravegherea umană | dispeceratul, http://localhost:8050 | ecranul simplu din § 8, cu o fotografie de arhivă a pieței și, la cerere, playerul public al Webcam România. Faza curentă a semaforului, descrisă în cuvinte; cozile de pe brațe. Operatorul poate prelua comanda manuală și o poate da înapoi „Planului observat”, de fiecare dată după o confirmare, cu „Da, preiau comanda” ori cu „Da, trec la «Planul observat»”; pentru o fază aleasă de mână, panoul comenzilor arată pașii până la verdele ei |
 | 4. Comparația în geamăn | `scripts\9_demo_comparatie.bat` | aceeași oră reală de trafic, simulată cu planul de referință, cu planul observat și cu Presiune maximă (§ 11.3) |
 | 5. Rezultate și limite | capitolele 9 și 10 | rezultatele, cu cele retrase marcate ca atare în tabelul unic (§ 6.5, § 9.2), și limitările declarate ale proiectului |
@@ -3889,12 +3987,14 @@ nu se pornesc pe o copie a depozitului (§ 11.4). Demonstrația cu camera s-a f�
 verde pe direcția nord–sud, 48 s pe direcția est–vest și 3 s de golire a centrului, fără pietoni; pietonii traversează
 în timpul celorlalte două etape. Planul observat rămâne, fiindcă niciun candidat n-a trecut de validarea din 4.11
 (`docs/rezultate/cor_decizie_2026-11-04.json`, § 9.2). Geamănul în timp real rulează pe rețeaua, fazele și tipurile de
-vehicule ale geamănului corectat. Fără cameră, cum e de la 15.11.2026, traficul lui e profilul de referință, o ipoteză;
-cu o cameră, ar lua debitele ei brute, fără cererea măsurii noi și fără factorii de corecție (§ 5.5). Cât a mers
-colectarea, debitele brute ale camerei erau numărate cu zonele măsurii vechi, iar unele proporții de viraj erau declarate.
-De aceea, geamănul în timp real nu semăna cu cel din § 6.5: Lascăr Catargiu apărea ziua de 2–3 ori sub traficul real pe
-25–26.10 și pe 1.11 și de 4–7 ori pe 2–4.11, iar seara aproape deloc (§ 5.5, § 8). Geamănul vechi se poate porni cu
-`--geaman-vechi`, doar pentru comparație.
+vehicule ale geamănului corectat. Implicit, traficul lui e cererea estimată din numărătorile camerei pentru 8.11.2026,
+cu factorii de corecție ai măsurii noi, pe fereastra 07:00–09:30; un sfert lipsă din tabel ori o eroare a redării îl
+trec pe profilul de referință, o ipoteză, iar ecranul o spune. Cu `--trafic profil` și cu o cameră, ar lua debitele ei
+brute, fără cererea măsurii noi și fără factorii de corecție (§ 5.5). Cât a mers colectarea, debitele brute ale
+camerei erau numărate cu zonele măsurii vechi, iar unele proporții de viraj erau declarate. De aceea, geamănul în timp
+real nu semăna cu cel din § 6.5: Lascăr Catargiu apărea ziua de 2–3 ori sub traficul real pe 25–26.10 și pe 1.11 și de
+4–7 ori pe 2–4.11, iar seara aproape deloc (§ 5.5, § 8). Geamănul vechi se poate porni cu `--geaman-vechi`, doar
+pentru comparație.
 
 Celelalte variante din `VARIANTE_PROGRAM`, în `bridge/live_twin.py`, nu se mai folosesc și rămân în cod ca istoric
 (§ 12.1); se aleg schimbând `VARIANTA_PROGRAM`. Una dintre ele este programul realist (Anexa B.4), care comută între
@@ -3910,15 +4010,15 @@ Tabelul este harta depozitului: ce conține fiecare director și fiecare fișier
 |---|---|
 | `docs/DOCUMENTATIE.md` | documentația, adică documentul de față. `docs/DOCUMENTATIE.pdf` are același conținut, cu pagini numerotate, și se generează cu `scripts\10_documentatie_pdf.bat` |
 | `src/romana/vision/` | lanțul cameră → detecție → urmărire → numărare (`od_counter.py`, `recount.py`). Tot aici: numărătoarea de referință, făcută de adnotatori pe clipuri scurte (`referinta.py`), calibrarea camerei pe rețea, adică potrivirea imaginii pe harta străzilor (`calibrare_camera.py`), calitatea înregistrării (`calitate.py`), veghea fluxului de cadre (`veghe.py`), paznicul care repornește colectarea (`paznic.py`), fișa senzorului, cu cifrele colectării calculate din jurnale (`fisa_senzor.py`), și programul real al semaforului, măsurat din jurnalul vehiculelor (`program_real.py`) |
-| `src/romana/bridge/` | puntea dintre cameră și simulare: estimarea matricei O–D, cererea de trafic pentru SUMO, scenariile fiecărei zile, scenariile cu participanți indisciplinați (`indisciplinat.py`) și geamănul digital în timp real |
+| `src/romana/bridge/` | puntea dintre cameră și simulare: estimarea matricei O–D, cererea de trafic pentru SUMO, scenariile fiecărei zile, scenariile cu participanți indisciplinați (`indisciplinat.py`), cererea zilei pe care o redă geamănul, sfert cu sfert, din numărătorile publicate (`cerere_zi.py`), și geamănul digital în timp real |
 | `src/romana/network/` | construirea replicii fidele a rețelei de străzi, din datele OSM |
 | `src/romana/control/` | controlul semaforului: controlerul sigur (§ 7.2), mediul de antrenare Gymnasium, agentul PPO, strategiile de referință (§ 7.4) și evaluarea. Tot aici sunt modulele de analiză: validarea pe seed-uri (`validare.py`), statisticile pe perechi de simulări (`analiza.py`), localizarea întârzierilor la vârf (`localizare.py`), duratele de verde ale agenților (`durate_verde.py`), regula „cel mai bun câștigă”, cu cazurile de trafic după debit (`decizie.py`), măsura pe persoană, cu un număr declarat de oameni în fiecare vehicul (`ocupare.py`), pierderea totală pe cazuri de trafic și pe tipuri de participanți (`totaluri.py`), verdele pe treceri (`treceri.py`), capacitatea geamănului, adică cât trafic poate trece prin el (`capacitate.py`), fazele geamănului corectat (`faze.py`), pașii schimbării de fază, arătați în dispecerat (`pasi.py`), anunțul „Ce urmează” și cele două intervenții (`urmeaza.py`), canalul intervențiilor, prin care geamănul le primește și le răspunde (`canal.py`), semaforul rejucat din valurile camerei (`rejucat.py`) și comparația geamănului cu camera, cu poarta din § 9.2 (`valideaza_geaman.py`). Lanțurile de noapte stau alături, în `src/romana/lant_zilnic.py` și `src/romana/lant_cor.py` |
 | `src/romana/dashboard/` | dispeceratul, interfața web a operatorului: serverul (`server.py`), care primește și intervențiile, pagina (`static/index.html`) și fotografia ei de arhivă (`static/imagini/camera_arhiva.jpg`, copia figurii 4.1, în afara licențelor proiectului, § 14.1), starea senzorului, pe care serverul o mai dă, dar ecranul de la M4 n-o mai arată (`senzor.py`), capturile paginii în stări fixate, inclusiv pașii demonstrației bornei M4 (`capturi.py`), evaluarea ei cu evaluatori AI (`evaluare.py`) și sondarea (`sondare.py`); copiile neschimbate ale paginilor de la M1 și M2 stau în `static/m1` și `static/m2` |
-| `config/` | configurarea: camera și zonele ei, rețeaua și grupurile de semnal (§ 6.3), parametrii cererii de trafic și setul de date închis (`set_date.json`): sursa traficului din demonstrație, ultima zi a setului publicat și clipa încheierii colectării |
+| `config/` | configurarea: camera și zonele ei, rețeaua și grupurile de semnal (§ 6.3), parametrii cererii de trafic, ziua, tabelul, fereastra și sferturile scoase ale cererii redate de geamăn (`redare_zi.json`) și setul de date închis (`set_date.json`): ultima zi a setului publicat, clipa încheierii colectării și sursa traficului, scrisă în subsol doar pentru un geamăn care nu-și trimite cererea |
 | `data/counts/`, `data/counts_cor/`, `data/trajectories/` | datele reale colectate: numărătorile agregate și traiectoriile vehiculelor, fără imagini și fără identificatori, adică pseudonimizate. Licența lor este în `data/LICENTA.txt`. Jurnalul complet, cu pietoni, rămâne doar local, în `data/trajectories_brute/`, exclus din Git |
 | `sumo/scenarios/` | scenariile construite din date reale: `cor_zi_*` și `indisciplinat_cor_zi_*` sunt cele ale măsurii noi, pe geamănul corectat (§ 6.5, § 9.2); `zi_*`, `indisciplinat_zi_*` și `capacitate_*` sunt cele ale măsurii vechi, pe geamănul cu defectul din § 6.5, păstrate pentru istoric; `referinta_*` sunt scenariile ipotetice de la începutul proiectului. Din 8.11 se publică doar numărătorile zilelor noi: scenariile `cor_zi_*` și `indisciplinat_cor_zi_*` ale zilelor de după 7.11 și dosarele lor de cerere rămân locale, după `.gitignore`, și se refac cu pașii din § 11.8. Cererea fiecărui scenariu stă în `sumo/demand/`, într-un dosar cu numele lui; unele dosare păstrează fișiere vechi, iar scenariul folosește doar ce listează fișierul lui `.sumocfg` |
 | `models/` | cei 20 de agenți PPO antrenați, fiecare în până la trei feluri de fișiere: `.zip`, în formatul bibliotecii Stable-Baselines3; `.npz`, aceeași politică, pentru rulare fără PyTorch, varianta preferată la rulare, care lipsește la trei agenți; `.json`, cu scenariile, hiperparametrii antrenării și setările citite la rulare |
-| `docs/rezultate/` | datele brute ale evaluărilor, adică tabele CSV, grafice și tabelul detaliat generat automat, plus numărătorile de referință (`referinta/`, `referinta_v2/`). Cele mai multe fișiere sunt descrise în Anexa A; evaluările dispeceratului (`evaluare_m1/`, `evaluare_m2/`), în § 8, iar cele trei fișe ale senzorului (`fisa_senzor_2026-11-06_0000.json`, `fisa_senzor_2026-11-14_0000.json` și fișa de închidere, `fisa_senzor_2026-11-15_0908.json`, fiecare cu tabelul ei, în fișierul `.md` cu același nume), în § 4.6 |
+| `docs/rezultate/` | datele brute ale evaluărilor, adică tabele CSV, grafice și tabelul detaliat generat automat, plus numărătorile de referință (`referinta/`, `referinta_v2/`). Tot aici stă cererea zilei redate de geamăn, `cerere_zi_2026-11-08.json` (§ 5.5, § 11.8). Cele mai multe fișiere sunt descrise în Anexa A; evaluările dispeceratului (`evaluare_m1/`, `evaluare_m2/`), în § 8, iar cele trei fișe ale senzorului (`fisa_senzor_2026-11-06_0000.json`, `fisa_senzor_2026-11-14_0000.json` și fișa de închidere, `fisa_senzor_2026-11-15_0908.json`, fiecare cu tabelul ei, în fișierul `.md` cu același nume), în § 4.6 |
 | `docs/imagini/` | figurile documentației. Două sunt imaginile camerei, figurile 4.1 și 4.2 (`camera_*.jpg`), obținute dintr-un singur cadru estompat din 28.10.2026 și publicate cu acordul scris al Webcam România; ele nu intră sub licențele proiectului (`LicenseRef-Toate-drepturile-rezervate`, § 14.1). Celelalte, figurile 6.1, 6.2, 8.1 și 8.2 și imaginea ecranului de la M4, `dispecerat_m4.jpg`, păstrată în depozit, sunt imagini proprii, fără imagini ale camerei, sub licența documentației, CC BY 4.0 |
 | `docs/prezentari/` | prezentările bornelor cursului, la disciplinele *Interfețe om-calculator* și *Internet of Things*, în PDF. Prezentările M1 și M4 folosesc același cadru estompat al camerei, cu sursa indicată (M4, pe pagina 4, în captura ecranului nou); prezentările M2 și M3 nu au imagini ale camerei |
 | `docs/sondare/` | pagina publică a sondării (§ 8), construită cu `python -m romana.dashboard.sondare --pachet` din sursele dispeceratului și servită de GitHub Pages |
@@ -3943,7 +4043,9 @@ Tabelul adună problemele întâlnite cel mai des și soluția fiecăreia.
 | testele buclei geamănului sunt sărite; rulate cu `-v`, rândurile lor scriu `lipsesc rutele candidate (…)` | rutele candidate ale geamănului nu sunt în depozit: într-o clonă nouă lipsesc până la prima pornire a geamănului, care le scrie singur. Ca testele să ruleze și înainte, scrieți-le cu `.venv\Scripts\python -m romana.bridge.build_demand --cerere demand_v2.json --doar-candidate`, după `set PYTHONPATH=src` (§ 11.2) |
 | viziunea prelucrează sub 2 cadre/s | fără placă grafică dedicată, verificați că în `config/camera.json` scrie `runtime: "openvino"`; cu placă grafică NVIDIA: `runtime: "pytorch"` și, în același fișier, `"device": "0"`, ori opțiunea `--device 0` la pornire, după ce instalați PyTorch cu suport CUDA în `.venv`, de pe https://pytorch.org, cum spune `scripts\0_instalare.bat` la sfârșitul instalării |
 | `Cannot use optimization (scipy not installed)` ori `No module named 'scipy'` | apare de regulă pe o instalare făcută înainte ca biblioteca `scipy` să fie adăugată în `requirements.txt`, la borna M4, ori după o instalare în care `pip` a afișat erori: rulați `.venv\Scripts\python -m pip install -r requirements.txt` |
-| camera nu răspunde | la o colectare nouă, fluxul public al camerei poate fi temporar indisponibil (§ 4.6). Colectarea se reconectează singură, iar geamănul digital păstrează ultimele debite bune cel mult 20 de minute, apoi trece pe profilul de trafic de referință și scrie asta în starea lui; dispeceratul de la borna M4 scrie sursa traficului din `config/set_date.json` (§ 5.5). Veghea se oprește cu alerta „fără cadre” și nu mai pornește singură: după ce fluxul revine și merge 5 minute fără întrerupere, porniți-o din nou cu `scripts\2d_veghe.bat`, doar dacă nu rulează deja una (§ 4.6, pasul 2d din § 11.4) |
+| camera nu răspunde | la o colectare nouă, fluxul public al camerei poate fi temporar indisponibil (§ 4.6). Colectarea se reconectează singură, iar geamănul digital pornit cu `--trafic profil` păstrează ultimele debite bune cel mult 20 de minute, apoi trece pe profilul de trafic de referință și scrie asta în starea lui; implicit, geamănul nu citește camera, ci redă cererea zilei de 8.11.2026 (§ 5.5, § 11.5). Veghea se oprește cu alerta „fără cadre” și nu mai pornește singură: după ce fluxul revine și merge 5 minute fără întrerupere, porniți-o din nou cu `scripts\2d_veghe.bat`, doar dacă nu rulează deja una (§ 4.6, pasul 2d din § 11.4) |
+| geamănul se oprește la pornire, înainte să pornească SUMO, cu un mesaj care începe cu `--trafic zi` ori cu `--ora-zilei` | tabelul zilei nu se poate citi ori ora dată nu e scrisă HH:MM ori nu e în fereastra din `config/redare_zi.json`, 07:00–09:30; mesajul spune cauza. `--ora-zilei` merge doar cu `--trafic zi`, iar `--geaman-vechi` cere `--trafic profil`. La un tabel care nu se poate citi, mesajul trimite la `--trafic profil`, cu care geamănul pornește pe profilul de referință (§ 11.5) |
+| subsolul scrie „Trafic: profil de referință (ipoteză).” | geamănul a pornit cu `--trafic profil`, sfertul de acum lipsește din tabelul zilei, redarea a dat o eroare ori rulează un geamăn mai vechi, care nu-și trimite cererea; jurnalul geamănului spune sursa cererii, pe rândul „[geamăn digital] sursa cererii: …”. Pe fereastra 07:00–09:30 a zilei de 8.11 nu lipsește niciun sfert |
 | imaginea pare înghețată sau numărătorile scad brusc | dispeceratul arată o fotografie de arhivă, deci în el o imagine nemișcată e firească. La o colectare nouă, o oprire de 10–30 s, de câteva ori pe zi, este o microînghețare și trece singură; altfel, `2d_veghe.bat` arată pe loc dacă a scăzut rata cadrelor prelucrate sau dacă fluxul camerei nu mai avansează. Rata scade din cauza calculelor grele rulate în paralel: porniți-le la prioritate scăzută. Diagnosticul este în `outputs\logs\veghe_alerta_*.json`, iar explicațiile, în § 4.6 |
 | „Amână cu 15 s” și „Schimbă acum” nu apar | se arată doar cât conduce „Planul observat”: după o comandă manuală ori un alt mod, întâi „Revino la «Planul observat»”. Lipsesc și cât e deschisă o confirmare ori cât o comandă e pe drum; fără ele scrie și „Simularea nu răspunde de câteva secunde.” ori „Ce urmează nu se poate spune acum.” În locul unui buton care n-ar ajuta stă motivul, de exemplu „Nu se mai poate amâna” ori „Se schimbă oricum, curând” (§ 8) |
 | „Imaginea în direct nu se deschide acum. Imagine de arhivă, …” | după „În direct”, playerul Webcam România n-a răspuns în 15 s ori calculatorul nu are rețea. Simularea și comenzile merg mai departe, iar în locul playerului rămâne fotografia de arhivă. Legătura „Deschide pe webcamromania.ro ↗”, care stă în bara camerei cât playerul se deschide ori merge, duce la pagina publică a camerei, într-o filă nouă. Dacă în locul playerului apare o pagină de eroare a navigatorului, folosiți tot legătura din bară; dacă playerul s-a încărcat, dar imaginea stă, apăsați ▶ în ea (§ 8) |
@@ -3963,7 +4065,7 @@ din fișierele publicate, iar o simulare repetată cu aceleași date dă exact a
 paragraful „Pentru specialiști” încolo, pot fi sărite la o primă lectură. Lista întreagă a fișierelor din
 `docs/rezultate/`, cu ce conține fiecare, e în Anexa A; aici stau comenzile întregi și duratele rulărilor lungi.
 
-Se pot verifica cinci lucruri:
+Se pot verifica șase lucruri:
 
 1. **Geamănul corectat și măsura nouă** (§ 6.5, § 9.2) se refac, în ordine, cu comenzile din primul tabel.
 2. **Statisticile evaluărilor vechi** (Anexa B) se calculează direct din fișierele publicate în `docs\rezultate\`
@@ -3974,6 +4076,8 @@ Se pot verifica cinci lucruri:
    tabel.
 5. **Fișa senzorului** (§ 4.6) se calculează din jurnalele locale ale colectării. Pe o copie a depozitului nu se
    reface, dar fișele sunt publicate. Comanda e în ultimul paragraf al secțiunii.
+6. **Cererea zilei redate de geamăn** (§ 5.5) se reface din numărătorile publicate, fără nicio simulare, și se compară
+   cu tabelul publicat. Comanda e în penultimul paragraf al secțiunii.
 
 **Pentru specialiști.** Toate comenzile se dau din rădăcina depozitului, adică din directorul principal al proiectului,
 după `set PYTHONPATH=src`; în PowerShell, echivalentul este `$env:PYTHONPATH="src"`. Comenzile Python încep toate cu
@@ -4136,6 +4240,12 @@ traiectoriile vehiculelor din clipuri, fără pietoni, ca la
 `referinta factori` dă exact factorii, intervalele de încredere și procentele din § 4.3, aceleași ca pe jurnalele
 complete ale clipurilor. La fel, `calibrare_camera potrivire` reface exact modelul camerei. Jurnalele complete, cu
 pietoni, sunt necesare doar pentru zebrele de pe Dacia est și rămân la autor, în `outputs\referinta\`.
+
+**Cererea zilei redate** de geamăn (§ 5.5) se reface cu `romana.bridge.cerere_zi --verifica`. Modulul o socotește din
+nou din numărătorile publicate ale zilei, `data/counts_cor/numaratori_2026-11-08.csv`, cu `config/demand_v2.json` și
+cu sferturile scoase din `config/redare_zi.json`, apoi o compară cu `docs/rezultate/cerere_zi_2026-11-08.json`, fără
+să scrie nimic; la o diferență, numește cheile și sferturile care diferă și iese cu eroare. Fără `--verifica`, comanda
+rescrie fișierul publicat, care se readuce cu `git checkout -- docs/rezultate`.
 
 **Fișa senzorului** (§ 4.6) se calculează cu
 `romana.vision.fisa_senzor --pana-la "AAAA-LL-ZZ HH:MM" --out-json outputs/fisa.json --out-md outputs/fisa.md`.
@@ -5370,6 +5480,20 @@ trecând direct în plan (§ 8).
 Borna M4 s-a ținut pe 22.11, online; prezentarea ei e în `docs/prezentari/Prezentare_M4.pdf` (§ 12.3).
 La bornă nu au fost observații noi.
 
+**Etapa 17 – forma finală și cererea zilei, redată în geamăn (din 19.11).** Pentru borna M5, cerința C3 a profesorului
+coordonator a fost ca proiectul să ajungă în forma lui finală. Încă dinaintea bornei M4, pe o ramură separată,
+rezultatele au fost strânse într-un singur tabel, „Ce e dovedit, ce e retras, ce e ipoteză” (§ 9), iar două unelte au
+început să verifice textul: una scoate cifrele din fișierele publicate și le compară cu frazele, cealaltă caută ținta
+fiecărei trimiteri (§ 11.9). Pe 21.11, ghidul a fost urmat pe o clonă curată a depozitului, de la instalare până la
+teste (TU-95). După M4, documentația a fost adusă la prezent, cu istoria ei în acest capitol și în Anexa B, codul a fost
+curățat, iar lansatoarele vechi s-au scos. Pe 22.11, clipurile de verificare și imaginile făcute din ele s-au șters, la
+hotărârea autorului, fiindcă acordul cu Webcam România nu le prevede (§ 4.5). Autorul a hotărât ca borna M5 să arate
+ceva nou în folosirea dispeceratului față de M4, iar prezentarea ei să fie vizuală, cu puțin text (§ 12.2, O20). De
+aceea, din 23.11, geamănul dispeceratului nu mai rulează pe profilul de referință, de 2 060 veh/h, ci pe cererea
+estimată din numărătorile publicate ale camerei pentru 8.11.2026, sfert cu sfert, pe fereastra 07:00–09:30, pe care o
+reia; „Detalii” arată cererea folosită, cu o bandă a sferturilor (§ 5.5, § 8). Simularea rămâne nevalidată față de
+cameră (TU-17).
+
 ### 12.2 Observațiile autorului și corecturile
 
 Rândurile marcate cu O sunt observațiile autorului, cele marcate cu P sunt problemele tehnice găsite pe parcurs, iar cele
@@ -5405,6 +5529,7 @@ Ultima coloană spune ce s-a făcut în fiecare caz.
 | C2 | La borna M3 (15.11): fiecare prezentare să cuprindă și un scurt rezumat al drumului de până atunci, pentru cine n-a văzut bornele dinainte | aplicată la borna M4, ținută pe 22.11: prezentarea ei are, ca a doua pagină, „Drumul de până acum” (`docs/prezentari/Prezentare_M4.pdf`, § 12.3) |
 | C3 | La borna M3 (15.11), despre borna M5: proiectul trebuie adus în forma lui finală, matură, bună de evaluat de la un capăt la celălalt, iar prezentarea M5 îl ia cap-coadă | cerința a fost notată pe 15.11, iar lucrul pentru borna M5 s-a făcut după ea (§ 12.3, „Schimbările de la M4 la M5”; § 13); la M4, pe 22.11, s-au anunțat două date pentru borna M5, 6.12.2026 și 24.01.2027, iar autorul a ales-o pe prima (§ 12.3) |
 | O19 | Ecranul simplu al dispeceratului era nealiniat, cu prea mult loc gol fără rost; în lista modurilor aveau rost doar „Planul observat” și „Comandă manuală”; imaginea camerei trebuie să se poată vedea și ascunde; „Detalii” trebuie să se deschidă pe lățime, nu pe înălțime (16.11) | pagina a fost reașezată pe o grilă care umple fereastra și ține cartonașele aliniate în orice stare, aleasă dintre trei machete comparate pe capturi; pe ecran se aleg doar cele două moduri, iar celelalte trei au rămas în comparațiile din § 9; camera arată o fotografie de arhivă, cu „Ascunde” și „Arată”, și, la cerere, playerul public al Webcam România; butonul „Detalii” deschide trei cartonașe pe toată lățimea, sub schemă, cameră și panoul comenzilor (§ 8) |
+| O20 | Borna M5 trebuie să arate ceva nou în folosirea dispeceratului față de M4, iar prezentarea ei să fie vizuală, cu puțin text (22.11) | geamănul dispeceratului a primit cererea estimată din numărătorile camerei pentru 8.11.2026, arătată în „Detalii” (§ 5.5, § 8) |
 
 ### 12.3 Bornele
 
@@ -5981,15 +6106,48 @@ prezentarea M4 e în `docs/prezentari/Prezentare_M4.pdf`. Pe scurt:
   rată mică a cadrelor, dă mediana cadrelor pe secundă și fără ele și semnalează sferturile de oră care le cuprind, fără
   să le scoată din set (§ 4.6).
 
-**Schimbările de la M4 la M5.** Lucrul pentru forma finală, de după borna M4, ținută pe 22.11.2026, e în commit-urile
-„Borna M5: …”.
+**Schimbările de la M4 la M5.** Prezentarea bornei M4 e publicată la commit-ul `76861ee`; lucrul pentru borna M5,
+început pe o ramură separată încă din 19.11 și continuat după M4, e în commit-urile „Borna M5: …”. Pe scurt:
 
+* **Tabelul unic (19–21.11):** rezultatele proiectului, strânse într-un singur tabel, „Ce e dovedit, ce e retras, ce e
+  ipoteză”, la începutul § 9 (`604c60d`, `8ac354c`, `81f40e8`), cu fișierul public al teleportărilor (`73475cc`,
+  TU-11) și cu rândul probei pe clona curată (`cba9f37`, TU-95).
+* **Verificatoarele textului (19–22.11):** cel al cifrelor, cu tabelul legăturilor (`d2b4b4a`, `208bb16`, `0bf8ed8`,
+  `6a17235`, `d3f487a`), și cel al trimiterilor (`a0d1658`, `d7ec861`, `a6b1541`), descrise în § 11.9 (`eec2fc2`);
+  legăturile cifrelor, întocmite pe capitole (`0bea1e4`, `e252ada`, `cec716e`, `fa08ac7`), și trimiterile rupte,
+  îndreptate (`b6d7207`). Din 22.11, verificatorul trimiterilor numără cuvintele grele doar ca mărci de casetă, iar
+  rândurile care spun că un rezultat e scos din uz trimit la tabelul unic (`81cb8d1`, `1f7f7ce`).
+* **Exportul PDF (19–21.11):** formulele și diagrama arhitecturii, desenate în PDF (`a1624b4`, `fb3b58d`, `4e58da6`).
+* **Proba pe o clonă curată (21.11):** instalarea și testele, urmate pe o clonă nouă a ramurii (`72d7265`), cu comanda
+  care scrie rutele candidate ale geamănului (`e156b80`; § 11.2, § 11.3, TU-95).
+* **Documentația și codul, la forma finală (21–22.11):** capitolele, aduse la prezent, cu istoria mutată în § 12 și în
+  Anexa B (`2ca2fbf`, `605eb99`, `4032154`, `3c5d83d`); README-ul, scurt (`4677735`); `NOTICE` și licența imaginilor
+  (`4a41b58`); codul, curățat în opt pachete (`4da1607`, `00f8296`, `56fe8f6`, `5402475`, `2200b15`, `ad4efda`,
+  `b06a945`, `bbf2adb`), unit cu documentația (`c50da1f`), cu trimiterile aduse la numerotarea nouă (`e526a66`), cu
+  comentariile fără note locale (`b44bfb2`), cu scripturile `.bat` și docstring-urile dispeceratului la zi (`8cc3752`,
+  `207bdd4`, `395df55`) și cu `requirements.txt` lămurit (`33ab921`); lansatoarele bornelor M2 și M3 și cel care pornea
+  totul deodată, scoase, iar scripturile colectării, marcate „ISTORIC” (`b81f7ed`); lansatorul demonstrației deschide
+  întâi prezentarea M5 (`158230c`). Ramura principală a fost unită în ramura M5 de două ori, pe 19.11 și pe 22.11
+  (`2ecf97c`, `f25aee9`).
 * **Textele ecranului (22.11):** ecranul dispeceratului și-a păstrat așezarea, iar câteva texte s-au schimbat (commit-ul
   `56fe8f6`): anunțul spune „Urmează: verde pe …, peste ≈N s.”, nu „în ≈N s”; butonul de întoarcere se numește „Revino
   la «Planul observat»”, nu „Reveniți la «Planul observat»”; chenarul traficului măsurat are titlul „Trafic măsurat de
   cameră, nefolosit în simulare”, nu „…, nefolosit acum”, și eticheta „până pe 15.11.2026”, nu „date vechi”, iar vârsta
   măsurătorilor se scrie în zile, de la 48 de ore. Tot atunci, o citire fără starea simulării nu mai aduce pe loc
   alerta și blocarea comenzilor. Măsurat din nou, ecranul a dat aceleași cifre ca la M4 (commit-ul `13c0863`, § 8).
+  A doua zi, chenarul traficului camerei a fost scos din pagină, iar în locul lui stă cererea zilei (mai jos).
+* **Măsura ecranului și capturile demonstrației (22.11):** măsura, refăcută pe ecranul de la M5, cu paginile vechi
+  preluate din măsura M4 (`edb7cf8`, `13c0863`); capturile pașilor nu se mai contrazic între ele (`46c2d9d`,
+  `90a9f1d`), iar graficul din „Detalii” acoperă zece minute întregi și pe viu (`6afed1b`).
+* **Ștergerile (22.11):** clipurile de verificare din săptămâna 1–7.11, apoi foile de contact și feliile timp-spațiu
+  făcute din ele, împreună cu cadrele micșorate salvate la capturare, șterse la hotărârea autorului; textele despre
+  drepturi, aduse la zi (`40f5934`; § 4.5, § 14.1). Ultimul cadru estompat al previzualizării, din 15.11.2026, a rămas
+  doar pe calculatorul autorului și se șterge odată cu jurnalul local complet (§ 4.5).
+* **Cererea zilei, în geamăn (23.11):** cererea estimată din numărătorile publicate ale camerei pentru 8.11.2026,
+  sfert cu sfert (`0131ebf`); geamănul o redă pe fereastra 07:00–09:30 și o reia, cu `--trafic profil` ca ieșire de
+  urgență (`112e93e`); „Detalii” arată cererea folosită în simulare, cu o bandă a sferturilor, iar subsolul spune
+  sfertul de acum (`eb38c5c`; § 5.5, § 8, § 11.5). În același commit s-a scos opțiunea `--camera` a capturilor, adusă
+  în `ea4737d`.
 
 ### 12.4 Ce am învățat
 
@@ -6237,14 +6395,15 @@ doar la verificarea vizuală (§ 10).
 imaginilor aparțin operatorului camerei, care nu este identificat public; Webcam România declară că nu deține
 drepturi asupra fluxurilor[^webcam-termeni].
 
-Până la încheierea colectării, pe 15.11.2026, proiectul a analizat fluxul în memorie, iar pentru previzualizarea locală
-a suprascris continuu un singur cadru estompat. Capturile și scurtele clipuri folosite la desenarea zonelor și la
-numărătoarea de referință nu sunt acte provizorii, adică nu sunt copii trecătoare, făcute automat în cursul unui proces
-tehnic. Sunt copii păstrate local și nepublicate. Cele de la calibrarea zonelor și de la numărătoarea de referință din
-26.10 s-au șters după folosire, iar clipurile din săptămâna 1–7.11 au fost șterse pe 22.11.2026. În aceeași zi s-au
-șters și foile de contact și feliile timp-spațiu făcute din ele, împreună cu cadrele micșorate salvate la capturare:
-ca și clipurile, ele nu sunt prevăzute de acordul din 27.10.2026. Copiile imaginilor citite de asistentul Claude,
-rămase în jurnalele locale ale sesiunilor lui, se șterg odată cu jurnalul local complet (§ 4.5).
+Până la încheierea colectării, pe 15.11.2026, proiectul a analizat fluxul în memorie, iar pentru previzualizarea
+locală a suprascris continuu un singur cadru estompat; ultimul, din 15.11.2026, a rămas doar local și se șterge odată
+cu jurnalul local complet (§ 4.5). Capturile și scurtele clipuri folosite la desenarea zonelor și la numărătoarea de
+referință nu sunt acte provizorii, adică nu sunt copii trecătoare, făcute automat în cursul unui proces tehnic. Sunt
+copii păstrate local și nepublicate. Cele de la calibrarea zonelor și de la numărătoarea de referință din 26.10 s-au
+șters după folosire, iar clipurile din săptămâna 1–7.11 au fost șterse pe 22.11.2026. În aceeași zi s-au șters și
+foile de contact și feliile timp-spațiu făcute din ele, împreună cu cadrele micșorate salvate la capturare: ca și
+clipurile, ele nu sunt prevăzute de acordul din 27.10.2026. Copiile imaginilor citite de asistentul Claude, rămase în
+jurnalele locale ale sesiunilor lui, se șterg odată cu jurnalul local complet (§ 4.5).
 
 Temeiul principal invocat este excepția pentru actele provizorii de reproducere, prevăzută de art. 35 alin. (3) din
 Legea nr. 8/1996[^legea8]. Prevederea transpune art. 5 alin. (1) din Directiva 2001/29/CE[^infosoc] și se aplică,
@@ -6294,14 +6453,18 @@ același. Proiectul nu acordă nicio licență asupra acestor imagini, iar ele n
 marcate cu adnotarea `LicenseRef-Toate-drepturile-rezervate`. Capturile publicate anterior, cu persoane neestompate, au
 fost eliminate din tot istoricul depozitului (§ 12.5).
 
-**Datele de trafic.** Numărătorile și traiectoriile sunt informații factuale, iar, potrivit art. 9 lit. f) din
-Legea nr. 8/1996, „simplele fapte și date” nu sunt protejate. Licența ODbL se acordă asupra lor în măsura în care
-asupra bazei de date există drepturi de autor sau drepturi *sui generis*, adică drepturile speciale pe care legea le
-dă celui care a investit substanțial în alcătuirea unei baze de date. Datele nu reproduc nicio imagine. Traiectoriile
-nu conțin imagini și nici identificatori: sunt date pseudonimizate, care nu pot fi atribuite unei persoane anume fără
-informații suplimentare. Traiectoriile individuale ale pietonilor nu sunt publicate, ci doar numărătorile agregate
-(§ 4.5, § 12.5). Rezultatul produs de un program sub o licență GNU nu intră sub licența programului decât dacă
-reproduce părți din el[^gpl-faq]. Prin urmare, datele nu devin AGPL din cauza YOLO11.
+**Datele de trafic.** Numărătorile și traiectoriile sunt informații factuale, iar, potrivit art. 9 lit. f) din Legea
+nr. 8/1996, „simplele fapte și date” nu sunt protejate. Licența ODbL se acordă asupra lor în măsura în care asupra
+bazei de date există drepturi de autor sau drepturi *sui generis*, adică drepturile speciale pe care legea le dă celui
+care a investit substanțial în alcătuirea unei baze de date. Datele nu reproduc nicio imagine. La fel, cererea zilei
+de 8.11.2026, pe care o folosește geamănul dispeceratului, `docs/rezultate/cerere_zi_2026-11-08.json`, e estimată din
+aceste numărători și are doar cifre agregate pe sferturi de oră, fără imagini și fără traiectorii; în „Detalii”,
+dispeceratul îi scrie sursa: „Numărătorile: camera Webcam România – https://webcamromania.ro; drepturile imaginii
+aparțin operatorului camerei.” Traiectoriile nu conțin imagini și nici identificatori: sunt date pseudonimizate, care
+nu pot fi atribuite unei persoane anume fără informații suplimentare. Traiectoriile individuale ale pietonilor nu sunt
+publicate, ci doar numărătorile agregate (§ 4.5, § 12.5). Rezultatul produs de un program sub o licență GNU nu intră
+sub licența programului decât dacă reproduce părți din el[^gpl-faq]. Prin urmare, datele nu devin AGPL din cauza
+YOLO11.
 
 **Conținutul realizat cu asistenți generativi** (§ 13). Prin termenii săi de utilizare, Anthropic îi cedează
 utilizatorului toate drepturile sale asupra rezultatelor, dacă astfel de drepturi există[^claude]. Pentru ciornă,
@@ -6578,6 +6741,7 @@ vechi apar aici ca text simplu, fiindcă nu mai trimit la niciun commit.
 | `sondare_m2.csv` | Rezultatele sondării cu oameni (§ 8, § 12.3), publicate o singură dată, după închiderea din 7.11, 18:00. Fișierul are doar rândurile colegilor, grupul `c`, singurul cu cel puțin trei texte numărate. Rândurile „x din 3” privesc sarcinile și întrebările din tabelul din § 12.3, pe fiecare dintre cele două variante ale dispeceratului: `m1`, cea de la borna M1, și `m2`, cea a bornei M2, înghețată pe 3.11. Numele din coloana `masura` sunt prescurtări: `culoarea pe Magheru` și `a văzut schimbarea` sunt întrebările de după sarcina 3, `a văzut cine conduce` e întrebarea de după sarcina 4, „Ați putut vedea în aplicație cine schimbă acum culorile?”, iar `ușor sau foarte ușor`, întrebarea „Cât de ușor v-a fost să folosiți această variantă?”. În ele, `persoane` spune câte persoane au trecut prin pas, iar `reusite`, câte au reușit sau au dat răspunsul numărat în § 12.3; `persoane_prima_runda` spune câte persoane au început cu acea variantă, iar `reusite_prima_runda` rămâne goală. În rândurile `varianta preferată`, `persoane` spune câte persoane au ales varianta din coloana `versiune`: `m1`, `m2` sau `la fel`. În rândul `a avut nevoie de ajutor la sarcini`, `persoane` spune câte au răspuns „Da, la înțelegerea sarcinilor”; celelalte răspunsuri nu se numără. Fișierul nu are coduri, ore, mărimi de ecran, timpi, apăsări sau text liber. Coloanele: `grup, masura, versiune, persoane, reusite, persoane_prima_runda, reusite_prima_runda`. | – (din textele trimise prin formular) | `romana.dashboard.sondare --publica`, o singură dată; fără textele primite, care nu sunt publice, fișierul nu se poate reface din depozit |
 | `legaturi_cifre.csv`, `legaturi_tu.csv` | Tabelul legăturilor dintre cifrele documentației și fișierele lor, citit de verificatorul de cifre: un rând pentru fiecare cifră legată, cu locul ei în text, fișierul, extragerea, agregarea și regula de rotunjire (§ 11.9); alături, rândurile întocmite odată cu tabelul unic din § 9, pe care verificatorul nu le citește. | – | `romana.verifica_cifre`, care citește doar `legaturi_cifre.csv` (§ 11.9) |
 | `proba_clona_curata_2026-11-21.json` | Proba ghidului pe o clonă curată a ramurii formei finale, din 21.11.2026 (§ 11.2, § 11.3): sistemul; instalarea de la zero, cu commit-ul ei, codul, durata, numărul pachetelor și `pip check` (`instalare`); comanda care scrie rutele candidate ale geamănului și ce a arătat `git status` după ea; cele patru rute candidate, cu mărimea, amprenta și potrivirea cu cele de pe calculatorul de lucru (`rute_candidate`); cele două rulări ale suitei, fără și cu rutele candidate, cu testele rulate, trecute, sărite și căzute, clasele sărite întregi și durata (`suite`); limitele probei (`limite`). | – (o clonă a depozitului, fără simulări de evaluare) | `scripts\0_instalare.bat`, comanda din § 11.2 și `scripts\teste.bat`, pe o clonă nouă; fișierul s-a scris cu un script de lucru nepublicat |
+| `cerere_zi_2026-11-08.json` | Cererea zilei de 8.11.2026, estimată din numărătorile publicate ale camerei, `data/counts_cor/numaratori_2026-11-08.csv`, cu aceeași estimare și cu aceiași factori de corecție ca scenariile (§ 5.1), dar fără traficul de fond, pe 96 de sferturi de oră (`sferturi`): intrările pe cele patru brațe, matricea origine–destinație spre cele șase ieșiri, ponderile claselor de vehicule și pietonii, care sunt agenți ai simulării, nu persoane. Lipsesc două sferturi, cele de la 11:00 și de la 11:15, atinse de o oprire anunțată a colectării în acea zi, cu motivul scris (`excluderi`, `lipsa`). Fișierul are și amprentele numărătorilor și ale configurării cererii, valorile alese, nu măsurate (`metoda.ipoteze`), și sferturile cu factorii brațelor extrapolați (`metoda.factori_extrapolati`). Geamănul dispeceratului folosește din el doar fereastra 07:00–09:30, scrisă în `config/redare_zi.json` (§ 5.5). E cererea estimată din numărători, o ipoteză (TU-100), nu traficul pieței; simularea nu e validată față de cameră (TU-17). | – (din numărători, fără simulări) | `romana.bridge.cerere_zi`, care scrie tabelul zilei alese în `config/redare_zi.json`; cu `--verifica`, îl reface și îl compară cu cel publicat, fără să scrie |
 
 ## Anexa B. Istoricul evaluărilor
 

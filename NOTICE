@@ -199,6 +199,10 @@ Licenses”) și a componentelor Ultralytics (AGPL-3.0; ultralytics-platform: AG
 Numărătorile (data/counts/, data/counts_cor/) și jurnalul de traiectorii (data/trajectories/) au fost DERIVATE AUTOMAT
 din fluxul public al camerei Piața Romană difuzat de Webcam România:
 https://webcamromania.ro/webcam-orase/webcam-piata-romana-bucuresti/.
+Din numărătorile zilei de 8.11.2026 este estimată cererea pe care o folosește geamănul dispeceratului
+(docs/rezultate/cerere_zi_2026-11-08.json, doar cifre agregate pe sferturi de oră, fără imagini și fără
+traiectorii); pagina dispeceratului îi scrie sursa: „Numărătorile: camera Webcam România –
+https://webcamromania.ro; drepturile imaginii aparțin operatorului camerei.”
 Drepturile asupra imaginilor aparțin operatorului camerei, neidentificat public; Webcam România
 declară că nu deține drepturi asupra fluxurilor („Termeni și condiții”, secțiunile 2 și 4 în forma consultată pe
 26.10.2026; 3 și 5 în cea actualizată pe 16.11.2026, https://webcamromania.ro/termeni-si-conditii/).
@@ -206,14 +210,15 @@ Webcam România și-a dat acordul scris (e-mail, 27.10.2026) pentru analiza auto
 academic și necomercial, cu indicarea sursei („Webcam România – https://webcamromania.ro”), și pentru
 publicarea a 1–2 capturi ale camerei, cu persoanele estompate. Orice altă utilizare cere un acord nou.
 Fluxul a fost analizat în memorie până la încheierea colectării, pe 15.11.2026; pentru previzualizarea
-locală se suprascria continuu un singur cadru estompat; capturile și clipurile de calibrare au fost
-păstrate doar local și șterse după folosire, iar clipurile de verificare din 1–7.11, păstrate tot doar
-local, au fost șterse pe 22.11.2026, ca și foile de contact și feliile timp-spațiu făcute din ele; nimic din
-acestea nu s-a publicat. În limitele acordului, documentația
-conține două imagini dintr-un singur cadru (28.10.2026, 09:30): vederea camerei și zonele de numărare (docs/imagini/camera_*.jpg), cu persoanele,
+locală se suprascria continuu un singur cadru estompat, iar ultimul, din 15.11.2026, rămâne doar local,
+până la ștergerea jurnalului local complet; capturile și clipurile de calibrare au fost păstrate doar
+local și șterse după folosire, iar clipurile de verificare din 1–7.11, păstrate tot doar local, au fost
+șterse pe 22.11.2026, ca și foile de contact și feliile timp-spațiu făcute din ele; nimic din acestea nu
+s-a publicat. În limitele acordului, documentația conține două imagini dintr-un singur cadru
+(28.10.2026, 09:30): vederea camerei și zonele de numărare (docs/imagini/camera_*.jpg), cu persoanele,
 plăcuțele tuturor vehiculelor și textul publicitar suprapus de cameră estompate și cu sursa indicată pe
-imagine. Pagina dispeceratului arată prima dintre ele, decupată la afișare, dintr-o copie identică, octet
-cu octet (src/romana/dashboard/static/imagini/camera_arhiva.jpg), cu sursa scrisă sub imagine.
+imagine. Pagina dispeceratului arată prima dintre ele, decupată la afișare, dintr-o copie identică,
+octet cu octet (src/romana/dashboard/static/imagini/camera_arhiva.jpg), cu sursa scrisă sub imagine.
 Numărătorile sunt fapte agregate. Traiectoriile (doar ale vehiculelor) sunt fără imagini și fără
 identificatori (pseudonimizate); traiectoriile individuale ale pietonilor nu sunt publicate, ci doar
 numărătorile agregate (versiunile vechi care le conțineau au fost eliminate din istoric pe 26.10.2026).

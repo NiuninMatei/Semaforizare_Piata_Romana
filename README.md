@@ -15,11 +15,12 @@ reale de trafic**: fiecare caz ar primi strategia care câștigă pe el, aleasă
 nicio strategie nouă n-a trecut de ele (rândul TU-25 al tabelului unic, mai jos).
 
 Un dispecerat web îi permite unui om să urmărească simularea și să preia controlul. Ecranul lui, simplificat la borna
-M4, spune ce face semaforul acum, ce verde urmează, peste câte secunde vine și cine conduce (§ 8). Pentru Internetul
-lucrurilor, § 4.6 arată cum a lucrat senzorul: colectarea a mers pe laptop din 1.11, 09:04, până pe
-15.11.2026, la 09:08, zi și noapte; dacă fluxul cădea, modulul de viziune se reconecta singur, un paznic pornea
-colectarea la loc dacă procesul se oprea sau se bloca, iar o veghe dădea alarma dacă scădeau cadrele sau dacă imaginea
-părea înghețată.
+M4, spune ce face semaforul acum, ce verde urmează, peste câte secunde vine și cine conduce (§ 8). Simularea din
+spatele ecranului primește cererea estimată din numărătorile camerei pentru 8.11.2026, sfert cu sfert, iar „Detalii”
+arată cererea folosită (§ 5.5, § 8). Pentru Internetul lucrurilor, § 4.6 arată cum a lucrat senzorul: colectarea a
+mers pe laptop din 1.11, 09:04, până pe 15.11.2026, la 09:08, zi și noapte; dacă fluxul cădea, modulul de viziune se
+reconecta singur, un paznic pornea colectarea la loc dacă procesul se oprea sau se bloca, iar o veghe dădea alarma
+dacă scădeau cadrele sau dacă imaginea părea înghețată.
 
 > Totul se petrece în simulare: proiectul nu comandă niciun semafor real. Proiectul nu este afiliat cu Webcam România
 > sau cu operatorul camerei. Din imaginile camerei, depozitul conține un singur cadru estompat, publicat cu acordul scris
@@ -47,8 +48,12 @@ acordul scris al Webcam România (§ 14.1).*
   că rămâne nu-l face cel mai bun (TU-25).
 - Rezultatul arătat la borna M1 e retras (TU-30); dispeceratul are ecranul simplu arătat la M4 (§ 8).
 - Bornele M1–M4 s-au ținut; borna M5 se ține pe 6.12.2026.
-- Demonstrația merge fără cameră, pe profilul de referință, un trafic presupus, nu măsurat,
-  deci o ipoteză (TU-23, § 11.5).
+- Noutatea bornei M5: geamănul din spatele dispeceratului primește cererea estimată din numărătorile publicate ale
+  camerei pentru 8.11.2026, sfert cu sfert, pe fereastra 07:00–09:30, reluată de la capăt, iar „Detalii” arată cererea
+  folosită în simulare, cu o bandă a sferturilor (TU-100, § 5.5, § 8). E o estimare, nu traficul pieței, iar simularea
+  nu e validată față de cameră (TU-17).
+- Demonstrația merge fără cameră, pe cererea zilei de mai sus. Profilul de referință, un trafic presupus, deci o
+  ipoteză, rămâne ieșirea de urgență (TU-23, § 11.5).
 
 ## Rezultatele: tabelul unic
 
@@ -112,7 +117,7 @@ Drumul cel mai scurt, după instalare:
 |---|---|
 | Testele automate, la fel în cmd și în PowerShell. Unele au nevoie de Chrome, de Node.js sau de SUMO și, fără ele, sunt sărite ([§ 11.3](docs/DOCUMENTATIE.md#113-verificarea-rapidă-fără-cameră-10-minute)) | `scripts\teste.bat` |
 | O comparație în geamăn, pe vârful din 26.10: planul de referință, planul observat și Presiune maximă, 15 simulări. Agentul IA, retras (TU-35), intră doar cu `--cu-agent`, ca istoric. Comparația arată cum se compară strategiile, nu care e mai bună; fișierele de lucru ajung în `outputs\demo`, nu printre rezultatele publicate ([§ 11.3](docs/DOCUMENTATIE.md#113-verificarea-rapidă-fără-cameră-10-minute)) | `scripts\9_demo_comparatie.bat` |
-| Demonstrația bornelor M4 și M5, fără cameră: dispeceratul și geamănul, pe profilul de referință, o ipoteză. Cere Windows Terminal, comanda `curl` și Chrome, în care deschide prezentarea M5 ori, dacă ea lipsește (intră în depozit în ziua bornei, 6.12.2026), prezentarea M4; cu `proba`, nu deschide Chrome ([§ 11.5](docs/DOCUMENTATIE.md#115-demonstrația-în-timp-real-20-de-minute)) | `scripts\M4_demonstratie.bat` |
+| Demonstrația bornelor M4 și M5, fără cameră: dispeceratul și geamănul, pe cererea estimată din numărătorile camerei pentru 8.11.2026, o ipoteză (TU-100). Cere Windows Terminal, comanda `curl` și Chrome, în care deschide prezentarea M5 ori, dacă ea lipsește (intră în depozit în ziua bornei, 6.12.2026), prezentarea M4; cu `proba`, nu deschide Chrome ([§ 11.5](docs/DOCUMENTATIE.md#115-demonstrația-în-timp-real-20-de-minute)) | `scripts\M4_demonstratie.bat` |
 
 Restul, de la rularea completă, pas cu pas, la reproducerea rezultatelor și la verificarea cifrelor din text, e în
 [§ 11](docs/DOCUMENTATIE.md#11-ghid-de-utilizare), iar harta depozitului, în
@@ -159,14 +164,16 @@ imaginea lui nu e estompată, nu trece prin proiect și nu se reproduce nicăier
 Modulul de viziune nu înregistrează video: când rulează, cadrele se prelucrează în memorie, iar pe disc se scrie doar
 previzualizarea, cu persoanele estompate, suprascrisă continuu și nepăstrată în git. Numerele de înmatriculare nu se
 citesc. Așa a lucrat și colectarea proiectului, încheiată pe 15.11.2026; de la borna M4, pagina dispeceratului nu mai
-cere previzualizarea și arată fotografia de arhivă a camerei. Capturile și clipurile scurte folosite la calibrarea zonelor
-și la numărătoarea de referință din 26.10 au fost păstrate doar local și șterse după folosire. Clipurile din săptămâna
-1–7.11, salvate pentru verificarea numărării pe întuneric și pe ploaie, au rămas doar pe calculatorul autorului și au
-fost șterse pe 22.11.2026. În aceeași zi s-au șters și foile de contact și feliile timp-spațiu făcute din ele, împreună
-cu cadrele micșorate salvate la capturarea clipurilor. Imaginile citite de asistentul Claude, adică capturile, foile de
-contact ale clipurilor și feliile timp-spațiu, au fost însă trimise spre analiză la Anthropic, cele din 1–7.11 în
-loturi, prin interfața de programare. Copiile celor citite în sesiunile asistentului au rămas în jurnalele lor locale
-și se șterg odată cu jurnalul local complet, după evaluarea academică (§ 4.3, § 4.5).
+cere previzualizarea și arată fotografia de arhivă a camerei. Ultimul cadru estompat al previzualizării, din
+15.11.2026, a rămas doar pe calculatorul autorului și se șterge odată cu jurnalul local complet. Capturile și
+clipurile scurte folosite la calibrarea zonelor și la numărătoarea de referință din 26.10 au fost păstrate doar local
+și șterse după folosire. Clipurile din săptămâna 1–7.11, salvate pentru verificarea numărării pe întuneric și pe
+ploaie, au rămas doar pe calculatorul autorului și au fost șterse pe 22.11.2026. În aceeași zi s-au șters și foile de
+contact și feliile timp-spațiu făcute din ele, împreună cu cadrele micșorate salvate la capturarea clipurilor.
+Imaginile citite de asistentul Claude, adică capturile, foile de contact ale clipurilor și feliile timp-spațiu, au
+fost însă trimise spre analiză la Anthropic, cele din 1–7.11 în loturi, prin interfața de programare. Copiile celor
+citite în sesiunile asistentului au rămas în jurnalele lor locale și se șterg odată cu jurnalul local complet, după
+evaluarea academică (§ 4.3, § 4.5).
 
 Singurele imagini ale camerei publicate sunt cele două figuri estompate din `docs/imagini/`, verificate bucată cu bucată
 înainte de publicare, și reproducerile aceluiași cadru din PDF-uri și din dispecerat. Butonul „În direct” al
