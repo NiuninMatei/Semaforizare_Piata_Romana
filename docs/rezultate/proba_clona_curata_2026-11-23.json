@@ -1,0 +1,120 @@
+{
+ "ce": "A doua probă a ghidului pe o clonă curată a ramurii formei finale: instalarea de la zero, scrierea rutelor candidate ale geamănului, suita de teste, o dată fără rutele candidate și o dată cu toate, și, nou, pornirea scurtă a geamănului pe cererea estimată din numărători.",
+ "data": "2026-11-23",
+ "sistem": {
+  "windows": "Windows 11 (10.0.26300)",
+  "python": "3.12.10"
+ },
+ "clona": "git clone într-un dosar nou, fără niciun fișier netrecut în git de pe calculatorul de lucru; pașii au rulat pe rând, pe aceeași clonă, fără git clean între ei",
+ "instalare": {
+  "commit": "65888945a905c013719ae483777c19ae8b1232ba",
+  "script": "scripts\\0_instalare.bat",
+  "cod": 0,
+  "durata_s": 324,
+  "randuri_error": 0,
+  "pachete": 61,
+  "pip_check": "No broken requirements found."
+ },
+ "commit_masurat": "65888945a905c013719ae483777c19ae8b1232ba",
+ "comanda_rute_candidate": "python -m romana.bridge.build_demand --cerere demand_v2.json --doar-candidate",
+ "dupa_comanda_rute": {
+  "cod": 0,
+  "git_status": [],
+  "ignorate_de_git": [
+   "sumo/demand/_tmp/",
+   "sumo/demand/candidate.rou.xml",
+   "sumo/demand/candidate_bicycle.rou.xml",
+   "sumo/demand/candidate_brate.rou.xml",
+   "sumo/demand/candidate_pietoni.rou.xml"
+  ]
+ },
+ "rute_candidate": [
+  {
+   "cale": "sumo/demand/candidate.rou.xml",
+   "octeti": 506309,
+   "sha256": "c3d905f8851ac57a3af59830cdd3d92121ec704b5c2b5c0cf650a99c0440feec",
+   "identic_cu_calculatorul_de_lucru": true
+  },
+  {
+   "cale": "sumo/demand/candidate_brate.rou.xml",
+   "octeti": 6242,
+   "sha256": "d07afdb9c20d93747b593a6e729bc664eb8c9fb2632c43db0cc4297e6428b942",
+   "identic_cu_calculatorul_de_lucru": true
+  },
+  {
+   "cale": "sumo/demand/candidate_bicycle.rou.xml",
+   "octeti": 4032356,
+   "sha256": "0f86daa307f9503c6ac8c9af4d1dc8ee3c20499d23060a2cc02c75c2e4c894f8",
+   "identic_cu_calculatorul_de_lucru": true
+  },
+  {
+   "cale": "sumo/demand/candidate_pietoni.rou.xml",
+   "octeti": 1729430,
+   "sha256": "98f3a1b79e4f88ad1d29e2eb14858813e3b891f9e7f1a87872d8f1888e57f633",
+   "identic_cu_calculatorul_de_lucru": true
+  }
+ ],
+ "suite": [
+  {
+   "stare": "clona proaspătă, fără rutele candidate",
+   "commit": "65888945a905c013719ae483777c19ae8b1232ba",
+   "comanda": "scripts\\teste.bat -v",
+   "rulate": 1794,
+   "trecute": 1785,
+   "sarite": 9,
+   "cazute": 0,
+   "clase_sarite_intregi": 5,
+   "verdict": "OK (skipped=14)",
+   "durata_s": 523.142
+  },
+  {
+   "stare": "clona cu toate cele patru rute candidate",
+   "commit": "65888945a905c013719ae483777c19ae8b1232ba",
+   "comanda": "scripts\\teste.bat -v",
+   "rulate": 1819,
+   "trecute": 1810,
+   "sarite": 9,
+   "cazute": 0,
+   "clase_sarite_intregi": 0,
+   "verdict": "OK (skipped=9)",
+   "durata_s": 554.588
+  }
+ ],
+ "geaman": {
+  "stare": "clona cu toate cele patru rute candidate, după a doua rulare a suitei",
+  "commit": "65888945a905c013719ae483777c19ae8b1232ba",
+  "comanda": "python -m romana.bridge.live_twin --ora-zilei 09:00 --durata 60 --viteza 0",
+  "cod": 0,
+  "durata_s": 2.3,
+  "timp_sim_s": 60,
+  "sursa": "cererea zilei 2026-11-08, sfertul 09:00–09:15",
+  "cerere": {
+   "sursa": "zi",
+   "motiv": null,
+   "zi": "2026-11-08",
+   "inceput": "09:00",
+   "sfarsit": "09:15",
+   "ora": "09:00:59"
+  },
+  "vehicule_injectate": 36,
+  "pietoni_injectati": 5,
+  "vehicule_fara_ruta": 0,
+  "salt_permis": true,
+  "starea_scrisa_in_clona": true,
+  "git_status": [],
+  "verdict": "pornit din clonă, pe cererea zilei"
+ },
+ "limite": [
+  "O singură rulare a fiecărei stări, pe un singur calculator, cel pe care s-a lucrat la proiect: Python, SUMO (cu SUMO_HOME definit) și Chrome erau deja instalate pe el.",
+  "Instalarea, cele două rulări ale suitei și pornirea geamănului au rulat toate la commit-ul din „commit_masurat”, pe aceeași clonă, pe rând, fără git clean între pași.",
+  "Durata instalării e a scriptului însuși, măsurată de scriptul probei, care l-a pornit; duratele suitelor sunt cele scrise de unittest; durata geamănului cuprinde și pornirea lui SUMO. Pașii au rulat la prioritate scăzută, fără fereastră, cu ieșirile scrise în fișiere și cu PYTHONIOENCODING=utf-8.",
+  "Amprentele din „rute_candidate” sunt ale fișierelor scrise pe clonă, întregi, comparate cu ale celor de pe calculatorul de lucru.",
+  "Comanda rutelor candidate și pornirea geamănului au rulat în forma din ghid: din rădăcina clonei, după set PYTHONPATH=src, cu .venv\\Scripts\\python.",
+  "Lista „ignorate_de_git” s-a citit cu git status --ignored imediat după comanda rutelor candidate, fără mediul .venv și fără dosarele __pycache__; sumo/demand/_tmp/ e dosarul de lucru al comenzii, cu fișiere purtând ora ei.",
+  "„trecute” este „rulate” minus „sarite” și minus căderi; „clase_sarite_intregi” sunt clasele sărite din setUpClass, numărate pe rândurile „setUpClass (…) … skipped” ale rulării cu -v; testele lor nu intră în „rulate”, iar „sarite” nu le cuprinde.",
+  "Geamănul a pornit o singură dată, scurt, fără dispecerat și fără Chrome: 60 s simulate cât de repede s-a putut (--viteza 0), de la ora 09:00 a ferestrei, fără --trafic, deci pe valoarea implicită. Dovada e starea scrisă de el la capăt, în dosarul outputs/live al clonei, ignorat de git: sursa cererii, cheia „cerere” și vehiculele injectate.",
+  "Cererea redată de geamăn e cea estimată din numărători, o ipoteză (TU-100); simularea nu e validată față de cameră (TU-17). Proba arată doar că geamănul pornește dintr-o clonă curată pe cererea zilei; nu spune nimic despre cozi ori despre saltul la un sfert, care n-a fost cerut.",
+  "Între commit-ul măsurat și cel de la care s-a scris acest fișier nu s-a schimbat nimic în requirements.txt, scripts, src, config, tests, sumo, models (git diff --name-only gol).",
+  "Aceasta e a treia rulare a probei din 23.11.2026; cifrele din fișier sunt doar ale ei. Prima rulare, pe commit-ul 6d0be95, a avut câte două teste căzute la fiecare rulare a suitei: testele fișierelor poarta_redare_2026-11-08.json și andurare_redare_2026-11-08.json cereau sfârșituri de rând LF în copia de lucru, iar într-o clonă proaspătă pe Windows Git scoate cele două fișiere cu CRLF; testele au fost îndreptate în commit-ul c92088e. A doua rulare, pe c92088e, a avut la prima rulare a suitei o eroare la pregătirea unei clase din testele dispeceratului: ajutorul care pornește Chrome fără fereastră citea fișierul cu portul de depanare chiar când Chrome îl scria, pe un calculator pe care rula în același timp și alt Chrome fără fereastră; a doua rulare a suitei și pornirea geamănului au trecut. Ajutorul de test reîncearcă acum citirea, în commit-ul măsurat aici, iar proba s-a reluat de la capăt, pe o clonă nouă, fără altă rulare grea în paralel."
+ ]
+}
