@@ -455,8 +455,8 @@ class TestDemonstratie(Temporar):
     # lista unică a pașilor (prezentarea, P8): numărul, eticheta, capturile
     PASI = [(1, "Prima vedere", ("m4_1_pornire",)), (2, "Cererea unui sfert", ("m5_2_detalii", "m5_2_salt")),
             (3, "„Amână cu 15 s”", ("m4_2_amana",)), (4, "„Schimbă acum”", ("m4_3_schimba",)),
-            (5, "„Comandă manuală”, confirmată", ("m4_4_manual_confirmare",)), (6, "Direcție aleasă", ("m4_5_manual_directie",)),
-            (7, "Revenire la „Planul observat”", ("m4_6_revenire",))]
+            (5, "„Comandă manuală”, cu confirmare", ("m4_4_manual_confirmare",)),
+            (6, "O direcție aleasă", ("m4_5_manual_directie",)), (7, "Revenirea la „Planul observat”", ("m4_6_revenire",))]
     ruleaza = TestMain.ruleaza
 
     def test_starile_demonstratiei(self):
