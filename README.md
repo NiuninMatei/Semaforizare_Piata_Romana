@@ -46,12 +46,13 @@ acordul scris al Webcam România (§ 14.1).*
 - Geamănul corectat nu e validat față de cameră (TU-17, TU-18): niciun plan nou nu e dovedit mai bun.
 - În geamăn rămâne planul observat, dedus din cameră; că el aproximează semaforul real e o ipoteză (TU-05), iar faptul
   că rămâne nu-l face cel mai bun (TU-25).
-- Rezultatul arătat la borna M1 e retras (TU-30); dispeceratul are ecranul simplu arătat la M4 (§ 8).
+- Rezultatul arătat la borna M1 e retras (TU-30); dispeceratul are un ecran simplu (§ 8).
 - Bornele M1–M4 s-au ținut; borna M5 se ține pe 6.12.2026.
 - Noutatea bornei M5: geamănul din spatele dispeceratului primește cererea estimată din numărătorile publicate ale
   camerei pentru 8.11.2026, sfert cu sfert, pe fereastra 07:00–09:30, reluată de la capăt, iar „Detalii” arată cererea
-  folosită în simulare, cu o bandă a sferturilor (TU-100, § 5.5, § 8). E o estimare, nu traficul pieței, iar simularea
-  nu e validată față de cameră (TU-17).
+  folosită în simulare, cu o bandă a sferturilor (TU-100, § 5.5, § 8). Un clic pe bara unui sfert îi aplică simulării
+  cererea acelui sfert, fără să atingă semaforul; cozile nu se schimbă pe loc, iar niciun efect al saltului asupra
+  lor nu e măsurat. E o estimare, nu traficul pieței, iar simularea nu e validată față de cameră (TU-17).
 - Demonstrația merge fără cameră, pe cererea zilei de mai sus. Profilul de referință, un trafic presupus, deci o
   ipoteză, rămâne ieșirea de urgență (TU-23, § 11.5).
 
@@ -117,7 +118,7 @@ Drumul cel mai scurt, după instalare:
 |---|---|
 | Testele automate, la fel în cmd și în PowerShell. Unele au nevoie de Chrome, de Node.js sau de SUMO și, fără ele, sunt sărite ([§ 11.3](docs/DOCUMENTATIE.md#113-verificarea-rapidă-fără-cameră-10-minute)) | `scripts\teste.bat` |
 | O comparație în geamăn, pe vârful din 26.10: planul de referință, planul observat și Presiune maximă, 15 simulări. Agentul IA, retras (TU-35), intră doar cu `--cu-agent`, ca istoric. Comparația arată cum se compară strategiile, nu care e mai bună; fișierele de lucru ajung în `outputs\demo`, nu printre rezultatele publicate ([§ 11.3](docs/DOCUMENTATIE.md#113-verificarea-rapidă-fără-cameră-10-minute)) | `scripts\9_demo_comparatie.bat` |
-| Demonstrația bornelor M4 și M5, fără cameră: dispeceratul și geamănul, pe cererea estimată din numărătorile camerei pentru 8.11.2026, o ipoteză (TU-100). Cere Windows Terminal, comanda `curl` și Chrome, în care deschide prezentarea M5 ori, dacă ea lipsește (intră în depozit în ziua bornei, 6.12.2026), prezentarea M4; cu `proba`, nu deschide Chrome ([§ 11.5](docs/DOCUMENTATIE.md#115-demonstrația-în-timp-real-20-de-minute)) | `scripts\M4_demonstratie.bat` |
+| Demonstrația bornelor M4 și M5, fără cameră: dispeceratul și geamănul, pe cererea estimată din numărătorile camerei pentru 8.11.2026, o ipoteză (TU-100). Cere Windows Terminal, comanda `curl` și Chrome, în care deschide prezentarea M5 ori, dacă ea lipsește (intră în depozit în ziua bornei, 6.12.2026), prezentarea M4. La pornire șterge intervenția și saltul la un sfert rămase de la o probă; cu `proba`, nu deschide Chrome ([§ 11.5](docs/DOCUMENTATIE.md#115-demonstrația-în-timp-real-20-de-minute)) | `scripts\M4_demonstratie.bat` |
 
 Restul, de la rularea completă, pas cu pas, la reproducerea rezultatelor și la verificarea cifrelor din text, e în
 [§ 11](docs/DOCUMENTATIE.md#11-ghid-de-utilizare), iar harta depozitului, în
