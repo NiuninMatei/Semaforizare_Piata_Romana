@@ -67,13 +67,26 @@ lucrului stă într-un fișier local, neversionat.
 - Lucrul pentru M5 s-a pregătit pe o ramură locală, încheiată pe 23.11.2026, la termenul pus de autor, și s-a publicat în
   ziua bornei, ca la M4. Prezentarea M5 (`docs/prezentari/Prezentare_M5.pdf`) a intrat în depozit după bornă.
 - Colectarea continuă de la cameră s-a încheiat duminică, 15.11, la 09:08, după M3, printr-o oprire anunțată; setul de
-  numărători s-a închis cu ziua de 14.11 și e publicat întreg. Ziua de 15.11, neîncheiată, rămâne local.
+  numărători s-a închis cu ziua de 14.11 și e publicat întreg. Ziua de 15.11, neîncheiată, a rămas nepublicată.
 - Clipurile de verificare ale camerei și imaginile făcute din ele au fost șterse pe 22.11.2026, la hotărârea autorului:
   acordul cu Webcam România acoperă analiza automată a fluxului și 1–2 capturi estompate (§ 4.5, § 14.1).
 - Pe 14.11.2026, istoricul public a fost rescris: versiunile mai vechi ale acestui fișier și arhiva stărilor de lucru au
   fost retrase, iar nouă mesaje de commit au fost reformulate. De aceea, codurile commit-urilor s-au schimbat începând cu
   al 17-lea, din 21.10.2026 (primele 16 au rămas aceleași); conținutul celorlalte fișiere a rămas același, la fiecare pas.
   Documentația și README citează, din 15.11.2026, codurile noi.
+- **Încheierea lucrului local (6.12.2026).** După borna M5, ultima, și după predarea documentației, la hotărârea
+  autorului, proiectul se retrage de pe calculatorul lui și rămâne, în forma lui finală, în acest depozit. Pe 6.12.2026
+  au fost șterse jurnalul local complet al traiectoriilor (`data/trajectories_brute`), răspunsurile sondării
+  (`outputs/sondare`, cu formularul și foaia lor de calcul din contul Google), dosarele `outputs/referinta` și
+  `outputs/copie_scratchpad_*`, copia istoricului original din 26.10 și copiile de lucru ale depozitului. Odată cu copia
+  locală a depozitului se șterg jurnalul vehiculelor pentru 8–14.11 și numărătorile zilei neîncheiate de 15.11,
+  nepublicate, ultimul cadru estompat al previzualizării și ieșirile de lucru (`outputs/`), iar odată cu conversația de
+  lucru a asistentului, jurnalele locale ale sesiunilor lui. § 4.5 din documentație prevedea păstrarea acestor date pe
+  durata proiectului și a evaluării academice; ștergerea s-a făcut după ultima bornă și după predarea documentației. De
+  la această dată rămân doar datele publicate în depozit: o renumărare pe jurnalul brut ori pe zilele 8–14.11 nu mai e
+  posibilă. SUMO, instalat pentru proiect, a fost dezinstalat; GitHub CLI se dezinstalează la încheiere. Secțiunile
+  „Mediul local” și „Reguli operative” descriu mediul de lucru de până la această dată: într-o clonă nouă lipsesc
+  `.venv`, `outputs/`, starea locală și paza locală de la commit și push.
 - Starea amănunțită a lucrului (procese, sarcini programate, pașii zilei) stă local, în `.claude/stare_locala.md`,
   neversionat, și se citește la începutul fiecărei sesiuni:
 
@@ -96,10 +109,11 @@ lucrului stă într-un fișier local, neversionat.
   cel mult 1–2 capturi estompate, cu sursa „Webcam România – https://webcamromania.ro”. Nu se salvează clipuri ale
   camerei: ce nu e prevăzut de acordul cu Webcam România nu se păstrează (clipurile de verificare din 1–2.11 și imaginile
   făcute din ele au fost șterse pe 22.11.2026).
-- **Rămase pentru autor:** după evaluarea academică, ștergerea jurnalului local
-  complet (data/trajectories_brute, outputs/referinta, outputs/sondare, outputs/copie_scratchpad_*, copia istoricului
-  original din 26.10, imaginile și textele sondării din jurnalele sesiunilor, copiile de lucru ale sondării din scratchpad; § 4.5), plus formularul și
-  foaia de calcul ale sondării, din contul Google (primirea răspunsurilor e oprită din 8.11).
+- **Rămase pentru autor (din 6.12.2026):** închiderea conversației de lucru a asistentului, cu ștergerea jurnalelor și a
+  dosarului ei de lucru (în ele sunt imaginile și textele sondării citite de asistent și copiile de lucru ale sondării)
+  și a ce a mai rămas din copia locală a depozitului. Celelalte ștergeri prevăzute de § 4.5 (data/trajectories_brute,
+  outputs/referinta, outputs/sondare, outputs/copie_scratchpad_*, copia istoricului original din 26.10) și ștergerea
+  formularului și a foii de calcul ale sondării din contul Google s-au făcut pe 6.12.2026 (vezi „Stare curentă”).
 - **Portul dispeceratului:** se verifică cu `curl -s -o /dev/null -m 3 http://127.0.0.1:8050/` (codul 7 = liber) ori
   după procese; `Get-NetTCPConnection -LocalPort 8050 -State Listen` a dat 0 pe 14.11, cât serverul răspundea cu 200.
 - **Workflow-uri întrerupte:** se reiau cu `resumeFromRunId` (merge și după repornirea aplicației); înainte de a șterge
