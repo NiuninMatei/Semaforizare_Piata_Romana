@@ -60,7 +60,8 @@ Excluse din oricare dintre licențele de mai sus (rămân ale titularilor lor):
 - orice imagine din camera Piața Romană: drepturile aparțin operatorului camerei. Singurele din depozit,
   docs/imagini/camera_piata_romana.jpg și docs/imagini/camera_zone.jpg (din același cadru, 28.10.2026,
   reproduse și în docs/DOCUMENTATIE.pdf, figurile 4.1 și 4.2, iar același cadru apare și în
-  docs/prezentari/Prezentare_M1.pdf și pe pagina 4 din docs/prezentari/Prezentare_M4.pdf), plus
+  docs/prezentari/Prezentare_M1.pdf, pe pagina 4 din docs/prezentari/Prezentare_M4.pdf și pe paginile
+  1, 3, 11 și 12 din docs/prezentari/Prezentare_M5.pdf), plus
   src/romana/dashboard/static/imagini/camera_arhiva.jpg
   (copie identică a primei, arătată de pagina dispeceratului), sunt publicate cu acordul scris al Webcam
   România (§ 6 de mai jos) și poartă LicenseRef-Toate-drepturile-rezervate (LICENSES/, REUSE.toml).
@@ -222,8 +223,9 @@ octet cu octet (src/romana/dashboard/static/imagini/camera_arhiva.jpg), cu sursa
 Numărătorile sunt fapte agregate. Traiectoriile (doar ale vehiculelor) sunt fără imagini și fără
 identificatori (pseudonimizate); traiectoriile individuale ale pietonilor nu sunt publicate, ci doar
 numărătorile agregate (versiunile vechi care le conțineau au fost eliminate din istoric pe 26.10.2026).
-Prezentările docs/prezentari/Prezentare_M1.pdf și docs/prezentari/Prezentare_M4.pdf (pagina 4, în captura
-dispeceratului) folosesc același cadru, cu aceeași estompare și cu sursa indicată.
+Prezentările docs/prezentari/Prezentare_M1.pdf, docs/prezentari/Prezentare_M4.pdf (pagina 4, în captura
+dispeceratului) și docs/prezentari/Prezentare_M5.pdf (paginile 1, 3, 11 și 12: figurile 4.1 și 4.2 și
+capturile dispeceratului) folosesc același cadru, cu aceeași estompare și cu sursa indicată.
 În afara acestui cadru, depozitul nu conține imagini sau video din cameră.
 Butonul „În direct” al dispeceratului încarcă în pagină, la clic, playerul pe care Webcam România îl oferă
 public pentru încorporare (https://webcamromania.ro/embed/webcam-piata-romana-bucuresti/, cod de încorporare

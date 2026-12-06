@@ -58,14 +58,14 @@ lucrului stă într-un fișier local, neversionat.
 
 ## Stare curentă (6.12.2026)
 
-- Bornele M1 (01.11), M2 (08.11), M3 (15.11) și M4 (22.11) s-au ținut; M5, ultima, e duminică, 6.12.2026, online:
+- Bornele M1 (01.11), M2 (08.11), M3 (15.11), M4 (22.11) și M5 (06.12) s-au ținut; M5, ultima, ținută online, a fost
   prezentarea cap-coadă, cu proiectul în forma lui finală (observația C3 din `docs/DOCUMENTATIE.md` § 12.2).
 - Noutatea bornei M5, doar în simulare: geamănul primește cererea estimată din numărătorile publicate ale camerei pentru
   8.11.2026, sfert cu sfert, în locul profilului de referință presupus, iar în „Detalii” un clic pe bara unui sfert îi
   aplică simulării cererea acelui sfert („saltul la un sfert”), fără să atingă semaforul (§ 5.5, § 8, § 11.5; rândul
   TU-100 din § 9, cu starea „ipoteză”). Simularea rămâne nevalidată față de cameră.
-- Lucrul pentru M5 s-a pregătit pe o ramură locală, încheiată pe 23.11.2026, la termenul pus de autor, și se publică în
-  dimineața bornei, ca la M4. Prezentarea M5 (`docs/prezentari/Prezentare_M5.pdf`) intră în depozit după bornă.
+- Lucrul pentru M5 s-a pregătit pe o ramură locală, încheiată pe 23.11.2026, la termenul pus de autor, și s-a publicat în
+  ziua bornei, ca la M4. Prezentarea M5 (`docs/prezentari/Prezentare_M5.pdf`) a intrat în depozit după bornă.
 - Colectarea continuă de la cameră s-a încheiat duminică, 15.11, la 09:08, după M3, printr-o oprire anunțată; setul de
   numărători s-a închis cu ziua de 14.11 și e publicat întreg. Ziua de 15.11, neîncheiată, rămâne local.
 - Clipurile de verificare ale camerei și imaginile făcute din ele au fost șterse pe 22.11.2026, la hotărârea autorului:

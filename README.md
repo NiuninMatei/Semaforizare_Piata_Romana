@@ -25,7 +25,7 @@ dacă scădeau cadrele sau dacă imaginea părea înghețată.
 > Totul se petrece în simulare: proiectul nu comandă niciun semafor real. Proiectul nu este afiliat cu Webcam România
 > sau cu operatorul camerei. Din imaginile camerei, depozitul conține un singur cadru estompat, publicat cu acordul scris
 > al Webcam România. Din el sunt făcute cele două imagini din `docs/imagini/`, iar dispeceratul o arată pe prima dintr-o
-> copie identică. Același cadru apare și în prezentările bornelor M1 și M4, din `docs/prezentari/`.
+> copie identică. Același cadru apare și în prezentările bornelor M1, M4 și M5, din `docs/prezentari/`.
 
 Proiect pentru disciplinele *Interfețe om-calculator* și *Internet of Things* · Universitatea Transilvania din Brașov,
 Facultatea de Matematică și Informatică, Informatică ID, anul III, grupa 10LD541 · 2026–2027 ·
@@ -47,7 +47,7 @@ acordul scris al Webcam România (§ 14.1).*
 - În geamăn rămâne planul observat, dedus din cameră; că el aproximează semaforul real e o ipoteză (TU-05), iar faptul
   că rămâne nu-l face cel mai bun (TU-25).
 - Rezultatul arătat la borna M1 e retras (TU-30); dispeceratul are un ecran simplu (§ 8).
-- Bornele M1–M4 s-au ținut; borna M5 se ține pe 6.12.2026.
+- Bornele M1–M5 s-au ținut; ultima, M5, prezentarea cap-coadă, pe 6.12.2026.
 - Noutatea bornei M5: geamănul din spatele dispeceratului primește cererea estimată din numărătorile publicate ale
   camerei pentru 8.11.2026, sfert cu sfert, pe fereastra 07:00–09:30, reluată de la capăt, iar „Detalii” arată cererea
   folosită în simulare, cu o bandă a sferturilor (TU-100, § 5.5, § 8). Un clic pe bara unui sfert îi aplică simulării
@@ -88,7 +88,9 @@ Prezentările bornelor proiectului, comune celor două discipline, *Interfețe o
 [M2, 8.11.2026](docs/prezentari/Prezentare_M2.pdf), cu camera publică, ca senzor IoT, și omul care supraveghează prin
 dispecerat; [M3, 15.11.2026](docs/prezentari/Prezentare_M3.pdf), cu ecranul care spune ce face comanda și ce face
 senzorul; [M4, 22.11.2026](docs/prezentari/Prezentare_M4.pdf), cu ecranul simplu al dispeceratului, anunțul „Ce
-urmează” și o pagină „Drumul de până acum”. Borna M5, prezentarea cap-coadă, se ține pe 6.12.2026.
+urmează” și o pagină „Drumul de până acum”;
+[M5, 6.12.2026](docs/prezentari/Prezentare_M5.pdf), prezentarea cap-coadă, cu cererea estimată
+din numărătorile camerei, în geamăn.
 
 ## Cum se rulează (Windows)
 
@@ -120,7 +122,7 @@ Drumul cel mai scurt, după instalare:
 |---|---|
 | Testele automate, la fel în cmd și în PowerShell. Unele au nevoie de Chrome, de Node.js sau de SUMO, iar cele ale buclei geamănului, și de rutele lui candidate, pe care geamănul le scrie la prima pornire ([§ 11.7](docs/DOCUMENTATIE.md#117-probleme-frecvente)); fără ele, sunt sărite ([§ 11.3](docs/DOCUMENTATIE.md#113-verificarea-rapidă-fără-cameră-10-minute)) | `scripts\teste.bat` |
 | O comparație în geamăn, pe vârful din 26.10: planul de referință, planul observat și Presiune maximă, 15 simulări. Agentul IA, retras (TU-35), intră doar cu `--cu-agent`, ca istoric. Comparația arată cum se compară strategiile, nu care e mai bună; fișierele de lucru ajung în `outputs\demo`, nu printre rezultatele publicate ([§ 11.3](docs/DOCUMENTATIE.md#113-verificarea-rapidă-fără-cameră-10-minute)) | `scripts\9_demo_comparatie.bat` |
-| Demonstrația bornelor M4 și M5, fără cameră: dispeceratul și geamănul, pe cererea estimată din numărătorile camerei pentru 8.11.2026, o ipoteză (TU-100). Cere Windows Terminal, comanda `curl` și Chrome, în care deschide prezentarea M5 ori, dacă ea lipsește (intră în depozit în ziua bornei, 6.12.2026), prezentarea M4. La pornire șterge intervenția și saltul la un sfert rămase de la o probă; cu `proba`, nu deschide Chrome ([§ 11.5](docs/DOCUMENTATIE.md#115-demonstrația-în-timp-real-20-de-minute)) | `scripts\M4_demonstratie.bat` |
+| Demonstrația bornelor M4 și M5, fără cameră: dispeceratul și geamănul, pe cererea estimată din numărătorile camerei pentru 8.11.2026, o ipoteză (TU-100). Cere Windows Terminal, comanda `curl` și Chrome, în care deschide prezentarea M5 ori, dacă ea lipsește, prezentarea M4. La pornire șterge intervenția și saltul la un sfert rămase de la o probă; cu `proba`, nu deschide Chrome ([§ 11.5](docs/DOCUMENTATIE.md#115-demonstrația-în-timp-real-20-de-minute)) | `scripts\M4_demonstratie.bat` |
 
 Restul, de la rularea completă, pas cu pas, la reproducerea rezultatelor și la verificarea cifrelor din text, e în
 [§ 11](docs/DOCUMENTATIE.md#11-ghid-de-utilizare), iar harta depozitului, în
@@ -155,7 +157,7 @@ Webcam România și-a dat acordul scris pentru analiza automată a fluxului în 
 indicată („Webcam România – https://webcamromania.ro”), și pentru publicarea a 1–2 capturi cu persoanele estompate
 (§ 14.1). Pe baza acestui acord, `docs/imagini/` conține două imagini ale camerei, `camera_piata_romana.jpg` și
 `camera_zone.jpg`, dintr-un singur cadru din 28.10.2026. Pe ele sunt estompate persoanele, plăcuțele tuturor vehiculelor
-și textul publicitar al camerei (figurile 4.1 și 4.2). Același cadru apare și în prezentările bornelor M1 și M4, din
+și textul publicitar al camerei (figurile 4.1 și 4.2). Același cadru apare și în prezentările bornelor M1, M4 și M5, din
 `docs/prezentari/`. Dispeceratul o arată pe prima dintr-o copie identică,
 `src/romana/dashboard/static/imagini/camera_arhiva.jpg`. Aceste două imagini și copia primei nu intră sub nicio licență a
 proiectului (`LicenseRef-Toate-drepturile-rezervate`); celelalte figuri din `docs/imagini/` sunt ale proiectului. Butonul

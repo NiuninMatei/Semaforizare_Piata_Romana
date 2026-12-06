@@ -79,7 +79,7 @@ folosite des, cu trimitere la locul unde sunt prezentate în detaliu.
 | ± | „Media ± abaterea standard”: valoarea medie și cât se abat de obicei rezultatele de la ea, de la un seed la altul. | § 7.5 |
 | 28.10, AAAA-LL-ZZ | Datele scurte sunt din 2026: 28.10 înseamnă 28 octombrie 2026. În numele fișierelor, data se scrie an-lună-zi, ca în `zi_2026-10-28_varf`; orele sunt în formatul de 24 de ore. | tot documentul |
 | s, m, m/s, px | Secunde, metri, metri pe secundă și pixeli, adică punctele din care e formată imaginea. | tot documentul |
-| Borna N, B0–B9, M1–M5 | Bornele B0–B9 sunt etapele lucrului; fiecare apare în istoricul GitHub prin commit-uri care încep cu „Borna N: …”. M1–M5 sunt bornele cursului, adică prezentările proiectului, notat la ambele discipline, *Interfețe om-calculator* și *Internet of Things*: M1 s-a ținut pe 1.11, M2 pe 8.11, M3 pe 15.11 și M4 pe 22.11, iar M5, prezentarea cap-coadă, se ține pe 6.12.2026, data aleasă de autor dintre cele două anunțate la M4 (cealaltă: 24.01.2027). Commit-urile dintre două prezentări încep cu „Borna M2: …”, „Borna M3: …” și așa mai departe. | § 12.3 |
+| Borna N, B0–B9, M1–M5 | Bornele B0–B9 sunt etapele lucrului; fiecare apare în istoricul GitHub prin commit-uri care încep cu „Borna N: …”. M1–M5 sunt bornele cursului, adică prezentările proiectului, notat la ambele discipline, *Interfețe om-calculator* și *Internet of Things*: M1 s-a ținut pe 1.11, M2 pe 8.11, M3 pe 15.11, M4 pe 22.11, iar M5, prezentarea cap-coadă, pe 6.12.2026, data aleasă de autor dintre cele două anunțate la M4 (cealaltă: 24.01.2027). Commit-urile dintre două prezentări încep cu „Borna M2: …”, „Borna M3: …” și așa mai departe. | § 12.3 |
 | R1–R8, O1–O20, P1–P10, C1–C3 | R1–R8 sunt cerințele din tema proiectului; O1–O20, observațiile autorului; P1–P10, problemele găsite la rularea sistemului; C1–C3, observațiile și cerințele profesorului coordonator de la borne. | § 2, § 12.2 |
 
 **Traficul și semafoarele**
@@ -907,7 +907,7 @@ Măsurile luate sunt următoarele.
   afișa aplicația, fără să le scrie pe ecran; dacă în aceeași filă a mai răspuns cineva, textul următor spunea doar
   atât (§ 8, § 12.3).
 * **Imaginile publicate.** Singurele imagini publicate sunt figurile 4.1 și 4.2, făcute dintr-un singur cadru, din
-  28.10.2026, ora 09:30. Același cadru apare și în prezentările bornelor M1 și M4 (`docs/prezentari/`) și în dispecerat, care
+  28.10.2026, ora 09:30. Același cadru apare și în prezentările bornelor M1, M4 și M5 (`docs/prezentari/`) și în dispecerat, care
   arată figura 4.1 dintr-o copie identică, `src/romana/dashboard/static/imagini/camera_arhiva.jpg`; un test compară
   amprentele celor două fișiere, ca în pagină să nu ajungă altă imagine. Nicio imagine din playerul „În direct” nu intră
   în documentație ori în prezentări. Pe acest cadru s-au estompat automat persoanele, bicicliștii și motocicliștii, banda
@@ -943,7 +943,7 @@ datelor (§ 14.1) nu ar face publicabile date personale.
 
 Prin fișierul `.gitignore`, fișierele video `.ts` și `.mp4` sunt excluse din Git, sistemul care păstrează versiunile
 proiectului. Depozitul și PDF-urile conțin un singur cadru al camerei, estompat, folosit în figurile 4.1 și 4.2, în
-prezentările bornelor M1 și M4 și, ca imagine de arhivă, în dispecerat. Fluxul
+prezentările bornelor M1, M4 și M5 și, ca imagine de arhivă, în dispecerat. Fluxul
 camerei este public, iar utilizarea lui este strict academică. Webcam România, care publică fluxul, și-a dat acordul
 scris pe 27.10.2026 pentru două lucruri: analiza automată a fluxului în scop academic și necomercial, cu sursa
 indicată, și publicarea a cel mult două capturi cu persoanele estompate (§ 14.1)[^webcam]. Orice altă utilizare cere
@@ -4003,7 +4003,7 @@ la camera publică, dacă fluxul ei răspunde: scripturile din al doilea tabel n
 | 5 | `5_evalueaza.bat --scenarii <fișierele zi_* / referinta_*>` | compară strategiile între ele. Opțiunile `--seeds` și `--seed-start` stabilesc câte seed-uri se folosesc și care este primul dintre ele; un seed este valoarea care pornește generatorul de numere aleatoare al simulării. Alte opțiuni: `--planuri 46,48,12`, `--adauga`. Scenariile se dau cale cu cale, ca în § 11.3, pentru că `cmd.exe` nu înlocuiește `*` cu lista fișierelor. Fără `--scenarii`, scriptul se oprește cu `FileNotFoundError` înainte de orice simulare, la scenariile `capacitate_*` și `indisciplinat_*`, care nu au fișierul `od_estimat.json`. Scriptul rescrie fișierele publicate `rezultate_brute.csv`, `rezultate.md` și `comparatie_strategii.png` din `docs\rezultate\`; refacerea lor este descrisă în § 11.8 | ~1 h |
 | 6 | `6_geaman_digital.bat` | pornește geamănul digital, adică replica virtuală a intersecției, în SUMO-GUI: traficul e cererea estimată din numărătorile camerei pentru 8.11.2026, sfert cu sfert, pe fereastra 07:00–09:30, reluată de la capăt, iar semaforul merge pe planul observat, 72/48/3 (§ 5.5, § 6.5, § 11.5). Cu `6_geaman_digital.bat --trafic profil`, traficul e profilul de referință, o ipoteză. Scriptul îi trece geamănului toate argumentele primite, deci merg și `--ora-zilei HH:MM`, ora din fereastră de la care începe redarea, și `--fara-salt`, cu care barele sferturilor din „Detalii” nu se pot apăsa | continuu |
 | 7 | `7_dashboard.bat` | pornește dispeceratul, interfața web a operatorului, și deschide pagina lui, http://localhost:8050, în navigatorul implicit; fără geamăn pornit, pagina spune că simularea nu rulează | continuu |
-| – | `M4_demonstratie.bat [proba]` | lansatorul demonstrației bornelor M4 și M5, fără cameră: pornește doar ce lipsește dintre dispecerat și geamăn, fără SUMO-GUI, fiecare într-o filă numită a unei ferestre Windows Terminal, cu geamănul pe cererea estimată a zilei de 8.11.2026; fără `wt` ori fără `curl`, iese de la început cu codul 4. La pornire șterge intervenția și saltul la un sfert rămase de la o probă, iar dacă geamănul nu rulează, și comanda și starea simulării rămase, ca demonstrația să înceapă pe „Planul observat”; tot atunci, jurnalul comenzilor vechi trece într-o arhivă locală, ca „Ultimele comenzi” să arate doar comenzile demonstrației. Apoi deschide o fereastră nouă de Chrome, mărită, cu prezentarea M5, `docs\prezentari\Prezentare_M5.pdf` (intră în depozit în ziua bornei, 6.12.2026), ori, dacă ea lipsește, cu prezentarea M4, `docs\prezentari\Prezentare_M4.pdf`, și cu dispeceratul la `http://127.0.0.1:8050/`; dacă lipsesc amândouă, o spune, iar prima filă rămâne goală. Cu `proba`, nu deschide Chrome și iese cu codul 1 dacă dispeceratul nu răspunde în 90 s; fără mediul `.venv`, iese cu codul 2, înainte să pornească ceva (§ 11.5) | cât ține demonstrația |
+| – | `M4_demonstratie.bat [proba]` | lansatorul demonstrației bornelor M4 și M5, fără cameră: pornește doar ce lipsește dintre dispecerat și geamăn, fără SUMO-GUI, fiecare într-o filă numită a unei ferestre Windows Terminal, cu geamănul pe cererea estimată a zilei de 8.11.2026; fără `wt` ori fără `curl`, iese de la început cu codul 4. La pornire șterge intervenția și saltul la un sfert rămase de la o probă, iar dacă geamănul nu rulează, și comanda și starea simulării rămase, ca demonstrația să înceapă pe „Planul observat”; tot atunci, jurnalul comenzilor vechi trece într-o arhivă locală, ca „Ultimele comenzi” să arate doar comenzile demonstrației. Apoi deschide o fereastră nouă de Chrome, mărită, cu prezentarea M5, `docs\prezentari\Prezentare_M5.pdf`, ori, dacă ea lipsește, cu prezentarea M4, `docs\prezentari\Prezentare_M4.pdf`, și cu dispeceratul la `http://127.0.0.1:8050/`; dacă lipsesc amândouă, o spune, iar prima filă rămâne goală. Cu `proba`, nu deschide Chrome și iese cu codul 1 dacă dispeceratul nu răspunde în 90 s; fără mediul `.venv`, iese cu codul 2, înainte să pornească ceva (§ 11.5) | cât ține demonstrația |
 | 10 | `10_documentatie_pdf.bat` | transformă documentația în PDF, cu pagini numerotate (`docs\DOCUMENTATIE.pdf`) | ~1 min |
 | – | `teste.bat [argumente pentru unittest]` | pornește toate testele automate, ca în § 11.3, și întoarce codul lor: 0 dacă au trecut toate | ~8 min pe laptopul de test |
 
@@ -4081,7 +4081,7 @@ dispeceratul răspunde, lansatorul deschide o fereastră nouă de Chrome, mărit
 `docs\prezentari\Prezentare_M5.pdf`, ori, dacă ea lipsește, cu prezentarea M4, `docs\prezentari\Prezentare_M4.pdf`, și
 cu dispeceratul la `http://127.0.0.1:8050/`. În fereastra lui de comandă, lansatorul scrie calea prezentării alese
 pentru prima filă; dacă lipsesc amândouă, o spune, iar prima filă rămâne goală.
-Prezentarea M5 intră în depozit în ziua bornei, 6.12.2026; cât lipsește, lansatorul deschide prezentarea M4.
+Prezentarea M5 e în depozit din ziua bornei, 6.12.2026; pentru lansator, prezentarea M4 rămâne doar o rezervă.
 
 Cu `scripts\M4_demonstratie.bat proba`, lansatorul nu deschide Chrome și iese cu codul 1 dacă dispeceratul nu răspunde
 în 90 s; fără mediul `.venv`, iese cu codul 2, înainte să pornească ceva. Proba verifică doar că pagina dispeceratului
@@ -4168,7 +4168,7 @@ Tabelul este harta depozitului: ce conține fiecare director și fiecare fișier
 | `models/` | cei 20 de agenți PPO antrenați, fiecare în până la trei feluri de fișiere: `.zip`, în formatul bibliotecii Stable-Baselines3; `.npz`, aceeași politică, pentru rulare fără PyTorch, varianta preferată la rulare, care lipsește la trei agenți; `.json`, cu scenariile, hiperparametrii antrenării și setările citite la rulare |
 | `docs/rezultate/` | datele brute ale evaluărilor, adică tabele CSV, grafice și tabelul detaliat generat automat, plus numărătorile de referință (`referinta/`, `referinta_v2/`). Tot aici stau cererea zilei redate de geamăn, `cerere_zi_2026-11-08.json`, rezultatul probei ferestrei și al probelor saltului, `poarta_redare_2026-11-08.json`, și anduranța demonstrației, `andurare_redare_2026-11-08.json` (§ 5.5, § 11.8). Cele mai multe fișiere sunt descrise în Anexa A; evaluările dispeceratului (`evaluare_m1/`, `evaluare_m2/`), în § 8, iar cele trei fișe ale senzorului (`fisa_senzor_2026-11-06_0000.json`, `fisa_senzor_2026-11-14_0000.json` și fișa de închidere, `fisa_senzor_2026-11-15_0908.json`, fiecare cu tabelul ei, în fișierul `.md` cu același nume), în § 4.6 |
 | `docs/imagini/` | figurile documentației. Două sunt imaginile camerei, figurile 4.1 și 4.2 (`camera_*.jpg`), obținute dintr-un singur cadru estompat din 28.10.2026 și publicate cu acordul scris al Webcam România; ele nu intră sub licențele proiectului (`LicenseRef-Toate-drepturile-rezervate`, § 14.1). Celelalte, figurile 6.1, 6.2, 8.1 și 8.2 și imaginea ecranului de la M4, `dispecerat_m4.jpg`, păstrată în depozit, sunt imagini proprii, fără imagini ale camerei, sub licența documentației, CC BY 4.0 |
-| `docs/prezentari/` | prezentările bornelor cursului, la disciplinele *Interfețe om-calculator* și *Internet of Things*, în PDF. Prezentările M1 și M4 folosesc același cadru estompat al camerei, cu sursa indicată (M4, pe pagina 4, în captura ecranului nou); prezentările M2 și M3 nu au imagini ale camerei |
+| `docs/prezentari/` | prezentările bornelor cursului, la disciplinele *Interfețe om-calculator* și *Internet of Things*, în PDF. Prezentările M1, M4 și M5 folosesc același cadru estompat al camerei, cu sursa indicată (M4, pe pagina 4, în captura ecranului nou; M5, în figurile 4.1 și 4.2 și în capturile ecranului); prezentările M2 și M3 nu au imagini ale camerei |
 | `docs/sondare/` | pagina publică a sondării (§ 8), construită cu `python -m romana.dashboard.sondare --pachet` din sursele dispeceratului și servită de GitHub Pages |
 | `docs/antrenare/` | jurnalele de antrenare ale primilor agenți PPO, de la Borna 4, modele scoase între timp (`monitor_romana.csv`, `monitor_coridor.csv`): recompensa, lungimea și durata fiecărui episod, scrise de Stable-Baselines3 |
 | `docs/corespondenta_commituri.txt` | corespondența dintre identificatorii vechi și cei noi ai commit-urilor, de după curățarea istoricului din 26.10.2026 (§ 12.5). După rescrierea istoricului din 14.11.2026 (§ 12.3), codurile din coloana „nou” mai sunt valabile doar pentru primele 16 commit-uri |
@@ -5645,7 +5645,7 @@ trecând direct în plan (§ 8).
 Borna M4 s-a ținut pe 22.11, online; prezentarea ei e în `docs/prezentari/Prezentare_M4.pdf` (§ 12.3).
 La bornă nu au fost observații noi.
 
-**Etapa 17 – forma finală și cererea zilei, redată în geamăn (din 19.11).** Pentru borna M5, cerința C3 a profesorului
+**Etapa 17 – forma finală, cererea zilei redată în geamăn și borna M5 (19.11–6.12).** Pentru borna M5, cerința C3 a profesorului
 coordonator a fost ca proiectul să ajungă în forma lui finală. Încă dinaintea bornei M4, pe o ramură separată,
 rezultatele au fost strânse într-un singur tabel, „Ce e dovedit, ce e retras, ce e ipoteză” (§ 9), iar două unelte au
 început să verifice textul: una scoate cifrele din fișierele publicate și le compară cu frazele, cealaltă caută ținta
@@ -5661,6 +5661,8 @@ folosită, cu o bandă a sferturilor, iar un clic pe bara unui sfert îi aplică
 Simularea rămâne nevalidată față de cameră (TU-17). Tot pe 23.11, ghidul a fost urmat din nou pe o clonă curată
 a ramurii: instalarea, rutele candidate, testele și o pornire scurtă a geamănului pe cererea estimată din
 numărători (TU-95).
+Borna M5 s-a ținut pe 6.12.2026, online; prezentarea ei, cap-coadă, cu imagini mari și puțin text (§ 12.2, O20), e în
+`docs/prezentari/Prezentare_M5.pdf` (§ 12.3).
 
 ### 12.2 Observațiile autorului și corecturile
 
@@ -5694,10 +5696,10 @@ Ultima coloană spune ce s-a făcut în fiecare caz.
 | P9 | Prima corectură potrivea debitele cu camera lăsând vehiculele să treacă prin pietoni (2.11) | parametrul care o făcea s-a scos; geamănul corectat se compară cu camera pe același ceas: pe unele măsuri se apropie de ea, pe altele nu (§ 6.5) |
 | P10 | În orele încărcate, geamănul corectat duce pe Dacia vest cam jumătate din traficul măsurat de cameră (3–4.11) | cauza a fost căutată pe 4.11, doar citind fișiere și cu probe separate; reparațiile țineau de o rundă nouă, după M3, anulată pe 14.11.2026, iar runda de atunci s-a încheiat fără un program nou (§ 9.2) |
 | C1 | La borna M3 (15.11): ecranul dispeceratului e prea încărcat, cu mult text și cu multe locuri în care trebuie privit deodată, și trebuie simplificat mult | aplicată la borna M4: ecranul s-a simplificat în două trepte, pe 15.11, apoi, după notele autorului, a fost reașezat pe toată fereastra, pe 16–17.11; la prima vedere, la 1536 × 730, avea 89 de cuvinte și 7 locuri de privit, față de 655 și 10 pe ecranul arătat la M3, cu un singur lucru care se schimbă în fiecare secundă și fără derulare; restul stă în „Detalii”. Măsura numără cuvinte și locuri, nu e o probă cu oameni (§ 8) |
-| C2 | La borna M3 (15.11): fiecare prezentare să cuprindă și un scurt rezumat al drumului de până atunci, pentru cine n-a văzut bornele dinainte | aplicată la borna M4, ținută pe 22.11: prezentarea ei are, ca a doua pagină, „Drumul de până acum” (`docs/prezentari/Prezentare_M4.pdf`, § 12.3) |
-| C3 | La borna M3 (15.11), despre borna M5: proiectul trebuie adus în forma lui finală, matură, bună de evaluat de la un capăt la celălalt, iar prezentarea M5 îl ia cap-coadă | cerința a fost notată pe 15.11, iar lucrul pentru borna M5 s-a făcut după ea (§ 12.3, „Schimbările de la M4 la M5”; § 13); la M4, pe 22.11, s-au anunțat două date pentru borna M5, 6.12.2026 și 24.01.2027, iar autorul a ales-o pe prima (§ 12.3) |
+| C2 | La borna M3 (15.11): fiecare prezentare să cuprindă și un scurt rezumat al drumului de până atunci, pentru cine n-a văzut bornele dinainte | aplicată la borna M4, ținută pe 22.11: prezentarea ei are, ca a doua pagină, „Drumul de până acum” (`docs/prezentari/Prezentare_M4.pdf`, § 12.3); la borna M5, ținută pe 6.12, a doua pagină e „Drumul proiectului: cinci borne” (`docs/prezentari/Prezentare_M5.pdf`) |
+| C3 | La borna M3 (15.11), despre borna M5: proiectul trebuie adus în forma lui finală, matură, bună de evaluat de la un capăt la celălalt, iar prezentarea M5 îl ia cap-coadă | cerința a fost notată pe 15.11, iar lucrul pentru borna M5 s-a făcut după ea (§ 12.3, „Schimbările de la M4 la M5”; § 13); la M4, pe 22.11, s-au anunțat două date pentru borna M5, 6.12.2026 și 24.01.2027, iar autorul a ales-o pe prima; borna M5 s-a ținut pe 6.12.2026, cu prezentarea cap-coadă (`docs/prezentari/Prezentare_M5.pdf`, § 12.3) |
 | O19 | Ecranul simplu al dispeceratului era nealiniat, cu prea mult loc gol fără rost; în lista modurilor aveau rost doar „Planul observat” și „Comandă manuală”; imaginea camerei trebuie să se poată vedea și ascunde; „Detalii” trebuie să se deschidă pe lățime, nu pe înălțime (16.11) | pagina a fost reașezată pe o grilă care umple fereastra și ține cartonașele aliniate în orice stare, aleasă dintre trei machete comparate pe capturi; pe ecran se aleg doar cele două moduri, iar celelalte trei au rămas în comparațiile din § 9; camera arată o fotografie de arhivă, cu „Ascunde” și „Arată”, și, la cerere, playerul public al Webcam România; butonul „Detalii” deschide trei cartonașe pe toată lățimea, sub schemă, cameră și panoul comenzilor (§ 8) |
-| O20 | Borna M5 trebuie să arate ceva nou în folosirea dispeceratului față de M4, iar prezentarea ei să fie vizuală, cu puțin text (22.11) | geamănul dispeceratului a primit cererea estimată din numărătorile camerei pentru 8.11.2026, arătată în „Detalii”, unde un clic pe bara unui sfert îi aplică simulării cererea acelui sfert (§ 5.5, § 8) |
+| O20 | Borna M5 trebuie să arate ceva nou în folosirea dispeceratului față de M4, iar prezentarea ei să fie vizuală, cu puțin text (22.11) | geamănul dispeceratului a primit cererea estimată din numărătorile camerei pentru 8.11.2026, arătată în „Detalii”, unde un clic pe bara unui sfert îi aplică simulării cererea acelui sfert (§ 5.5, § 8); prezentarea bornei M5 are imagini mari, titluri scurte și puțin text (`docs/prezentari/Prezentare_M5.pdf`) |
 
 ### 12.3 Bornele
 
@@ -5721,8 +5723,8 @@ cu cea a etapelor din § 12.1.
 **Bornele cursului.** Separat de pașii de mai sus, la disciplinele *Internet of Things* și *Interfețe om-calculator*
 (IOT & IOC), proiectul se prezintă în cinci borne, M1–M5. Borna M4 s-a ținut pe 22.11.2026, online. Borna M5, prezentarea
 proiectului cap-coadă, fusese mutată de profesorul coordonator în ianuarie 2027; la M4 s-au anunțat două date la care se
-poate ține, 6.12.2026 și 24.01.2027, iar autorul a ales-o pe prima: M5 se ține pe 6.12.2026. Pentru ea, proiectul se
-aduce în forma lui finală, matură, bună de evaluat de la un capăt la celălalt (§ 12.2, C3). Commit-urile lucrului dintre
+putea ține, 6.12.2026 și 24.01.2027, iar autorul a ales-o pe prima: M5 s-a ținut pe 6.12.2026, online. Pentru ea, proiectul a fost
+adus în forma lui finală, matură, bună de evaluat de la un capăt la celălalt (§ 12.2, C3). Commit-urile lucrului dintre
 două prezentări încep cu „Borna M2: …”, „Borna M3: …” și așa mai departe, deci formează lista schimbărilor de la o bornă
 la alta. Prezentările se află în `docs/prezentari/`.
 
@@ -5732,6 +5734,7 @@ la alta. Prezentările se află în `docs/prezentari/`.
 | M2 | 08.11.2026 | camera publică, ca senzor IoT: colectarea mergea pe laptop din 1.11, 09:04, zi și noapte, fără nicio cădere neprevăzută, și se oprise doar de două ori, anunțat; fișa senzorului, cu cifrele colectării refăcute din jurnale (§ 4.6); programul real al semaforului, măsurat din cameră pe 2–5.11 după criterii publicate înaintea rulărilor care dau verdictele (§ 6.5); numărătoarea pe întuneric; dispeceratul evaluat și reparat cu evaluatori AI; geamănul corectat și retragerea rezultatului de −7%; regula fixată dinainte și validarea din 4.11, la care niciun candidat nu a trecut, deci rămâne planul observat, 72/48/3; pagina publică a sondării, cu ecranul de la M1 și cel de la M2, pe care o poate încerca oricine (`docs/prezentari/Prezentare_M2.pdf`) |
 | M3 | 15.11.2026 | ecranul spune ce face comanda și ce face senzorul: o fază cerută de mână, urmărită pas cu pas până la verdele ei, cu termenul calculat din pașii semaforului (§ 8); starea senzorului în locul imaginii camerei, cu cinci verigi, de la cameră la prelucrarea de noapte, fiecare cu regula ei (§ 4.6, § 8); fișa senzorului de la bornă, până pe 14.11, 00:00: cadre în 98,7% din minute, trei căderi ale sursei camerei și nicio cădere neprevăzută a colectării (§ 4.6); ciclul semaforului, măsurat și pe sâmbăta de 7.11, cu mediana de 133,4 s (§ 6.5); demonstrația pe viu, cu dispeceratul deschis fără imaginea camerei (`docs/prezentari/Prezentare_M3.pdf`) |
 | M4 | 22.11.2026 | ecranul simplu al dispeceratului, răspunsul la C1, așezat pe toată fereastra, cu 89 de cuvinte și 7 locuri de privit la prima vedere, față de 655 și 10 la M3, și cu o fotografie de arhivă a camerei, care se poate ascunde (§ 8); anunțul „Ce urmează” și cele două intervenții, „Amână cu 15 s” și „Schimbă acum”, doar în simulare (§ 7.2, § 8); fișa de închidere a senzorului (§ 4.6); demonstrația fără cameră, pe profilul de referință, pornită cu `scripts\M4_demonstratie.bat` (§ 11.5); prezentarea, cu pagina „Drumul de până acum”, care răspunde la C2 (`docs/prezentari/Prezentare_M4.pdf`) |
+| M5 | 06.12.2026 | prezentarea cap-coadă, cu proiectul în forma lui finală, răspunsul la C3: drumul proiectului în cinci borne, ca a doua pagină (C2); camera publică, ca senzor, și cele două săptămâni de numărători (§ 4.6); geamănul, nevalidat față de cameră (TU-17); ciclul real al semaforului, măsurat din cameră (§ 6.5); noutatea, cererea estimată din numărătorile camerei pentru 8.11.2026, în geamăn, cu saltul la un sfert din „Detalii” (TU-100, § 5.5, § 8); pagina demonstrației, cu cei șapte pași, doar în simulare, și capturile lor în anexă (§ 8, § 11.5); rezultatele, cu starea din tabelul unic (§ 9); uneltele, licențele și contribuțiile, din § 13 și § 14 (`docs/prezentari/Prezentare_M5.pdf`) |
 
 **Schimbările de la M1 la M2.** Lista completă este în istoricul Git, în commit-urile „Borna M2: …”. Pe scurt:
 
@@ -6275,7 +6278,9 @@ prezentarea M4 e în `docs/prezentari/Prezentare_M4.pdf`. Pe scurt:
   să le scoată din set (§ 4.6).
 
 **Schimbările de la M4 la M5.** Prezentarea bornei M4 e publicată la commit-ul `76861ee`; lucrul pentru borna M5,
-început pe o ramură separată încă din 19.11 și continuat după M4, e în commit-urile „Borna M5: …”. Pe scurt:
+început pe o ramură separată încă din 19.11 și continuat după M4, până la prezentarea bornei M5, ținută pe
+6.12.2026, e în commit-urile „Borna M5: …”. Ramura s-a publicat întreagă în ziua bornei; prezentarea M5 e în
+`docs/prezentari/Prezentare_M5.pdf`. Pe scurt:
 
 * **Tabelul unic (19–21.11):** rezultatele proiectului, strânse într-un singur tabel, „Ce e dovedit, ce e retras, ce e
   ipoteză”, la începutul § 9 (`604c60d`, `8ac354c`, `81f40e8`), cu fișierul public al teleportărilor (`73475cc`,
@@ -6333,6 +6338,9 @@ prezentarea M4 e în `docs/prezentari/Prezentare_M4.pdf`. Pe scurt:
   pentru două fișiere de rezultate, pe care Git le scoate cu CRLF într-o clonă proaspătă pe Windows (rularea pe
   `6d0be95`), și un ajutor de test care citea fișierul cu portul lui Chrome chiar când Chrome îl scria (rularea pe
   `c92088e`); testele și ajutorul au fost îndreptate (`c92088e`, `6588894`), iar proba publicată e a treia rulare.
+* **Prezentarea bornei M5 (până pe 30.11):** douăsprezece pagini cu imagini mari și puțin text (§ 12.2, O20), adică zece
+  pagini și o anexă de două, cu capturile celor șapte pași ai demonstrației; a doua pagină, „Drumul proiectului: cinci
+  borne”, răspunde la C2.
 
 ### 12.4 Ce am învățat
 
@@ -6631,7 +6639,9 @@ plăcuțele de înmatriculare ale tuturor vehiculelor și textul publicitar supr
 iar sursa este scrisă pe imagine. Prezentarea bornei M1 (`docs/prezentari/Prezentare_M1.pdf`) folosește același cadru,
 inclusiv în captura dispeceratului, cu aceeași estompare și cu sursa indicată. Prezentarea bornei M4
 (`docs/prezentari/Prezentare_M4.pdf`) îl folosește și ea, pe pagina 4, în captura ecranului nou al dispeceratului, ca
-imagine de arhivă, cu aceeași estompare și cu sursa indicată. Dispeceratul arată figura 4.1, decupată la afișare,
+imagine de arhivă, cu aceeași estompare și cu sursa indicată. Prezentarea bornei M5
+(`docs/prezentari/Prezentare_M5.pdf`) îl folosește la fel, pe paginile 1, 3, 11 și 12: în figurile 4.1 și 4.2 și,
+ca imagine de arhivă, în capturile ecranului dispeceratului. Dispeceratul arată figura 4.1, decupată la afișare,
 dintr-o copie identică, octet cu octet, `src/romana/dashboard/static/imagini/camera_arhiva.jpg`, cu sursa scrisă sub
 imagine; copia poartă aceeași adnotare în `REUSE.toml`. Nu e o captură nouă: numărul capturilor publicate rămâne
 același. Proiectul nu acordă nicio licență asupra acestor imagini, iar ele nu intră sub CC BY 4.0; în `REUSE.toml` sunt
@@ -6714,7 +6724,7 @@ dependențe care nu apar în tabel, sunt enumerate în secțiunile 3–5 din `NO
 | Licențele proiectului (§ 14.1) | GNU AGPL v3[^agpl]; ODbL 1.0[^osm]; CC BY 4.0[^ccby]; CC0 1.0 (trei fișiere generate ale ciornei) |
 
 [^wiki-romana]: Wikipedia, „Piața Romană” și „Piața Romană metro station”, https://en.wikipedia.org/wiki/Pia%C8%9Ba_Roman%C4%83, accesat 20.10.2026. Licență CC BY-SA 4.0. Folosită doar pentru fapte; nu s-a preluat text.
-[^webcam]: Webcam România, „Webcam Piața Romană București – Live din Centrul Capitalei”, https://webcamromania.ro/webcam-orase/webcam-piata-romana-bucuresti/, accesat 20.10.2026. Flux: https://s5.webcamromania.ro/piataromanab/tracks-v1/mono.m3u8. Pagina: © 2016–2026 WebcamRomania.ro. Fluxul: drepturile asupra imaginilor aparțin operatorului camerei, neidentificat public; Webcam România declară că nu deține drepturi asupra fluxurilor („Termeni și condiții”, secțiunile 3 și 5 în forma din 16.11.2026; secțiunile 2 și 4 în forma consultată pe 26.10.2026). Fluxul a fost analizat doar în memorie, până la 15.11.2026; proiectul publică doar imagini estompate dintr-un singur cadru: figurile 4.1 și 4.2, reproducerile aceluiași cadru din prezentările bornelor M1 și M4 și copia figurii 4.1 din dispecerat, cu acordul scris al Webcam România din 27.10.2026 (§ 14.1).
+[^webcam]: Webcam România, „Webcam Piața Romană București – Live din Centrul Capitalei”, https://webcamromania.ro/webcam-orase/webcam-piata-romana-bucuresti/, accesat 20.10.2026. Flux: https://s5.webcamromania.ro/piataromanab/tracks-v1/mono.m3u8. Pagina: © 2016–2026 WebcamRomania.ro. Fluxul: drepturile asupra imaginilor aparțin operatorului camerei, neidentificat public; Webcam România declară că nu deține drepturi asupra fluxurilor („Termeni și condiții”, secțiunile 3 și 5 în forma din 16.11.2026; secțiunile 2 și 4 în forma consultată pe 26.10.2026). Fluxul a fost analizat doar în memorie, până la 15.11.2026; proiectul publică doar imagini estompate dintr-un singur cadru: figurile 4.1 și 4.2, reproducerile aceluiași cadru din prezentările bornelor M1, M4 și M5 și copia figurii 4.1 din dispecerat, cu acordul scris al Webcam România din 27.10.2026 (§ 14.1).
 [^tomtom]: TomTom, „Bucharest traffic report – TomTom Traffic Index 2025”, https://www.tomtom.com/traffic-index/city/bucharest/, publicat în ianuarie 2026. © TomTom, citare cu atribuire.
 [^rilsa]: FGSV, *Richtlinien für Lichtsignalanlagen (RiLSA)*, ediția 2015: viteza standard de degajare a pietonilor 1,2 m/s, cu abateri între 1,0 m/s (doar în cazuri speciale) și 1,5 m/s. Valorile sunt citate după un document al orașului München, https://muenchen-transparent.de/dokumente/6708749/datei, consultat pe 29.10.2026. Ghidul însuși nu a fost consultat: este o publicație FGSV, cu drepturi rezervate.
 [^trl-viteza]: TRL, *PPR700 – Review of pedestrian walking speeds*: în Regatul Unit, timpul de degajare se calculează la viteza minimă de mers de 1,2 m/s, iar trecerile cu mulți pietoni lenți folosesc o viteză mai mică; Singapore și Toronto folosesc 1,0 m/s. https://www.trl.co.uk/uploads/trl/documents/PPR700%20-%20Review%20of%20pedestrian%20walking%20speeds.pdf, consultat pe 29.10.2026. Drepturi rezervate (TRL).

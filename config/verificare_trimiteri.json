@@ -17,9 +17,7 @@
     {"nume": "bytetrack.yaml", "motiv": "fișier al bibliotecii Ultralytics (§ 14.2), nu al proiectului"},
     {"nume": "robots.txt", "motiv": "fișierul unui site din afară (§ 14.1), nu al proiectului"}
   ],
-  "exceptii": [
-    {"cale": "docs/prezentari/Prezentare_M5.pdf", "fel": "după bornă", "motiv": "prezentarea bornei M5 intră în depozit în ziua bornei, 6.12.2026, după ce e ținută; cât lipsește, lansatorul demonstrației deschide prezentarea M4 (§ 11.5)"}
-  ],
+  "exceptii": [],
   "citate_vechi": [
     {"loc": "Anexa B", "trimitere": "§ 9.9", "motiv": "în paragraful „Cum se citesc numerele vechi”, citatul numerotării de dinaintea mutării istoricului evaluărilor în Anexa B (commit 4032154, 22.11.2026): fișierele de rezultate și mesajele de commit de atunci trimit la § 9.9, care se citește „Anexa B.9”"},
     {"loc": "Anexa B", "trimitere": "§ 9.11", "motiv": "același paragraf: „§ 9.11”, citat din docs/rezultate/cor_decizie_2026-11-04.json, scris înaintea mutării; secțiunea 9.11 de atunci este § 9.2 de azi"}
